@@ -1,0 +1,38 @@
+# Our Life Today
+
+A family goal tracker for kids and parents. The browser app uses React/Vite and
+the existing Supabase project for Google sign-in and family data.
+
+## Build
+
+Use Node 24 and the checked-in npm lockfile. No private package registry is needed.
+
+```sh
+npm ci
+npm run build
+npm run dev
+```
+
+Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in an untracked `.env.local`
+for development and in Vercel for the desired deployment. Use the browser-safe
+publishable/anonymous key only; never set a service-role key as a Vite variable.
+Use a test backend when exercising writes.
+
+## Restore an existing deployment
+
+1. In Vercel, confirm the project linked to this repository and the existing
+   custom domain. Check the pending preview before promoting it. Do not replace
+   or move a live domain solely because the repository name matches.
+2. Confirm that the environment variables point to the existing Supabase
+   project. Check Google's provider settings, Supabase Site URL and redirect
+   allowlist for the exact app origin. If using a separate preview, authorize
+   that exact preview intentionally rather than broadening the allowlist.
+3. Build with `npm ci` and `npm run build`; Vercel serves `dist` with a rewrite
+   for client-side routes. Verify direct navigation to `/login` and the original
+   domain's Google return path.
+4. Verify account sign-in with an authorized account. Use a test family/backend
+   to verify writes. A supported sign-in path must reach the family picker;
+   showing only a login page is not a successful recovery.
+
+This branch does not migrate or reset family records. Do not rerun
+`supabase/schema.sql` against the existing project as a recovery step.

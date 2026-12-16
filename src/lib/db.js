@@ -17,72 +17,68 @@ export const getFamilyId = () => familyId;
 const sb = () => supabase; // null-safe accessor
 
 // --- On login: pull all family data from Supabase into localStorage ---
-export const loadFamilyData = async (userId) => {
-  if (!sb()) return;
-  try {
-    // Get or create family row
-    let { data: family } = await sb().from('families').select('id, parent_pin').eq('user_id', userId).single();
-    if (!family) {
-      const { data: created } = await sb().from('families').insert({ user_id: userId }).select('id, parent_pin').single();
-      family = created;
-    }
-    if (!family) return;
-    familyId = family.id;
-    lsSaveSettings({ parentPin: family.parent_pin || '0000', initialized: true });
+const unwrap = ({ data, error }) => {
+  if (error) throw error;
+  return data;
+};
 
-    // Kids
-    const { data: kids } = await sb().from('kids').select('*').eq('family_id', familyId);
-    localStorage.setItem('olt_kids', JSON.stringify(
-      (kids || []).map((k) => ({
-        id: k.id, name: k.name, pin: k.pin, avatar: k.avatar,
-        color: k.color, weeklyTarget: k.weekly_target, age: k.age,
-      }))
-    ));
+export const loadFamilyData = async (userId, signal) => {
+  if (!sb()) throw new Error('Supabase is not configured');
+  const client = sb();
+  const query = (builder) => signal ? builder.abortSignal(signal) : builder;
 
-    if (!kids?.length) return;
-    const kidIds = kids.map((k) => k.id);
-
-    // Goals
-    const { data: goals } = await sb().from('goals').select('*').in('kid_id', kidIds);
-    localStorage.setItem('olt_goals', JSON.stringify(
-      (goals || []).map((g) => ({
-        id: g.id, kidId: g.kid_id, title: g.title, icon: g.icon,
-        category: g.category, active: g.active, order: g.order,
-      }))
-    ));
-
-    // Goal logs (last 400 days)
-    const cutoff = new Date();
-    cutoff.setDate(cutoff.getDate() - 400);
-    const { data: logs } = await sb().from('goal_logs').select('*')
-      .in('kid_id', kidIds).gte('date', cutoff.toISOString().split('T')[0]);
-    localStorage.setItem('olt_goal_logs', JSON.stringify(
-      (logs || []).map((l) => ({
-        id: l.id, goalId: l.goal_id, kidId: l.kid_id,
-        date: l.date, completed: true, completedAt: l.completed_at,
-      }))
-    ));
-
-    // Rewards
-    const { data: rewards } = await sb().from('rewards').select('*').in('kid_id', kidIds);
-    localStorage.setItem('olt_rewards', JSON.stringify(
-      (rewards || []).map((r) => ({
-        id: r.id, kidId: r.kid_id, type: r.type, icon: r.icon,
-        name: r.name, forDate: r.for_date, forWeek: r.for_week,
-        reason: r.reason, earnedAt: r.earned_at,
-      }))
-    ));
-
-    // Game unlocks
-    const { data: unlocks } = await sb().from('game_unlocks').select('*').in('kid_id', kidIds);
-    localStorage.setItem('olt_game_unlocks', JSON.stringify(
-      (unlocks || []).map((u) => ({
-        id: u.id, kidId: u.kid_id, weekOf: u.week_of, used: u.used, createdAt: u.created_at,
-      }))
-    ));
-  } catch (e) {
-    console.error('loadFamilyData error:', e);
+  let family = unwrap(await query(client.from('families').select('id, parent_pin')
+    .eq('user_id', userId).maybeSingle()));
+  if (!family) {
+    const result = await query(client.from('families').insert({ user_id: userId })
+      .select('id, parent_pin').single());
+    // Two devices can create the same family at once. Only retry a duplicate.
+    family = result.error?.code === '23505'
+      ? unwrap(await query(client.from('families').select('id, parent_pin')
+        .eq('user_id', userId).single()))
+      : unwrap(result);
   }
+
+  const kids = unwrap(await query(client.from('kids').select('*').eq('family_id', family.id)));
+  const kidIds = kids.map((kid) => kid.id);
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - 400);
+  const [goals, logs, rewards, unlocks] = kidIds.length ? (await Promise.all([
+    query(client.from('goals').select('*').in('kid_id', kidIds)),
+    query(client.from('goal_logs').select('*').in('kid_id', kidIds)
+      .gte('date', cutoff.toISOString().split('T')[0])),
+    query(client.from('rewards').select('*').in('kid_id', kidIds)),
+    query(client.from('game_unlocks').select('*').in('kid_id', kidIds)),
+  ])).map(unwrap) : [[], [], [], []];
+
+  // Never replace cached family data with a partially loaded snapshot or
+  // let a request from a previous session write into the new session.
+  if (signal?.aborted) return;
+  const snapshot = {
+    olt_kids: kids.map((k) => ({
+      id: k.id, name: k.name, pin: k.pin, avatar: k.avatar,
+      color: k.color, weeklyTarget: k.weekly_target, age: k.age,
+    })),
+    olt_goals: goals.map((g) => ({
+      id: g.id, kidId: g.kid_id, title: g.title, icon: g.icon,
+      category: g.category, active: g.active, order: g.order,
+    })),
+    olt_goal_logs: logs.map((l) => ({
+      id: l.id, goalId: l.goal_id, kidId: l.kid_id,
+      date: l.date, completed: true, completedAt: l.completed_at,
+    })),
+    olt_rewards: rewards.map((r) => ({
+      id: r.id, kidId: r.kid_id, type: r.type, icon: r.icon,
+      name: r.name, forDate: r.for_date, forWeek: r.for_week,
+      reason: r.reason, earnedAt: r.earned_at,
+    })),
+    olt_game_unlocks: unlocks.map((u) => ({
+      id: u.id, kidId: u.kid_id, weekOf: u.week_of, used: u.used, createdAt: u.created_at,
+    })),
+  };
+  Object.entries(snapshot).forEach(([key, value]) => localStorage.setItem(key, JSON.stringify(value)));
+  lsSaveSettings({ parentPin: family.parent_pin || '0000', initialized: true });
+  familyId = family.id;
 };
 
 export const clearLocalData = () => {

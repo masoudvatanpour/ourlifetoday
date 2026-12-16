@@ -25,22 +25,35 @@ function Spinner() {
   );
 }
 
+function LoadError({ message, retry }) {
+  return (
+    <main className="min-h-screen grid place-content-center gap-4 px-6 text-center bg-indigo-50">
+      <p role="alert" className="text-lg font-semibold text-gray-800">{message}</p>
+      <button onClick={retry} className="mx-auto rounded-xl bg-indigo-700 px-5 py-3 text-white">
+        Try again
+      </button>
+    </main>
+  );
+}
+
 function RequireSupabaseAuth({ children }) {
-  const { supabaseUser, loading, dataReady } = useAuth();
+  const { supabaseUser, loading, dataReady, sessionError, dataError, retrySession, retryData } = useAuth();
   if (loading) return <Spinner />;
+  if (sessionError) return <LoadError message="We couldn’t check your sign-in. Try again in a moment." retry={retrySession} />;
   if (!supabaseUser) return <Navigate to="/login" replace />;
+  if (dataError) return <LoadError message="We couldn’t load your family’s data. Nothing was reset." retry={retryData} />;
   if (!dataReady) return <Spinner />;
   return children;
 }
 
 function RequireKid({ children }) {
   const { currentKid } = useAuth();
-  return currentKid ? children : <Navigate to="/" replace />;
+  return <RequireSupabaseAuth>{currentKid ? children : <Navigate to="/" replace />}</RequireSupabaseAuth>;
 }
 
 function RequireParent({ children }) {
   const { isParent } = useAuth();
-  return isParent ? children : <Navigate to="/parent/login" replace />;
+  return <RequireSupabaseAuth>{isParent ? children : <Navigate to="/parent/login" replace />}</RequireSupabaseAuth>;
 }
 
 function AppRoutes() {
