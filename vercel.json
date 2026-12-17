@@ -173,6 +173,38 @@
       "destination": "/workout/index.html"
     },
     {
+      "source": "/games/cloud",
+      "destination": "/games/cloud/index.html"
+    },
+    {
+      "source": "/games/cloud/",
+      "destination": "/games/cloud/index.html"
+    },
+    {
+      "source": "/games/ice",
+      "destination": "/games/ice/index.html"
+    },
+    {
+      "source": "/games/ice/",
+      "destination": "/games/ice/index.html"
+    },
+    {
+      "source": "/games/firefly",
+      "destination": "/games/firefly/index.html"
+    },
+    {
+      "source": "/games/firefly/",
+      "destination": "/games/firefly/index.html"
+    },
+    {
+      "source": "/games/robot",
+      "destination": "/games/robot/index.html"
+    },
+    {
+      "source": "/games/robot/",
+      "destination": "/games/robot/index.html"
+    },
+    {
       "source": "/((?!apps/|games/|stories/|workout/|assets/).*)",
       "destination": "/index.html"
     }

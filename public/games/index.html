@@ -5,7 +5,7 @@
     <script>if (location.pathname.endsWith('/games')) document.head.append(Object.assign(document.createElement('base'), { href: location.pathname + '/' }));</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#e3fbec">
-  <meta name="description" content="Twenty games for kids and families. No sign-in or unlocks.">
+  <meta name="description" content="Twenty-four games for kids and families. No sign-in or unlocks.">
   <title>Little Wins Arcade | Family Games</title>
   <link rel="stylesheet" href="./arcade.css">
   <link rel="stylesheet" href="./collection.css">
@@ -19,14 +19,36 @@
     <header class="masthead"><span>Little Wins <strong>Arcade</strong></span></header>
     <section id="welcome" class="welcome" aria-labelledby="title">
       <h1 id="title">Pick a game!</h1>
-      <p class="intro">20 games to play without signing in.</p>
+      <p class="intro">24 games to play without signing in.</p>
       <nav class="collection-nav" aria-label="Jump to a category">
+        <a href="#new">New games</a>
         <a href="#favorites">Family favorites</a>
         <a href="#adventures">Adventures</a>
         <a href="#action">Action</a>
         <a href="#puzzles">Puzzles</a>
         <a href="#brain">Learning &amp; memory</a>
       </nav>
+      <section class="collection" id="new" aria-labelledby="new-heading">
+        <h2 id="new-heading">New in the Arcade</h2>
+        <div class="collection-grid">
+          <a class="collection-card" href="./cloud/">
+            <div class="collection-art" style="--art:#376582" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#cloud"/></svg></div>
+            <div class="collection-caption"><span>Platformer</span><h3>Cloud Hopper</h3><p>Bounce a bunny across springy, drifting clouds in five stages.</p></div>
+          </a>
+          <a class="collection-card" href="./ice/">
+            <div class="collection-art" style="--art:#2b647b" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#ice"/></svg></div>
+            <div class="collection-caption"><span>Sliding puzzle</span><h3>Penguin Ice Slide</h3><p>Use snowbanks to steer a sliding penguin through seven puzzles.</p></div>
+          </a>
+          <a class="collection-card" href="./firefly/">
+            <div class="collection-art" style="--art:#322457" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#firefly"/></svg></div>
+            <div class="collection-caption"><span>Rhythm</span><h3>Firefly Orchestra</h3><p>Tap glowing fireflies to the beat of three original tunes.</p></div>
+          </a>
+          <a class="collection-card" href="./robot/">
+            <div class="collection-art" style="--art:#49326f" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#robot"/></svg></div>
+            <div class="collection-caption"><span>Coding puzzle</span><h3>Robot Relay</h3><p>Program Pip to collect crystals and reach the landing pad.</p></div>
+          </a>
+        </div>
+      </section>
       <section class="collection" id="favorites" aria-labelledby="favorites-heading">
         <h2 id="favorites-heading">Family favorites</h2>
         <div class="collection-grid">
