@@ -22,8 +22,12 @@ Use a test backend when exercising writes.
 
 Run `npm ci` and `npm run verify` on Node 24 to reproduce the pipeline.
 GitHub Actions runs **Test and build** for pull requests to `main`, pushes to
-`main` and manual runs. It uses no deployment credentials. To block merges on
-failure, require this check in the GitHub rules for `main`.
+`main` and manual runs. Open a ready pull request from a branch
+in this repository as an owner, member or collaborator to release automatically.
+After tests and a successful Vercel preview, a separate job uses the temporary
+GitHub token to squash the tested commit into `main`. Forks and other external
+contributions require manual merging. If `main` advances, update the PR branch
+to retest. Direct pushes to `main` bypass the PR merge step.
 
 The existing Vercel Git integration handles previews and production. Keep
 the linked project on Node 24 with `main` as its production branch. Vercel
@@ -31,7 +35,7 @@ runs `npm run verify` independently before publishing, so a failing test,
 Vite build or missing rewrite target or bundled app asset stops that deployment.
 A manual GitHub Actions run only verifies the code.
 
-Review the Vercel preview before merging. Check `/login`, `/apps/`, `/games/`
+For manual preview review, open a draft PR and only mark it ready after review. Check `/login`, `/apps/`, `/games/`
 and `/stories/`. The build can pass in offline mode, so verify Supabase settings
 and sign-in separately as described below. Merging to the configured production
 branch triggers Vercel. If a release fails after publication, roll back to the

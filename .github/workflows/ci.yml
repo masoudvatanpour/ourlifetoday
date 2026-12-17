@@ -2,6 +2,7 @@ name: CI
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main]
   push:
     branches: [main]
@@ -29,3 +30,44 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run verify
+
+  merge:
+    name: Merge after preview
+    needs: verify
+    if: >-
+      github.event_name == 'pull_request' &&
+      !github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: read
+      statuses: read
+    steps:
+      # This job never checks out or executes pull request code.
+      - name: Wait for Vercel and squash the tested commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          repo="repos/$GITHUB_REPOSITORY"
+          while true; do
+            status=$(gh api "$repo/commits/$HEAD_SHA/status" \
+              --jq '.statuses[] | select(.context == "Vercel") | .state')
+            case "$status" in
+              success) break ;;
+              pending|"") sleep 10 ;;
+              *) echo "::error::Vercel reported $status"; exit 1 ;;
+            esac
+          done
+
+          current=$(gh api "$repo/pulls/$PR" --jq '[.state, .draft, .head.sha, .base.ref, .base.sha] | @tsv')
+          if [[ "$current" != "$(printf 'open\tfalse\t%s\tmain\t%s' "$HEAD_SHA" "$BASE_SHA")" ]]; then
+            echo "::error::PR or base changed. Update the branch to retest."
+            exit 1
+          fi
+          gh api --method PUT "$repo/pulls/$PR/merge" -f sha="$HEAD_SHA" -f merge_method=squash
