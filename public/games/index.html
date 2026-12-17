@@ -5,8 +5,8 @@
     <script>if (location.pathname.endsWith('/games')) document.head.append(Object.assign(document.createElement('base'), { href: location.pathname + '/' }));</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#e3fbec">
-  <meta name="description" content="Flip cards and find all eight pairs. No account needed.">
-  <title>Memory Match | Little Wins Arcade</title>
+  <meta name="description" content="Four games for kids and families. No sign-in or unlocks.">
+  <title>Little Wins Arcade | Family Games</title>
   <link rel="stylesheet" href="./arcade.css">
   <script src="./memory.js" defer></script>
 </head>
@@ -14,17 +14,38 @@
   <main class="arcade">
     <header class="masthead"><a href="/apps/#games">← Apps &amp; games</a><span>Little Wins <strong>Arcade</strong></span></header>
     <section id="welcome" class="welcome" aria-labelledby="title">
-      <div class="art" aria-hidden="true">
-        <span class="dot dot-one"></span><span class="dot dot-two"></span><span class="dot dot-three"></span>
-        <div class="sample back"><span>✿</span></div><div class="sample face"><span>🦊</span></div><div class="sample front"><span>🌈</span></div>
+      <p class="club-label">OUR LIFE TODAY · LITTLE WINS CLUB</p>
+      <h1 id="title">Pick a game!</h1>
+      <p class="intro">Play together or on your own. No sign-in or unlocks.</p>
+      <div class="game-shelf">
+        <article class="shelf-card memory-card">
+          <span class="shelf-icon" aria-hidden="true">🌈</span>
+          <h2>Memory Match</h2>
+          <p>Flip cards and find all eight pairs.</p>
+          <div class="memory-modes">
+            <button id="play" type="button">Play Memory Match</button>
+            <button id="timed" type="button">5-minute challenge</button>
+          </div>
+        </article>
+        <a class="shelf-card animal-card" href="./animal/">
+          <span class="shelf-icon" aria-hidden="true">🦁</span>
+          <h2>Guess the Animal</h2>
+          <p>Ask for clues and see if you can name the mystery animal.</p>
+          <span class="shelf-play">Play <span aria-hidden="true">↗</span></span>
+        </a>
+        <a class="shelf-card spy-card" href="./spy/">
+          <span class="shelf-icon" aria-hidden="true">🔎</span>
+          <h2>I Spy</h2>
+          <p>Read the clue and find the right thing in the picture.</p>
+          <span class="shelf-play">Play <span aria-hidden="true">↗</span></span>
+        </a>
+        <a class="shelf-card story-card" href="./story/">
+          <span class="shelf-icon" aria-hidden="true">📖</span>
+          <h2>Story Builder</h2>
+          <p>Make up a story together, one sentence at a time.</p>
+          <span class="shelf-play">Play <span aria-hidden="true">↗</span></span>
+        </a>
       </div>
-      <h1 id="title">Memory Match!</h1>
-      <p class="intro">Flip two cards. Find a pair. See if you can match all eight!</p>
-      <div class="actions">
-        <button id="play" class="primary" type="button">Let’s play</button>
-        <button id="timed" class="secondary" type="button">Try the 5-minute challenge</button>
-      </div>
-      <p class="quiet">No sign-in. Play as many times as you like.</p>
     </section>
 
     <section id="game" class="game" aria-labelledby="game-title" hidden>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script>if (location.pathname.endsWith("/animal")) document.head.append(Object.assign(document.createElement("base"), {href:location.pathname+"/"}));</script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#e3fbec">
+  <meta name="description" content="A no-timer animal riddle game for kids. Read a clue, make a guess, or ask for a first letter.">
+  <title>Guess the Animal | Little Wins Arcade</title>
+  <link rel="stylesheet" href="../game-shell.css">
+  <script src="./animal.js" defer></script>
+</head>
+<body>
+<main>
+  <header class="game-top">
+    <a href="../">Back to Arcade</a>
+    <span aria-hidden="true">Little Wins Arcade</span>
+  </header>
+  <section class="game-panel" aria-labelledby="title">
+    <div aria-hidden="true">🐾 🌿 🐾</div>
+    <h1 id="title">Guess the Animal</h1>
+    <p>Read a clue, then pick the animal you think it is.</p>
+    <p id="round">Round 1</p>
+    <h2 id="clue-heading" tabindex="-1">Clues</h2>
+    <ul id="clues" aria-labelledby="clue-heading" aria-live="polite" aria-atomic="false" aria-relevant="additions"></ul>
+    <div class="game-actions">
+      <button class="game-secondary" type="button" id="next-clue">Another clue</button>
+      <button class="game-secondary" type="button" id="letter">First letter</button>
+    </div>
+    <h2>Your guess</h2>
+    <div class="game-grid" id="choices"></div>
+    <p class="game-feedback" role="status" aria-atomic="true" id="feedback"></p>
+    <div class="game-actions">
+      <button class="game-primary" type="button" id="next">Skip to another animal</button>
+    </div>
+  </section>
+</main>
+</body>
+</html>

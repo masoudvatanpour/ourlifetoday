@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script>if (location.pathname.endsWith("/story")) document.head.append(Object.assign(document.createElement("base"), {href:location.pathname+"/"}));</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f0ff">
+  <title>Story Builder · Little Wins Arcade</title>
+  <link rel="stylesheet" href="../game-shell.css">
+  <script src="./story.js" defer></script>
+</head>
+<body>
+  <main class="game-shell">
+    <header class="game-top">
+      <a href="../">Little Wins Arcade</a>
+      <p>Make up a tale together</p>
+    </header>
+    <section class="game-panel" aria-labelledby="story-heading">
+      <h1 id="story-heading">Story Builder <span aria-hidden="true">📖</span></h1>
+      <p>Take turns adding one sentence. No need to tell the whole story again!</p>
+    </section>
+
+    <section class="game-panel" aria-labelledby="turn-title">
+      <h2 id="turn-title">Turn 1</h2>
+      <p id="last-line">How does your story begin?</p>
+      <form id="story-form">
+        <label for="sentence">Add one sentence</label>
+        <p id="sentence-hint">You can also add a sound, ask for an idea, or pass.</p>
+        <input id="sentence" name="sentence" maxlength="200" placeholder="Once upon a time…" aria-describedby="sentence-hint" autocomplete="off">
+        <div class="game-actions">
+          <button class="game-primary" type="submit">Add to story</button>
+          <button class="game-secondary" id="prompt" type="button">Give me an idea</button>
+          <button class="game-secondary" id="pass" type="button">Pass my turn</button>
+        </div>
+      </form>
+      <p class="game-feedback" id="feedback" role="status"></p>
+    </section>
+
+    <section class="game-panel" aria-labelledby="story-title">
+      <h2 id="story-title">Our story</h2>
+      <p>The story stays on this page until you leave or start over.</p>
+      <div class="game-actions">
+        <button class="game-secondary" id="recap" type="button" aria-expanded="false" aria-controls="recap-content" disabled>Show recap</button>
+        <button class="game-secondary" id="reset" type="button" disabled>Start over</button>
+      </div>
+      <div id="recap-content" hidden>
+        <ol id="lines"></ol>
+      </div>
+      <div id="reset-confirmation" hidden>
+        <p id="reset-question">Start a new story? This one will be cleared.</p>
+        <div class="game-actions" role="group" aria-labelledby="reset-question">
+          <button class="game-secondary" id="keep" type="button">Keep this story</button>
+          <button class="game-primary" id="clear" type="button">Yes, start over</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

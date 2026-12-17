@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script>if (location.pathname.endsWith("/spy")) document.head.append(Object.assign(document.createElement("base"), {href:location.pathname+"/"}));</script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f6f3ff">
+  <meta name="description" content="Read a clue and find the matching thing in the picture. No timers, logins, or downloads.">
+  <title>I Spy | Little Wins Arcade</title>
+  <link rel="stylesheet" href="../game-shell.css">
+  <style>
+    [hidden] { display:none !important; }
+    .spy-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.5rem; }
+    .spy-item { min-width:0; min-height:76px; display:grid; place-content:center; justify-items:center; padding:.35rem; gap:.1rem; border:2px solid #a9a0d0; border-radius:1.1rem; background:#fff; color:#241648; font:inherit; font-weight:700; cursor:pointer; }
+    .spy-item:focus-visible { outline:3px solid #5328a7; outline-offset:2px; }
+    .spy-icon { font-size:clamp(1.65rem,8vw,2.8rem); line-height:1.15; }
+    .spy-item[data-state=wrong] { background:#fff1e5; border-color:#a44219; }
+    .spy-item[data-state=answer] { background:#dcf7dc; border-color:#17673f; }
+    #spy-clue, #spy-hint { margin-block:.4rem; }
+  </style>
+  <script src="./spy.js" defer></script>
+</head>
+<body>
+  <main class="game-shell">
+    <header class="game-top">
+      <a href="../">Little Wins Arcade</a>
+      <p id="spy-progress"></p>
+    </header>
+    <section class="game-panel" aria-labelledby="spy-title">
+      <h1 id="spy-title"><span aria-hidden="true">🔎</span> I Spy</h1>
+      <p id="spy-clue">Read the clue and tap the thing it describes.</p>
+      <p id="spy-hint" hidden></p>
+      <div class="game-grid spy-grid" id="spy-scene" aria-label="Things to choose from"></div>
+      <p id="spy-feedback" class="game-feedback" role="status" aria-live="polite"></p>
+      <div class="game-actions">
+        <button id="spy-hint-button" type="button" class="game-secondary">Show a hint</button>
+        <button id="spy-reveal" type="button" class="game-secondary">Show answer</button>
+        <button id="spy-next" type="button" class="game-primary" hidden>Next clue</button>
+      </div>
+    </section>
+    <noscript>Turn on JavaScript to play I Spy.</noscript>
+  </main>
+</body>
+</html>
