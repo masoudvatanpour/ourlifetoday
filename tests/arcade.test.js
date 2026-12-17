@@ -51,3 +51,15 @@ test('category shortcuts and card illustrations resolve', () => {
     assert.ok(artwork.includes('id="' + id + '"'), id);
   }
 });
+
+test('all nine app cards use local artwork and the demos share the Little Wins theme', () => {
+  const artwork = read('public/apps/app-art.svg');
+  const illustrations = [...apps.matchAll(/app-art\.svg#([\w-]+)/g)].map(match => match[1]);
+  assert.equal(new Set(illustrations).size, 9);
+  for (const id of illustrations) assert.ok(artwork.includes('id="' + id + '"'), id);
+  for (const demo of ['auto', 'clean', 'handyman', 'storekeeper']) {
+    const html = read('public/apps/' + demo + '/index.html');
+    assert.match(html, /href="\.\.\/little-wins\.css"/);
+    assert.match(html, /class="olt-back" href="\/apps\/"/);
+  }
+});

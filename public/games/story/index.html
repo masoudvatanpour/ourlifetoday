@@ -7,19 +7,22 @@
   <meta name="theme-color" content="#f7f0ff">
   <title>Story Builder · Little Wins Arcade</title>
   <link rel="stylesheet" href="../game-shell.css">
+  <link rel="stylesheet" href="../favorites.css">
   <script src="./story.js" defer></script>
-<link rel="stylesheet" href="../back.css">
+  <link rel="stylesheet" href="../back.css">
 </head>
-<body>
-<div class="olt-back-bar"><a class="olt-back" href="../">← Back to Arcade</a></div>
-
+<body class="favorite story">
+  <div class="olt-back-bar"><a class="olt-back" href="../">← Back to Arcade</a></div>
   <main class="game-shell">
     <header class="game-top">
-
+      <span>Little Wins Arcade</span>
       <p>Make up a tale together</p>
     </header>
     <section class="game-panel" aria-labelledby="story-heading">
-      <h1 id="story-heading">Story Builder <span aria-hidden="true">📖</span></h1>
+      <div class="favorite-heading">
+        <svg aria-hidden="true" viewBox="0 0 144 86"><use href="../collection-art.svg#story"/></svg>
+        <h1 id="story-heading">Story Builder</h1>
+      </div>
       <p>Take turns adding one sentence. No need to tell the whole story again!</p>
     </section>
 

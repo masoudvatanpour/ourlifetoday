@@ -8,29 +8,22 @@
   <meta name="description" content="Read a clue and find the matching thing in the picture. No timers, logins, or downloads.">
   <title>I Spy | Little Wins Arcade</title>
   <link rel="stylesheet" href="../game-shell.css">
-  <style>
-    [hidden] { display:none !important; }
-    .spy-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.5rem; }
-    .spy-item { min-width:0; min-height:76px; display:grid; place-content:center; justify-items:center; padding:.35rem; gap:.1rem; border:2px solid #a9a0d0; border-radius:1.1rem; background:#fff; color:#241648; font:inherit; font-weight:700; cursor:pointer; }
-    .spy-item:focus-visible { outline:3px solid #5328a7; outline-offset:2px; }
-    .spy-icon { font-size:clamp(1.65rem,8vw,2.8rem); line-height:1.15; }
-    .spy-item[data-state=wrong] { background:#fff1e5; border-color:#a44219; }
-    .spy-item[data-state=answer] { background:#dcf7dc; border-color:#17673f; }
-    #spy-clue, #spy-hint { margin-block:.4rem; }
-  </style>
+  <link rel="stylesheet" href="../favorites.css">
   <script src="./spy.js" defer></script>
-<link rel="stylesheet" href="../back.css">
+  <link rel="stylesheet" href="../back.css">
 </head>
-<body>
-<div class="olt-back-bar"><a class="olt-back" href="../">← Back to Arcade</a></div>
-
+<body class="favorite spy">
+  <div class="olt-back-bar"><a class="olt-back" href="../">← Back to Arcade</a></div>
   <main class="game-shell">
     <header class="game-top">
-
+      <span>Little Wins Arcade</span>
       <p id="spy-progress"></p>
     </header>
     <section class="game-panel" aria-labelledby="spy-title">
-      <h1 id="spy-title"><span aria-hidden="true">🔎</span> I Spy</h1>
+      <div class="favorite-heading">
+        <svg aria-hidden="true" viewBox="0 0 144 86"><use href="../collection-art.svg#spy"/></svg>
+        <h1 id="spy-title">I Spy</h1>
+      </div>
       <p id="spy-clue">Read the clue and tap the thing it describes.</p>
       <p id="spy-hint" hidden></p>
       <div class="game-grid spy-grid" id="spy-scene" aria-label="Things to choose from"></div>

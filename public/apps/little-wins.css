@@ -1,0 +1,132 @@
+/* Shared by the four static demos. Keep their bundled styles and print layouts intact. */
+@media screen {
+  :root {
+    --ink:#302446;
+    --plum:#543877;
+    --muted:#645b72;
+    --green:var(--plum);
+    --green2:#684891;
+    --green-dark:#392451;
+    --lightgreen:#efe7ff;
+    --line:#e5deed;
+    --lime:#ffdf82;
+    --gold:#ffdf82;
+    --paper:#fffdf9;
+    --bg:#faf8fd;
+    --club-font:ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;
+    --font:var(--club-font);
+    --sans:var(--club-font);
+    --serif:var(--club-font);
+    --lift:0 3px 0 #eae4f2,0 10px 22px #41275808;
+  }
+  .storekeeper { --tint:#dff8ed; }
+  .auto { --tint:#deefff; }
+  .clean { --tint:#eee5ff; }
+  .handyman { --tint:#ffe8d6; }
+  body { font-family:var(--club-font); }
+  .club-bar {
+    justify-content:space-between;
+    gap:.4rem;
+    background:linear-gradient(110deg,#f4eeff,var(--tint));
+    box-shadow:0 1px 0 var(--line);
+    font:800 clamp(.76rem,2vw,.92rem)/1.15 var(--club-font);
+  }
+  .club-bar > .olt-back { padding-inline:clamp(.55rem,2vw,1.25rem); font-size:clamp(.83rem,3vw,1rem); flex:none; }
+  .club-bar span { display:flex; align-items:center; color:var(--ink); text-align:right; }
+  .club-bar svg { width:57px; flex:none; }
+  .brand, .brand-name, h1, h2, h3, .page-head h1, .metric .value, .stat .value {
+    font-family:var(--club-font);
+    font-weight:800;
+    letter-spacing:-.035em;
+  }
+  h1, .page-head h1, .hero h1 { letter-spacing:-.05em; font-weight:900; line-height:1.1; text-wrap:balance; }
+  .eyebrow { color:var(--plum); font-weight:800; }
+  .btn, .button, .primary, .secondary, .menu-button, .quiet-button, .nav button {
+    border-radius:.9rem;
+    font-weight:700;
+  }
+  .btn.primary, .button:not(.outline,.gold), .primary:not(.btn) { box-shadow:0 3px 0 #35214d; }
+  .btn.primary:hover, .button:not(.outline,.gold):hover { background:#674689; }
+  input:not([type=checkbox]), select, textarea, .field :is(input,select,textarea), .role-switch,
+  .check, .search, .alert-banner, .notice, .delay, .store, .shop, .vehicle-card { border-radius:.8rem; }
+  .panel, .metric, .stat, .job, .quote, .form-card, .contact-card, .service-card, dialog, .modal {
+    border-radius:1.25rem;
+    box-shadow:var(--lift);
+  }
+  :is(button,a,input,select,textarea,summary):focus-visible { outline:3px solid #9268cf; outline-offset:2px; }
+  .auto .shell { min-height:calc(100svh - var(--olt-bar-height)); }
+  .sidebar > * { flex-shrink:0; }
+  .nav button.active, .mobilebar button.active, .tab.active { background:var(--tint); color:var(--ink); font-weight:800; }
+  .page-head {
+    padding:clamp(1rem,2vw,1.65rem);
+    border-radius:1.45rem;
+    background:linear-gradient(110deg,var(--tint),#ede5ff);
+  }
+  .page-head h1 { font-size:clamp(1.65rem,2.6vw,2.4rem); }
+  .page-head p { color:#554965; }
+  .head-actions { flex-wrap:wrap; }
+  .metric:first-child, .stat:first-child { background:var(--tint); }
+  .metric:nth-child(2), .stat:nth-child(2) { background:#f3ecff; }
+  .metric:nth-child(3), .stat:nth-child(4) { background:#fff3df; }
+  .storekeeper .metric:last-child { background:#e7f4ff; }
+  .storekeeper .brand { font-size:1.22rem; padding-inline:0; }
+  .storekeeper .nav button:not(.active), .mobilebar button { color:var(--muted); }
+  .storekeeper .demo-note, .auto .vehicle-glyph { background:var(--tint); color:var(--plum); }
+  .auto .brand-name { font-size:1.05rem; }
+  .auto .sidebar { background:#3d2a59; }
+  .auto .nav button:not(.active), .auto .shop span, .auto .shop-label,
+  .auto .side-note, .auto .profile small { color:#e1d9ee; }
+  .auto .shop, .auto .profile { border-color:#685484; }
+  .auto .nav button:hover:not(.active) { background:#523e70; }
+  .auto .stat.highlight { background:var(--plum); }
+  .auto .stat.highlight :is(.label,.sub) { color:white; }
+  .auto .vehicle-card.focus { background:#fbf8ff; border-color:#ba9cde; }
+
+  /* Booking, services and quote pages. */
+  .clean, .handyman { background:linear-gradient(165deg,var(--tint),var(--paper) 42rem); }
+  .clean .notice, .demo-info { background:var(--paper); padding:.7rem 1rem; font-size:.8rem; color:var(--muted); text-align:center; border-radius:0; }
+  .clean .hero h1 br:last-child { display:revert; }
+  .clean h1 em { color:#7952a7; }
+  .clean .quote { border-radius:1.6rem; }
+  .clean .scene, .clean .included, .handyman .hero-image, .handyman .about-layout img { border-radius:1.6rem; overflow:hidden; }
+  .clean .check:has(input:checked) { background:var(--tint); border-color:#ae8eda; }
+  .clean input { accent-color:var(--plum); }
+  .handyman .site-header { background:var(--paper); }
+  .handyman .hero { padding:clamp(1rem,3vw,3.5rem); gap:1.25rem; }
+  .handyman .hero-copy { padding:clamp(1rem,3vw,3rem) 2vw; }
+  .handyman .hero h1 { font-size:clamp(2.4rem,4.6vw,4.7rem); }
+  .handyman .image-caption { background:#36254fe8; border-radius:1rem; }
+  .handyman .brand { white-space:normal; }
+  .handyman .brand small { letter-spacing:.08em; }
+  .handyman :is(.quote-page > *, .form-grid > *) { min-width:0; }
+  .handyman .quote-aside h1 { font-size:clamp(2.2rem,5vw,4.6rem); overflow-wrap:anywhere; }
+  .handyman .service-card { background:white; padding:1.5rem; }
+  @media(max-width:700px) {
+    .auto #app .sidebar { top:calc(var(--olt-bar-height) + 70px); }
+    .mobilebar button { border-radius:.9rem; }
+    .page-head .head-actions { gap:.55rem; }
+    .page-head .btn { padding:.75rem; }
+    .clean header { flex-wrap:wrap; height:auto; justify-content:center; gap:.75rem; padding:1rem; }
+    .clean nav button { padding:.7rem .8rem; font-size:.87rem; }
+    .clean main { padding:1.55rem 1rem; }
+    .clean .hero h1 { font-size:clamp(2.3rem,10vw,3rem); }
+    .handyman .site-header { gap:.7rem; padding:1rem; }
+    .handyman .brand { font-size:1.08rem; gap:.5rem; }
+    .handyman .brand small { font-size:.6rem; }
+    .handyman .menu-button { padding:.6rem; }
+  }
+  @media(max-width:420px) {
+    .club-bar svg { width:43px; }
+    .auto .topbar { padding-inline:.5rem; }
+    .auto .top-actions { gap:.3rem; }
+    .auto .role-switch { width:min(48vw,190px); }
+    .auto .top-actions > .btn { padding-inline:.45rem; }
+    .handyman .site-header .brand { flex:1; }
+    .handyman .brand-mark { flex:none; }
+    .storekeeper .page-head .btn { padding:.65rem; font-size:.78rem; }
+  }
+  @media(max-width:360px) {
+    .auto .top-actions > .btn svg { display:none; }
+    .storekeeper .page-head .btn { width:100%; justify-content:center; }
+  }
+}

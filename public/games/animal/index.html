@@ -8,22 +8,23 @@
   <meta name="description" content="A no-timer animal riddle game for kids. Read a clue, make a guess, or ask for a first letter.">
   <title>Guess the Animal | Little Wins Arcade</title>
   <link rel="stylesheet" href="../game-shell.css">
+  <link rel="stylesheet" href="../favorites.css">
   <script src="./animal.js" defer></script>
-<link rel="stylesheet" href="../back.css">
+  <link rel="stylesheet" href="../back.css">
 </head>
-<body>
-<div class="olt-back-bar"><a class="olt-back" href="../">← Back to Arcade</a></div>
-
+<body class="favorite animal">
+  <div class="olt-back-bar"><a class="olt-back" href="../">← Back to Arcade</a></div>
 <main>
   <header class="game-top">
-
-    <span aria-hidden="true">Little Wins Arcade</span>
+    <span>Little Wins Arcade</span>
+    <p id="round">Round 1</p>
   </header>
   <section class="game-panel" aria-labelledby="title">
-    <div aria-hidden="true">🐾 🌿 🐾</div>
-    <h1 id="title">Guess the Animal</h1>
+    <div class="favorite-heading">
+      <svg aria-hidden="true" viewBox="0 0 144 86"><use href="../collection-art.svg#animal"/></svg>
+      <h1 id="title">Guess the Animal</h1>
+    </div>
     <p>Read a clue, then pick the animal you think it is.</p>
-    <p id="round">Round 1</p>
     <h2 id="clue-heading" tabindex="-1">Clues</h2>
     <ul id="clues" aria-labelledby="clue-heading" aria-live="polite" aria-atomic="false" aria-relevant="additions"></ul>
     <div class="game-actions">

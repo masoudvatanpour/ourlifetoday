@@ -4,3 +4,7 @@
 #app .sidebar { top: var(--olt-bar-height); overflow-y: auto; }
 #app .topbar { top: var(--olt-bar-height); }
 #root .quote { top: calc(var(--olt-bar-height) + 20px); }
+
+.olt-back-bar { background:#f4eeff; box-shadow:0 1px 0 #e5deed; }
+.olt-back-bar > .olt-back { color:#352348; }
+.olt-back-bar > .olt-back:focus-visible { outline-color:#754ba4; }
