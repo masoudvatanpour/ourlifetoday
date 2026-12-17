@@ -1,0 +1,114 @@
+{
+  "gym": "CrossFit Kenmore",
+  "updated": "2026-12-17T08:31:00-08:00",
+  "days": [
+    {
+      "dateLabel": "Dec 17",
+      "label": "Today",
+      "parts": [
+        {
+          "kind": "Strength",
+          "movements": [
+            {
+              "description": "Step sideways up onto the box holding one kettlebell, then lower back down slow — 3 seconds on the way down. Single-leg strength and balance.",
+              "name": "Single KB Lateral Box Step-Ups",
+              "slug": "kb-step-up",
+              "total": "8–12 / side"
+            },
+            {
+              "description": "Kettlebell locked out overhead while you hinge and reach the free hand toward your foot. Shoulders, hips and obliques all in one.",
+              "name": "Single KB Windmills",
+              "slug": "kb-windmill",
+              "total": "10 / side"
+            }
+          ]
+        },
+        {
+          "cap": "4:30 cap per set",
+          "kind": "Metcon",
+          "movements": [
+            {
+              "description": "Short back-and-forth sprints between two lines — turn fast, stay low.",
+              "name": "Shuttle Runs",
+              "slug": "shuttle-run",
+              "total": "30 runs"
+            },
+            {
+              "description": "Side plank with the top arm and leg lifted wide like a star. Core and hip stability.",
+              "name": "Star Side Plank",
+              "slug": "star-side-plank",
+              "total": "90 sec total"
+            },
+            {
+              "description": "Walk tall with one kettlebell racked at your shoulder. Grip, core and posture under load.",
+              "name": "Single-Arm KB Front Rack Carry",
+              "slug": "kb-carry",
+              "total": "300 ft · 53/35 lb"
+            },
+            {
+              "description": "Hold yourself up with legs straight out in front, body in an L. Pure midline.",
+              "name": "L-Sit",
+              "slug": "l-sit",
+              "total": "90 sec total"
+            }
+          ],
+          "name": "Shuttle to the Stars"
+        }
+      ],
+      "scaled": "Carry 35/26 lb, regular side plank instead of star, tuck L-sit with knees bent.",
+      "summary": "Single-leg strength and shoulder stability first, then Shuttle to the Stars — sprints, planks, carries and L-sits against the clock.",
+      "weekday": "Thursday"
+    },
+    {
+      "dateLabel": "Dec 18",
+      "label": "Tomorrow",
+      "parts": [
+        {
+          "kind": "Strength",
+          "movements": [
+            {
+              "description": "Heavy pulls from the floor, touch-and-go — the bar taps the ground and goes right back up.",
+              "name": "Deadlift",
+              "slug": "deadlift",
+              "total": "15 reps · 70–75%"
+            }
+          ]
+        },
+        {
+          "cap": "For time · 10 min cap",
+          "kind": "Metcon",
+          "movements": [
+            {
+              "description": "Bar starts above the knees and goes overhead in one pull, caught in a partial squat.",
+              "name": "Hang Power Snatch",
+              "slug": "hang-power-snatch",
+              "total": "50 reps · 125/85 lb"
+            },
+            {
+              "description": "Hang from the bar and lift your toes all the way up to touch it.",
+              "name": "TTB",
+              "slug": "toes-to-bar",
+              "total": "36 reps"
+            },
+            {
+              "description": "Chin over the bar, full hang at the bottom.",
+              "name": "Pull-Ups",
+              "slug": "pull-up",
+              "total": "27 reps"
+            },
+            {
+              "description": "Pull higher — chest touches the bar every rep.",
+              "name": "CTB",
+              "slug": "chest-to-bar",
+              "total": "18 reps"
+            }
+          ],
+          "name": "Holiday Banger"
+        }
+      ],
+      "scaled": "Snatch 95/65 lb (or hang power clean 135/95 lb) and 45 TTB only — no pull-ups or CTB.",
+      "summary": "Heavy deadlifts to start, then the Holiday Banger — snatches and a pull-up ladder, for time.",
+      "weekday": "Friday"
+    }
+  ]
+}

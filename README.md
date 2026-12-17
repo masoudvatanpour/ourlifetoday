@@ -85,6 +85,18 @@ scenes are in `public/stories/index.html`.
 
 Run `npm run build` to build both entry points; the static arcade is copied into `dist/games/`. See [release review](docs/release-review.md) for verified flows and current limits.
 
+## Today's Workout
+
+Open `/workout/` for a visual view of today's and tomorrow's CrossFit
+Kenmore workouts: a short summary up top, then a card per movement with an
+illustration, total reps/load, and a plain-English description. Static like
+the arcade — no account. Content lives in `public/workout/data.json` and is
+refreshed by the daily workout routine (7 AM and 4 PM pulls), which commits
+and deploys data updates without per-update approval (Masoud's standing
+authorization, Dec 17, 2026). Movement illustrations are embedded in
+`public/workout/index.html` keyed by slug; unknown slugs fall back to the
+hero image.
+
 ## App directory
 
 On kids.ourlifetoday.com, the home page and old directory URLs use the same

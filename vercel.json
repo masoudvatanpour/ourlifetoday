@@ -165,7 +165,15 @@
       "destination": "/games/guinea/index.html"
     },
     {
-      "source": "/((?!apps/|games/|stories/|assets/).*)",
+      "source": "/workout",
+      "destination": "/workout/index.html"
+    },
+    {
+      "source": "/workout/",
+      "destination": "/workout/index.html"
+    },
+    {
+      "source": "/((?!apps/|games/|stories/|workout/|assets/).*)",
       "destination": "/index.html"
     }
   ],
