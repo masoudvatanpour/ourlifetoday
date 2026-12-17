@@ -11,7 +11,7 @@ export const sections = [
   {
     title: 'Games',
     apps: [
-      { title: 'Little Wins Arcade', href: '/games/', icon: '🎮', color: '#dfd2ff', detail: '20 games for kids and families', id: 'games' },
+      { title: 'Little Wins Arcade', href: '/games/', icon: '🎮', color: '#dfd2ff', detail: '24 games for kids and families', id: 'games' },
     ],
   },
   {

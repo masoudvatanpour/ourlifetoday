@@ -43,6 +43,10 @@ test('each game has one card, a return link and both URL forms', () => {
   }
   // Memory Match is embedded with two modes, sharing one card.
   assert.equal(arcade.match(/class="collection-card\b/g).length, folders.length + files.length + 1);
+  const count = folders.length + files.length + 1;
+  assert.ok(arcade.includes(count + ' games to play'));
+  assert.match(apps.find(app => app.href === '/games/').detail, new RegExp('^' + count + ' games'));
+
   assert.match(arcade, /id="play"/);
   assert.match(arcade, /id="timed"/);
   for (const folder of folders) {
