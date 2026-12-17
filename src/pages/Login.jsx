@@ -1,14 +1,11 @@
 import { useState } from 'react';
-import { Navigate } from 'react-router-dom';
 import { useAuth } from '../lib/AuthContext';
 import { Brand, StarGarden } from '../components/Brand';
 
 export default function Login() {
-  const { signInWithGoogle, authConfigured, supabaseUser } = useAuth();
+  const { signInWithGoogle, authConfigured } = useAuth();
   const [signingIn, setSigningIn] = useState(false);
   const [signInError, setSignInError] = useState(false);
-
-  if (supabaseUser) return <Navigate to="/" replace />;
 
   const startSignIn = async () => {
     setSigningIn(true);
@@ -24,14 +21,13 @@ export default function Login() {
   };
 
   return (
-    <main className="olt-entry">
+    <main className="olt-entry min-h-screen">
       <div className="olt-entry-top"><Brand /></div>
       <div className="olt-landing">
         <div className="olt-landing-art"><StarGarden /><div className="olt-sticker">Small steps.<br/>Big yay!</div></div>
         <section className="olt-landing-copy">
-          <p className="olt-kicker">A FAMILY GOAL TRACKER</p>
-          <h1>Little wins.<br/><span>Big smiles.</span></h1>
-          <p className="olt-intro">Make everyday habits feel like little adventures. Check off goals, collect stars, and celebrate together.</p>
+          <h1>Welcome to<br/><span>Our Life Today</span></h1>
+          <p className="olt-intro">Sign in to open all your apps.</p>
 
         <button
           onClick={startSignIn}
@@ -49,9 +45,6 @@ export default function Login() {
 
         {!authConfigured && <p role="alert" className="mt-4 text-red-800">Sign-in is not configured for this deployment.</p>}
         {signInError && <p role="alert" className="mt-4 text-red-800">Google sign-in couldn’t start. Please try again.</p>}
-          <p className="olt-fineprint">Parents sign in. Kids choose their profile and use their own PIN.</p>
-          <a className="olt-arcade-link" href="/games/">🎮 All games · No sign-in needed</a>
-          <a className="olt-arcade-link" href="/apps/">Browse apps →</a>
         </section>
       </div>
     </main>

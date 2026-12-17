@@ -2,11 +2,15 @@
   "rewrites": [
     {
       "source": "/apps",
-      "destination": "/apps/index.html"
+      "destination": "/index.html"
     },
     {
       "source": "/apps/",
-      "destination": "/apps/index.html"
+      "destination": "/index.html"
+    },
+    {
+      "source": "/apps/index.html",
+      "destination": "/index.html"
     },
     {
       "source": "/games",

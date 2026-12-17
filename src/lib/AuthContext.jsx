@@ -5,7 +5,7 @@ import { getKids, getSettings } from './storage';
 
 const AuthContext = createContext(null);
 
-export function AuthProvider({ children }) {
+export function AuthProvider({ children, loadFamily = false }) {
   const sessionUser = useRef(null);
   const [supabaseUser, setSupabaseUser] = useState(null);
   const [currentKid, setCurrentKid] = useState(null);
@@ -62,7 +62,7 @@ export function AuthProvider({ children }) {
     setIsParent(false);
     setReadyForUser(null);
     setDataError(false);
-    if (!userId) return;
+    if (!loadFamily || !userId) return;
     const controller = new AbortController();
     const timeout = setTimeout(() => {
       controller.abort();
@@ -74,7 +74,7 @@ export function AuthProvider({ children }) {
       if (!controller.signal.aborted) setDataError(true);
     }).finally(() => clearTimeout(timeout));
     return () => { clearTimeout(timeout); controller.abort(); };
-  }, [userId, dataAttempt]);
+  }, [loadFamily, userId, dataAttempt]);
 
   const retrySession = () => {
     setSessionError(false);

@@ -3,7 +3,7 @@ import { useAuth } from '../lib/AuthContext';
 
 function destination(path) {
   if (path === '/parent' || path === '/parent/login' || path === '/today' || path.startsWith('/pin/')) {
-    return ['/', 'profiles'];
+    return ['/goals', 'profiles'];
   }
   if (path.startsWith('/parent/')) return ['/parent', 'Parent Dashboard'];
   if (['/history', '/dashboard', '/report', '/rewards'].includes(path)) return ['/today', 'Today'];
@@ -18,7 +18,7 @@ export default function BackButton() {
 
   function goBack() {
     // Returning to the picker must lock the active profile again.
-    if (to === '/') logout();
+    if (to === '/goals') logout();
     navigate(to, { replace: true });
   }
 

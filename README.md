@@ -1,6 +1,6 @@
 # Our Life Today
 
-A family goal tracker for kids and parents. The browser app uses React/Vite and
+A signed-in app directory and family goal tracker for kids and parents. The browser app uses React/Vite and
 the existing Supabase project for Google sign-in and family data.
 
 ## Build
@@ -54,8 +54,7 @@ last working deployment in Vercel and revert the change through a pull request.
    for client-side routes. Verify direct navigation to `/login` and the original
    domain's Google return path.
 4. Verify account sign-in with an authorized account. Use a test family/backend
-   to verify writes. A supported sign-in path must reach the family picker;
-   showing only a login page is not a successful recovery.
+   to verify writes. Confirm that sign-in opens All apps and Kids Goals opens the family picker.
 
 This branch does not migrate or reset family records. Do not rerun
 `supabase/schema.sql` against the existing project as a recovery step.
@@ -85,6 +84,14 @@ single self-contained HTML file with artwork embedded; book text and page
 scenes are in `public/stories/index.html`.
 
 Run `npm run build` to build both entry points; the static arcade is copied into `dist/games/`. See [release review](docs/release-review.md) for verified flows and current limits.
+
+## App directory
+
+On kids.ourlifetoday.com, the home page and old directory URLs use the same
+Supabase session check. Signed-out visitors go to `/login`. Returning users
+and Google sign-ins go to `/apps/`. Kids Goals opens `/goals` and loads
+family data only when the tracker is opened. The directory links to Pulse
+with its own access controls. The separate www homepage is managed elsewhere.
 
 ## App demos
 

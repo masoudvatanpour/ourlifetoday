@@ -45,6 +45,7 @@ body { color: var(--olt-ink); background: var(--olt-paper); }
 .olt-garden { display: block; width: 100%; max-height: 390px; }
 .olt-sticker { position: absolute; left: 6%; bottom: 8%; transform: rotate(-9deg); background: var(--olt-butter); border-radius: .75rem; padding: .45rem .65rem; color: var(--olt-ink); font-size: clamp(.73rem,2vw,1rem); line-height: 1.15; font-weight: 900; }
 .olt-landing-copy h1,.olt-family-intro h1 { letter-spacing: -.06em; font-size: clamp(2.65rem,8vw,5.7rem); line-height: .97; font-weight: 950; margin: .4em 0 .27em; color: var(--olt-ink); }
+.olt-landing-copy h1 { font-size: clamp(2.25rem, 5vw, 4.25rem); letter-spacing: -.04em; line-height: 1.05; }
 .olt-landing-copy h1 span { color: #704c9e; }
 .olt-intro,.olt-family-intro > p:last-child { font-size: clamp(1rem,2vw,1.25rem); line-height: 1.5; max-width: 36ch; color: var(--olt-dim); }
 .olt-google,.olt-action,.olt-quiet,.olt-arcade-link { display: inline-flex; align-items: center; justify-content: center; gap: .75rem; padding: .8rem 1.1rem; min-height: 46px; border-radius: .95rem; font-weight: 800; transition: transform .18s ease, background .18s ease, box-shadow .18s ease; }
@@ -116,3 +117,25 @@ body { color: var(--olt-ink); background: var(--olt-paper); }
 .olt-checklist-heading { display:flex; align-items:center; justify-content:space-between; padding:.3rem .12rem .55rem; gap:.5rem; }
 .olt-checklist-heading h2 { font-size:clamp(1.45rem,4vw,2rem); font-weight:900; letter-spacing:-.045em; }
 .olt-checklist-heading .olt-arcade-link { margin:0; padding-inline:.75rem; white-space:nowrap; }
+
+.olt-app-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .85rem;
+  padding: clamp(.85rem, 2vw, 1.25rem);
+  border: 1px solid var(--olt-line);
+  border-radius: 1.4rem;
+  background: white;
+  box-shadow: var(--olt-shadow);
+  transition: transform .18s, border-color .18s;
+}
+.olt-app-card:hover { transform: translateY(-2px); border-color: var(--olt-plum); }
+.olt-app-icon { display: grid; place-items: center; width: 3rem; height: 3rem; font-size: 1.55rem; border-radius: 1rem; background: var(--accent); }
+.olt-app-arrow { position: absolute; right: 1rem; top: 1rem; color: var(--olt-plum); font-size: 1.25rem; }
+.olt-featured .olt-app-card { background: color-mix(in srgb, var(--accent) 38%, white); }
+@media (max-width: 639px) {
+  .olt-featured .olt-app-card { flex-direction: row; align-items: center; padding-right: 2.6rem; }
+  .olt-app-icon { flex-shrink: 0; }
+}
