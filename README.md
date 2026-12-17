@@ -38,7 +38,7 @@ This branch does not migrate or reset family records. Do not rerun
 `supabase/schema.sql` against the existing project as a recovery step.
 
 ## Little Wins Arcade
-Run `npm ci && npm run dev` and open `/games/` for Memory Match, Guess the Animal, I Spy, and Story Builder. The arcade needs no account, PIN, backend, or goals. Memory Match has both untimed and optional five-minute modes. The whole `public/games/` directory can be served as a standalone static site.
+Run `npm ci && npm run dev` and open `/games/` for Memory Match, Guess the Animal, I Spy, Story Builder, and Dino Egg Adventure. The arcade needs no account, PIN, backend, or goals. Memory Match has both untimed and optional five-minute modes. The whole `public/games/` directory can be served as a standalone static site.
 
 Run `npm run build` to build both entry points; the static arcade is copied into `dist/games/`. See [release review](docs/release-review.md) for verified flows and current limits.
 
