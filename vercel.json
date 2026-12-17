@@ -37,6 +37,86 @@
       "destination": "/games/story/index.html"
     },
     {
+      "source": "/games/orbit",
+      "destination": "/games/orbit/index.html"
+    },
+    {
+      "source": "/games/orbit/",
+      "destination": "/games/orbit/index.html"
+    },
+    {
+      "source": "/games/lander",
+      "destination": "/games/lander/index.html"
+    },
+    {
+      "source": "/games/lander/",
+      "destination": "/games/lander/index.html"
+    },
+    {
+      "source": "/games/snake",
+      "destination": "/games/snake/index.html"
+    },
+    {
+      "source": "/games/snake/",
+      "destination": "/games/snake/index.html"
+    },
+    {
+      "source": "/games/prism",
+      "destination": "/games/prism/index.html"
+    },
+    {
+      "source": "/games/prism/",
+      "destination": "/games/prism/index.html"
+    },
+    {
+      "source": "/games/maze",
+      "destination": "/games/maze/index.html"
+    },
+    {
+      "source": "/games/maze/",
+      "destination": "/games/maze/index.html"
+    },
+    {
+      "source": "/games/mosaic",
+      "destination": "/games/mosaic/index.html"
+    },
+    {
+      "source": "/games/mosaic/",
+      "destination": "/games/mosaic/index.html"
+    },
+    {
+      "source": "/games/river",
+      "destination": "/games/river/index.html"
+    },
+    {
+      "source": "/games/river/",
+      "destination": "/games/river/index.html"
+    },
+    {
+      "source": "/games/garden",
+      "destination": "/games/garden/index.html"
+    },
+    {
+      "source": "/games/garden/",
+      "destination": "/games/garden/index.html"
+    },
+    {
+      "source": "/games/pattern",
+      "destination": "/games/pattern/index.html"
+    },
+    {
+      "source": "/games/pattern/",
+      "destination": "/games/pattern/index.html"
+    },
+    {
+      "source": "/games/word",
+      "destination": "/games/word/index.html"
+    },
+    {
+      "source": "/games/word/",
+      "destination": "/games/word/index.html"
+    },
+    {
       "source": "/((?!apps/|games/|assets/).*)",
       "destination": "/index.html"
     }

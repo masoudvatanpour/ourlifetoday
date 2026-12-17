@@ -5,9 +5,10 @@
     <script>if (location.pathname.endsWith('/games')) document.head.append(Object.assign(document.createElement('base'), { href: location.pathname + '/' }));</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#e3fbec">
-  <meta name="description" content="Four games for kids and families. No sign-in or unlocks.">
+  <meta name="description" content="Fourteen games for kids and families. No sign-in or unlocks.">
   <title>Little Wins Arcade | Family Games</title>
   <link rel="stylesheet" href="./arcade.css">
+  <link rel="stylesheet" href="./collection.css">
   <script src="./memory.js" defer></script>
 </head>
 <body>
@@ -16,7 +17,66 @@
     <section id="welcome" class="welcome" aria-labelledby="title">
       <p class="club-label">OUR LIFE TODAY · LITTLE WINS CLUB</p>
       <h1 id="title">Pick a game!</h1>
-      <p class="intro">Play together or on your own. No sign-in or unlocks.</p>
+      <p class="intro">Fourteen games, from quick family favorites to tricky new challenges. No sign-in or unlocks.</p>
+      <nav class="collection-nav" aria-label="Game collections">
+        <a href="#action">Quick reflexes</a><a href="#puzzles">Puzzles</a><a href="#brain">Brain sparks</a><a href="#favorites">Family favorites</a>
+      </nav>
+      <section class="collection" id="action" aria-labelledby="action-heading">
+        <div class="collection-label"><h2 id="action-heading">Quick reflexes</h2><p>Move, steer, and react.</p></div>
+        <div class="collection-grid">
+        <a class="collection-card" href="./orbit/">
+          <div class="collection-art" style="--art:#354376" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#orbit"/></svg></div>
+          <div class="collection-caption"><span>Space flight</span><h3>Orbit Rescue</h3><p>Save stranded pods and dodge drifting asteroids.</p></div>
+        </a>
+        <a class="collection-card" href="./lander/">
+          <div class="collection-art" style="--art:#543e7e" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#lander"/></svg></div>
+          <div class="collection-caption"><span>Flight physics</span><h3>Moon Lander</h3><p>Control your thrust and touch down safely.</p></div>
+        </a>
+        <a class="collection-card" href="./snake/">
+          <div class="collection-art" style="--art:#255b54" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#snake"/></svg></div>
+          <div class="collection-caption"><span>Quick turns</span><h3>Neon Snake</h3><p>Grow a luminous snake without hitting your trail.</p></div>
+        </a>
+        <a class="collection-card" href="./prism/">
+          <div class="collection-art" style="--art:#4a4384" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#prism"/></svg></div>
+          <div class="collection-caption"><span>Arcade aim</span><h3>Prism Break</h3><p>Bounce light through three waves of glass.</p></div>
+        </a>
+        </div>
+      </section>
+      <section class="collection" id="puzzles" aria-labelledby="puzzles-heading">
+        <div class="collection-label"><h2 id="puzzles-heading">Puzzle trails</h2><p>Slow down and plan your next move.</p></div>
+        <div class="collection-grid">
+        <a class="collection-card" href="./maze/">
+          <div class="collection-art" style="--art:#22576c" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#maze"/></svg></div>
+          <div class="collection-caption"><span>Navigation</span><h3>Maze Explorer</h3><p>Find your way through twisting paths.</p></div>
+        </a>
+        <a class="collection-card" href="./mosaic/">
+          <div class="collection-art" style="--art:#5f4989" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#mosaic"/></svg></div>
+          <div class="collection-caption"><span>Logic puzzle</span><h3>Mosaic Flip</h3><p>Flip neighboring tiles to solve the pattern.</p></div>
+        </a>
+        <a class="collection-card" href="./river/">
+          <div class="collection-art" style="--art:#32657d" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#river"/></svg></div>
+          <div class="collection-caption"><span>Strategy</span><h3>River Crossing</h3><p>Plan who crosses safely in the boat.</p></div>
+        </a>
+        <a class="collection-card" href="./garden/">
+          <div class="collection-art" style="--art:#316154" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#garden"/></svg></div>
+          <div class="collection-caption"><span>Pipe puzzle</span><h3>Garden Flow</h3><p>Rotate pipes to deliver water across five gardens.</p></div>
+        </a>
+        </div>
+      </section>
+      <section class="collection" id="brain" aria-labelledby="brain-heading">
+        <div class="collection-label"><h2 id="brain-heading">Brain sparks</h2><p>Spot patterns and untangle words.</p></div>
+        <div class="collection-grid">
+        <a class="collection-card" href="./pattern/">
+          <div class="collection-art" style="--art:#603d76" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#pattern"/></svg></div>
+          <div class="collection-caption"><span>Memory</span><h3>Pattern Pop</h3><p>Remember the lights as the sequence gets longer.</p></div>
+        </a>
+        <a class="collection-card" href="./word/">
+          <div class="collection-art" style="--art:#75405f" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#word"/></svg></div>
+          <div class="collection-caption"><span>Letters</span><h3>Word Scramble</h3><p>Unscramble words from short to tricky.</p></div>
+        </a>
+        </div>
+      </section>
+      <div class="collection-label" id="favorites"><h2>Family favorites</h2><p>Four easy ways to play together.</p></div>
       <div class="game-shelf">
         <article class="shelf-card memory-card">
           <span class="shelf-icon" aria-hidden="true">🌈</span>
