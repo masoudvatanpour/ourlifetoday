@@ -3,9 +3,9 @@
 main{width:min(100%,43rem);margin:auto;padding:.8rem clamp(.65rem,3.6vw,1.7rem) 2rem}header{display:flex;align-items:center;justify-content:space-between;gap:.3rem;margin-bottom:.75rem}
 header a{color:var(--bright);padding:.45rem 0;font-weight:850}header span{font-size:.69rem;letter-spacing:.15em;color:var(--quiet);font-weight:850}
 h1{font-size:clamp(2.12rem,8vw,3.9rem);letter-spacing:-.063em;line-height:.98;margin:0}p{color:var(--quiet);margin:.36rem 0 .85rem}
-.readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.42rem;margin-bottom:.55rem}.readout span{min-width:0;text-align:center;padding:.4rem;background:#252947;border:1px solid #54587d;border-radius:.7rem;color:var(--quiet);font-size:.85rem}.readout b{color:var(--bright);font-variant-numeric:tabular-nums}
+.readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.42rem;margin-bottom:.55rem}.readout span{min-width:0;text-align:center;padding:.4rem;background:#252947;border:1px solid #54587d;border-radius:.7rem;color:var(--quiet);white-space:nowrap;font-size:clamp(.72rem,3.4vw,.85rem)}.readout b{color:var(--bright);font-variant-numeric:tabular-nums}
 .stage{border:1px solid #7278a6;border-radius:1rem;overflow:hidden;background:#0b0e22;box-shadow:0 .35rem 0 #0a0c21,0 0 2.2rem #628bf62a}canvas{display:block;width:100%;height:auto;touch-action:none}
-.controls{display:grid;grid-template-columns:minmax(44px,1fr) minmax(6rem,2fr) minmax(44px,1fr);gap:.5rem;margin:.8rem 0 .45rem}
+#go{display:block;margin:.6rem auto;width:min(100%,15rem)}
 button,select{font:inherit;min-height:44px;border:1px solid #7378a6;border-radius:.75rem;background:#2c3255;color:var(--ink);padding:.35rem .62rem;font-weight:850;cursor:pointer;touch-action:manipulation}
 #go{background:var(--bright);color:#1b3340;border-color:var(--bright)}button:active{transform:translateY(2px)}.status{padding:.5rem .65rem;color:var(--quiet);min-height:2.45rem;background:#1d2543;border-radius:.8rem;font-weight:700}
 footer{display:flex;justify-content:space-between;align-items:center;gap:.45rem;margin-top:.65rem}footer label{color:var(--quiet);font-weight:750}
