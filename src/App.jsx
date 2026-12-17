@@ -29,7 +29,6 @@ function Spinner() {
 function LoadError({ message, retry }) {
   return (
     <main className="min-h-screen grid place-content-center gap-4 px-6 text-center bg-indigo-50">
-      <BackButton to="/apps/" />
       <p role="alert" className="text-lg font-semibold text-gray-800">{message}</p>
       <button onClick={retry} className="mx-auto rounded-xl bg-indigo-700 px-5 py-3 text-white">
         Try again
@@ -101,6 +100,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
+        <BackButton />
         <AppRoutes />
       </AuthProvider>
     </BrowserRouter>

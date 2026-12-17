@@ -1,13 +1,20 @@
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/AuthContext';
 
-export default function BackButton({ to, children }) {
-  const navigate = useNavigate();
-  const { logout } = useAuth();
-
-  if (to === '/apps/') {
-    return <a className="olt-quiet" href={to}>← Back to apps</a>;
+function destination(path) {
+  if (path === '/parent' || path === '/parent/login' || path === '/today' || path.startsWith('/pin/')) {
+    return ['/', 'profiles'];
   }
+  if (path.startsWith('/parent/')) return ['/parent', 'Parent Dashboard'];
+  if (['/history', '/dashboard', '/report', '/rewards'].includes(path)) return ['/today', 'Today'];
+  return ['/apps/', 'apps'];
+}
+
+export default function BackButton() {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const { logout, dataReady } = useAuth();
+  const [to, label] = destination(dataReady ? pathname.replace(/\/+$/, '') : '/');
 
   function goBack() {
     // Returning to the picker must lock the active profile again.
@@ -16,8 +23,12 @@ export default function BackButton({ to, children }) {
   }
 
   return (
-    <button type="button" className="olt-back" onClick={goBack}>
-      ← Back{children && ` to ${children}`}
-    </button>
+    <div className="olt-back-bar">
+      {to === '/apps/' ? (
+        <a className="olt-back" href={to}>← Back to apps</a>
+      ) : (
+        <button type="button" className="olt-back" onClick={goBack}>← Back to {label}</button>
+      )}
+    </div>
   );
 }

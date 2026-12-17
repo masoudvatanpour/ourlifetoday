@@ -1,4 +1,3 @@
-import BackButton from '../components/BackButton';
 import { useParams, useNavigate, Navigate } from 'react-router-dom';
 import { getKids } from '../lib/storage';
 import { useAuth } from '../lib/AuthContext';
@@ -27,7 +26,6 @@ export default function PinEntry() {
       className={`min-h-screen flex flex-col items-center justify-center p-6 ${theme.bgLight}`}
     >
       <div className="w-full max-w-xs">
-        <BackButton to="/">profiles</BackButton>
 
         <div className="text-center mb-10">
           <div className={`w-24 h-24 rounded-3xl ${theme.bgMed} flex items-center justify-center text-6xl mx-auto mb-4 shadow-md`}>

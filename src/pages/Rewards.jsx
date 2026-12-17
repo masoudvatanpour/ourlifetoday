@@ -1,4 +1,3 @@
-import BackButton from '../components/BackButton';
 import { useMemo } from 'react';
 import { useAuth } from '../lib/AuthContext';
 import { getTheme } from '../lib/themes';
@@ -33,7 +32,6 @@ export default function Rewards() {
   return (
     <div className={`min-h-screen pb-28 ${theme.bgLight}`}>
       <div className={`bg-gradient-to-br ${theme.gradient} px-5 pt-12 pb-6 text-white`}>
-        <BackButton to="/today">Today</BackButton>
         <h1 className="text-3xl font-black mb-1">⭐ My Rewards</h1>
         <p className="text-white/70 text-sm">Your amazing collection!</p>
       </div>

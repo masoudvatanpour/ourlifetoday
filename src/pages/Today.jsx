@@ -1,4 +1,3 @@
-import BackButton from '../components/BackButton';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from '../lib/AuthContext';
 import { getTheme } from '../lib/themes';
@@ -127,7 +126,6 @@ export default function Today() {
     <div className={`min-h-screen pb-28 ${theme.bgLight}`}>
       {/* Header */}
       <div className={`bg-gradient-to-br ${theme.gradient} px-5 pt-12 pb-8 text-white`}>
-        <BackButton to="/">profiles</BackButton>
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-3xl">

@@ -1,4 +1,3 @@
-import BackButton from '../components/BackButton';
 import { useMemo } from 'react';
 import { getKids, getGoals, getDayCompletion, getGoalLogs, getRewards } from '../lib/storage';
 import { getTheme } from '../lib/themes';
@@ -47,7 +46,6 @@ export default function ParentReport() {
   return (
     <div className="min-h-screen bg-gray-50 pb-28">
       <div className="bg-gray-800 px-5 pt-12 pb-6 text-white flex flex-wrap items-center gap-3">
-        <BackButton to="/parent" />
         <div>
           <h1 className="text-2xl font-black">Parent Reports</h1>
           <p className="text-gray-400 text-xs">Last 30 days, based on currently active goals</p>

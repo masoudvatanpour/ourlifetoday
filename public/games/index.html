@@ -10,10 +10,12 @@
   <link rel="stylesheet" href="./arcade.css">
   <link rel="stylesheet" href="./collection.css">
   <script src="./memory.js" defer></script>
+  <link rel="stylesheet" href="./back.css">
 </head>
 <body>
+  <div class="olt-back-bar"><a class="olt-back" href="/apps/#games">← Back to apps &amp; games</a><button class="olt-back" id="menu" type="button" hidden>← Back to Arcade</button></div>
   <main class="arcade">
-    <header class="masthead"><a href="/apps/#games">← Back to apps &amp; games</a><span>Little Wins <strong>Arcade</strong></span></header>
+    <header class="masthead"><span>Little Wins <strong>Arcade</strong></span></header>
     <section id="welcome" class="welcome" aria-labelledby="title">
       <p class="club-label">OUR LIFE TODAY · LITTLE WINS CLUB</p>
       <h1 id="title">Pick a game!</h1>
@@ -115,7 +117,6 @@
     </section>
 
     <section id="game" class="game" aria-labelledby="game-title" hidden>
-      <button class="text-button" id="menu" type="button">← Back to Arcade</button>
       <h1 id="game-title" tabindex="-1">Memory Match!</h1>
       <p class="instructions">Tap any two cards to find a pair.</p>
       <dl class="score">
@@ -133,7 +134,6 @@
       <p id="result-summary"></p>
       <div class="actions">
         <button id="again" class="primary" type="button">Play again</button>
-        <button id="change-mode" class="secondary" type="button">← Back to Arcade</button>
       </div>
     </section>
   </main>

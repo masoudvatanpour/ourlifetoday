@@ -1,4 +1,3 @@
-import BackButton from '../components/BackButton';
 import { useState } from 'react';
 import { getKids, getGoals, generateId } from '../lib/storage';
 import { saveGoal, deleteGoal } from '../lib/db';
@@ -61,7 +60,6 @@ export default function ParentGoals() {
   return (
     <div className="min-h-screen bg-gray-50 pb-28">
       <div className="bg-gray-800 px-5 pt-12 pb-6 text-white flex flex-wrap items-center gap-3">
-        <BackButton to="/parent" />
         <div className="flex-1">
           <h1 className="text-2xl font-black">Manage Goals</h1>
         </div>

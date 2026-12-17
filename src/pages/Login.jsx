@@ -1,4 +1,3 @@
-import BackButton from '../components/BackButton';
 import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../lib/AuthContext';
@@ -28,7 +27,6 @@ export default function Login() {
     <main className="olt-entry">
       <div className="olt-entry-top">
         <Brand />
-        <BackButton to="/apps/" />
       </div>
       <div className="olt-landing">
         <div className="olt-landing-art"><StarGarden /><div className="olt-sticker">Small steps.<br/>Big yay!</div></div>

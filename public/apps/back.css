@@ -1,16 +1,6 @@
-a.apps-back {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  margin: 8px clamp(12px, 3vw, 32px);
-  padding: 0 16px;
-  border: 1px solid #c5d8d0;
-  border-radius: 24px;
-  background: #fff;
-  color: #193b34;
-  font: 700 14px/1.4 system-ui, sans-serif;
-  text-decoration: none;
-}
+@import url("../games/back.css");
 
-a.apps-back:hover { background: #edf5f1; }
-a.apps-back:focus-visible { outline: 3px solid #22634a; outline-offset: 2px; }
+/* Keep the demos' fixed sidebars and sticky controls clear of the return bar. */
+#app .sidebar { top: var(--olt-bar-height); overflow-y: auto; }
+#app .topbar { top: var(--olt-bar-height); }
+#root .quote { top: calc(var(--olt-bar-height) + 20px); }

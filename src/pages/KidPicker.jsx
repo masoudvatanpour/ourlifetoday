@@ -1,4 +1,3 @@
-import BackButton from '../components/BackButton';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/AuthContext';
@@ -24,7 +23,6 @@ export default function KidPicker() {
     <main className="olt-entry olt-family">
       <div className="olt-entry-top">
         <Brand />
-        <BackButton to="/apps/" />
         <button className="olt-quiet" type="button" disabled={signingOut} onClick={leave}>{signingOut ? 'Signing out…' : 'Sign out'}</button>
       </div>
       {signOutError && <p role="alert" className="mt-4 text-red-800">Sign-out didn’t finish. Please try again.</p>}
