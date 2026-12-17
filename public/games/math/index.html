@@ -24,8 +24,7 @@
   .hero-card strong { display:block; font-size:1.25rem; margin-top:4px; }
   .hero-card small { color:#625971; font-weight:700; }
   #game-screen { display:none; max-width:720px; margin:0 auto; }
-  .hud { display:flex; justify-content:space-between; gap:8px; font-weight:900; flex-wrap:wrap; padding-bottom:10px; }
-  .pill { background:#fff; border:2px solid #d9ecd2; border-radius:999px; padding:5px 14px; }
+  .hud { --rim:#d9ecd2;  }
   .progress { height:16px; background:#e2f2da; border-radius:999px; overflow:hidden; margin-bottom:14px; }
   .progress div { height:100%; width:0; background:linear-gradient(90deg,#7ac74f,#f2c94c); border-radius:999px; transition:width .4s; }
   .stage { position:relative; background:linear-gradient(180deg,#bfe9ff,#eafcff 60%,#cdeec0); border-radius:26px; box-shadow:0 14px 34px -18px #34214688; padding:22px 18px 18px; overflow:hidden; }
@@ -57,6 +56,7 @@
   @media (max-width:560px){ .hero-card img{height:115px} .buddies img.hero{height:115px} .buddies img.bricky{height:82px} }
 </style>
 <link rel="stylesheet" href="../back.css">
+<link rel="stylesheet" href="../character-hud.css">
 </head>
 <body>
 <div class="olt-back-bar"><a class="olt-back" href="../">← Back to Arcade</a></div>

@@ -1,0 +1,23 @@
+/* Leave room for the longest hero and level names on a small phone. */
+#game-screen .hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(3px, 1vw, 8px);
+  white-space: nowrap;
+  font-size: clamp(12px, 3.55vw, 16px);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  padding-bottom: 10px;
+}
+#game-screen .pill {
+  background: white;
+  border: 2px solid var(--rim);
+  padding: 5px clamp(4px, 2vw, 14px);
+  border-radius: 999px;
+}
+@media (max-width: 430px) {
+  #game-screen .pill { padding-inline: 4px; }
+  #picker .heroes { gap: 5px; grid-template-columns: repeat(3,minmax(0,1fr)); }
+  #picker .hero-card { padding-inline: 3px; overflow-wrap: anywhere; }
+}

@@ -4,16 +4,23 @@
 <script>if(location.pathname.endsWith('/prism'))document.head.append(Object.assign(document.createElement('base'),{href:location.pathname+'/'}));</script>
 <link rel="stylesheet" href="./prism.css"><script src="./prism.js" defer></script>
 <link rel="stylesheet" href="../back.css">
+<link rel="stylesheet" href="../dpad.css">
 </head><body>
 <div class="olt-back-bar"><a class="olt-back" href="../">← Back to Arcade</a></div>
 <main>
 <header><span>GLASSWORKS DISTRICT</span></header>
-<h1>Prism Break</h1><p>Keep the light bouncing. Clear three waves of prisms.</p>
+<h1>Prism Break</h1><p>Keep the light bouncing. Move left and right. Press ▲ to launch or resume and ▼ to pause.</p>
 <div class="readout" aria-label="Game statistics"><span>Wave <b id="wave">1</b> / 3</span><span>Score <b id="score">0</b></span><span>Lives <b id="lives">3</b></span></div>
 <div class="stage">
 <canvas id="stage" width="640" height="500" aria-label="Prism Break game field">This game needs canvas support.</canvas>
 </div>
-<div class="controls"><button id="left" type="button" aria-label="Move paddle left">◀</button><button id="go" type="button">Launch</button><button id="right" type="button" aria-label="Move paddle right">▶</button></div>
+<div class="dpad" role="group" aria-label="Paddle controls">
+  <button type="button" class="up" id="up" aria-label="Launch or resume"></button>
+  <button type="button" class="right" id="right" aria-label="Move paddle right"></button>
+  <button type="button" class="down" id="down" aria-label="Pause"></button>
+  <button type="button" class="left" id="left" aria-label="Move paddle left"></button>
+</div>
+<button id="go" type="button">Launch</button>
 <div class="status" id="status" role="status">Drag the paddle or use the arrow keys. Launch when ready.</div>
 <footer><label>Mode <select id="mode"><option value="classic">Classic</option><option value="wild">Turbo</option></select></label><button id="reset" type="button">Restart</button></footer>
 </main></body></html>

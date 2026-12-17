@@ -52,12 +52,12 @@ button:focus-visible, [tabindex="-1"]:focus-visible { outline: 3px solid #7a40b8
 .secondary { background: #f7efff; color: #44285f; }
 .primary:active, .secondary:active { transform: translateY(2px); }
 .quiet { margin: 1.2rem 0 .1rem; }
-.score { display: flex; justify-content: center; flex-wrap: wrap; gap: .45rem; margin: 1.1rem auto; }
-.score > div { flex: 0 1 6rem; min-width: 4rem; padding: .35rem .55rem; border-radius: .8rem; background: #ede4fb; }
+.score { display: flex; justify-content: center; white-space: nowrap; gap: .45rem; margin: 1.1rem auto; }
+.score > div { display:flex; align-items:center; justify-content:center; gap:.3rem; flex: 1 1 0; min-width: 0; padding: .35rem .15rem; border-radius: .8rem; background: #ede4fb; }
 .score > div:nth-child(2) { background: #e4f7eb; }
 .score > div:nth-child(3) { background: #fff2d8; }
-dt { color: var(--quiet); font-weight: 650; }
-dd { margin: 0; font-weight: 900; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+dt { font-size:clamp(.7rem,3.25vw,1rem); color: var(--quiet); font-weight: 650; }
+dd { margin: 0; font-weight: 900; font-size:clamp(.8rem,3.55vw,1.2rem); font-variant-numeric: tabular-nums; }
 .board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.37rem, 2vw, .8rem); max-width: 26rem; margin-inline: auto; }
 .card { position: relative; display: grid; place-items: center; width: 100%; min-height: 44px; aspect-ratio: 1; padding: 0; border: 2px solid #543877; border-radius: clamp(.55rem, 2vw, .95rem); background: #654486; color: #f2e7fb; font-size: clamp(1.3rem, 7vw, 3rem); font-weight: 800; box-shadow: 0 .22rem 0 #3b2854; }
 .card[data-state="up"] { background: #f7eeff; color: var(--ink); }

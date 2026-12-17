@@ -5,7 +5,7 @@
 *{box-sizing:border-box} :root{color-scheme:dark}
 body{margin:0;background:radial-gradient(ellipse at 50% 0,var(--bg) 35%,#050711);color:#f7f8ff;font:16px/1.45 system-ui,sans-serif;min-height:100dvh}
 main{width:min(100%,36rem);margin:auto;padding:.85rem clamp(.75rem,3vw,1.5rem) 1.2rem}
-header,.top,.actions,.controls,.hud{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+header,.top,.actions{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
 header{justify-content:space-between;margin-bottom:1rem;font-weight:750}
 a{color:var(--accent);text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center}
 .badge{font-size:.73rem;color:var(--pop);font-weight:900;letter-spacing:.13em}
@@ -14,27 +14,31 @@ h1{font-size:clamp(2.2rem,9vw,3.55rem);letter-spacing:-.055em;line-height:1;marg
 p{margin:.4rem 0;color:#d8ddf5}
 .stage{position:relative;border:1px solid var(--accent);border-radius:1.3rem;overflow:hidden;box-shadow:0 0 35px color-mix(in srgb,var(--accent) 14%,transparent);margin:.7rem auto 0;max-width:30rem;background:var(--bg)}
 canvas{width:100%;height:auto;display:block;touch-action:none}
-.hud{color:var(--accent);font:700 .9rem/1.15 ui-monospace,monospace;min-height:2rem;justify-content:center;text-align:center;font-variant-numeric:tabular-nums}
-.controls{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin:.8rem auto;max-width:30rem}
+.hud{display:flex;align-items:center;white-space:nowrap;color:var(--accent);font:700 clamp(.75rem,3.6vw,.95rem)/1.15 ui-monospace,monospace;min-height:2rem;justify-content:center;text-align:center;font-variant-numeric:tabular-nums}
+#start{background:var(--accent);color:#101724}
 button,select{font:inherit;min-height:44px;border:1px solid var(--accent);border-radius:.76rem;background:#171d32;color:#fff;font-weight:760;padding:.46rem .72rem;cursor:pointer}
-.controls button{touch-action:none;user-select:none;padding:.38rem .15rem;min-height:51px}
-.controls span{display:block;font-size:.7rem;text-transform:uppercase;letter-spacing:.06em}
-.controls button.active,.controls button:active,#start{background:var(--accent);color:#101724}
 button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--pop);outline-offset:3px}
 .actions{justify-content:space-between}.actions label{display:flex;align-items:center;gap:.35rem}
 button:disabled{opacity:.45;cursor:default}
 #notice{min-height:2.9em;margin:.55rem 0 0}
 @media(max-width:350px){.actions{justify-content:flex-start}h1{font-size:2.1rem}}
 </style><link rel="stylesheet" href="../back.css">
+<link rel="stylesheet" href="../dpad.css">
 </head>
 <body>
 <div class="olt-back-bar"><a class="olt-back" href="../">← Back to Arcade</a></div>
 <main><header><span class="badge">LITTLE WINS ARCADE</span></header>
-<div class="top"><span class="badge">LUNAR TRAINING</span></div><h1>Moon Lander</h1><p id="instructions">Use the side controls to steer and hold THRUST to slow your fall. Land gently on the glowing pad. Keep descent at or below the safe speed shown.</p>
+<div class="top"><span class="badge">LUNAR TRAINING</span></div><h1>Moon Lander</h1><p id="instructions">Use left and right to steer and hold ▲ to slow your fall. Land gently on the glowing pad. Keep descent at or below the safe speed shown.</p>
+<div class="hud" id="hud"></div>
 <div class="stage"><canvas id="field" width="720" height="730" tabindex="0" aria-label="Moon Lander playfield" aria-describedby="instructions shortcuts">Your browser does not support the game canvas.</canvas></div>
-<div class="hud" id="hud"></div><div class="controls" aria-label="Game controls"><button type="button" data-key="Left" aria-label="Left">◀<span>Left</span></button><button type="button" data-key="Thrust" aria-label="Thrust">▲<span>Thrust</span></button><button type="button" data-key="Right" aria-label="Right">▶<span>Right</span></button></div>
+<div class="dpad" role="group" aria-label="Move">
+  <button type="button" class="up" data-key="Up" aria-label="Thrust up"></button>
+  <button type="button" class="right" data-key="Right" aria-label="Right"></button>
+  <button type="button" class="down" data-key="Down" aria-label="Descend"></button>
+  <button type="button" class="left" data-key="Left" aria-label="Left"></button>
+</div>
 <div class="actions"><label>Difficulty <select id="difficulty"><option value="easy">Relaxed</option><option value="normal" selected>Standard</option><option value="hard">Expert</option></select></label><div class="top"><button type="button" id="start">Start game</button><button type="button" id="pause" disabled>Pause</button></div></div>
-<p id="notice" role="status">Ready when you are.</p><p id="shortcuts">Use Left and Right to steer. Press Space, Up, or hold Thrust to brake.</p></main>
+<p id="notice" role="status">Ready when you are.</p><p id="shortcuts">Use Left and Right to steer. Hold Up or Space to brake and Down to descend faster.</p></main>
 <script>(()=>{"use strict";
 
 const $=id=>document.getElementById(id), c=$('field').getContext('2d'), w=360,h=365, held=new Set(), pointerKeys=new Map();
@@ -68,7 +72,7 @@ for(const e of document.querySelectorAll('[data-key]')){
   e.addEventListener('pointerup',release);e.addEventListener('pointercancel',release);e.addEventListener('lostpointercapture',release);
   e.addEventListener('click',ev=>{if(phase!=='play'||ev.detail!==0)return;press(e.dataset.key);if(game==='snake')return;const id='click'+e.dataset.key;pointerKeys.set(id,e.dataset.key);refresh();setTimeout(()=>{pointerKeys.delete(id);refresh();},170);});
 }
-$('start').addEventListener('click',()=>{start();$('field').focus({preventScroll:true});});
+$('start').addEventListener('click',()=>{start();$('hud').scrollIntoView({block:'nearest'});$('field').focus({preventScroll:true});});
 $('pause').addEventListener('click',()=>{pause();if(phase==='play')$('field').focus({preventScroll:true});});
 $('difficulty').addEventListener('change',()=>{if(phase==='ready'){mode=$('difficulty').value;reset();}else status('Difficulty changes when you start a new game.');});
 function loop(now){const dt=Math.min((now-last)/1000,.038); last=now;visual+=dt;if(phase==='play'){elapsed+=dt;step(dt);}draw();if(phase==='pause'){c.fillStyle='#070916a8';c.fillRect(0,0,w,h);text(180,189,'Paused',31,accent);}requestAnimationFrame(loop);}
@@ -88,14 +92,15 @@ function place(){
 function floorAt(px){for(let i=1;i<terrain.length;i++){const [x1,y1]=terrain[i-1],[x2,y2]=terrain[i];if(px<=x2)return y1+(y2-y1)*(px-x1)/(x2-x1||1);}return 288;}
 function report(){
  const speed=Math.round(Math.max(0,vy));
- hud(`Pad ${level}/3 · Fuel ${Math.ceil(fuel)}% · Descent ${speed} / ${{easy:48,normal:38,hard:30}[mode]}`);
+ hud(`Pad ${level}/3 · Fuel ${Math.ceil(fuel)}% · Descent ${speed}/${{easy:48,normal:38,hard:30}[mode]}`);
 }
 function step(dt){
  if(settled){stageClear-=dt;if(stageClear<=0){level++;place();status('Next pad. Watch your descent speed.');}return;}
  const brakes=(down('Thrust')||down('Up'))&&fuel>0,m=Number(down('Right'))-Number(down('Left'));
  vx=clamp((vx+m*118*dt)*Math.pow(.21,dt),-87,87);
  const g={easy:45,normal:60,hard:73}[mode]+3*(level-1);
- vy=clamp(vy+(g-(brakes?145:0))*dt,-88,154);
+ const thrust=brakes?-145:down('Down')?45:0;
+ vy=clamp(vy+(g+thrust)*dt,-88,154);
  if(brakes)fuel=Math.max(0,fuel-{easy:15,normal:21,hard:26}[mode]*dt);
  x+=vx*dt;y+=vy*dt;
  if(x<11||x>w-11){x=clamp(x,11,w-11);vx=0;}

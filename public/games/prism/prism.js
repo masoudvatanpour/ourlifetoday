@@ -134,8 +134,14 @@
     for(const event of ["pointerup","pointercancel","lostpointercapture"])btn.addEventListener(event,()=>set(false));
     btn.addEventListener("click",(e)=>{if(e.detail===0)px=clamp(px+(id==="left"?-35:35),pad()/2,W-pad()/2);});
   }
+  $("up").onclick=()=>{if(phase!=="running")start();};
+  $("down").onclick=()=>{if(phase==="running")start();};
   window.addEventListener("keydown",(e)=>{
     if(e.target instanceof HTMLSelectElement)return;
+    if(e.key==="ArrowUp"||e.key==="ArrowDown"){
+      e.preventDefault();
+      if(!e.repeat)$(e.key==="ArrowUp"?"up":"down").click();
+    }
     if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();if(e.key==="ArrowLeft")left=true;else right=true;}
     if((e.key==="p"||e.key==="P")&&!e.repeat&&(phase==="running"||phase==="pause"))start();
   });

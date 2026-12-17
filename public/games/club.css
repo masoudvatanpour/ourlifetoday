@@ -1,0 +1,33 @@
+#heroes {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(4px, 1.5vw, 10px);
+}
+#heroes button { padding-inline: 2px; }
+#heroes button[aria-pressed=true] { color:#ffdc8a; background:#232743; }
+.club-hud {
+  display: flex;
+  justify-content: space-between;
+  gap: clamp(2px, .75vw, 8px);
+  margin-top: 16px;
+  font-size: clamp(11px, 3.1vw, 16px);
+  white-space: nowrap;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.club-hud .stat {
+  flex: 1 0 auto;
+  padding: 8px 1px;
+  color: #c9cce8;
+}
+.club-hud b {
+  display: block;
+  color: #fff9ed;
+  font-size: 1.1em;
+  margin-top: 3px;
+}
+.club-hud .meter { height: 4px; margin: 5px 3px 0; background: #373d59; }
+@media(max-width: 480px) {
+  main { padding-inline: 8px; }
+  .panel { padding: 12px; }
+  .club-hud .stat { border-radius: 7px; }
+}

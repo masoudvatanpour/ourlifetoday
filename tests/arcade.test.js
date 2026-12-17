@@ -63,3 +63,25 @@ test('category shortcuts and card illustrations resolve', () => {
     assert.ok(artwork.includes('id="' + id + '"'), id);
   }
 });
+
+test('every movement game has one round, labelled pad per playfield', () => {
+  for (const game of ['snake', 'maze', 'orbit', 'lander', 'prism', 'heroes', 'dino']) {
+    const html = read('public/games/' + game + '/index.html');
+    assert.ok(html.includes('href="../dpad.css"'), game);
+    const pads = [...html.matchAll(/<div class="dpad"[^>]*>([\s\S]*?)<\/div>/g)];
+    assert.equal(pads.length, game === 'dino' ? 8 : 1, game);
+    for (const [, pad] of pads) {
+      const buttons = [...pad.matchAll(/<button [^>]*class="(\w+)"[^>]*aria-label="[^"]+"/g)];
+      assert.deepEqual(buttons.map(match => match[1]).sort(), ['down', 'left', 'right', 'up'], game);
+    }
+  }
+});
+
+test('every canvas has a stats row above it, including each Dino level', () => {
+  for (const game of ['snake', 'orbit', 'lander', 'prism', 'heroes', 'dino']) {
+    const html = read('public/games/' + game + '/index.html');
+    const rowsAndFields = [...html.matchAll(/<div class="(?:hud|readout)"|<canvas\b/g)];
+    const expected = Array.from({length: game === 'dino' ? 8 : 1}, () => ['row', 'field']).flat();
+    assert.deepEqual(rowsAndFields.map(m => m[0] === '<canvas' ? 'field' : 'row'), expected, game);
+  }
+});
