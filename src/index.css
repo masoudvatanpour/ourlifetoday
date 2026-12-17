@@ -36,7 +36,22 @@ body { color: var(--olt-ink); background: var(--olt-paper); }
 :where(a,button,input,select,textarea):focus-visible { outline: 3px solid #7852b0; outline-offset: 3px; }
 .olt-kicker { color: #624881; font-weight: 850; letter-spacing: .115em; font-size: .79rem; }
 .olt-entry { max-width: 1160px; min-height: 100svh; padding: clamp(1.125rem,4vw,3.5rem) clamp(1rem,4vw,3.5rem) 2rem; margin: auto; }
-.olt-entry-top { display: flex; gap: 1rem; align-items: center; justify-content: space-between; }
+.olt-entry-top { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
+.olt-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: .75rem;
+  padding: 0 .85rem;
+  border-radius: 999px;
+  background: white;
+  color: var(--olt-plum);
+  font-size: .875rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.olt-back:hover { background: #f1eafa; }
+.flex > .olt-back { margin-bottom: 0; }
 .olt-brand { display: flex; gap: .75rem; align-items: center; line-height: 1.06; }
 .olt-brand span { display: block; font-size: 1.1rem; font-weight: 900; }
 .olt-brand small { display: block; margin-top: .35rem; color: var(--olt-dim); font-size: .68rem; letter-spacing: .105em; font-weight: 825; }

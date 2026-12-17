@@ -23,7 +23,7 @@ body {
 .arcade { width: min(100%, 42rem); margin: auto; padding: 1rem clamp(.75rem, 3vw, 2rem) 3rem; }
 .masthead { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .4rem; margin-bottom: .8rem; font-weight: 700; font-size: clamp(.81rem, 3.7vw, 1rem); }
 .masthead strong { color: var(--plum); }
-.masthead a { color: var(--plum); padding: .72rem 0; text-underline-offset: .2em; }
+.masthead a { display: inline-flex; align-items: center; min-height: 44px; color: var(--plum); padding: .72rem 0; text-underline-offset: .2em; }
 .welcome, .game, .result {
   text-align: center;
   padding: clamp(1rem, 4vw, 2rem);

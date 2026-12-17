@@ -1,5 +1,5 @@
+import BackButton from '../components/BackButton';
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { getKids, getGoals, generateId } from '../lib/storage';
 import { saveGoal, deleteGoal } from '../lib/db';
 import { getTheme, GOAL_ICONS, GOAL_CATEGORIES, CATEGORY_COLORS } from '../lib/themes';
@@ -7,7 +7,6 @@ import { getTheme, GOAL_ICONS, GOAL_CATEGORIES, CATEGORY_COLORS } from '../lib/t
 const BLANK_GOAL = { title: '', icon: '⭐', category: 'chore', active: true };
 
 export default function ParentGoals() {
-  const navigate = useNavigate();
   const kids = getKids();
   const [selectedKidId, setSelectedKidId] = useState(kids[0]?.id || null);
   const [goals, setGoals] = useState(() => getGoals(selectedKidId));
@@ -61,8 +60,8 @@ export default function ParentGoals() {
 
   return (
     <div className="min-h-screen bg-gray-50 pb-28">
-      <div className="bg-gray-800 px-5 pt-12 pb-6 text-white flex items-center gap-3">
-        <button onClick={() => navigate('/parent')} className="text-gray-400 text-sm">← Back</button>
+      <div className="bg-gray-800 px-5 pt-12 pb-6 text-white flex flex-wrap items-center gap-3">
+        <BackButton to="/parent" />
         <div className="flex-1">
           <h1 className="text-2xl font-black">Manage Goals</h1>
         </div>

@@ -1,3 +1,4 @@
+import BackButton from '../components/BackButton';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/AuthContext';
@@ -66,6 +67,7 @@ export default function ParentHome() {
   return (
     <div className="min-h-screen bg-gray-50 pb-28">
       <div className="bg-gray-800 px-5 pt-12 pb-6 text-white">
+        <BackButton to="/">profiles</BackButton>
         <h1 className="text-3xl font-black">👨‍👩‍👧‍👦 Parent Dashboard</h1>
         <p className="text-gray-400 text-sm mt-1">Overview of all kids</p>
       </div>

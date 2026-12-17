@@ -1,3 +1,4 @@
+import BackButton from '../components/BackButton';
 import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../lib/AuthContext';
@@ -25,7 +26,10 @@ export default function Login() {
 
   return (
     <main className="olt-entry">
-      <div className="olt-entry-top"><Brand /></div>
+      <div className="olt-entry-top">
+        <Brand />
+        <BackButton to="/apps/" />
+      </div>
       <div className="olt-landing">
         <div className="olt-landing-art"><StarGarden /><div className="olt-sticker">Small steps.<br/>Big yay!</div></div>
         <section className="olt-landing-copy">
@@ -51,7 +55,6 @@ export default function Login() {
         {signInError && <p role="alert" className="mt-4 text-red-800">Google sign-in couldn’t start. Please try again.</p>}
           <p className="olt-fineprint">Parents sign in. Kids choose their profile and use their own PIN.</p>
           <a className="olt-arcade-link" href="/games/">🎮 Just here to play? Open the Arcade</a>
-          <a className="olt-arcade-link" href="/apps/">Browse apps →</a>
         </section>
       </div>
     </main>
