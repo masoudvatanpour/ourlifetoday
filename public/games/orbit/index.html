@@ -5,7 +5,7 @@
 *{box-sizing:border-box} :root{color-scheme:dark}
 body{margin:0;background:radial-gradient(ellipse at 50% 0,var(--bg) 35%,#050711);color:#f7f8ff;font:16px/1.45 system-ui,sans-serif;min-height:100dvh}
 main{width:min(100%,36rem);margin:auto;padding:.85rem clamp(.75rem,3vw,1.5rem) 1.2rem}
-header,.top,.actions,.controls,.hud{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+header,.top,.actions{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
 header{justify-content:space-between;margin-bottom:1rem;font-weight:750}
 a{color:var(--accent);text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center}
 .badge{font-size:.73rem;color:var(--pop);font-weight:900;letter-spacing:.13em}
@@ -14,27 +14,31 @@ h1{font-size:clamp(2.2rem,9vw,3.55rem);letter-spacing:-.055em;line-height:1;marg
 p{margin:.4rem 0;color:#d8ddf5}
 .stage{position:relative;border:1px solid var(--accent);border-radius:1.3rem;overflow:hidden;box-shadow:0 0 35px color-mix(in srgb,var(--accent) 14%,transparent);margin:.7rem auto 0;max-width:30rem;background:var(--bg)}
 canvas{width:100%;height:auto;display:block;touch-action:none}
-.hud{color:var(--accent);font:700 .9rem/1.15 ui-monospace,monospace;min-height:2rem;justify-content:center;text-align:center;font-variant-numeric:tabular-nums}
-.controls{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin:.8rem auto;max-width:30rem}
+.hud{display:flex;align-items:center;white-space:nowrap;color:var(--accent);font:700 clamp(.75rem,3.6vw,.95rem)/1.15 ui-monospace,monospace;min-height:2rem;justify-content:center;text-align:center;font-variant-numeric:tabular-nums}
+#start{background:var(--accent);color:#101724}
 button,select{font:inherit;min-height:44px;border:1px solid var(--accent);border-radius:.76rem;background:#171d32;color:#fff;font-weight:760;padding:.46rem .72rem;cursor:pointer}
-.controls button{touch-action:none;user-select:none;padding:.38rem .15rem;min-height:51px}
-.controls span{display:block;font-size:.7rem;text-transform:uppercase;letter-spacing:.06em}
-.controls button.active,.controls button:active,#start{background:var(--accent);color:#101724}
 button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--pop);outline-offset:3px}
 .actions{justify-content:space-between}.actions label{display:flex;align-items:center;gap:.35rem}
 button:disabled{opacity:.45;cursor:default}
 #notice{min-height:2.9em;margin:.55rem 0 0}
 @media(max-width:350px){.actions{justify-content:flex-start}h1{font-size:2.1rem}}
 </style><link rel="stylesheet" href="../back.css">
+<link rel="stylesheet" href="../dpad.css">
 </head>
 <body>
 <div class="olt-back-bar"><a class="olt-back" href="../">← Back to Arcade</a></div>
 <main><header><span class="badge">LITTLE WINS ARCADE</span></header>
-<div class="top"><span class="badge">RESCUE MISSION</span></div><h1>Orbit Rescue</h1><p id="instructions">Steer left or right to catch green rescue pods. Dodge the orange asteroids. Rescue 12 pods before losing 3 shields.</p>
+<div class="top"><span class="badge">RESCUE MISSION</span></div><h1>Orbit Rescue</h1><p id="instructions">Steer your ship to catch green rescue pods. Dodge the orange asteroids. Rescue 12 pods before losing 3 shields.</p>
+<div class="hud" id="hud"></div>
 <div class="stage"><canvas id="field" width="720" height="730" tabindex="0" aria-label="Orbit Rescue playfield" aria-describedby="instructions shortcuts">Your browser does not support the game canvas.</canvas></div>
-<div class="hud" id="hud"></div><div class="controls" aria-label="Game controls"><button type="button" data-key="Left" aria-label="Left">◀<span>Left</span></button><button type="button" data-key="Right" aria-label="Right">▶<span>Right</span></button></div>
+<div class="dpad" role="group" aria-label="Move">
+  <button type="button" class="up" data-key="Up" aria-label="Up"></button>
+  <button type="button" class="right" data-key="Right" aria-label="Right"></button>
+  <button type="button" class="down" data-key="Down" aria-label="Down"></button>
+  <button type="button" class="left" data-key="Left" aria-label="Left"></button>
+</div>
 <div class="actions"><label>Difficulty <select id="difficulty"><option value="easy">Relaxed</option><option value="normal" selected>Standard</option><option value="hard">Expert</option></select></label><div class="top"><button type="button" id="start">Start game</button><button type="button" id="pause" disabled>Pause</button></div></div>
-<p id="notice" role="status">Ready when you are.</p><p id="shortcuts">Slide the ship, use arrows, or hold Left and Right.</p></main>
+<p id="notice" role="status">Ready when you are.</p><p id="shortcuts">Slide sideways or use the pad or arrow keys to fly in four directions.</p></main>
 <script>(()=>{"use strict";
 
 const $=id=>document.getElementById(id), c=$('field').getContext('2d'), w=360,h=365, held=new Set(), pointerKeys=new Map();
@@ -68,15 +72,15 @@ for(const e of document.querySelectorAll('[data-key]')){
   e.addEventListener('pointerup',release);e.addEventListener('pointercancel',release);e.addEventListener('lostpointercapture',release);
   e.addEventListener('click',ev=>{if(phase!=='play'||ev.detail!==0)return;press(e.dataset.key);if(game==='snake')return;const id='click'+e.dataset.key;pointerKeys.set(id,e.dataset.key);refresh();setTimeout(()=>{pointerKeys.delete(id);refresh();},170);});
 }
-$('start').addEventListener('click',()=>{start();$('field').focus({preventScroll:true});});
+$('start').addEventListener('click',()=>{start();$('hud').scrollIntoView({block:'nearest'});$('field').focus({preventScroll:true});});
 $('pause').addEventListener('click',()=>{pause();if(phase==='play')$('field').focus({preventScroll:true});});
 $('difficulty').addEventListener('change',()=>{if(phase==='ready'){mode=$('difficulty').value;reset();}else status('Difficulty changes when you start a new game.');});
 function loop(now){const dt=Math.min((now-last)/1000,.038); last=now;visual+=dt;if(phase==='play'){elapsed+=dt;step(dt);}draw();if(phase==='pause'){c.fillStyle='#070916a8';c.fillRect(0,0,w,h);text(180,189,'Paused',31,accent);}requestAnimationFrame(loop);}
 
 
 const game='orbit';
-let x, trail, objects, spawned, score, shields, grace, drag, burst;
-function reset(){x=180;trail=[];objects=[];spawned=0;score=0;shields=3;grace=0;drag=null;burst=[];hud('Rescued 0 / 12 · Shields 3');}
+let x, y, trail, objects, spawned, score, shields, grace, drag, burst;
+function reset(){x=180;y=309;trail=[];objects=[];spawned=0;score=0;shields=3;grace=0;drag=null;burst=[];hud('Rescued 0 / 12 · Shields 3');}
 function press(){}
 $('field').addEventListener('pointerdown',e=>{if(phase!=='play')return;e.preventDefault();$('field').setPointerCapture(e.pointerId);steer(e);});
 $('field').addEventListener('pointermove',e=>{if($('field').hasPointerCapture(e.pointerId))steer(e);});
@@ -86,7 +90,8 @@ function step(dt){
   grace=Math.max(0,grace-dt);
   const d=Number(down('Right'))-Number(down('Left'));
   x=clamp(x+(drag===null?d*236:clamp((drag-x)*14,-310,310))*dt,18,w-18);
-  trail.unshift(x);if(trail.length>20)trail.pop();
+  y=clamp(y+(Number(down('Down'))-Number(down('Up')))*190*dt,32,h-22);
+  trail.unshift({x,y});if(trail.length>20)trail.pop();
   const speed={easy:84,normal:116,hard:149}[mode]+Math.min(54,score*4);
   spawned-=dt;
   if(spawned<=0){
@@ -98,7 +103,7 @@ function step(dt){
   }
   for(const o of objects){
     o.y+=o.v*dt;o.rot+=dt*.8;
-    if(Math.hypot(o.x-x,o.y-309)>o.r+11)continue;
+    if(Math.hypot(o.x-x,o.y-y)>o.r+11)continue;
     if(o.rescue){score++;o.dead=true;burst.push({x:o.x,y:o.y,t:0,color:'#86ffd4',label:'+1'});}
     else if(grace<=0){shields--;grace=1.1;o.dead=true;burst.push({x:o.x,y:o.y,t:0,color:'#ffb989',label:'−1'});}
   }
@@ -116,8 +121,8 @@ function draw(){
     else{glow(0,0,o.r+12,'#f67d3d38');c.fillStyle='#a54d3c';c.strokeStyle='#ffad77';c.lineWidth=2;c.beginPath();for(let i=0;i<9;i++){const a=i*Math.PI*2/9,r=o.r*(i%2?.83:1);c.lineTo(Math.cos(a)*r,Math.sin(a)*r);}c.closePath();c.fill();c.stroke();circle(-3,-3,4,'#70384b');circle(5,5,3,'#773545');}
     c.restore();
   }
-  for(let i=trail.length-1;i>=0;i--){c.globalAlpha=(20-i)/80;circle(trail[i],324+i*1.6,Math.max(1,8-i*.27),'#74ffd9');}c.globalAlpha=1;
-  c.save();c.translate(x,309);if(grace>0&&Math.floor(grace*13)%2)c.globalAlpha=.46;
+  for(let i=trail.length-1;i>=0;i--){c.globalAlpha=(20-i)/80;circle(trail[i].x,trail[i].y+15+i*1.6,Math.max(1,8-i*.27),'#74ffd9');}c.globalAlpha=1;
+  c.save();c.translate(x,y);if(grace>0&&Math.floor(grace*13)%2)c.globalAlpha=.46;
   glow(0,5,38,'#6ff4dc60');c.fillStyle='#a2fff2';c.beginPath();c.moveTo(0,-20);c.quadraticCurveTo(13,-5,18,15);c.lineTo(3,10);c.lineTo(0,14);c.lineTo(-3,10);c.lineTo(-18,15);c.quadraticCurveTo(-13,-5,0,-20);c.fill();circle(0,-2,6,'#286d98');circle(-1,-3,2,'#e6fff6');c.restore();
   for(const b of burst){c.globalAlpha=1-b.t/.75;glow(b.x,b.y,25,b.color+'80');text(b.x,b.y-b.t*38,b.label,19,b.color);}c.globalAlpha=1;
   if(phase==='ready'){text(180,140,'The crew is counting on you',19,accent);text(180,168,'Slide the ship · Green pods only',13,'#d8d7ff');}

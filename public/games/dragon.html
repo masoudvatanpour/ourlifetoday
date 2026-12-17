@@ -1,11 +1,33 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dragon Academy | Little Wins Arcade</title><style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#3d4168,#15192d 75%);color:#fff9ed;font:600 17px system-ui,sans-serif;min-height:100vh}main{max-width:840px;margin:auto;padding:22px 16px 48px}a{color:#f9d68a}header{display:flex;justify-content:space-between;gap:12px;align-items:center}h1{font-size:clamp(2rem,6vw,3.2rem);margin:28px 0 0;letter-spacing:-.04em}h2{margin:0 0 8px;font-size:1.35rem}p{line-height:1.5}.sub{color:#c9cce8}.panel{background:#262c45;border:1px solid #ffffff24;border-radius:24px;padding:20px;margin:16px 0;box-shadow:0 12px 28px #0003}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}button{font:inherit;cursor:pointer;color:#fff9ed;border:1px solid #ffffff35;background:#434d78;border-radius:16px;padding:14px;min-height:48px}button:hover,button:focus-visible{background:#586592;outline:2px solid #ffdc8a}button:disabled{opacity:.5;cursor:default}.primary{background:#f8ce78;color:#29233d;font-weight:900}.hero{font-size:2rem}.muted{color:#c9cce8;font-size:.9rem}.stat{padding:10px;border-radius:12px;background:#14192c}.meter{height:12px;border-radius:12px;background:#14192c;overflow:hidden;margin-top:8px}.meter i{display:block;background:linear-gradient(90deg,#73d9c3,#ffda83);height:100%;border-radius:12px}.big{font-size:clamp(4rem,16vw,7rem);text-align:center;filter:drop-shadow(0 10px 20px #0005)}#msg{min-height:2em;color:#ffe5a4}button[aria-pressed=true]{border:2px solid #f8ce78}ul{padding-left:24px}li{margin:10px 0}</style><link rel="stylesheet" href="./back.css">
+<link rel="stylesheet" href="./club.css">
 <body>
 <div class="olt-back-bar"><a class="olt-back" href="./">← Back to Arcade</a></div>
-<main><header><span>THREE HEROES CLUB</span></header><h1>Dragon Academy</h1><p class="sub">Raise a dragon through seven days of training. Balance food, energy, happiness and skills to earn your flight badge.</p><div class="panel"><h2>Choose your dragon keeper</h2><div class="grid" id="heroes"></div></div><section class="panel"><div class="big" id="dragon">🐉</div><h2 id="day"></h2><div class="grid" id="stats"></div><p class="muted" id="goal"></p></section><section class="panel"><h2>Plan your next action</h2><p>Two actions per day. Every night your dragon gets a little hungrier.</p><div class="grid" id="actions"></div><p id="msg" role="status"></p><button class="primary" id="reset">Start a new academy week</button></section></main><script>const $=id=>document.getElementById(id);let hero='Ava',day=1,turn=0,food=75,energy=75,joy=70,skill=0,finished=false;
-const heroNames=['Ava','Amy','Elijah'];const defs=[['🥕 Feed','Food +35, happiness +5'],['💤 Rest','Energy +40'],['🪁 Play','Happiness +25, energy −10'],['🔥 Train','Skill +25, food −15, energy −20'],['🌲 Explore','Skill +15, happiness +15, food −10, energy −10']];
+<main><header><span>THREE HEROES CLUB</span></header><h1>Dragon Academy</h1><p class="sub">Raise a dragon through seven days of training. Balance food, energy, joy and skills to earn your flight badge.</p><div class="panel"><h2>Choose your dragon keeper</h2><div class="grid" id="heroes"></div></div><div id="stats" class="club-hud" aria-label="Game statistics"></div>
+<section class="panel"><div class="big" id="dragon">🐉</div><p class="muted" id="goal"></p></section><section class="panel"><h2>Plan your next action</h2><p>Two actions per day. Every night your dragon gets a little hungrier.</p><div class="grid" id="actions"></div><p id="msg" role="status"></p><button class="primary" id="reset">Start a new academy week</button></section></main><script>const $=id=>document.getElementById(id);let hero='Ava',day=1,turn=0,food=75,energy=75,joy=70,skill=0,finished=false;
+const heroNames=['Ava','Amy','Elijah'];const defs=[['🥕 Feed','Food +35, joy +5'],['💤 Rest','Energy +40'],['🪁 Play','Joy +25, energy −10'],['🔥 Train','Skill +25, food −15, energy −20'],['🌲 Explore','Skill +15, joy +15, food −10, energy −10']];
 function clamp(x){return Math.max(0,Math.min(100,x))}
-function draw(){ $('day').textContent=finished?'Graduation day!':'Day '+day+' of 7 · '+(2-turn)+' actions left';$('stats').replaceChildren();[['Food',food],['Energy',energy],['Happiness',joy],['Flight skill',skill]].forEach(([n,v])=>{let d=document.createElement('div');d.className='stat';d.textContent=n+' '+v;let m=document.createElement('div');m.className='meter';let i=document.createElement('i');i.style.width=v+'%';m.append(i);d.append(m);$('stats').append(d)});$('goal').textContent='Flight badge: skill at least 80, and food, energy and happiness at least 40 at graduation.';[...$('actions').children].forEach((b,i)=>b.disabled=finished||(i===3&&(energy<20||food<15))||(i===4&&(energy<10||food<10)));$('dragon').textContent=joy<35?'🐲':'🐉'}
+function draw(){
+  const stats = [['Hero',hero],['Day',day+'/7'],['Acts',finished?0:2-turn],
+    ['Food',food],['Energy',energy],['Joy',joy],['Skill',skill]];
+  $('stats').replaceChildren(...stats.map(([label,value],index)=>{
+    const tile=document.createElement('div');
+    tile.className='stat';
+    tile.textContent=label;
+    const count=document.createElement('b');
+    count.textContent=value;
+    tile.append(count);
+    if(index>=3){
+      const meter=document.createElement('div');
+      meter.className='meter';
+      const fill=document.createElement('i');
+      fill.style.width=value+'%';
+      meter.append(fill);
+      tile.append(meter);
+    }
+    return tile;
+  }));
+  $('goal').textContent='Flight badge: skill at least 80, and food, energy and joy at least 40 at graduation.';[...$('actions').children].forEach((b,i)=>b.disabled=finished||(i===3&&(energy<20||food<15))||(i===4&&(energy<10||food<10)));$('dragon').textContent=joy<35?'🐲':'🐉'}
 function act(i){if(finished)return;if(i===0){food+=35;joy+=5}else if(i===1){energy+=40}else if(i===2){joy+=25;energy-=10}else if(i===3){if(energy<20||food<15)return;skill+=25;food-=15;energy-=20}else{if(energy<10||food<10)return;skill+=15;joy+=15;food-=10;energy-=10}food=clamp(food);energy=clamp(energy);joy=clamp(joy);skill=clamp(skill);turn++;$('msg').textContent=defs[i][0]+' completed!';if(turn===2){food=clamp(food-8);energy=clamp(energy+8);joy=clamp(joy-4);turn=0;if(day===7){finished=true;let win=skill>=80&&food>=40&&energy>=40&&joy>=40;$('msg').textContent=win?'🏅 Flight badge earned! '+hero+' and the dragon are ready to fly!':'Your dragon graduated! Try another week and balance its needs to earn the flight badge.'}else{day++;$('msg').textContent+=' A new day begins.'}}draw()}
-heroNames.forEach((n,i)=>{let b=document.createElement('button');b.textContent=n;b.onclick=()=>{hero=n;[...$('heroes').children].forEach((x,j)=>x.setAttribute('aria-pressed',i===j))};b.setAttribute('aria-pressed',i===0);$('heroes').append(b)});
+heroNames.forEach((n,i)=>{let b=document.createElement('button');b.textContent=n;b.onclick=()=>{hero=n;draw();[...$('heroes').children].forEach((x,j)=>x.setAttribute('aria-pressed',i===j))};b.setAttribute('aria-pressed',i===0);$('heroes').append(b)});
 defs.forEach(([n,d],i)=>{let b=document.createElement('button');b.textContent=n+' · '+d;b.onclick=()=>act(i);$('actions').append(b)});$('reset').onclick=()=>{day=1;turn=0;food=75;energy=75;joy=70;skill=0;finished=false;$('msg').textContent='A new adventure begins!';draw()};draw();</script></html>

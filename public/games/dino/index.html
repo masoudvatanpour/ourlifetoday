@@ -95,10 +95,10 @@
     transform:rotate(45deg);
   }
   @media (prefers-color-scheme: dark){ .bubble::after{background:var(--surface2)} }
-  .stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-  .stat{background:var(--surface);border:2.5px solid var(--line);border-radius:14px;padding:10px 13px;min-width:132px}
-  .stat b{display:block;font-family:"Fredoka",sans-serif;font-size:.78rem;letter-spacing:.07em;text-transform:uppercase;color:var(--green)}
-  .stat span{font-weight:900;font-size:1rem}
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:22px}
+  .stat{background:var(--surface);border:2.5px solid var(--line);border-radius:14px;padding:8px 4px;text-align:center;overflow-wrap:anywhere}
+  .stat b{display:block;font-family:"Fredoka",sans-serif;font-size:clamp(.64rem,2vw,.76rem);color:var(--green)}
+  .stat span{font-weight:900;font-size:clamp(.68rem,2.3vw,.88rem)}
   .hero-art{position:relative}
   .hero-frame{
     background:var(--surface2);border:4px solid var(--line);border-radius:28px 28px 120px 120px/28px 28px 90px 90px;
@@ -137,19 +137,29 @@
   /* ---------- GAME ---------- */
   .game-shell{background:var(--surface);border:4px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:var(--shadow)}
   .hud{
-    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    display:flex;align-items:center;gap:10px;justify-content:space-around;
+    white-space:nowrap;font-variant-numeric:tabular-nums;
     padding:12px 14px;background:var(--surface2);border-bottom:3px solid var(--line);
   }
   .hud-pill{display:inline-flex;align-items:center;gap:8px;background:var(--bg);border:2.5px solid var(--line);border-radius:999px;padding:7px 13px;font-family:"Fredoka",sans-serif;font-weight:700}
   .hud-pill .dot{width:22px;height:22px;border-radius:50%;background:#fff;border:2.5px solid var(--line);position:relative;flex:none}
   .hud-pill .dot::after{content:"";position:absolute;inset:5px 7px auto;height:6px;border-radius:50%;background:var(--green-bright)}
   @media (prefers-color-scheme: dark){ .hud-pill .dot{background:#f4f1dc} }
-  .hud-spacer{flex:1}
-  .hud button{
+  @media(max-width:620px){
+    .hud{gap:3px;padding:8px 4px;font-size:clamp(12px,3.7vw,16px)}
+    .hud .hud-pill{padding:5px 4px;gap:3px;border-width:1px}
+    .hud-pill .dot{width:14px;height:17px}
+    .hud-pill .dot::after{inset:3px}
+    .hud .hearts-pill{letter-spacing:0}
+    .hud .long{display:none}
+    .controls .pad-guide button{padding:6px}
+  }
+  .pad-guide button{
+    min-height:44px;
     border:2.5px solid var(--line);background:var(--yellow);color:#20301c;border-radius:12px;
     font-family:"Fredoka",sans-serif;font-weight:700;padding:9px 15px;cursor:pointer;box-shadow:0 3px 0 var(--line);
   }
-  .hud button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+  .pad-guide button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
   .canvas-wrap{position:relative;background:linear-gradient(180deg,var(--sky1),var(--sky2))}
   .canvas-wrap.sunset{background:linear-gradient(180deg,#ffc98a,#f9eec9)}
   @media (prefers-color-scheme: dark){ .canvas-wrap.sunset{background:linear-gradient(180deg,#6e4460,#2c3a26)} }
@@ -161,14 +171,6 @@
   .canvas-wrap.flip{background:linear-gradient(180deg,#1c1440 0%,#2c1e5e 55%,#3d2060 100%)}
   .canvas-wrap.rainbow{background:linear-gradient(180deg,#7ec8ff 0%,#cdeffd 55%,#ffe9f4 100%)}
   @media (prefers-color-scheme: dark){ .canvas-wrap.rainbow{background:linear-gradient(180deg,#274b73 0%,#3a5a7d 55%,#5c4460 100%)} }
-  .controls{flex-wrap:wrap}
-  .flip-btn{
-    height:64px;border-radius:18px;border:3px solid var(--line);cursor:pointer;
-    background:#7c3aed;color:#fff;font-size:1.1rem;font-family:"Fredoka",sans-serif;font-weight:700;
-    box-shadow:0 4px 0 var(--line);touch-action:none;user-select:none;-webkit-user-select:none;
-    display:flex;align-items:center;justify-content:center;padding:0 22px;letter-spacing:.03em;
-  }
-  .flip-btn:active,.flip-btn.held{transform:translateY(3px);box-shadow:0 1px 0 var(--line);background:#5b21b6}
   .hearts-pill{color:#d92b4f;letter-spacing:.12em}
   canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;touch-action:none;outline:none}
   canvas:focus-visible{box-shadow:inset 0 0 0 4px var(--orange)}
@@ -185,16 +187,8 @@
     display:flex;align-items:center;justify-content:space-between;gap:12px;
     padding:14px;background:var(--surface2);border-top:3px solid var(--line);
   }
-  .pad{display:flex;gap:10px}
-  .pad button, .jump-btn{
-    width:64px;height:64px;border-radius:18px;border:3px solid var(--line);cursor:pointer;
-    background:var(--bg);color:var(--ink);font-size:1.5rem;font-family:"Fredoka",sans-serif;font-weight:700;
-    box-shadow:0 4px 0 var(--line);touch-action:none;user-select:none;-webkit-user-select:none;
-    display:flex;align-items:center;justify-content:center;
-  }
-  .jump-btn{width:auto;padding:0 26px;background:var(--green);color:#fff;font-size:1.1rem;letter-spacing:.03em}
-  .pad button:active,.pad button.held,.jump-btn:active,.jump-btn.held{transform:translateY(3px);box-shadow:0 1px 0 var(--line);background:var(--lime)}
-  .jump-btn:active,.jump-btn.held{background:var(--green-dark)}
+  .controls .dpad{--glow:#c6fa92;margin:0}
+  .pad-guide{display:grid;gap:6px;font-size:clamp(.76rem,3vw,1rem);font-weight:900}
   .howto{padding:13px 16px;font-weight:700;color:var(--muted);font-size:.97rem;border-top:2.5px dashed color-mix(in srgb, var(--line) 35%, transparent)}
   .howto b{color:var(--ink)}
   kbd{background:var(--surface2);border:2px solid var(--line);border-bottom-width:4px;border-radius:7px;padding:1px 7px;font-family:"Fredoka",sans-serif;font-size:.85em;color:var(--ink)}
@@ -215,11 +209,11 @@
   footer{margin-top:46px;text-align:center;font-weight:700;color:var(--muted);font-size:.92rem}
 
   @media (max-width:760px){
-    .hero{grid-template-columns:1fr;padding-top:14px}
+    .hero-badge{max-width:100%;white-space:normal;text-align:center}
+    .hero{grid-template-columns:minmax(0,1fr);padding-top:14px}
     .hero-art{max-width:420px;margin:8px auto 0;width:100%}
     .road{grid-template-columns:repeat(4,minmax(0,1fr))}
-    .controls{padding:12px}
-    .pad button{width:60px;height:60px}
+    .controls{padding:10px;gap:6px}
   }
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
@@ -227,6 +221,8 @@
   }
 </style>
 <link rel="stylesheet" href="../back.css">
+<link rel="stylesheet" href="../dpad.css">
+<script src="../platform-pad.js"></script>
 </head>
 <body>
 <div class="olt-back-bar"><a class="olt-back" href="../">← Back to Arcade</a></div>
@@ -279,10 +275,8 @@
 
     <div class="game-shell">
       <div class="hud" aria-label="Game status">
-        <span class="hud-pill"><span class="dot" aria-hidden="true"></span> Eggs&nbsp;<span id="eggCount">0 / 5</span></span>
-        <span class="hud-pill">Time&nbsp;<span id="timer">0:00</span></span>
-        <span class="hud-spacer"></span>
-        <button type="button" id="restartBtn">↺ Restart</button>
+        <span class="hud-pill"><span class="dot" role="img" aria-label="Eggs"></span><span class="long">Eggs</span><span id="eggCount">0 / 5</span></span>
+        <span class="hud-pill">Time <span id="timer">0:00</span></span>
       </div>
       <div class="canvas-wrap">
         <canvas id="game" width="960" height="540" tabindex="0" aria-label="Bricky game canvas. Use the left and right arrow keys to move and Space to jump, or use the on-screen buttons."></canvas>
@@ -297,13 +291,19 @@
         </div>
       </div>
       <div class="controls" aria-label="Touch controls">
-        <div class="pad">
-          <button type="button" id="btnLeft" aria-label="Move left">◀</button>
-          <button type="button" id="btnRight" aria-label="Move right">▶</button>
+        <div class="dpad" role="group" aria-label="Level 1 movement">
+          <button type="button" class="up" id="btnJump" aria-label="Jump"></button>
+          <button type="button" class="right" id="btnRight" aria-label="Move right"></button>
+          <button type="button" class="down" id="btnDown" aria-label="Fall faster"></button>
+          <button type="button" class="left" id="btnLeft" aria-label="Move left"></button>
         </div>
-        <button type="button" class="jump-btn" id="btnJump" aria-label="Jump">JUMP ↑</button>
+        <div class="pad-guide">
+          <span>▲ Jump</span>
+          <span>▼ Fall faster</span>
+          <button type="button" id="restartBtn">↺ Restart</button>
+        </div>
       </div>
-      <p class="howto"><b>How to play:</b> <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> to waddle · <kbd>Space</kbd> / <kbd>↑</kbd> to jump · or hold the big buttons above on a phone. Land on the grassy platforms to reach the high eggs.</p>
+      <p class="howto"><b>How to play:</b> <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> to waddle · <kbd>Space</kbd> / <kbd>↑</kbd> to jump · or use the round pad. Land on the grassy platforms to reach the high eggs.</p>
     </div>
   </section>
 
@@ -319,11 +319,8 @@
 
     <div class="game-shell">
       <div class="hud" aria-label="Level 2 game status">
-        <span class="hud-pill"><span class="dot" aria-hidden="true"></span> Eggs&nbsp;<span id="eggCount2">0 / 7</span></span>
-        <span class="hud-pill">Time&nbsp;<span id="timer2">0:00</span></span>
-        <span class="hud-pill">Double jump ×2</span>
-        <span class="hud-spacer"></span>
-        <button type="button" id="restartBtn2">↺ Restart</button>
+        <span class="hud-pill"><span class="dot" role="img" aria-label="Eggs"></span><span class="long">Eggs</span><span id="eggCount2">0 / 7</span></span>
+        <span class="hud-pill">Time <span id="timer2">0:00</span></span>
       </div>
       <div class="canvas-wrap sunset">
         <canvas id="game2" width="960" height="540" tabindex="0" aria-label="Bricky Level 2 game canvas. Use the left and right arrow keys to move and Space to jump. Press Space again in mid-air to double jump, or use the on-screen buttons."></canvas>
@@ -338,11 +335,17 @@
         </div>
       </div>
       <div class="controls" aria-label="Level 2 touch controls">
-        <div class="pad">
-          <button type="button" id="btnLeft2" aria-label="Move left (Level 2)">◀</button>
-          <button type="button" id="btnRight2" aria-label="Move right (Level 2)">▶</button>
+        <div class="dpad" role="group" aria-label="Level 2 movement">
+          <button type="button" class="up" id="btnJump2" aria-label="Jump"></button>
+          <button type="button" class="right" id="btnRight2" aria-label="Move right"></button>
+          <button type="button" class="down" id="btnDown2" aria-label="Fall faster"></button>
+          <button type="button" class="left" id="btnLeft2" aria-label="Move left"></button>
         </div>
-        <button type="button" class="jump-btn" id="btnJump2" aria-label="Jump (Level 2)">JUMP ×2 ↑</button>
+        <div class="pad-guide">
+          <span>▲ Jump ×2</span>
+          <span>▼ Fall faster</span>
+          <button type="button" id="restartBtn2">↺ Restart</button>
+        </div>
       </div>
       <p class="howto"><b>How to play:</b> <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> to waddle · <kbd>Space</kbd> / <kbd>↑</kbd> to jump — then press it <b>again in mid-air</b> to double jump up to the high ledges. Tap this game first so the keys steer Bricky here.</p>
     </div>
@@ -360,11 +363,8 @@
 
     <div class="game-shell">
       <div class="hud" aria-label="Level 3 game status">
-        <span class="hud-pill"><span class="dot" aria-hidden="true"></span> Eggs&nbsp;<span id="eggCount3">0 / 9</span></span>
-        <span class="hud-pill">Time left&nbsp;<span id="timer3">4:00</span></span>
-        <span class="hud-pill">Moving platforms ⇔</span>
-        <span class="hud-spacer"></span>
-        <button type="button" id="restartBtn3">↺ Restart</button>
+        <span class="hud-pill"><span class="dot" role="img" aria-label="Eggs"></span><span class="long">Eggs</span><span id="eggCount3">0 / 9</span></span>
+        <span class="hud-pill">Time <span id="timer3">4:00</span></span>
       </div>
       <div class="canvas-wrap river">
         <canvas id="game3" width="960" height="540" tabindex="0" aria-label="Bricky Level 3 game canvas. Use the left and right arrow keys to move and Space to jump. Ride the moving orange platforms across the river, or use the on-screen buttons."></canvas>
@@ -379,11 +379,17 @@
         </div>
       </div>
       <div class="controls" aria-label="Level 3 touch controls">
-        <div class="pad">
-          <button type="button" id="btnLeft3" aria-label="Move left (Level 3)">◀</button>
-          <button type="button" id="btnRight3" aria-label="Move right (Level 3)">▶</button>
+        <div class="dpad" role="group" aria-label="Level 3 movement">
+          <button type="button" class="up" id="btnJump3" aria-label="Jump"></button>
+          <button type="button" class="right" id="btnRight3" aria-label="Move right"></button>
+          <button type="button" class="down" id="btnDown3" aria-label="Fall faster"></button>
+          <button type="button" class="left" id="btnLeft3" aria-label="Move left"></button>
         </div>
-        <button type="button" class="jump-btn" id="btnJump3" aria-label="Jump (Level 3)">JUMP ×2 ↑</button>
+        <div class="pad-guide">
+          <span>▲ Jump ×2</span>
+          <span>▼ Fall faster</span>
+          <button type="button" id="restartBtn3">↺ Restart</button>
+        </div>
       </div>
       <p class="howto"><b>How to play:</b> <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> to waddle · <kbd>Space</kbd> / <kbd>↑</kbd> to jump (press again mid-air to double jump). <b>Watch an orange platform slide close, hop on, and ride it</b> — it carries Bricky with it. Hop off on the far bank. Tap this game first so the keys steer Bricky here.</p>
     </div>
@@ -401,11 +407,8 @@
 
     <div class="game-shell">
       <div class="hud" aria-label="Level 4 game status">
-        <span class="hud-pill"><span class="dot" aria-hidden="true"></span> Eggs&nbsp;<span id="eggCount4">0 / 10</span></span>
-        <span class="hud-pill">Time left&nbsp;<span id="timer4">4:30</span></span>
-        <span class="hud-pill">Slippery ice!</span>
-        <span class="hud-spacer"></span>
-        <button type="button" id="restartBtn4">↺ Restart</button>
+        <span class="hud-pill"><span class="dot" role="img" aria-label="Eggs"></span><span class="long">Eggs</span><span id="eggCount4">0 / 10</span></span>
+        <span class="hud-pill">Time <span id="timer4">4:30</span></span>
       </div>
       <div class="canvas-wrap ice">
         <canvas id="game4" width="960" height="540" tabindex="0" aria-label="Bricky Level 4 game canvas. Use the left and right arrow keys to move and Space to jump. The ice is slippery, so Bricky slides and is hard to stop. Ride the moving orange platforms across the chasms, or use the on-screen buttons."></canvas>
@@ -420,11 +423,17 @@
         </div>
       </div>
       <div class="controls" aria-label="Level 4 touch controls">
-        <div class="pad">
-          <button type="button" id="btnLeft4" aria-label="Move left (Level 4)">◀</button>
-          <button type="button" id="btnRight4" aria-label="Move right (Level 4)">▶</button>
+        <div class="dpad" role="group" aria-label="Level 4 movement">
+          <button type="button" class="up" id="btnJump4" aria-label="Jump"></button>
+          <button type="button" class="right" id="btnRight4" aria-label="Move right"></button>
+          <button type="button" class="down" id="btnDown4" aria-label="Fall faster"></button>
+          <button type="button" class="left" id="btnLeft4" aria-label="Move left"></button>
         </div>
-        <button type="button" class="jump-btn" id="btnJump4" aria-label="Jump (Level 4)">JUMP ×2 ↑</button>
+        <div class="pad-guide">
+          <span>▲ Jump ×2</span>
+          <span>▼ Fall faster</span>
+          <button type="button" id="restartBtn4">↺ Restart</button>
+        </div>
       </div>
       <p class="howto"><b>How to play:</b> <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> to slide · <kbd>Space</kbd> / <kbd>↑</kbd> to jump (press again mid-air to double jump). <b>The ice is slippery</b> — Bricky keeps sliding after you let go, so start braking early by tapping the other way. Hop onto an orange platform and ride it across each chasm. Tap this game first so the keys steer Bricky here.</p>
     </div>
@@ -442,12 +451,9 @@
 
     <div class="game-shell">
       <div class="hud" aria-label="Level 5 game status">
-        <span class="hud-pill"><span class="dot" aria-hidden="true"></span> Eggs&nbsp;<span id="eggCount5">0 / 12</span></span>
+        <span class="hud-pill"><span class="dot" role="img" aria-label="Eggs"></span><span class="long">Eggs</span><span id="eggCount5">0 / 12</span></span>
         <span class="hud-pill hearts-pill" aria-label="Hearts"><span id="hearts5">♥♥♥</span></span>
-        <span class="hud-pill">Time left&nbsp;<span id="timer5">5:00</span></span>
-        <span class="hud-pill">Dodge the snowballs!</span>
-        <span class="hud-spacer"></span>
-        <button type="button" id="restartBtn5">↺ Restart</button>
+        <span class="hud-pill">Time <span id="timer5">5:00</span></span>
       </div>
       <div class="canvas-wrap snow">
         <canvas id="game5" width="960" height="540" tabindex="0" aria-label="Bricky Level 5 game canvas. Use the left and right arrow keys to move and Space to jump. Big snowballs roll toward Bricky; jump over them or wait between them. Getting hit costs one of three hearts. The ice is slippery and orange platforms move across the chasms. You can also use the on-screen buttons."></canvas>
@@ -462,11 +468,17 @@
         </div>
       </div>
       <div class="controls" aria-label="Level 5 touch controls">
-        <div class="pad">
-          <button type="button" id="btnLeft5" aria-label="Move left (Level 5)">◀</button>
-          <button type="button" id="btnRight5" aria-label="Move right (Level 5)">▶</button>
+        <div class="dpad" role="group" aria-label="Level 5 movement">
+          <button type="button" class="up" id="btnJump5" aria-label="Jump"></button>
+          <button type="button" class="right" id="btnRight5" aria-label="Move right"></button>
+          <button type="button" class="down" id="btnDown5" aria-label="Fall faster"></button>
+          <button type="button" class="left" id="btnLeft5" aria-label="Move left"></button>
         </div>
-        <button type="button" class="jump-btn" id="btnJump5" aria-label="Jump (Level 5)">JUMP ×2 ↑</button>
+        <div class="pad-guide">
+          <span>▲ Jump ×2</span>
+          <span>▼ Fall faster</span>
+          <button type="button" id="restartBtn5">↺ Restart</button>
+        </div>
       </div>
       <p class="howto"><b>How to play:</b> <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> to slide · <kbd>Space</kbd> / <kbd>↑</kbd> to jump (press again mid-air to double jump). <b>Watch for a snowball rolling toward you, then hop over it</b> — or stand on a platform or in a safe spot and let it roll past. A bonk costs <b>one heart</b> (you have 3) and bursts that snowball. The ice is still slippery, so brake early by tapping the other way. Tap this game first so the keys steer Bricky here.</p>
     </div>
@@ -484,12 +496,9 @@
 
     <div class="game-shell">
       <div class="hud" aria-label="Level 6 game status">
-        <span class="hud-pill"><span class="dot" aria-hidden="true"></span> Eggs&nbsp;<span id="eggCount6">0 / 14</span></span>
+        <span class="hud-pill"><span class="dot" role="img" aria-label="Eggs"></span><span class="long">Eggs</span><span id="eggCount6">0 / 14</span></span>
         <span class="hud-pill hearts-pill" aria-label="Hearts"><span id="hearts6">♥♥♥</span></span>
-        <span class="hud-pill">Time left&nbsp;<span id="timer6">6:00</span></span>
-        <span class="hud-pill">Mind the lava!</span>
-        <span class="hud-spacer"></span>
-        <button type="button" id="restartBtn6">↺ Restart</button>
+        <span class="hud-pill">Time <span id="timer6">6:00</span></span>
       </div>
       <div class="canvas-wrap lava">
         <canvas id="game6" width="960" height="540" tabindex="0" aria-label="Bricky Level 6 game canvas. Use the left and right arrow keys to move and Space to jump, pressing Space again in mid-air to double jump over the wider lava pits. Ride the moving stone platforms across the widest pits. Falling in lava costs one of three hearts and returns Bricky to the last safe platform. You can also use the on-screen buttons."></canvas>
@@ -504,11 +513,17 @@
         </div>
       </div>
       <div class="controls" aria-label="Level 6 touch controls">
-        <div class="pad">
-          <button type="button" id="btnLeft6" aria-label="Move left (Level 6)">◀</button>
-          <button type="button" id="btnRight6" aria-label="Move right (Level 6)">▶</button>
+        <div class="dpad" role="group" aria-label="Level 6 movement">
+          <button type="button" class="up" id="btnJump6" aria-label="Jump"></button>
+          <button type="button" class="right" id="btnRight6" aria-label="Move right"></button>
+          <button type="button" class="down" id="btnDown6" aria-label="Fall faster"></button>
+          <button type="button" class="left" id="btnLeft6" aria-label="Move left"></button>
         </div>
-        <button type="button" class="jump-btn" id="btnJump6" aria-label="Jump (Level 6)">JUMP ×2 ↑</button>
+        <div class="pad-guide">
+          <span>▲ Jump ×2</span>
+          <span>▼ Fall faster</span>
+          <button type="button" id="restartBtn6">↺ Restart</button>
+        </div>
       </div>
       <p class="howto"><b>How to play:</b> <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> to waddle · <kbd>Space</kbd> / <kbd>↑</kbd> to jump — press it <b>again in mid-air</b> to double jump across the wide lava pits. For the widest pits, <b>wait for a stone platform to slide close, hop on, and ride it</b> across. A lava splash costs <b>one heart</b> (you have 3) and puts Bricky back on the last safe platform, with his eggs kept. Tap this game first so the keys steer Bricky here.</p>
     </div>
@@ -526,12 +541,10 @@
 
     <div class="game-shell">
       <div class="hud" aria-label="Level 7 game status">
-        <span class="hud-pill"><span class="dot" aria-hidden="true"></span> Eggs&nbsp;<span id="eggCount7">0 / 16</span></span>
+        <span class="hud-pill"><span class="dot" role="img" aria-label="Eggs"></span><span class="long">Eggs</span><span id="eggCount7">0 / 16</span></span>
         <span class="hud-pill hearts-pill" aria-label="Hearts"><span id="hearts7">♥♥♥</span></span>
-        <span class="hud-pill">Time left&nbsp;<span id="timer7">6:30</span></span>
-        <span class="hud-pill" id="grav7">Gravity: FLOOR ↓</span>
-        <span class="hud-spacer"></span>
-        <button type="button" id="restartBtn7">↺ Restart</button>
+        <span class="hud-pill">Time <span id="timer7">6:30</span></span>
+        <span class="hud-pill" id="grav7">Floor ↓</span>
       </div>
       <div class="canvas-wrap flip">
         <canvas id="game7" width="960" height="540" tabindex="0" aria-label="Bricky Level 7 game canvas. Use the left and right arrow keys to move and Space to jump. Press F or the down arrow to flip gravity and run on the ceiling. Eggs are on both the floor and the ceiling; avoid lava pits below and spike traps above. Collect all 16 eggs to finish at the Nest. You can also use the on-screen buttons."></canvas>
@@ -546,14 +559,19 @@
         </div>
       </div>
       <div class="controls" aria-label="Level 7 touch controls">
-        <div class="pad">
-          <button type="button" id="btnLeft7" aria-label="Move left (Level 7)">◀</button>
-          <button type="button" id="btnRight7" aria-label="Move right (Level 7)">▶</button>
+        <div class="dpad" role="group" aria-label="Level 7 movement">
+          <button type="button" class="up" id="btnJump7" aria-label="Jump"></button>
+          <button type="button" class="right" id="btnRight7" aria-label="Move right"></button>
+          <button type="button" class="down" id="btnFlip7" aria-label="Flip gravity"></button>
+          <button type="button" class="left" id="btnLeft7" aria-label="Move left"></button>
         </div>
-        <button type="button" class="flip-btn" id="btnFlip7" aria-label="Flip gravity (Level 7)">FLIP ⇅</button>
-        <button type="button" class="jump-btn" id="btnJump7" aria-label="Jump (Level 7)">JUMP ×2 ↑</button>
+        <div class="pad-guide">
+          <span>▲ Jump ×2</span>
+          <span>▼ Flip gravity</span>
+          <button type="button" id="restartBtn7">↺ Restart</button>
+        </div>
       </div>
-      <p class="howto"><b>How to play:</b> <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> to waddle · <kbd>Space</kbd> / <kbd>↑</kbd> to jump away from the floor or ceiling (press again mid-air to double jump) · <kbd>F</kbd> or <kbd>↓</kbd> to <b>flip gravity</b> while standing. On a phone, tap the purple <b>FLIP ⇅</b> button. Flip up to cross the wide lava pits on the ceiling, flip back down before the long spike fields, and jump clean over the short spike patches. Tap this game first so the keys steer Bricky here.</p>
+      <p class="howto"><b>How to play:</b> <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> to waddle · <kbd>Space</kbd> / <kbd>↑</kbd> to jump away from the floor or ceiling (press again mid-air to double jump) · <kbd>F</kbd> or <kbd>↓</kbd> to <b>flip gravity</b> while standing. On a phone, tap ▼ on the pad. Flip up to cross the wide lava pits on the ceiling, flip back down before the long spike fields, and jump clean over the short spike patches. Tap this game first so the keys steer Bricky here.</p>
     </div>
   </section>
 
@@ -569,12 +587,9 @@
 
     <div class="game-shell">
       <div class="hud" aria-label="Level 8 game status">
-        <span class="hud-pill"><span class="dot" aria-hidden="true"></span> Eggs&nbsp;<span id="eggCount8">0 / 18</span></span>
-        <span class="hud-pill">Time left&nbsp;<span id="timer8">7:00</span></span>
-        <span class="hud-pill" id="checkpoint8">Checkpoint: Island 1 / 8</span>
-        <span class="hud-pill">Bright = safe!</span>
-        <span class="hud-spacer"></span>
-        <button type="button" id="restartBtn8">↺ Restart</button>
+        <span class="hud-pill"><span class="dot" role="img" aria-label="Eggs"></span><span class="long">Eggs</span><span id="eggCount8">0 / 18</span></span>
+        <span class="hud-pill">Time <span id="timer8">7:00</span></span>
+        <span class="hud-pill" id="checkpoint8">Island 1 / 8</span>
       </div>
       <div class="canvas-wrap rainbow">
         <canvas id="game8" width="960" height="540" tabindex="0" aria-label="Bricky Level 8 game canvas, the finale. Use the left and right arrow keys to move and Space to jump, pressing Space again in mid-air to double jump. Cross rainbow bridges between floating islands: fading bridges are safe while bright, blink as a warning before they disappear, and bobbing bridges move gently up and down. Falling into the clouds returns Bricky to the last island checkpoint. Collect 18 eggs and reach the golden nest. You can also use the on-screen buttons."></canvas>
@@ -589,11 +604,17 @@
         </div>
       </div>
       <div class="controls" aria-label="Level 8 touch controls">
-        <div class="pad">
-          <button type="button" id="btnLeft8" aria-label="Move left (Level 8)">◀</button>
-          <button type="button" id="btnRight8" aria-label="Move right (Level 8)">▶</button>
+        <div class="dpad" role="group" aria-label="Level 8 movement">
+          <button type="button" class="up" id="btnJump8" aria-label="Jump"></button>
+          <button type="button" class="right" id="btnRight8" aria-label="Move right"></button>
+          <button type="button" class="down" id="btnDown8" aria-label="Fall faster"></button>
+          <button type="button" class="left" id="btnLeft8" aria-label="Move left"></button>
         </div>
-        <button type="button" class="jump-btn" id="btnJump8" aria-label="Jump (Level 8)">JUMP ×2 ↑</button>
+        <div class="pad-guide">
+          <span>▲ Jump ×2</span>
+          <span>▼ Fall faster</span>
+          <button type="button" id="restartBtn8">↺ Restart</button>
+        </div>
       </div>
       <p class="howto"><b>How to play:</b> <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> to waddle · <kbd>Space</kbd> / <kbd>↑</kbd> to jump (press again mid-air to double jump). <b>Rainbow Bridges:</b> cross a fading bridge while it is <b>bright</b> — if it starts <b>blinking</b>, hurry or wait for it to shine again; bobbing bridges carry Bricky up and down gently. Fall into the clouds and he respawns at the <b>last island checkpoint</b>, eggs kept. Tap this game first so the keys steer Bricky here.</p>
     </div>
@@ -693,7 +714,7 @@
     if(player.x < 4) player.x = 4;
     if(player.x > WORLD - player.w - 4) player.x = WORLD - player.w - 4;
 
-    player.vy += 0.62;
+    player.vy += keys.down ? 1.8 : 0.62;
     if(player.vy > 16) player.vy = 16;
     var prevBottom = player.y + player.h;
     player.y += player.vy;
@@ -862,25 +883,19 @@
       var k = e.key;
       if(k==='ArrowLeft'||k==='a'||k==='A'){ keys.left = down; e.preventDefault(); }
       else if(k==='ArrowRight'||k==='d'||k==='D'){ keys.right = down; e.preventDefault(); }
+      else if(k==='ArrowDown'||k==='s'||k==='S'){ keys.down = down; e.preventDefault(); }
       else if(k===' '||k==='ArrowUp'||k==='w'||k==='W'){ if(down) jump(); e.preventDefault(); }
     };
   }
   window.addEventListener('keydown', onKey(true));
   window.addEventListener('keyup', onKey(false));
 
-  function bindHold(id, prop){
-    var el = document.getElementById(id);
-    function start(e){ e.preventDefault(); el.classList.add('held'); if(prop==='jump'){ jump(); } else { keys[prop]=true; } canvas.focus({preventScroll:true}); }
-    function end(e){ if(e) e.preventDefault(); el.classList.remove('held'); if(prop!=='jump') keys[prop]=false; }
-    el.addEventListener('pointerdown', start);
-    el.addEventListener('pointerup', end);
-    el.addEventListener('pointerleave', end);
-    el.addEventListener('pointercancel', end);
-    el.addEventListener('contextmenu', function(e){ e.preventDefault(); });
-  }
-  bindHold('btnLeft','left');
-  bindHold('btnRight','right');
-  bindHold('btnJump','jump');
+  bindPlatformPad(canvas.closest('.game-shell').querySelector('.dpad'), function(dir){
+    window.__brickyActive = 1;
+    canvas.focus({preventScroll:true});
+    if(dir==='up') jump();
+    else keys[dir]=true;
+  }, function(dir){ keys[dir]=false; });
 
   canvas.addEventListener('pointerdown', function(){ canvas.focus(); });
 
@@ -993,7 +1008,7 @@
     if(player.x < 4) player.x = 4;
     if(player.x > WORLD - player.w - 4) player.x = WORLD - player.w - 4;
 
-    player.vy += 0.62;
+    player.vy += keys.down ? 1.8 : 0.62;
     if(player.vy > 16) player.vy = 16;
     var prevBottom = player.y + player.h;
     player.y += player.vy;
@@ -1222,25 +1237,19 @@
       var k = e.key;
       if(k==='ArrowLeft'||k==='a'||k==='A'){ keys.left = down; e.preventDefault(); }
       else if(k==='ArrowRight'||k==='d'||k==='D'){ keys.right = down; e.preventDefault(); }
+      else if(k==='ArrowDown'||k==='s'||k==='S'){ keys.down = down; e.preventDefault(); }
       else if(k===' '||k==='ArrowUp'||k==='w'||k==='W'){ if(down) jump(); e.preventDefault(); }
     };
   }
   window.addEventListener('keydown', onKey(true));
   window.addEventListener('keyup', onKey(false));
 
-  function bindHold(id, prop){
-    var el = document.getElementById(id);
-    function start(e){ e.preventDefault(); window.__brickyActive = 2; el.classList.add('held'); if(prop==='jump'){ jump(); } else { keys[prop]=true; } canvas.focus({preventScroll:true}); }
-    function end(e){ if(e) e.preventDefault(); el.classList.remove('held'); if(prop!=='jump') keys[prop]=false; }
-    el.addEventListener('pointerdown', start);
-    el.addEventListener('pointerup', end);
-    el.addEventListener('pointerleave', end);
-    el.addEventListener('pointercancel', end);
-    el.addEventListener('contextmenu', function(e){ e.preventDefault(); });
-  }
-  bindHold('btnLeft2','left');
-  bindHold('btnRight2','right');
-  bindHold('btnJump2','jump');
+  bindPlatformPad(canvas.closest('.game-shell').querySelector('.dpad'), function(dir){
+    window.__brickyActive = 2;
+    canvas.focus({preventScroll:true});
+    if(dir==='up') jump();
+    else keys[dir]=true;
+  }, function(dir){ keys[dir]=false; });
 
   canvas.addEventListener('pointerdown', function(){ window.__brickyActive = 2; canvas.focus(); });
   canvas.addEventListener('focus', function(){ window.__brickyActive = 2; });
@@ -1396,7 +1405,7 @@
     if(player.x < 4) player.x = 4;
     if(player.x > WORLD - player.w - 4) player.x = WORLD - player.w - 4;
 
-    player.vy += 0.62;
+    player.vy += keys.down ? 1.8 : 0.62;
     if(player.vy > 16) player.vy = 16;
     var prevBottom = player.y + player.h;
     player.y += player.vy;
@@ -1683,25 +1692,19 @@
       var k = e.key;
       if(k==='ArrowLeft'||k==='a'||k==='A'){ keys.left = down; e.preventDefault(); }
       else if(k==='ArrowRight'||k==='d'||k==='D'){ keys.right = down; e.preventDefault(); }
+      else if(k==='ArrowDown'||k==='s'||k==='S'){ keys.down = down; e.preventDefault(); }
       else if(k===' '||k==='ArrowUp'||k==='w'||k==='W'){ if(down) jump(); e.preventDefault(); }
     };
   }
   window.addEventListener('keydown', onKey(true));
   window.addEventListener('keyup', onKey(false));
 
-  function bindHold(id, prop){
-    var el = document.getElementById(id);
-    function start(e){ e.preventDefault(); window.__brickyActive = 3; el.classList.add('held'); if(prop==='jump'){ jump(); } else { keys[prop]=true; } canvas.focus({preventScroll:true}); }
-    function end(e){ if(e) e.preventDefault(); el.classList.remove('held'); if(prop!=='jump') keys[prop]=false; }
-    el.addEventListener('pointerdown', start);
-    el.addEventListener('pointerup', end);
-    el.addEventListener('pointerleave', end);
-    el.addEventListener('pointercancel', end);
-    el.addEventListener('contextmenu', function(e){ e.preventDefault(); });
-  }
-  bindHold('btnLeft3','left');
-  bindHold('btnRight3','right');
-  bindHold('btnJump3','jump');
+  bindPlatformPad(canvas.closest('.game-shell').querySelector('.dpad'), function(dir){
+    window.__brickyActive = 3;
+    canvas.focus({preventScroll:true});
+    if(dir==='up') jump();
+    else keys[dir]=true;
+  }, function(dir){ keys[dir]=false; });
 
   canvas.addEventListener('pointerdown', function(){ window.__brickyActive = 3; canvas.focus(); });
   canvas.addEventListener('focus', function(){ window.__brickyActive = 3; });
@@ -1882,7 +1885,7 @@
       });
     }
 
-    player.vy += 0.62;
+    player.vy += keys.down ? 1.8 : 0.62;
     if(player.vy > 16) player.vy = 16;
     var prevBottom = player.y + player.h;
     player.y += player.vy;
@@ -2175,25 +2178,19 @@
       var k = e.key;
       if(k==='ArrowLeft'||k==='a'||k==='A'){ keys.left = down; e.preventDefault(); }
       else if(k==='ArrowRight'||k==='d'||k==='D'){ keys.right = down; e.preventDefault(); }
+      else if(k==='ArrowDown'||k==='s'||k==='S'){ keys.down = down; e.preventDefault(); }
       else if(k===' '||k==='ArrowUp'||k==='w'||k==='W'){ if(down) jump(); e.preventDefault(); }
     };
   }
   window.addEventListener('keydown', onKey(true));
   window.addEventListener('keyup', onKey(false));
 
-  function bindHold(id, prop){
-    var el = document.getElementById(id);
-    function start(e){ e.preventDefault(); window.__brickyActive = 4; el.classList.add('held'); if(prop==='jump'){ jump(); } else { keys[prop]=true; } canvas.focus({preventScroll:true}); }
-    function end(e){ if(e) e.preventDefault(); el.classList.remove('held'); if(prop!=='jump') keys[prop]=false; }
-    el.addEventListener('pointerdown', start);
-    el.addEventListener('pointerup', end);
-    el.addEventListener('pointerleave', end);
-    el.addEventListener('pointercancel', end);
-    el.addEventListener('contextmenu', function(e){ e.preventDefault(); });
-  }
-  bindHold('btnLeft4','left');
-  bindHold('btnRight4','right');
-  bindHold('btnJump4','jump');
+  bindPlatformPad(canvas.closest('.game-shell').querySelector('.dpad'), function(dir){
+    window.__brickyActive = 4;
+    canvas.focus({preventScroll:true});
+    if(dir==='up') jump();
+    else keys[dir]=true;
+  }, function(dir){ keys[dir]=false; });
 
   canvas.addEventListener('pointerdown', function(){ window.__brickyActive = 4; canvas.focus(); });
   canvas.addEventListener('focus', function(){ window.__brickyActive = 4; });
@@ -2412,7 +2409,7 @@
       });
     }
 
-    player.vy += 0.62;
+    player.vy += keys.down ? 1.8 : 0.62;
     if(player.vy > 16) player.vy = 16;
     var prevBottom = player.y + player.h;
     player.y += player.vy;
@@ -2824,25 +2821,19 @@
       var k = e.key;
       if(k==='ArrowLeft'||k==='a'||k==='A'){ keys.left = down; e.preventDefault(); }
       else if(k==='ArrowRight'||k==='d'||k==='D'){ keys.right = down; e.preventDefault(); }
+      else if(k==='ArrowDown'||k==='s'||k==='S'){ keys.down = down; e.preventDefault(); }
       else if(k===' '||k==='ArrowUp'||k==='w'||k==='W'){ if(down) jump(); e.preventDefault(); }
     };
   }
   window.addEventListener('keydown', onKey(true));
   window.addEventListener('keyup', onKey(false));
 
-  function bindHold(id, prop){
-    var el = document.getElementById(id);
-    function start(e){ e.preventDefault(); window.__brickyActive = 5; el.classList.add('held'); if(prop==='jump'){ jump(); } else { keys[prop]=true; } canvas.focus({preventScroll:true}); }
-    function end(e){ if(e) e.preventDefault(); el.classList.remove('held'); if(prop!=='jump') keys[prop]=false; }
-    el.addEventListener('pointerdown', start);
-    el.addEventListener('pointerup', end);
-    el.addEventListener('pointerleave', end);
-    el.addEventListener('pointercancel', end);
-    el.addEventListener('contextmenu', function(e){ e.preventDefault(); });
-  }
-  bindHold('btnLeft5','left');
-  bindHold('btnRight5','right');
-  bindHold('btnJump5','jump');
+  bindPlatformPad(canvas.closest('.game-shell').querySelector('.dpad'), function(dir){
+    window.__brickyActive = 5;
+    canvas.focus({preventScroll:true});
+    if(dir==='up') jump();
+    else keys[dir]=true;
+  }, function(dir){ keys[dir]=false; });
 
   canvas.addEventListener('pointerdown', function(){ window.__brickyActive = 5; canvas.focus(); });
   canvas.addEventListener('focus', function(){ window.__brickyActive = 5; });
@@ -3064,7 +3055,7 @@
     if(player.x < 4) player.x = 4;
     if(player.x > WORLD - player.w - 4) player.x = WORLD - player.w - 4;
 
-    player.vy += 0.62;
+    player.vy += keys.down ? 1.8 : 0.62;
     if(player.vy > 16) player.vy = 16;
     var prevBottom = player.y + player.h;
     player.y += player.vy;
@@ -3410,25 +3401,19 @@
       var k = e.key;
       if(k==='ArrowLeft'||k==='a'||k==='A'){ keys.left = down; e.preventDefault(); }
       else if(k==='ArrowRight'||k==='d'||k==='D'){ keys.right = down; e.preventDefault(); }
+      else if(k==='ArrowDown'||k==='s'||k==='S'){ keys.down = down; e.preventDefault(); }
       else if(k===' '||k==='ArrowUp'||k==='w'||k==='W'){ if(down) jump(); e.preventDefault(); }
     };
   }
   window.addEventListener('keydown', onKey(true));
   window.addEventListener('keyup', onKey(false));
 
-  function bindHold(id, prop){
-    var el = document.getElementById(id);
-    function start(e){ e.preventDefault(); window.__brickyActive = 6; el.classList.add('held'); if(prop==='jump'){ jump(); } else { keys[prop]=true; } canvas.focus({preventScroll:true}); }
-    function end(e){ if(e) e.preventDefault(); el.classList.remove('held'); if(prop!=='jump') keys[prop]=false; }
-    el.addEventListener('pointerdown', start);
-    el.addEventListener('pointerup', end);
-    el.addEventListener('pointerleave', end);
-    el.addEventListener('pointercancel', end);
-    el.addEventListener('contextmenu', function(e){ e.preventDefault(); });
-  }
-  bindHold('btnLeft6','left');
-  bindHold('btnRight6','right');
-  bindHold('btnJump6','jump');
+  bindPlatformPad(canvas.closest('.game-shell').querySelector('.dpad'), function(dir){
+    window.__brickyActive = 6;
+    canvas.focus({preventScroll:true});
+    if(dir==='up') jump();
+    else keys[dir]=true;
+  }, function(dir){ keys[dir]=false; });
 
   canvas.addEventListener('pointerdown', function(){ window.__brickyActive = 6; canvas.focus(); });
   canvas.addEventListener('focus', function(){ window.__brickyActive = 6; });
@@ -3534,7 +3519,7 @@
   function updateHUD(){
     eggEl.textContent = collected()+' / 16';
     timerEl.textContent = fmtLeft();
-    gravEl.textContent = grav > 0 ? 'Gravity: FLOOR ↓' : 'Gravity: CEILING ↑';
+    gravEl.textContent = grav > 0 ? 'Floor ↓' : 'Ceiling ↑';
     var h = '';
     for(var i=0;i<3;i++) h += (i < hearts ? '♥' : '♡');
     heartsEl.textContent = h;
@@ -4022,20 +4007,13 @@
   window.addEventListener('keydown', onKey(true));
   window.addEventListener('keyup', onKey(false));
 
-  function bindHold(id, prop){
-    var el = document.getElementById(id);
-    function start(e){ e.preventDefault(); window.__brickyActive = 7; el.classList.add('held'); if(prop==='jump'){ jump(); } else if(prop==='flip'){ flip(); } else { keys[prop]=true; } canvas.focus({preventScroll:true}); }
-    function end(e){ if(e) e.preventDefault(); el.classList.remove('held'); if(prop!=='jump' && prop!=='flip') keys[prop]=false; }
-    el.addEventListener('pointerdown', start);
-    el.addEventListener('pointerup', end);
-    el.addEventListener('pointerleave', end);
-    el.addEventListener('pointercancel', end);
-    el.addEventListener('contextmenu', function(e){ e.preventDefault(); });
-  }
-  bindHold('btnLeft7','left');
-  bindHold('btnRight7','right');
-  bindHold('btnFlip7','flip');
-  bindHold('btnJump7','jump');
+  bindPlatformPad(canvas.closest('.game-shell').querySelector('.dpad'), function(dir){
+    window.__brickyActive = 7;
+    canvas.focus({preventScroll:true});
+    if(dir==='up') jump();
+    else if(dir==='down') flip();
+    else keys[dir]=true;
+  }, function(dir){ keys[dir]=false; });
 
   canvas.addEventListener('pointerdown', function(){ window.__brickyActive = 7; canvas.focus(); });
   canvas.addEventListener('focus', function(){ window.__brickyActive = 7; });
@@ -4157,7 +4135,7 @@
   function updateHUD(){
     eggEl.textContent = collected()+' / 18';
     timerEl.textContent = fmtLeft();
-    checkpointEl.textContent = 'Checkpoint: Island ' + (checkpoint+1) + ' / 8';
+    checkpointEl.textContent = 'Island ' + (checkpoint+1) + ' / 8';
   }
 
   /* --- tiny beeps (created on first interaction) --- */
@@ -4326,7 +4304,7 @@
     }
     if(!player.ground){
       var prevBottom = player.y + player.h;
-      player.vy += 0.62;
+      player.vy += keys.down ? 1.8 : 0.62;
       if(player.vy > 16) player.vy = 16;
       player.y += player.vy;
       cx = player.x + player.w/2;
@@ -4741,25 +4719,19 @@
       var k = e.key;
       if(k==='ArrowLeft'||k==='a'||k==='A'){ keys.left = down; e.preventDefault(); }
       else if(k==='ArrowRight'||k==='d'||k==='D'){ keys.right = down; e.preventDefault(); }
+      else if(k==='ArrowDown'||k==='s'||k==='S'){ keys.down = down; e.preventDefault(); }
       else if(k===' '||k==='ArrowUp'||k==='w'||k==='W'){ if(down) jump(); e.preventDefault(); }
     };
   }
   window.addEventListener('keydown', onKey(true));
   window.addEventListener('keyup', onKey(false));
 
-  function bindHold(id, prop){
-    var el = document.getElementById(id);
-    function start(e){ e.preventDefault(); window.__brickyActive = 8; el.classList.add('held'); if(prop==='jump'){ jump(); } else { keys[prop]=true; } canvas.focus({preventScroll:true}); }
-    function end(e){ if(e) e.preventDefault(); el.classList.remove('held'); if(prop!=='jump') keys[prop]=false; }
-    el.addEventListener('pointerdown', start);
-    el.addEventListener('pointerup', end);
-    el.addEventListener('pointerleave', end);
-    el.addEventListener('pointercancel', end);
-    el.addEventListener('contextmenu', function(e){ e.preventDefault(); });
-  }
-  bindHold('btnLeft8','left');
-  bindHold('btnRight8','right');
-  bindHold('btnJump8','jump');
+  bindPlatformPad(canvas.closest('.game-shell').querySelector('.dpad'), function(dir){
+    window.__brickyActive = 8;
+    canvas.focus({preventScroll:true});
+    if(dir==='up') jump();
+    else keys[dir]=true;
+  }, function(dir){ keys[dir]=false; });
 
   canvas.addEventListener('pointerdown', function(){ window.__brickyActive = 8; canvas.focus(); });
   canvas.addEventListener('focus', function(){ window.__brickyActive = 8; });
