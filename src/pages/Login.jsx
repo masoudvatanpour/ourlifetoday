@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '../lib/AuthContext';
-import { Brand, StarGarden } from '../components/Brand';
+import { Brand, AppGarden } from '../components/Brand';
 
 export default function Login() {
   const { signInWithGoogle, authConfigured } = useAuth();
@@ -24,7 +24,7 @@ export default function Login() {
     <main className="olt-entry min-h-screen">
       <div className="olt-entry-top"><Brand /></div>
       <div className="olt-landing">
-        <div className="olt-landing-art"><StarGarden /><div className="olt-sticker">Small steps.<br/>Big yay!</div></div>
+        <div className="olt-landing-art"><AppGarden /></div>
         <section className="olt-landing-copy">
           <h1>Welcome to<br/><span>Our Life Today</span></h1>
           <p className="olt-intro">Sign in to open all your apps.</p>
