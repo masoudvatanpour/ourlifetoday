@@ -11,7 +11,7 @@ export default function PinEntry() {
   const kid = getKids().find((k) => k.id === kidId);
   const theme = kid ? getTheme(kid.color) : getTheme('purple');
 
-  if (!kid) return <Navigate to="/" replace />;
+  if (!kid) return <Navigate to="/goals" replace />;
 
   const handleSubmit = (pin) => {
     if (loginKid(kidId, pin)) {

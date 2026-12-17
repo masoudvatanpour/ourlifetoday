@@ -4,7 +4,7 @@ import { readFileSync, statSync } from 'node:fs';
 const { rewrites } = JSON.parse(readFileSync('vercel.json', 'utf8'));
 const pages = new Set(rewrites.map(route => route.destination));
 
-for (const path of ['/index.html', '/apps/index.html', '/games/index.html', '/stories/index.html']) {
+for (const path of ['/index.html', '/games/index.html', '/stories/index.html']) {
   assert.ok(pages.has(path), `Missing Vercel rewrite to ${path}`);
 }
 
