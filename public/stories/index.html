@@ -60,6 +60,11 @@
       <div class="scene" id="scene"></div>
       <div class="page-text" id="page-text"></div>
     </div>
+    <div class="reader-bar" style="justify-content:center;flex-wrap:wrap" aria-label="Story narration">
+      <button class="nav-btn" id="btn-listen" type="button">🔊 Listen to story</button>
+      <button class="nav-btn alt" id="btn-stop" type="button" disabled>Stop</button>
+      <span id="audio-status" role="status" style="font-size:.9rem;color:#625971"></span>
+    </div>
     <div class="reader-bar">
       <button class="nav-btn alt" id="btn-shelf">📚 Shelf</button>
       <button class="nav-btn" id="btn-prev">← Back</button>
@@ -175,6 +180,7 @@ function renderPage() {
 }
 
 function openBook(book) {
+  stopNarration();
   current = book; pageIdx = 0;
   document.getElementById('reader-title').textContent = '📖 ' + book.title;
   document.getElementById('shelf-screen').style.display = 'none';
@@ -182,9 +188,10 @@ function openBook(book) {
   renderPage();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-document.getElementById('btn-next').addEventListener('click', () => { if (pageIdx < current.pages.length - 1) { pageIdx++; renderPage(); } });
-document.getElementById('btn-prev').addEventListener('click', () => { if (pageIdx > 0) { pageIdx--; renderPage(); } });
+document.getElementById('btn-next').addEventListener('click', () => { if (pageIdx < current.pages.length - 1) { stopNarration(); pageIdx++; renderPage(); } });
+document.getElementById('btn-prev').addEventListener('click', () => { if (pageIdx > 0) { stopNarration(); pageIdx--; renderPage(); } });
 document.getElementById('btn-shelf').addEventListener('click', () => {
+  stopNarration();
   document.getElementById('reader').style.display = 'none';
   document.getElementById('shelf-screen').style.display = 'block';
 });
@@ -198,6 +205,55 @@ addEventListener('keydown', e => {
   if (e.key === 'ArrowRight') document.getElementById('btn-next').click();
   if (e.key === 'ArrowLeft') document.getElementById('btn-prev').click();
 });
+
+const speech = window.speechSynthesis;
+const listenBtn = document.getElementById('btn-listen');
+const stopBtn = document.getElementById('btn-stop');
+const audioStatus = document.getElementById('audio-status');
+let narrationToken = 0, reading = false, activeUtterance = null;
+function stopNarration() {
+  narrationToken++;
+  reading = false;
+  if (speech) speech.cancel();
+  activeUtterance = null;
+  stopBtn.disabled = true;
+  listenBtn.disabled = !speech || !window.SpeechSynthesisUtterance;
+  audioStatus.textContent = listenBtn.disabled ? 'Read-aloud is unavailable on this browser.' : '';
+}
+function speakPage(token) {
+  if (!reading || token !== narrationToken || !current) return;
+  const page = current.pages[pageIdx];
+  const u = new SpeechSynthesisUtterance(page.text + (page.end ? ' The end.' : ''));
+  activeUtterance = u;
+  u.lang = 'en-US';
+  u.rate = .85;
+  const voices = speech.getVoices();
+  const voice = voices.find(v => v.lang === 'en-US' && v.localService) || voices.find(v => v.lang === 'en-US');
+  if (voice) u.voice = voice;
+  audioStatus.textContent = 'Reading page ' + (pageIdx + 1) + ' of ' + current.pages.length;
+  u.onend = () => {
+    if (!reading || token !== narrationToken) return;
+    if (pageIdx < current.pages.length - 1) {
+      pageIdx++; renderPage(); speakPage(token);
+    } else {
+      stopNarration(); audioStatus.textContent = 'Story finished!';
+    }
+  };
+  u.onerror = () => {
+    if (token !== narrationToken) return;
+    stopNarration(); audioStatus.textContent = 'Voice playback interrupted. Tap Listen to try again.';
+  };
+  speech.speak(u);
+}
+listenBtn.addEventListener('click', () => {
+  if (!current || !speech || !window.SpeechSynthesisUtterance) return;
+  stopNarration(); reading = true; listenBtn.disabled = true; stopBtn.disabled = false;
+  speakPage(narrationToken);
+});
+stopBtn.addEventListener('click', stopNarration);
+addEventListener('pagehide', stopNarration);
+stopNarration();
+
 </script>
 </body>
 </html>
