@@ -18,9 +18,6 @@ export default function ParentLogin() {
   return (
     <div className="min-h-screen bg-gray-800 flex flex-col items-center justify-center p-6">
       <div className="w-full max-w-xs">
-        <button onClick={() => navigate('/')} className="mb-8 text-gray-400 flex items-center gap-1 text-sm font-medium">
-          ← Back
-        </button>
 
         <div className="text-center mb-10">
           <div className="w-24 h-24 rounded-3xl bg-gray-700 flex items-center justify-center text-5xl mx-auto mb-4">

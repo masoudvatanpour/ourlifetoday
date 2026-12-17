@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './lib/AuthContext';
+import BackButton from './components/BackButton';
 import NavBar from './components/NavBar';
 import Login from './pages/Login';
 import KidPicker from './pages/KidPicker';
@@ -101,6 +102,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
+        <BackButton />
         <AppRoutes />
       </AuthProvider>
     </BrowserRouter>

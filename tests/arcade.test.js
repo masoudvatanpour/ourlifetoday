@@ -8,7 +8,7 @@ const arcade = read('public/games/index.html');
 const routes = new Map(JSON.parse(read('vercel.json')).rewrites.map(r => [r.source, r.destination]));
 
 test('the directory has one Arcade link and no individual game launches', () => {
-  const links = [...apps.matchAll(/href="([^"]+)"/g)].map(m => m[1]);
+  const links = [...apps.matchAll(/<a [^>]*href="([^"]+)"/g)].map(m => m[1]);
   assert.deepEqual(links.filter(url => url.includes('/games')), ['/games/']);
   assert.equal(new Set(links.filter(url => url.startsWith('/apps/'))).size, 4);
   for (const host of ['family', 'rental', 'meals']) {
@@ -27,7 +27,7 @@ test('each game has one card, a return link and both URL forms', () => {
   const pages = [...arcade.matchAll(/href="\.\/(\w+\.html)"/g)].map(m => m[1]);
   assert.deepEqual(pages.sort(), files.sort());
   for (const page of files) {
-    assert.match(read('public/games/' + page), /href="\.\/">← All games<\/a>/);
+    assert.match(read('public/games/' + page), /class="olt-back" href="\.\/">← Back to Arcade<\/a>/);
   }
   // Memory Match is embedded with two modes, sharing one card.
   assert.equal(arcade.match(/class="collection-card\b/g).length, folders.length + files.length + 1);
@@ -35,7 +35,7 @@ test('each game has one card, a return link and both URL forms', () => {
   assert.match(arcade, /id="timed"/);
   for (const folder of folders) {
     const path = '/games/' + folder;
-    assert.match(read('public' + path + '/index.html'), /href="\.\.\/"[^>]*>← All games<\/a>/, path);
+    assert.match(read('public' + path + '/index.html'), /class="olt-back" href="\.\.\/"[^>]*>← Back to Arcade<\/a>/, path);
     for (const variant of [path, path + '/']) {
       assert.equal(routes.get(variant), path + '/index.html', variant);
     }

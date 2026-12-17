@@ -30,6 +30,8 @@
   }
 
   function show(view) {
+    document.querySelector(".olt-back-bar a").hidden = view !== welcome;
+    byId("menu").hidden = view === welcome;
     for (const section of [welcome, game, result]) section.hidden = section !== view;
   }
 
@@ -160,7 +162,6 @@
   byId("timed").addEventListener("click", () => start(true));
   byId("again").addEventListener("click", () => start(timed));
   byId("menu").addEventListener("click", menu);
-  byId("change-mode").addEventListener("click", menu);
 
   const mode = new URLSearchParams(location.search).get("mode");
   if (mode === "free" || mode === "timed") start(mode === "timed");
