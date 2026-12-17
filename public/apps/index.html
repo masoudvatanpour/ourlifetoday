@@ -1,25 +1,77 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Apps · Our Life Today</title>
+<meta name="theme-color" content="#0f0f13">
+<title>All apps · Our Life Today</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;padding:36px 6vw;max-width:1100px;background:#faf9f4;color:#203549;font:17px/1.5 system-ui}
-a{color:inherit;text-decoration:none}nav{display:flex;justify-content:space-between;font-weight:650}
-h1{font-size:clamp(40px,7vw,70px);letter-spacing:-.055em;margin:55px 0 0}p{margin:0 0 28px}
-main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:18px}
-main a{padding:28px;border-radius:24px;background:#def2e5;transition:transform .18s}
-main a:nth-child(2){background:#dfeaff}main a:nth-child(3){background:#eee5fa}main a:nth-child(4){background:#ffe9ce}
-main a:hover{transform:translateY(-4px)}b{display:block;font-size:24px;margin:22px 0 6px;letter-spacing:-.04em}
-span{font-size:32px}i{float:right;font:26px system-ui}
+*{box-sizing:border-box}
+body{background:#0f0f13;color:#fff;margin:0;font:16px/1.4 Inter,system-ui,sans-serif}
+main{max-width:880px;margin:auto;padding:26px 20px 44px}
+nav{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:650}
+a{color:inherit;text-decoration:none}
+nav a{padding:10px 0}
+nav a:hover{text-decoration:underline}
+h1{font-size:36px;letter-spacing:-.04em;line-height:1.15;margin:30px 0 8px;font-weight:900}
+p{margin:0;color:#b3b3c0;font-size:14px}
+h2{font-size:21px;letter-spacing:-.02em;margin:32px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.grid a{display:flex;flex-direction:column;gap:6px;padding:18px;border-radius:24px;background:var(--bg);border:1px solid color-mix(in srgb,var(--a) 38%,var(--bg));transition:transform .18s}
+.grid a:hover{transform:translateY(-2px);border-color:var(--a)}
+a:focus-visible{outline:3px solid white;outline-offset:3px}
+span,i{background:linear-gradient(135deg,var(--a),var(--b));display:grid;place-items:center}
+span{height:48px;width:48px;margin-bottom:6px;border-radius:16px;font-size:24px;background:color-mix(in srgb,var(--a) 27%,var(--bg))}
+b{font-size:16px;line-height:1.25}
+small{font-size:13px;color:#b3b3c0;margin-bottom:8px}
+i{align-self:end;margin-top:auto;width:30px;height:30px;border-radius:12px;font:700 17px system-ui}
+@media(max-width:730px){main{max-width:464px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:370px){main{padding:18px 12px}.grid a{padding:12px}b{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.grid a{transition:none}}
 </style>
-<nav><a href="/">← Our Life Today</a><a href="/games/">Arcade ↗</a></nav>
-<h1>Explore the apps</h1>
-<p>Try these demos with sample data. Changes stay in your browser.</p>
+</head>
+<body>
 <main>
-<a href="/apps/storekeeper/"><i>↗</i><span>🛒</span><b>Storekeeper</b>Scan a grocery invoice and track stock.</a>
-<a href="/apps/auto/"><i>↗</i><span>🚙</span><b>Auto Service Copilot</b>Follow a repair from inspection to estimate.</a>
-<a href="/apps/clean/"><i>↗</i><span>🫧</span><b>Turnkey Clean</b>Price a move-out clean and assign a partner.</a>
-<a href="/apps/handyman/"><i>↗</i><span>🛠️</span><b>Pete’s Handyman Help</b>Browse services and try a quote request.</a>
+<nav><a href="https://www.ourlifetoday.com/">← Our Life Today</a><a href="https://kids.ourlifetoday.com/games/">🎮 Arcade</a></nav>
+<h1>Business apps</h1>
+<p>Try these demos with sample data. Changes stay in your browser.</p>
+<div class="grid" id="business">
+  <a href="https://kids.ourlifetoday.com/apps/storekeeper/" style="--a:#059669;--b:#0d9488;--bg:#071e1b">
+    <span aria-hidden="true">🛒</span><b>Storekeeper</b>
+    <small>Grocery invoices and stock tracking</small><i aria-hidden="true">↗</i>
+  </a>
+  <a href="https://kids.ourlifetoday.com/apps/auto/" style="--a:#2563eb;--b:#0891b2;--bg:#0b192e">
+    <span aria-hidden="true">🚙</span><b>Auto Service Copilot</b>
+    <small>Shop appointments, inspections and estimates</small><i aria-hidden="true">↗</i>
+  </a>
+  <a href="https://kids.ourlifetoday.com/apps/clean/" style="--a:#7c3aed;--b:#c026d3;--bg:#21112f">
+    <span aria-hidden="true">🫧</span><b>Turnkey Clean</b>
+    <small>Move-out cleaning quotes and bookings</small><i aria-hidden="true">↗</i>
+  </a>
+  <a href="https://kids.ourlifetoday.com/apps/handyman/" style="--a:#c2410c;--b:#ea580c;--bg:#231309">
+    <span aria-hidden="true">🛠️</span><b>Pete’s Handyman Help</b>
+    <small>Home repairs and quote requests</small><i aria-hidden="true">↗</i>
+  </a>
+</div>
+<h2>Family apps</h2>
+<div class="grid" id="family">
+  <a href="https://kids.ourlifetoday.com" style="--a:#7c3aed;--b:#a855f7;--bg:#1a1030">
+    <span aria-hidden="true">🌟</span><b>Kids Goals</b>
+    <small>Daily goals, rewards &amp; game for the kids</small><i aria-hidden="true">↗</i>
+  </a>
+  <a href="https://family.ourlifetoday.com" style="--a:#2563eb;--b:#7c3aed;--bg:#0f1830">
+    <span aria-hidden="true">🏡</span><b>Family OS</b>
+    <small>Schedules, tasks &amp; daily planner</small><i aria-hidden="true">↗</i>
+  </a>
+  <a href="https://rental.ourlifetoday.com" style="--a:#0369a1;--b:#0891b2;--bg:#071a2a">
+    <span aria-hidden="true">🏘️</span><b>Rental Brain</b>
+    <small>Properties, maintenance &amp; financials</small><i aria-hidden="true">↗</i>
+  </a>
+  <a href="https://meals.ourlifetoday.com" style="--a:#b45309;--b:#d97706;--bg:#1a1005">
+    <span aria-hidden="true">🍽️</span><b>Meal Planner</b>
+    <small>Weekly meals, recipes &amp; shopping list</small><i aria-hidden="true">↗</i>
+  </a>
+</div>
 </main>
+</body>
 </html>
