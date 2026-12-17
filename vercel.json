@@ -125,7 +125,23 @@
       "destination": "/games/word/index.html"
     },
     {
-      "source": "/((?!apps/|games/|assets/).*)",
+      "source": "/games/heroes",
+      "destination": "/games/heroes/index.html"
+    },
+    {
+      "source": "/games/heroes/",
+      "destination": "/games/heroes/index.html"
+    },
+    {
+      "source": "/stories",
+      "destination": "/stories/index.html"
+    },
+    {
+      "source": "/stories/",
+      "destination": "/stories/index.html"
+    },
+    {
+      "source": "/((?!apps/|games/|stories/|assets/).*)",
       "destination": "/index.html"
     }
   ],

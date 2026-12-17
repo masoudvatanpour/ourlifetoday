@@ -88,6 +88,8 @@ dd { margin: 0; font-weight: 900; font-size: 1.2rem; font-variant-numeric: tabul
 .spy-card { --shelf:#dff7ff;--edge:#b8dce9; }
 .story-card { --shelf:#e3f7de;--edge:#c5dfbe; }
 .dino-card { --shelf:#fdf0c2;--edge:#ecd28f; }
+.heroes-card { --shelf:#ffe3ec;--edge:#f3b8cd; }
+.stories-card { --shelf:#e6e0ff;--edge:#c9bdf5; }
 .memory-modes { display:grid; gap:.35rem; width:100%; margin-top:auto; }
 .memory-modes button { min-height:44px; border-radius:.7rem; border:1px solid #b9a2d0; padding:.25rem; color:var(--plum); background:#fffafc; font-weight:850; font-size:.79rem; }
 .memory-modes button:first-child { background:var(--plum); color:white; border-color:transparent; }

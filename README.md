@@ -51,7 +51,15 @@ file). Until then the board still works, saving on the device, and entries
 upload automatically at the next sign-in after setup.
 
 ## Little Wins Arcade
-Run `npm ci && npm run dev` and open `/games/` for 15 arcade, logic, word, and family games, including Dino Egg Adventure. The arcade needs no account, PIN, backend, or goals. Memory Match has both untimed and optional five-minute modes. The whole `public/games/` directory can be served as a standalone static site.
+Run `npm ci && npm run dev` and open `/games/` for 16 arcade, logic, word, and family games, including Dino Egg Adventure and Three Heroes Star Adventure. The arcade needs no account, PIN, backend, or goals. Memory Match has both untimed and optional five-minute modes. The whole `public/games/` directory can be served as a standalone static site.
+
+## Little Wins Storybooks
+
+Open `/stories/` for illustrated picture books starring the kids as cartoon
+heroes: The Guinea Pig Picnic, Bricky and the Three Heroes, and Elijah the
+Firefighter. Static like the arcade — no account or backend. Each app is a
+single self-contained HTML file with artwork embedded; book text and page
+scenes are in `public/stories/index.html`.
 
 Run `npm run build` to build both entry points; the static arcade is copied into `dist/games/`. See [release review](docs/release-review.md) for verified flows and current limits.
 
