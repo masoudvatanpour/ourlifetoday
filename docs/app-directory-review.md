@@ -1,0 +1,35 @@
+# Our Life Today app directory review
+
+The directory at `/apps/` lists nine apps. **All games** opens `/games/`, the only game catalog. The old `/apps/#games` bookmark points to that link. Kids Goals links to the same catalog from sign-in, the family picker, the kid navigation bar and Rewards. The former `/game` route still redirects there.
+
+## App entry points
+
+| App | Destination | Launch check |
+| --- | --- | --- |
+| Storekeeper | `/apps/storekeeper/` | Mehr Market daily check-in |
+| Auto Service Copilot | `/apps/auto/` | Northline Auto Care workshop |
+| Turnkey Clean | `/apps/clean/` | Booking and operations demo |
+| Pete’s Handyman Help | `/apps/handyman/` | Local demo with sample-data notice |
+| Kids Goals | `/` | Sign-in screen with a public games link |
+| Little Wins Storybooks | `/stories/` | Illustrated books with narration |
+| Family OS | family.ourlifetoday.com | Public page returned HTTP 200 and the expected title |
+| Rental Brain | rental.ourlifetoday.com | Public page returned HTTP 200 and the expected title |
+| Meal Planner | meals.ourlifetoday.com | Public page returned HTTP 200 and the expected title |
+
+The first six checks used the local production build. The last three checked the external landing pages only. No family account, booking or transaction was used. The separate www homepage still describes a game under Kids Goals. Its source is outside this repository.
+
+## Arcade
+
+The former directory duplicated the catalog and listed one game twice. The Arcade also used different layouts for the first ten games and the five family games. The unified grid now has five sections.
+
+| Section | Games |
+| --- | --- |
+| Family favorites | Guess the Animal, I Spy, Story Builder, Guinea Pig Café |
+| Adventures | Dino Egg Adventure, Three Heroes Star Adventure, Mystery at Moonlight Manor, Dragon Academy |
+| Action | Orbit Rescue, Moon Lander, Neon Snake, Prism Break |
+| Puzzles | Maze Explorer, Mosaic Flip, River Crossing, Garden Flow |
+| Learning & memory | Memory Match, Pattern Pop, Word Scramble, Dino Math |
+
+Memory Match retains `/games/?mode=free` and `/games/?mode=timed`. Returning to the catalog clears the mode so reloading stays in the catalog. All other games have their own page and a link back, including Dino Egg Adventure.
+
+Run `node --test` and `npm run build` after editing the catalog. Check the narrow layout and follow each category shortcut in a browser. When adding a game, add its card only in `public/games/index.html`, include its artwork and return link, and for directory-based games register both URL forms in `vercel.json`.

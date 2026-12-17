@@ -78,7 +78,7 @@ export default function Rewards() {
         )}
 
         <a href="/games/" className="block py-4 px-5 rounded-2xl bg-purple-700 text-white text-center font-bold">
-          Play Memory Match 🎮
+          All games 🎮
         </a>
 
         {/* Motivational message */}

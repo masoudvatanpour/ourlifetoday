@@ -25,7 +25,7 @@ export default function NavBar() {
             <span aria-hidden="true">{icon}</span><span>{label}</span>
           </NavLink>
         ))}
-        {kidView && <a className="olt-dock-link" href="/games/"><span aria-hidden="true">🎮</span><span>Play</span></a>}
+        {kidView && <a className="olt-dock-link" href="/games/"><span aria-hidden="true">🎮</span><span>Games</span></a>}
         <button type="button" className="olt-dock-link" onClick={logout}>
           <span aria-hidden="true">🚪</span><span>Exit</span>
         </button>

@@ -51,7 +51,7 @@ file). Until then the board still works, saving on the device, and entries
 upload automatically at the next sign-in after setup.
 
 ## Little Wins Arcade
-Run `npm ci && npm run dev` and open `/games/` for 18 arcade, logic, word, and family games, including Dino Egg Adventure and Three Heroes Star Adventure. The arcade needs no account, PIN, backend, or goals. Memory Match has both untimed and optional five-minute modes. The whole `public/games/` directory can be served as a standalone static site.
+Run `npm ci && npm run dev` and open `/games/` for 20 arcade, logic, word, and family games, including Dino Egg Adventure and Three Heroes Star Adventure. The arcade needs no account, PIN, backend, or goals. Memory Match has both untimed and optional five-minute modes. The whole `public/games/` directory can be served as a standalone static site.
 
 ## Little Wins Storybooks
 
@@ -71,3 +71,5 @@ Pete’s Handyman Help (professional-business-copilot/public adapted to hash
 routes and sessionStorage). These static demos are accessible without family
 sign-in. Use fictional data only. The handyman demo has no server, real admin
 authentication or message delivery. Keep its demo adapter when refreshing assets.
+
+See the [app directory review](docs/app-directory-review.md) for the app inventory, Arcade categories and navigation checks.

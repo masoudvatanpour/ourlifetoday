@@ -75,26 +75,4 @@ dd { margin: 0; font-weight: 900; font-size: 1.2rem; font-variant-numeric: tabul
 }
 @media (prefers-reduced-motion: no-preference) { .card { transition: background-color .14s; } }
 
-.club-label { font-size:.72rem; font-weight:850; letter-spacing:.12em; color:var(--plum); }
-.game-shelf { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem; margin:1.35rem auto .5rem; text-align:left; }
-.shelf-card { color:var(--ink); background:var(--shelf); border:1px solid var(--edge); border-radius:1.18rem; padding:clamp(.7rem,3vw,1rem); display:flex; flex-direction:column; align-items:start; min-width:0; gap:.25rem; text-decoration:none; transition:transform .15s; }
-.shelf-card:hover { transform:translateY(-2px); }
-.shelf-card h2 { margin:.18rem 0 0; font-size:clamp(1.03rem,4.8vw,1.34rem); line-height:1.06; letter-spacing:-.025em; }
-.shelf-card p { font-size:.88rem; line-height:1.35; color:var(--quiet); margin:.25rem 0 .65rem; }
-.shelf-icon { display:grid; place-items:center; width:2.65rem; height:2.65rem; border-radius:.75rem; background:#fffb; font-size:1.45rem; }
-.shelf-play { margin-top:auto; display:inline-flex; gap:.45rem; align-items:center; justify-content:space-between; color:var(--plum); font-weight:850; min-height:2rem; }
-.memory-card { --shelf:#eee3ff;--edge:#d9c5f5; }
-.animal-card { --shelf:#ffeddc;--edge:#f2d1b5; }
-.spy-card { --shelf:#dff7ff;--edge:#b8dce9; }
-.story-card { --shelf:#e3f7de;--edge:#c5dfbe; }
-.dino-card { --shelf:#fdf0c2;--edge:#ecd28f; }
-.heroes-card { --shelf:#ffe3ec;--edge:#f3b8cd; }
-.stories-card { --shelf:#e6e0ff;--edge:#c9bdf5; }
-.math-card { --shelf:#e3f7de;--edge:#bfe3b4; }
-.guinea-card { --shelf:#ffedd1;--edge:#f0d3a0; }
-.memory-modes { display:grid; gap:.35rem; width:100%; margin-top:auto; }
-.memory-modes button { min-height:44px; border-radius:.7rem; border:1px solid #b9a2d0; padding:.25rem; color:var(--plum); background:#fffafc; font-weight:850; font-size:.79rem; }
-.memory-modes button:first-child { background:var(--plum); color:white; border-color:transparent; }
 a:focus-visible { outline:3px solid #7a40b8; outline-offset:3px; }
-@media (max-width: 300px) { .game-shelf { grid-template-columns:1fr; } }
-@media (prefers-reduced-motion: reduce) { .shelf-card { transition:none; } }
