@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><script>if (location.pathname.endsWith('/orbit')) document.head.append(Object.assign(document.createElement('base'), { href: location.pathname + '/' }));</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0a102b"><title>Orbit Rescue | Little Wins Arcade</title>
 <style>:root{--accent:#83ffda;--pop:#b7a7ff;--bg:#0a102b}
 *{box-sizing:border-box} :root{color-scheme:dark}
@@ -25,8 +25,11 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(
 button:disabled{opacity:.45;cursor:default}
 #notice{min-height:2.9em;margin:.55rem 0 0}
 @media(max-width:350px){.actions{justify-content:flex-start}h1{font-size:2.1rem}}
-</style></head>
-<body><main><header><a id="back" href="../">← All games</a><span class="badge">LITTLE WINS ARCADE</span></header>
+</style><link rel="stylesheet" href="../back.css">
+</head>
+<body>
+<div class="olt-back-bar"><a class="olt-back" href="../">← Back to Arcade</a></div>
+<main><header><span class="badge">LITTLE WINS ARCADE</span></header>
 <div class="top"><span class="badge">RESCUE MISSION</span></div><h1>Orbit Rescue</h1><p id="instructions">Steer left or right to catch green rescue pods. Dodge the orange asteroids. Rescue 12 pods before losing 3 shields.</p>
 <div class="stage"><canvas id="field" width="720" height="730" tabindex="0" aria-label="Orbit Rescue playfield" aria-describedby="instructions shortcuts">Your browser does not support the game canvas.</canvas></div>
 <div class="hud" id="hud"></div><div class="controls" aria-label="Game controls"><button type="button" data-key="Left" aria-label="Left">◀<span>Left</span></button><button type="button" data-key="Right" aria-label="Right">▶<span>Right</span></button></div>
@@ -68,7 +71,6 @@ for(const e of document.querySelectorAll('[data-key]')){
 $('start').addEventListener('click',()=>{start();$('field').focus({preventScroll:true});});
 $('pause').addEventListener('click',()=>{pause();if(phase==='play')$('field').focus({preventScroll:true});});
 $('difficulty').addEventListener('change',()=>{if(phase==='ready'){mode=$('difficulty').value;reset();}else status('Difficulty changes when you start a new game.');});
-if(!location.pathname.endsWith('/')&&!location.pathname.endsWith('.html'))$('back').href='./';
 function loop(now){const dt=Math.min((now-last)/1000,.038); last=now;visual+=dt;if(phase==='play'){elapsed+=dt;step(dt);}draw();if(phase==='pause'){c.fillStyle='#070916a8';c.fillRect(0,0,w,h);text(180,189,'Paused',31,accent);}requestAnimationFrame(loop);}
 
 

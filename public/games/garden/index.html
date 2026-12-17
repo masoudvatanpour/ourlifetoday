@@ -3,8 +3,11 @@
 <title>Garden Flow | Little Wins Arcade</title><meta name="theme-color" content="#14382c">
 <script>if(location.pathname.endsWith('/garden'))document.head.append(Object.assign(document.createElement('base'),{href:location.pathname+'/'}));</script>
 <link rel="stylesheet" href="./garden.css"><script src="./garden.js" defer></script>
-</head><body><main>
-<header><a href="../">← All games</a><span>PUZZLE GARDEN</span></header>
+<link rel="stylesheet" href="../back.css">
+</head><body>
+<div class="olt-back-bar"><a class="olt-back" href="../">← Back to Arcade</a></div>
+<main>
+<header><span>PUZZLE GARDEN</span></header>
 <div class="intro"><div class="seed" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 55V30M32 38C9 37 9 15 9 15s23-2 23 23Zm0-7C31 12 53 9 53 9s1 22-21 22Z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg></div><div><h1>Garden Flow</h1><p>Rotate the pipes and bring water to the flower.</p></div></div>
 <div class="toolbar"><label for="level">Garden</label><select id="level"></select><span id="moves" aria-live="polite">0 turns</span></div>
 <div class="field"><div id="grid" aria-label="Pipe puzzle"></div></div>

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { getKids, generateId } from '../lib/storage';
 import { saveKid, deleteKid } from '../lib/db';
 import { getTheme, AVATARS, COLOR_OPTIONS } from '../lib/themes';
@@ -7,7 +6,6 @@ import { getTheme, AVATARS, COLOR_OPTIONS } from '../lib/themes';
 const BLANK_KID = { name: '', pin: '', avatar: '🦋', color: 'purple', weeklyTarget: 5, age: 6 };
 
 export default function ParentKids() {
-  const navigate = useNavigate();
   const [kids, setKids] = useState(getKids);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(BLANK_KID);
@@ -55,8 +53,7 @@ export default function ParentKids() {
 
   return (
     <div className="min-h-screen bg-gray-50 pb-28">
-      <div className="bg-gray-800 px-5 pt-12 pb-6 text-white flex items-center gap-3">
-        <button onClick={() => navigate('/parent')} className="text-gray-400 text-sm">← Back</button>
+      <div className="bg-gray-800 px-5 pt-12 pb-6 text-white flex flex-wrap items-center gap-3">
         <div className="flex-1">
           <h1 className="text-2xl font-black">Manage Kids</h1>
         </div>
