@@ -57,7 +57,8 @@
       ],
       "scaled": "Carry 35/26 lb, regular side plank instead of star, tuck L-sit with knees bent.",
       "summary": "Single-leg strength and shoulder stability first, then Shuttle to the Stars — sprints, planks, carries and L-sits against the clock.",
-      "weekday": "Thursday"
+      "weekday": "Thursday",
+      "date": "2026-12-17"
     },
     {
       "dateLabel": "Dec 18",
@@ -108,7 +109,224 @@
       ],
       "scaled": "Snatch 95/65 lb (or hang power clean 135/95 lb) and 45 TTB only — no pull-ups or CTB.",
       "summary": "Heavy deadlifts to start, then the Holiday Banger — snatches and a pull-up ladder, for time.",
-      "weekday": "Friday"
+      "weekday": "Friday",
+      "date": "2026-12-18"
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-12-16",
+      "weekday": "Wednesday",
+      "dateLabel": "Dec 16",
+      "summary": "Winter Diet — handstand skill work, then wall walks, lunges and shoulder taps against a 12-minute cap.",
+      "parts": [
+        {
+          "kind": "Skill",
+          "movements": [
+            {
+              "slug": "handstand-walk",
+              "name": "HSW to Wall Attempts",
+              "total": "5–10 attempts",
+              "description": "Kick up and walk on your hands toward the wall. Balance and shoulder control."
+            }
+          ]
+        },
+        {
+          "kind": "Metcon",
+          "name": "Winter Diet",
+          "cap": "12 min cap",
+          "movements": [
+            {
+              "slug": "wall-walk",
+              "name": "Wall Walks",
+              "total": "15 reps",
+              "description": "From lying flat, walk your hands back and feet up the wall into a handstand."
+            },
+            {
+              "slug": "wall-walk",
+              "name": "Wall Walk Complexes",
+              "total": "9 reps · 36 alt shoulder taps",
+              "description": "Wall walk plus alternating shoulder taps at the top — 4 taps per complex."
+            },
+            {
+              "slug": "walking-lunge",
+              "name": "Walking Lunges",
+              "total": "600 ft",
+              "description": "Long lunge steps across the floor, knee kissing the ground each rep."
+            }
+          ]
+        }
+      ],
+      "scaled": "Advanced: 15 wall walk complexes with wall-facing HSPU, 150 ft HSW, 600 ft lunges."
+    },
+    {
+      "date": "2026-12-15",
+      "weekday": "Tuesday",
+      "dateLabel": "Dec 15",
+      "summary": "Red Light Green Light — upper-back strength, then a 15-minute EMOM of bike, swings, sit-ups and rope climbs.",
+      "parts": [
+        {
+          "kind": "Strength",
+          "movements": [
+            {
+              "slug": "lat-pulldown",
+              "name": "Half-Kneeling Banded Single-Arm Lat Pulldowns",
+              "total": "24–36 / side",
+              "description": "Kneel on one knee and pull the band down with one arm. Lats and shoulder stability."
+            },
+            {
+              "slug": "db-row",
+              "name": "Double DB Bent-Over Rows",
+              "total": "24–36 reps",
+              "description": "Hinged over, row a dumbbell in each hand to your ribs. Upper back strength."
+            }
+          ]
+        },
+        {
+          "kind": "Metcon",
+          "name": "Red Light Green Light",
+          "cap": "15 min EMOM · max reps",
+          "movements": [
+            {
+              "slug": "echo-bike",
+              "name": "Echo Bike",
+              "total": "Max cal · 3 intervals",
+              "description": "30 seconds on, 30 seconds off on the air bike. Sprint the calories."
+            },
+            {
+              "slug": "kb-swing",
+              "name": "Russian KB Swings",
+              "total": "Max reps · 53/35 lb",
+              "description": "Hinge and snap the kettlebell up to chest height with straight arms."
+            },
+            {
+              "slug": "sit-up",
+              "name": "AbMat Sit-Ups",
+              "total": "Max reps · 3 intervals",
+              "description": "Full sit-ups on the AbMat, touch the floor behind you and your feet in front."
+            },
+            {
+              "slug": "rope-climb",
+              "name": "Rope Climbs",
+              "total": "Max reps · 3 intervals",
+              "description": "Climb the rope using legs and arms, touch high, come down under control."
+            }
+          ]
+        }
+      ],
+      "scaled": "Beginner: KB swings 26/18 lb, ring rows instead of rope climbs."
+    },
+    {
+      "date": "2026-12-14",
+      "weekday": "Monday",
+      "dateLabel": "Dec 14",
+      "summary": "Winter Bulk — rowing calories and heavy front squats for max load.",
+      "parts": [
+        {
+          "kind": "Metcon",
+          "name": "Winter Bulk",
+          "movements": [
+            {
+              "slug": "row-erg",
+              "name": "Row",
+              "total": "72/52 cal total",
+              "description": "Calories on the rower, split across the workout."
+            },
+            {
+              "slug": "front-squat",
+              "name": "Front Squats",
+              "total": "12 reps · max load",
+              "description": "Bar racked on the front of your shoulders, squat deep — taken from the floor, build to heavy."
+            }
+          ]
+        }
+      ],
+      "scaled": "Beginner: 60/44 cal row, front squats from the rack."
+    },
+    {
+      "date": "2026-12-12",
+      "weekday": "Saturday",
+      "dateLabel": "Dec 12",
+      "summary": "Raising the Bar — a 25-minute partner AMRAP, splitting reps, with 5 more reps on every movement each round.",
+      "parts": [
+        {
+          "kind": "Metcon",
+          "name": "Raising the Bar",
+          "cap": "25 min partner AMRAP · split reps",
+          "movements": [
+            {
+              "slug": "deadlift",
+              "name": "Deadlifts",
+              "total": "25 reps · 155/105 lb",
+              "description": "Bar from the floor to standing, hips through at the top. Add 5 reps each round."
+            },
+            {
+              "slug": "chest-to-bar",
+              "name": "Chest-to-Bar Pull-Ups",
+              "total": "20 reps",
+              "description": "Pull high enough that your chest touches the bar. Add 5 reps each round."
+            },
+            {
+              "slug": "hang-power-clean",
+              "name": "Hang Power Cleans",
+              "total": "15 reps · 155/105 lb",
+              "description": "Bar from above the knees to your shoulders in one pull. Add 5 reps each round."
+            },
+            {
+              "slug": "bar-muscle-up",
+              "name": "BMU",
+              "total": "10 reps",
+              "description": "Pull and press over the bar in one motion, finishing supported on straight arms. Add 5 reps each round."
+            }
+          ]
+        }
+      ],
+      "scaled": "115/75 lb, pull-ups instead of chest-to-bar, jumping BMU."
+    },
+    {
+      "date": "2026-12-11",
+      "weekday": "Friday",
+      "dateLabel": "Dec 11",
+      "summary": "Throwdown #369 — heavy split jerks, then thrusters, rowing and handstand push-ups against a 14-minute cap.",
+      "parts": [
+        {
+          "kind": "Strength",
+          "movements": [
+            {
+              "slug": "split-jerk",
+              "name": "Split Jerks",
+              "total": "7 reps · 75–90%",
+              "description": "Dip, drive the bar overhead and split your feet front-to-back to catch it locked out."
+            }
+          ]
+        },
+        {
+          "kind": "Metcon",
+          "name": "Throwdown #369",
+          "cap": "14 min cap",
+          "movements": [
+            {
+              "slug": "thruster",
+              "name": "Thrusters",
+              "total": "60 reps · 95/65 lb",
+              "description": "Front squat straight into an overhead press, one fluid motion."
+            },
+            {
+              "slug": "row-erg",
+              "name": "Row",
+              "total": "14/11 cal per 3-min round",
+              "description": "Calories on the rower each round."
+            },
+            {
+              "slug": "hspu",
+              "name": "Kipping HSPU",
+              "total": "8 reps per 3-min round",
+              "description": "Upside down against the wall, press your body up with a kip from the legs."
+            }
+          ]
+        }
+      ],
+      "scaled": "Fitness: push press instead of split jerk. Scaled Metcon: 12/9 cal row, box pike HSPU, thrusters 75/55 lb."
     }
   ]
 }

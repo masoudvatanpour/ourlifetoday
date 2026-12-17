@@ -88,12 +88,14 @@ Run `npm run build` to build both entry points; the static arcade is copied into
 ## Today's Workout
 
 Open `/workout/` for a visual view of today's and tomorrow's CrossFit
-Kenmore workouts: a short summary up top, then a card per movement with an
-illustration, total reps/load, and a plain-English description. Static like
-the arcade — no account. Content lives in `public/workout/data.json` and is
-refreshed by the daily workout routine (7 AM and 4 PM pulls), which commits
-and deploys data updates without per-update approval (Masoud's standing
-authorization, Dec 17, 2026). Movement illustrations are embedded in
+Kenmore workouts, plus a History tab of past days: a short summary up top,
+then a card per movement with an illustration, total reps/load, and a
+plain-English description. Static like the arcade — no account. Content
+lives in `public/workout/data.json` (`days` for today/tomorrow, `history`
+append-only newest-first, deduped by date) and is refreshed by the daily
+workout routine (7 AM and 4 PM pulls), which commits and deploys data
+updates without per-update approval (Masoud's standing authorization,
+Dec 17, 2026). Movement illustrations are embedded in
 `public/workout/index.html` keyed by slug; unknown slugs fall back to the
 hero image.
 

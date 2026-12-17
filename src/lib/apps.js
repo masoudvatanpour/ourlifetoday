@@ -1,19 +1,35 @@
 export const sections = [
   {
-    apps: [
-      { title: 'Kids Goals', href: '/goals', icon: '🌟', color: '#ffe99e', detail: 'Daily goals, progress and rewards' },
-      { title: 'Games', href: '/games/', icon: '🎮', color: '#dfd2ff', detail: 'All 20 games in Little Wins Arcade', id: 'games' },
-      { title: "Today's Workout", href: '/workout/', icon: '🏋️', color: '#ffd6c5', detail: 'CrossFit Kenmore — today & tomorrow, updated daily' },
-      { title: 'Security Vulnerability TLDR', href: 'https://pulse-security-digest-4k7.masoud-vatanpour.chatgpt.site', icon: '🛡️', color: '#cce5ff', detail: 'Pulse daily briefing · Restricted access' },
-    ],
-  },
-  {
     title: 'Family apps',
     apps: [
       { title: 'Family OS', href: 'https://family.ourlifetoday.com', icon: '🏡', color: '#d4f1dd', detail: 'Schedules, tasks and daily plans' },
-      { title: 'Rental Brain', href: 'https://rental.ourlifetoday.com', icon: '🏘️', color: '#cce5ff', detail: 'Properties, repairs and finances' },
+      { title: 'Kids Goals', href: '/goals', icon: '🌟', color: '#ffe99e', detail: 'Daily goals, progress and rewards' },
       { title: 'Meal Planner', href: 'https://meals.ourlifetoday.com', icon: '🍽️', color: '#ffe0c5', detail: 'Weekly meals, recipes and shopping lists' },
+      { title: 'Rental Brain', href: 'https://rental.ourlifetoday.com', icon: '🏘️', color: '#cce5ff', detail: 'Properties, repairs and finances' },
+    ],
+  },
+  {
+    title: 'Games',
+    apps: [
+      { title: 'Little Wins Arcade', href: '/games/', icon: '🎮', color: '#dfd2ff', detail: '20 games for kids and families', id: 'games' },
+    ],
+  },
+  {
+    title: 'Storybooks',
+    apps: [
       { title: 'Little Wins Storybooks', href: '/stories/', icon: '📚', color: '#f6d8e8', detail: 'Illustrated stories to read or listen to' },
+    ],
+  },
+  {
+    title: 'Health',
+    apps: [
+      { title: "Today's Workout", href: '/workout/', icon: '🏋️', color: '#ffd6c5', detail: 'CrossFit Kenmore — today, tomorrow & history' },
+    ],
+  },
+  {
+    title: 'Work',
+    apps: [
+      { title: 'Security Vulnerability TLDR', href: 'https://pulse-security-digest-4k7.masoud-vatanpour.chatgpt.site', icon: '🛡️', color: '#cce5ff', detail: 'Pulse daily briefing · ChatGPT sign-in' },
     ],
   },
   {
