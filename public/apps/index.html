@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0f0f13">
-<title>All apps · Our Life Today</title>
+<title>Apps &amp; games · Our Life Today</title>
 <style>
 *{box-sizing:border-box}
 body{background:#0f0f13;color:#fff;margin:0;font:16px/1.4 Inter,system-ui,sans-serif}
@@ -17,6 +17,9 @@ h1{font-size:36px;letter-spacing:-.04em;line-height:1.15;margin:30px 0 8px;font-
 p{margin:0;color:#b3b3c0;font-size:14px}
 h2{font-size:21px;letter-spacing:-.02em;margin:32px 0 12px}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+#games{scroll-margin-top:18px}
+#games .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+nav a[href="#games"]{background:#2c1a48;color:#eadcff;padding:10px 16px;border-radius:24px}
 .grid a{display:flex;flex-direction:column;gap:6px;padding:18px;border-radius:24px;background:var(--bg);border:1px solid color-mix(in srgb,var(--a) 38%,var(--bg));transition:transform .18s}
 .grid a:hover{transform:translateY(-2px);border-color:var(--a)}
 a:focus-visible{outline:3px solid white;outline-offset:3px}
@@ -32,7 +35,7 @@ i{align-self:end;margin-top:auto;width:30px;height:30px;border-radius:12px;font:
 </head>
 <body>
 <main>
-<nav><a href="https://www.ourlifetoday.com/">← Our Life Today</a><a href="https://kids.ourlifetoday.com/games/">🎮 Arcade</a></nav>
+<nav><a href="https://www.ourlifetoday.com/">← Our Life Today</a><a href="#games">🎮 Games</a></nav>
 <h1>Business apps</h1>
 <p>Try these demos with sample data. Changes stay in your browser.</p>
 <div class="grid" id="business">
@@ -72,6 +75,20 @@ i{align-self:end;margin-top:auto;width:30px;height:30px;border-radius:12px;font:
     <small>Weekly meals, recipes &amp; shopping list</small><i aria-hidden="true">↗</i>
   </a>
 </div>
+<section id="games" aria-labelledby="games-heading">
+  <h2 id="games-heading">Games</h2>
+  <p>Choose a way to play Memory Match. No sign-in needed.</p>
+  <div class="grid">
+    <a href="/games/?mode=free" style="--a:#db2777;--b:#9333ea;--bg:#241026">
+      <span aria-hidden="true">🦊</span><b>Memory Match</b>
+      <small>Flip the cards and find all eight pairs at your own pace.</small><i aria-hidden="true">▶</i>
+    </a>
+    <a href="/games/?mode=timed" style="--a:#0d9488;--b:#0284c7;--bg:#071f26">
+      <span aria-hidden="true">⏱️</span><b>5-Minute Challenge</b>
+      <small>Match all eight pairs before the clock runs out.</small><i aria-hidden="true">▶</i>
+    </a>
+  </div>
+</section>
 </main>
 </body>
 </html>

@@ -156,4 +156,7 @@
   byId("again").addEventListener("click", () => start(timed));
   byId("menu").addEventListener("click", menu);
   byId("change-mode").addEventListener("click", menu);
+
+  const mode = new URLSearchParams(location.search).get("mode");
+  if (mode === "free" || mode === "timed") start(mode === "timed");
 })();
