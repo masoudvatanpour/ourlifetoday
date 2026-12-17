@@ -17,8 +17,10 @@ a.collection-card:hover{transform:translateY(-3px);box-shadow:0 .6rem .8rem #573
 .memory-modes{display:flex;gap:.35rem;padding:0 .6rem .65rem;margin-top:auto}
 .memory-modes button{flex:1;min-height:44px;border-radius:.7rem;border:1px solid #b9a2d0;padding:.25rem;color:var(--plum);background:#f7efff;font-weight:800;font-size:.82rem}
 .memory-modes button:first-child{background:var(--plum);color:white}
-@media(min-width:721px){#brain .collection-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:720px){.memory-card{grid-column:1/-1}}
-@media(max-width:720px){.collection-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.storybooks{display:inline-block;padding:.8rem;color:var(--plum);font-weight:800}
+@media(max-width:720px){
+  .memory-modes{flex-direction:column}
+  .collection-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @media(max-width:295px){.collection-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.collection-card{transition:none}}

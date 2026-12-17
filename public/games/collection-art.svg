@@ -43,4 +43,34 @@
   <g fill="#fff4d3"><rect x="25" y="17" width="43" height="52" rx="7" transform="rotate(-10 46 43)"/><rect x="76" y="17" width="43" height="52" rx="7" transform="rotate(10 97 43)"/></g>
   <path fill="#ed6584" d="M49 57Q25 46 35 34q4-5 10 1 6-9 13-3 7 8-9 25M95 57Q79 40 86 32q7-6 13 3 6-6 10-1 10 12-14 23"/>
 </symbol>
+<symbol id="heroes" viewBox="0 0 144 86">
+  <path fill="#ffd65c" d="m72 8 10 22 25 3-18 17 5 25-22-12-22 12 5-25-18-17 25-3z"/>
+  <path fill="#fff7cb" d="m30 16 3 9 9 3-9 3-3 9-3-9-9-3 9-3zm82 26 3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/>
+  <path d="m57 38 10-1 5-11" fill="none" stroke="#fff6af" stroke-width="5" stroke-linecap="round"/>
+</symbol>
+<symbol id="detective" viewBox="0 0 144 86">
+  <circle cx="95" cy="30" r="22" fill="#fff3b6"/>
+  <path fill="#221e46" d="M18 74h108l-17-7V43h7L98 27 84 40V29h6L66 8 43 29h6v11L34 29 16 45h8v22z"/>
+  <path fill="#ffba64" d="M32 47h9v11h-9zm30-18h9v12h-9zm31 19h8v10h-8zM59 74V57a8 8 0 0 1 16 0v17z"/>
+</symbol>
+<symbol id="math" viewBox="0 0 144 86">
+  <rect x="19" y="22" width="48" height="43" rx="10" fill="#ffe69a"/>
+  <rect x="77" y="22" width="48" height="43" rx="10" fill="#a7f2cd"/>
+  <path d="M43 32v23M32 43h22m36 0h22" stroke="#225049" stroke-width="7" stroke-linecap="round"/>
+</symbol>
+<symbol id="guinea" viewBox="0 0 144 86">
+  <g fill="#392d3c"><circle cx="30" cy="34" r="10"/><circle cx="68" cy="34" r="10"/><ellipse cx="49" cy="50" rx="27" ry="23"/></g>
+  <path fill="#fff9ee" d="M43 28h11l-1 18q20 20-3 27-24-5-6-27z"/>
+  <g fill="#fff1d6"><circle cx="75" cy="30" r="11"/><circle cx="114" cy="30" r="11"/><ellipse cx="95" cy="47" rx="30" ry="26"/></g>
+  <g fill="#fff"><circle cx="38" cy="46" r="5"/><circle cx="60" cy="46" r="5"/></g>
+  <g fill="#231b26"><circle cx="38" cy="46" r="3"/><circle cx="60" cy="46" r="3"/><circle cx="83" cy="44" r="4"/><circle cx="107" cy="44" r="4"/></g>
+  <path fill="#eb8b8b" d="m44 52 5 6 5-6zm45-2 6 7 6-7z"/>
+</symbol>
+<symbol id="dragon" viewBox="0 0 144 86">
+  <path fill="#ffc55d" d="M56 35 43 10l26 14 19-15-1 23z"/>
+  <path fill="#91e7bf" d="M22 67q28-6 27-27 0-24 25-20 14 2 17 20l13 2q8 21-22 16l6 16H20z"/>
+  <path fill="#359382" d="M53 65Q18 56 17 27q29 7 36 38z"/>
+  <path fill="#ff9367" d="M109 53q7-12 14-12l-3 8 14 7q-12 9-25-3"/>
+  <circle cx="78" cy="37" r="4" fill="#1e354c"/><circle cx="97" cy="47" r="2" fill="#1e354c"/>
+</symbol>
 </svg>

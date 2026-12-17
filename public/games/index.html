@@ -5,7 +5,7 @@
     <script>if (location.pathname.endsWith('/games')) document.head.append(Object.assign(document.createElement('base'), { href: location.pathname + '/' }));</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#e3fbec">
-  <meta name="description" content="Fifteen games for kids and families. No sign-in or unlocks.">
+  <meta name="description" content="Twenty games for kids and families. No sign-in or unlocks.">
   <title>Little Wins Arcade | Family Games</title>
   <link rel="stylesheet" href="./arcade.css">
   <link rel="stylesheet" href="./collection.css">
@@ -16,12 +16,13 @@
     <header class="masthead"><a href="/apps/">← All apps</a><span>Little Wins <strong>Arcade</strong></span></header>
     <section id="welcome" class="welcome" aria-labelledby="title">
       <h1 id="title">Pick a game!</h1>
-      <p class="intro">15 games to play without signing in.</p>
+      <p class="intro">20 games to play without signing in.</p>
       <nav class="collection-nav" aria-label="Jump to a category">
         <a href="#favorites">Family favorites</a>
+        <a href="#adventures">Adventures</a>
         <a href="#action">Action</a>
         <a href="#puzzles">Puzzles</a>
-        <a href="#brain">Memory &amp; words</a>
+        <a href="#brain">Learning &amp; memory</a>
       </nav>
       <section class="collection" id="favorites" aria-labelledby="favorites-heading">
         <h2 id="favorites-heading">Family favorites</h2>
@@ -38,9 +39,30 @@
             <div class="collection-art" style="--art:#645193" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#story"/></svg></div>
             <div class="collection-caption"><span>Imagination</span><h3>Story Builder</h3><p>Tell a story together, one line at a time.</p></div>
           </a>
+          <a class="collection-card" href="./guinea/">
+            <div class="collection-art" style="--art:#985031" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#guinea"/></svg></div>
+            <div class="collection-caption"><span>Caring</span><h3>Guinea Pig Café</h3><p>Serve Oreo and Marshmallow their favorite veggies.</p></div>
+          </a>
+        </div>
+      </section>
+      <section class="collection" id="adventures" aria-labelledby="adventures-heading">
+        <h2 id="adventures-heading">Adventures</h2>
+        <div class="collection-grid">
           <a class="collection-card" href="./dino/">
             <div class="collection-art" style="--art:#35735b" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#dino"/></svg></div>
             <div class="collection-caption"><span>Adventure</span><h3>Dino Egg Adventure</h3><p>Help Bricky collect eggs across eight levels.</p></div>
+          </a>
+          <a class="collection-card" href="./heroes/">
+            <div class="collection-art" style="--art:#42588a" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#heroes"/></svg></div>
+            <div class="collection-caption"><span>Star hunt</span><h3>Three Heroes Star Adventure</h3><p>Pick a hero and collect stars for Bricky.</p></div>
+          </a>
+          <a class="collection-card" href="./detective.html">
+            <div class="collection-art" style="--art:#454373" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#detective"/></svg></div>
+            <div class="collection-caption"><span>Detective</span><h3>Mystery at Moonlight Manor</h3><p>Follow clues to solve four mysteries.</p></div>
+          </a>
+          <a class="collection-card" href="./dragon.html">
+            <div class="collection-art" style="--art:#255c66" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#dragon"/></svg></div>
+            <div class="collection-caption"><span>Strategy</span><h3>Dragon Academy</h3><p>Raise and train a dragon in seven days.</p></div>
           </a>
         </div>
       </section>
@@ -87,7 +109,7 @@
         </div>
       </section>
       <section class="collection" id="brain" aria-labelledby="brain-heading">
-        <h2 id="brain-heading">Memory &amp; words</h2>
+        <h2 id="brain-heading">Learning &amp; memory</h2>
         <div class="collection-grid">
           <article class="collection-card memory-card">
             <div class="collection-art" style="--art:#81436e" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#memory"/></svg></div>
@@ -105,8 +127,13 @@
             <div class="collection-art" style="--art:#75405f" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#word"/></svg></div>
             <div class="collection-caption"><span>Letters</span><h3>Word Scramble</h3><p>Unscramble words from short to tricky.</p></div>
           </a>
+          <a class="collection-card" href="./math/">
+            <div class="collection-art" style="--art:#346349" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#math"/></svg></div>
+            <div class="collection-caption"><span>Numbers</span><h3>Dino Math</h3><p>Count, add and subtract with Bricky and friends.</p></div>
+          </a>
         </div>
       </section>
+      <a class="storybooks" href="../stories/">Read Little Wins Storybooks →</a>
     </section>
 
     <section id="game" class="game" aria-labelledby="game-title" hidden>

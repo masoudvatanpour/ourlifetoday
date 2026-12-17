@@ -15,15 +15,22 @@ test('the directory has one Arcade link and no individual game launches', () => 
     assert.ok(links.includes('https://' + host + '.ourlifetoday.com'));
   }
   assert.ok(links.includes('/'));
+  assert.ok(links.includes('/stories/'));
 });
 
 test('each game has one card, a return link and both URL forms', () => {
-  const folders = readdirSync(new URL('../public/games/', import.meta.url), {withFileTypes: true})
-    .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
+  const entries = readdirSync(new URL('../public/games/', import.meta.url), {withFileTypes: true});
+  const folders = entries.filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
   const links = [...arcade.matchAll(/<a [^>]*href="\.\/(\w+)\/"/g)].map(m => m[1]);
   assert.deepEqual(links.sort(), folders);
+  const files = entries.map(entry => entry.name).filter(name => name.endsWith('.html') && name !== 'index.html');
+  const pages = [...arcade.matchAll(/href="\.\/(\w+\.html)"/g)].map(m => m[1]);
+  assert.deepEqual(pages.sort(), files.sort());
+  for (const page of files) {
+    assert.match(read('public/games/' + page), /href="\.\/">← All games<\/a>/);
+  }
   // Memory Match is embedded with two modes, sharing one card.
-  assert.equal(arcade.match(/class="collection-card\b/g).length, folders.length + 1);
+  assert.equal(arcade.match(/class="collection-card\b/g).length, folders.length + files.length + 1);
   assert.match(arcade, /id="play"/);
   assert.match(arcade, /id="timed"/);
   for (const folder of folders) {

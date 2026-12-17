@@ -37,8 +37,29 @@ Use a test backend when exercising writes.
 This branch does not migrate or reset family records. Do not rerun
 `supabase/schema.sql` against the existing project as a recovery step.
 
+## School Week board
+
+Parents get a 🎒 School tab (`/parent/school`): a Monday–Sunday board for
+forms due, outfit themes, lunch plans, pickups, and classes, with a
+"Coming up" strip that flags overdue items. One-off items can be checked
+off; weekly items (pickups, classes) repeat on their weekday.
+
+Syncing the board between phones needs the `school_items` table. One-time
+setup: in the Supabase dashboard → SQL Editor, run only the
+`school_items` section at the end of `supabase/schema.sql` (not the whole
+file). Until then the board still works, saving on the device, and entries
+upload automatically at the next sign-in after setup.
+
 ## Little Wins Arcade
-Run `npm ci && npm run dev` and open `/games/` for 15 arcade, logic, word, and family games, including Dino Egg Adventure. The arcade needs no account, PIN, backend, or goals. Memory Match has both untimed and optional five-minute modes. The whole `public/games/` directory can be served as a standalone static site.
+Run `npm ci && npm run dev` and open `/games/` for 20 arcade, logic, word, and family games, including Dino Egg Adventure and Three Heroes Star Adventure. The arcade needs no account, PIN, backend, or goals. Memory Match has both untimed and optional five-minute modes. The whole `public/games/` directory can be served as a standalone static site.
+
+## Little Wins Storybooks
+
+Open `/stories/` for illustrated picture books starring the kids as cartoon
+heroes: The Guinea Pig Picnic, Bricky and the Three Heroes, and Elijah the
+Firefighter. Static like the arcade — no account or backend. Each app is a
+single self-contained HTML file with artwork embedded; book text and page
+scenes are in `public/stories/index.html`.
 
 Run `npm run build` to build both entry points; the static arcade is copied into `dist/games/`. See [release review](docs/release-review.md) for verified flows and current limits.
 
