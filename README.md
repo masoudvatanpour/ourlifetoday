@@ -41,3 +41,12 @@ This branch does not migrate or reset family records. Do not rerun
 Run `npm ci && npm run dev` and open `/games/` for the standalone Memory Match. It needs no account, PIN, backend, or goals. Play untimed or choose the optional five-minute challenge. You can also serve the three files in `public/games/` as a standalone static site.
 
 Run `npm run build` to build both entry points; the static arcade is copied into `dist/games/`. See [release review](docs/release-review.md) for verified flows and current limits.
+
+## App demos
+
+Open /apps/ for Storekeeper (Grocery-Store/dist), Auto Service Copilot
+(auto-service-copilot/dist), Turnkey Clean (Vite build with --base=./) and
+Pete’s Handyman Help (professional-business-copilot/public adapted to hash
+routes and sessionStorage). These static demos are accessible without family
+sign-in. Use fictional data only. The handyman demo has no server, real admin
+authentication or message delivery. Keep its demo adapter when refreshing assets.
