@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071b18"><title>Neon Snake | Little Wins Arcade</title>
+<style>:root{--accent:#a8ff74;--pop:#e19aff;--bg:#071b18}
+*{box-sizing:border-box} :root{color-scheme:dark}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,var(--bg) 35%,#050711);color:#f7f8ff;font:16px/1.45 system-ui,sans-serif;min-height:100dvh}
+main{width:min(100%,36rem);margin:auto;padding:.85rem clamp(.75rem,3vw,1.5rem) 1.2rem}
+header,.top,.actions,.controls,.hud{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:1rem;font-weight:750}
+a{color:var(--accent);text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center}
+.badge{font-size:.73rem;color:var(--pop);font-weight:900;letter-spacing:.13em}
+.top{justify-content:space-between}
+h1{font-size:clamp(2.2rem,9vw,3.55rem);letter-spacing:-.055em;line-height:1;margin:.1rem 0 .45rem}
+p{margin:.4rem 0;color:#d8ddf5}
+.stage{position:relative;border:1px solid var(--accent);border-radius:1.3rem;overflow:hidden;box-shadow:0 0 35px color-mix(in srgb,var(--accent) 14%,transparent);margin:.7rem auto 0;max-width:30rem;background:var(--bg)}
+canvas{width:100%;height:auto;display:block;touch-action:none}
+.hud{color:var(--accent);font:700 .9rem/1.15 ui-monospace,monospace;min-height:2rem;justify-content:center;text-align:center;font-variant-numeric:tabular-nums}
+.controls{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin:.8rem auto;max-width:30rem}
+button,select{font:inherit;min-height:44px;border:1px solid var(--accent);border-radius:.76rem;background:#171d32;color:#fff;font-weight:760;padding:.46rem .72rem;cursor:pointer}
+.controls button{touch-action:none;user-select:none;padding:.38rem .15rem;min-height:51px}
+.controls span{display:block;font-size:.7rem;text-transform:uppercase;letter-spacing:.06em}
+.controls button.active,.controls button:active,#start{background:var(--accent);color:#101724}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--pop);outline-offset:3px}
+.actions{justify-content:space-between}.actions label{display:flex;align-items:center;gap:.35rem}
+button:disabled{opacity:.45;cursor:default}
+#notice{min-height:2.9em;margin:.55rem 0 0}
+@media(max-width:350px){.actions{justify-content:flex-start}h1{font-size:2.1rem}}
+</style></head>
+<body><main><header><a id="back" href="../">Back to Arcade</a><span class="badge">LITTLE WINS ARCADE</span></header>
+<div class="top"><span class="badge">GRID CIRCUIT</span></div><h1>Neon Snake</h1><p id="instructions">Collect glowing orbs to grow. Avoid your own trail and the walls. Reach 20 orbs to clear the circuit.</p>
+<div class="stage"><canvas id="field" width="720" height="730" tabindex="0" aria-label="Neon Snake playfield" aria-describedby="instructions shortcuts">Your browser does not support the game canvas.</canvas></div>
+<div class="hud" id="hud"></div><div class="controls" aria-label="Game controls"><button type="button" data-key="Left" aria-label="Left">◀<span>Left</span></button><button type="button" data-key="Up" aria-label="Up">▲<span>Up</span></button><button type="button" data-key="Down" aria-label="Down">▼<span>Down</span></button><button type="button" data-key="Right" aria-label="Right">▶<span>Right</span></button></div>
+<div class="actions"><label>Difficulty <select id="difficulty"><option value="easy">Relaxed</option><option value="normal" selected>Standard</option><option value="hard">Expert</option></select></label><div class="top"><button type="button" id="start">Start game</button><button type="button" id="pause" disabled>Pause</button></div></div>
+<p id="notice" role="status">Ready when you are.</p><p id="shortcuts">Use arrows, the direction buttons, or swipe the board.</p></main>
+<script>(()=>{"use strict";
+
+const $=id=>document.getElementById(id), c=$('field').getContext('2d'), w=360,h=365, held=new Set(), pointerKeys=new Map();
+c.scale(2,2);
+const rnd=(a,b)=>a+Math.random()*(b-a), clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const stars=Array.from({length:105},()=>[rnd(0,w),rnd(0,h),rnd(.35,1.5),rnd(.12,.8)]);
+const accent=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+let phase='ready', last=0, mode='normal', elapsed=0, visual=0;
+const names={normal:'Standard',easy:'Relaxed',hard:'Expert'};
+function hud(text){if($('hud').textContent!==text)$('hud').textContent=text;}
+function status(text){$('notice').textContent=text;}
+function backdrop(top,bottom,spin=0){const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,top);g.addColorStop(1,bottom);c.fillStyle=g;c.fillRect(0,0,w,h);for(const [x,y,r,a] of stars){c.globalAlpha=a;c.fillStyle='#d6ecff';c.fillRect(x,(y+spin)%h,r,r);}c.globalAlpha=1;}
+function glow(x,y,r,color){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'transparent');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);}
+function circle(x,y,r,fill){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=fill;c.fill();}
+function text(x,y,s,size=16,color='#fff'){c.fillStyle=color;c.font=`800 ${size}px system-ui`;c.textAlign='center';c.fillText(s,x,y);}
+function down(k){return held.has(k)||[...pointerKeys.values()].includes(k);}
+function refresh(){for(const e of document.querySelectorAll('[data-key]'))e.classList.toggle('active',down(e.dataset.key));}
+function clearKeys(){held.clear();pointerKeys.clear();refresh();}
+function setPhase(p){phase=p;$('pause').disabled=!['play','pause'].includes(p);$('pause').textContent=p==='pause'?'Resume':'Pause';$('start').textContent=p==='ready'?'Start game':p==='done'?'Play again':'Restart';}
+function finish(msg){status(msg);setPhase('done');clearKeys();$('start').focus({preventScroll:true});}
+function start(){mode=$('difficulty').value;clearKeys();elapsed=0;reset();setPhase('play');status('Playing · '+names[mode]);}
+function pause(){if(phase==='play'){setPhase('pause');clearKeys();status('Paused. Resume whenever you’re ready.');}else if(phase==='pause'){setPhase('play');status('Playing · '+names[mode]);}}
+const keyMap={ArrowLeft:'Left',ArrowRight:'Right',ArrowUp:'Up',ArrowDown:'Down',' ':'Thrust',a:'Left',d:'Right',w:'Up',s:'Down'};
+window.addEventListener('keydown',e=>{if(phase!=='play'||e.altKey||e.ctrlKey||e.metaKey||e.target.matches?.('button,select,a'))return;const k=keyMap[e.key];if(k){e.preventDefault();held.add(k);if(!e.repeat)press(k);refresh();}});
+window.addEventListener('keyup',e=>{held.delete(keyMap[e.key]);refresh();});
+window.addEventListener('blur',()=>{if(phase==='play')pause();else clearKeys();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='play')pause();});
+for(const e of document.querySelectorAll('[data-key]')){
+  e.addEventListener('pointerdown',ev=>{if(phase!=='play')return;ev.preventDefault();e.setPointerCapture(ev.pointerId);pointerKeys.set(ev.pointerId,e.dataset.key);press(e.dataset.key);refresh();});
+  const release=ev=>{pointerKeys.delete(ev.pointerId);refresh();};
+  e.addEventListener('pointerup',release);e.addEventListener('pointercancel',release);e.addEventListener('lostpointercapture',release);
+  e.addEventListener('click',ev=>{if(phase!=='play'||ev.detail!==0)return;press(e.dataset.key);if(game==='snake')return;const id='click'+e.dataset.key;pointerKeys.set(id,e.dataset.key);refresh();setTimeout(()=>{pointerKeys.delete(id);refresh();},170);});
+}
+$('start').addEventListener('click',()=>{start();$('field').focus({preventScroll:true});});
+$('pause').addEventListener('click',()=>{pause();if(phase==='play')$('field').focus({preventScroll:true});});
+$('difficulty').addEventListener('change',()=>{if(phase==='ready'){mode=$('difficulty').value;reset();}else status('Difficulty changes when you start a new game.');});
+if(!location.pathname.endsWith('/')&&!location.pathname.endsWith('.html'))$('back').href='./';
+function loop(now){const dt=Math.min((now-last)/1000,.038); last=now;visual+=dt;if(phase==='play'){elapsed+=dt;step(dt);}draw();if(phase==='pause'){c.fillStyle='#070916a8';c.fillRect(0,0,w,h);text(180,189,'Paused',31,accent);}requestAnimationFrame(loop);}
+
+
+const game='snake', n=20, cell=16, padX=20,padY=22;
+const dirs={Left:[-1,0],Right:[1,0],Up:[0,-1],Down:[0,1]};
+let body,dir,queued,food,score,acc,lastSwipe;
+function reset(){body=[[8,10],[7,10],[6,10],[5,10]];dir='Right';queued=null;score=0;acc=0;food=[13,10];lastSwipe=null;report();}
+function report(){hud(`Orbs ${score} / 20 · Length ${body.length}`);}
+function press(k){if(!dirs[k]||queued)return;const [x,y]=dirs[dir],[a,b]=dirs[k];if(x!==-a||y!==-b)queued=k;}
+const field=$('field');
+field.addEventListener('pointerdown',e=>{if(phase!=='play')return;lastSwipe=[e.clientX,e.clientY];field.setPointerCapture(e.pointerId);});
+field.addEventListener('pointermove',e=>{if(!lastSwipe||phase!=='play')return;const x=e.clientX-lastSwipe[0],y=e.clientY-lastSwipe[1];if(Math.max(Math.abs(x),Math.abs(y))<18)return;press(Math.abs(x)>Math.abs(y)?x>0?'Right':'Left':y>0?'Down':'Up');lastSwipe=[e.clientX,e.clientY];});
+for(const e of ['pointerup','pointercancel','lostpointercapture'])field.addEventListener(e,()=>{lastSwipe=null;});
+function step(dt){
+ acc+=dt;
+ const gap=Math.max(.069,{easy:.18,normal:.135,hard:.1}[mode]-score*.0019);
+ if(acc<gap)return;
+ acc-=gap;
+ if(queued){dir=queued;queued=null;}
+ const [dx,dy]=dirs[dir],x=body[0][0]+dx,y=body[0][1]+dy,ate=x===food[0]&&y===food[1];
+ const collision=body.slice(0,ate?body.length:-1).some(([a,b])=>a===x&&b===y);
+ if(x<0||y<0||x>=n||y>=n||collision){finish((collision?'You crossed your own trail.':'You hit the wall.')+` You collected ${score} orbs.`);return;}
+ body.unshift([x,y]);if(!ate){body.pop();return;}
+ score++;report();
+ if(score===20){finish('Circuit cleared. You collected all 20 orbs!');return;}
+ do{food=[Math.floor(Math.random()*n),Math.floor(Math.random()*n)];}while(body.some(([a,b])=>a===food[0]&&b===food[1]));
+}
+function draw(){
+ backdrop('#071611','#101a31');
+ glow(31,252,143,'#56d07c36');glow(326,95,139,'#782fa33d');
+ c.fillStyle='#071719e5';c.fillRect(padX,padY,n*cell,n*cell);
+ c.beginPath();for(let i=0;i<=n;i++){let a=i*cell;c.moveTo(padX+a,padY);c.lineTo(padX+a,padY+n*cell);c.moveTo(padX,padY+a);c.lineTo(padX+n*cell,padY+a);}
+ c.strokeStyle='#62999b32';c.lineWidth=1;c.stroke();
+ c.strokeStyle='#75d398';c.strokeRect(padX+.5,padY+.5,n*cell-1,n*cell-1);
+ const fx=padX+food[0]*cell+cell/2,fy=padY+food[1]*cell+cell/2;
+ glow(fx,fy,27,'#e78bff8a');circle(fx,fy,5.2+Math.sin(visual*6), '#f6abff');circle(fx-1.8,fy-1.7,1.6,'#fff5ff');
+ for(let i=body.length-1;i>=0;i--){
+   const [a,b]=body[i],x=padX+a*cell,y=padY+b*cell;
+   c.fillStyle=i===0?'#cdff8b':`hsl(${126-i*1.5} 75% ${Math.max(37,61-i)}%)`;c.beginPath();c.roundRect(x+1,y+1,cell-2,cell-2,4);c.fill();
+   if(i===0){glow(x+8,y+8,25,'#a8ff7455');const [dx,dy]=dirs[dir];circle(x+8+3*dx+2.8*dy,y+8+3*dy+2.8*dx,1.35,'#0d3820');circle(x+8+3*dx-2.8*dy,y+8+3*dy-2.8*dx,1.35,'#0d3820');}
+ }
+ if(phase==='ready'){text(180,113,'Keep your glow alive',23,accent);text(180,136,'Collect pink orbs · Turn before the wall',13,'#e8e7ff');}
+}
+
+reset();requestAnimationFrame(t=>{last=t;loop(t);});
+})();</script></body></html>
