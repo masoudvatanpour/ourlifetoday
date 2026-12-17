@@ -50,3 +50,5 @@ Pete’s Handyman Help (professional-business-copilot/public adapted to hash
 routes and sessionStorage). These static demos are accessible without family
 sign-in. Use fictional data only. The handyman demo has no server, real admin
 authentication or message delivery. Keep its demo adapter when refreshing assets.
+
+See the [app directory review](docs/app-directory-review.md) for the app inventory, Arcade categories and navigation checks.

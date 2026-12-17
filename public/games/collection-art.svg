@@ -9,4 +9,38 @@
 <symbol id="garden" viewBox="0 0 144 86"><path d="M23 58h38V28h45m-45 14h24v26h23" stroke="#9ff6dc" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="23" cy="58" r="9" fill="#6aceff"/><path fill="#ffcc86" d="M112 18c-10-8-16 5-11 9-9 4-2 16 6 11 3 9 17 4 14-4 10-4 4-17-4-14z"/><circle cx="112" cy="29" r="4" fill="#af675e"/></symbol>
 <symbol id="pattern" viewBox="0 0 144 86"><rect x="28" y="22" width="89" height="47" rx="11" fill="#344470"/><circle cx="48" cy="45" r="9" fill="#f78bc3"/><path d="m73 34 11 20H62z" fill="#abffcb"/><rect x="89" y="36" width="18" height="18" rx="4" fill="#ffdb8d"/></symbol>
 <symbol id="word" viewBox="0 0 144 86"><g fill="#fce3ab" stroke="#f7c276" stroke-width="2"><rect x="23" y="24" width="29" height="36" rx="7" transform="rotate(-12 37 42)"/><rect x="57" y="24" width="29" height="36" rx="7"/><rect x="91" y="24" width="29" height="36" rx="7" transform="rotate(12 106 42)"/></g><g fill="#59374b" font-family="system-ui,sans-serif" font-size="19" font-weight="800" text-anchor="middle"><text x="37" y="49">P</text><text x="72" y="49">L</text><text x="107" y="49">Y</text></g></symbol>
+<symbol id="animal" viewBox="0 0 144 86">
+  <path fill="#f18b45" d="M72 6q14 0 18 9 15-1 16 15 11 12 0 24-1 15-16 16-18 19-36 0-15-1-16-16-11-12 0-24 1-16 16-15Q59 6 72 6"/>
+  <g fill="#ffd97d"><circle cx="54" cy="31" r="9"/><circle cx="90" cy="31" r="9"/><circle cx="72" cy="45" r="23"/></g>
+  <ellipse cx="72" cy="53" rx="14" ry="10" fill="#fff1c7"/>
+  <g fill="#583042"><circle cx="63" cy="41" r="3"/><circle cx="81" cy="41" r="3"/><path d="M66 48q6-3 12 0l-6 7z"/></g>
+  <path d="M64 55q4 6 8 0 4 6 8 0" stroke="#583042" stroke-width="2" fill="none"/>
+</symbol>
+<symbol id="spy" viewBox="0 0 144 86">
+  <path stroke="#ffc76a" stroke-width="12" stroke-linecap="round" d="m82 53 22 18"/>
+  <circle cx="65" cy="37" r="24" fill="#88dfec" stroke="#fff9dc" stroke-width="6"/>
+  <path fill="#225679" d="M47 37q18-22 36 0-18 22-36 0"/>
+  <circle cx="65" cy="37" r="6" fill="#71f4d2"/><circle cx="67" cy="35" r="2" fill="white"/>
+  <path fill="#ffdb83" d="m109 13 2 8 8 2-8 2-2 8-2-8-8-2 8-2zM28 49l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
+</symbol>
+<symbol id="story" viewBox="0 0 144 86">
+  <path fill="#f798ac" d="M26 33h92v36q-24-4-46 5-22-9-46-5z"/>
+  <path fill="#fff1ce" d="M31 25q23-1 41 10 18-11 41-10v37q-23-1-41 8-18-9-41-8z"/>
+  <path stroke="#be86a9" stroke-linecap="round" stroke-width="3" fill="none" d="M72 36v31M40 37l21 5m-21 4 21 5m-21 4 10 2m33-6 20-5m-20 14 20-5"/>
+  <path fill="#ffcf50" d="m83 6 4 11 12 1-10 7 3 11-9-7-10 7 3-11-9-7 12-1z"/>
+  <circle cx="55" cy="15" r="3" fill="#b7f8ef"/>
+</symbol>
+<symbol id="dino" viewBox="0 0 144 86">
+  <path fill="#ffb960" d="m51 27-6-11 14 1 4-11 8 9 10-7 1 14z"/>
+  <path fill="#82df93" d="M50 60V36a22 22 0 0 1 44-1q16 1 12 14-3 9-24 7v12z"/>
+  <circle cx="78" cy="32" r="5" fill="#154038"/><circle cx="79" cy="30" r="2" fill="white"/>
+  <circle cx="97" cy="41" r="2" fill="#154038"/><circle cx="69" cy="43" r="5" fill="#ffad94"/>
+  <path d="M83 45q3 6 9 3" fill="none" stroke="#154038" stroke-width="2"/>
+  <path fill="#fff5da" d="m40 48 14 9 10-9 12 12 13-6 7 1c-5 32-53 30-56-7"/>
+  <circle cx="58" cy="65" r="4" fill="#edc794"/><circle cx="79" cy="68" r="3" fill="#edc794"/>
+</symbol>
+<symbol id="memory" viewBox="0 0 144 86">
+  <g fill="#fff4d3"><rect x="25" y="17" width="43" height="52" rx="7" transform="rotate(-10 46 43)"/><rect x="76" y="17" width="43" height="52" rx="7" transform="rotate(10 97 43)"/></g>
+  <path fill="#ed6584" d="M49 57Q25 46 35 34q4-5 10 1 6-9 13-3 7 8-9 25M95 57Q79 40 86 32q7-6 13 3 6-6 10-1 10 12-14 23"/>
+</symbol>
 </svg>

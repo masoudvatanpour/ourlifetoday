@@ -50,7 +50,7 @@ export default function Login() {
         {!authConfigured && <p role="alert" className="mt-4 text-red-800">Sign-in is not configured for this deployment.</p>}
         {signInError && <p role="alert" className="mt-4 text-red-800">Google sign-in couldn’t start. Please try again.</p>}
           <p className="olt-fineprint">Parents sign in. Kids choose their profile and use their own PIN.</p>
-          <a className="olt-arcade-link" href="/games/">🎮 Just here to play? Open the Arcade</a>
+          <a className="olt-arcade-link" href="/games/">🎮 All games · No sign-in needed</a>
           <a className="olt-arcade-link" href="/apps/">Browse apps →</a>
         </section>
       </div>

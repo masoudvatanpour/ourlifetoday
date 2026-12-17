@@ -37,7 +37,12 @@
     stopTimers();
     phase = "menu";
     show(welcome);
-    byId("play").focus();
+    const url = new URL(location.href);
+    if (url.searchParams.has("mode")) {
+      url.searchParams.delete("mode");
+      history.replaceState(null, "", url);
+    }
+    byId(timed ? "timed" : "play").focus();
   }
 
   function shuffle() {

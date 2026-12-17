@@ -41,7 +41,7 @@ export default function KidPicker() {
       </div>
       <div className="olt-family-actions">
         <button className="olt-action" type="button" onClick={() => navigate('/parent/login')}>🔑 Parent Settings</button>
-        <a className="olt-arcade-link" href="/games/">🎮 Play in the Arcade</a>
+        <a className="olt-arcade-link" href="/games/">🎮 All games</a>
           <a className="olt-arcade-link" href="/apps/">Browse apps →</a>
       </div>
     </main>
