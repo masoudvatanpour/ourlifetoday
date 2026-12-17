@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import { readFileSync, statSync } from 'node:fs';
+
+const { rewrites } = JSON.parse(readFileSync('vercel.json', 'utf8'));
+const pages = new Set(rewrites.map(route => route.destination));
+
+for (const path of ['/index.html', '/apps/index.html', '/games/index.html', '/stories/index.html']) {
+  assert.ok(pages.has(path), `Missing Vercel rewrite to ${path}`);
+}
+
+function checkFile(path) {
+  const file = statSync('dist' + path);
+  assert.ok(file.isFile() && file.size > 0, `Invalid build output: ${path}`);
+}
+
+for (const page of pages) checkFile(page);
+
+const html = readFileSync('dist/index.html', 'utf8');
+const assets = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map(match => match[1]);
+assert.ok(assets.some(asset => asset.endsWith('.js')), 'No bundled JavaScript in index.html');
+for (const asset of assets) checkFile(asset);
+console.log(`Verified ${pages.size} rewrite targets and ${assets.length} app assets.`);

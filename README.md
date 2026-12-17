@@ -18,6 +18,25 @@ for development and in Vercel for the desired deployment. Use the browser-safe
 publishable/anonymous key only; never set a service-role key as a Vite variable.
 Use a test backend when exercising writes.
 
+## CI and deployment
+
+Run `npm ci` and `npm run verify` on Node 24 to reproduce the pipeline.
+GitHub Actions runs **Test and build** for pull requests to `main`, pushes to
+`main` and manual runs. It uses no deployment credentials. To block merges on
+failure, require this check in the GitHub rules for `main`.
+
+The existing Vercel Git integration handles previews and production. Keep
+the linked project on Node 24 with `main` as its production branch. Vercel
+runs `npm run verify` independently before publishing, so a failing test,
+Vite build or missing rewrite target or bundled app asset stops that deployment.
+A manual GitHub Actions run only verifies the code.
+
+Review the Vercel preview before merging. Check `/login`, `/apps/`, `/games/`
+and `/stories/`. The build can pass in offline mode, so verify Supabase settings
+and sign-in separately as described below. Merging to the configured production
+branch triggers Vercel. If a release fails after publication, roll back to the
+last working deployment in Vercel and revert the change through a pull request.
+
 ## Restore an existing deployment
 
 1. In Vercel, confirm the project linked to this repository and the existing

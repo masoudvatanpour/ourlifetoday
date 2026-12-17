@@ -166,6 +166,7 @@
     }
   ],
   "framework": "vite",
+  "buildCommand": "npm run verify",
   "outputDirectory": "dist",
   "installCommand": "npm ci"
 }
