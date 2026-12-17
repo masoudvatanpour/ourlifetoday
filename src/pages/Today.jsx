@@ -1,18 +1,16 @@
-import { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from '../lib/AuthContext';
 import { getTheme } from '../lib/themes';
 import {
-  getGoals, isGoalCompleted, getDayCompletion, hasDailyStarForDate, getGoalLogs,
+  getGoals, isGoalCompleted, getDayCompletion, hasDailyStarForDate, getRewards,
 } from '../lib/storage';
-import { toggleGoalLog, addReward, addGameUnlock } from '../lib/db';
+import { toggleGoalLog, addReward } from '../lib/db';
 import { today, formatDateDisplay, getWeekDates, getWeekOf } from '../lib/dateUtils';
 import GoalCheckItem from '../components/GoalCheckItem';
 import CelebrationModal from '../components/CelebrationModal';
 
 export default function Today() {
   const { currentKid } = useAuth();
-  const navigate = useNavigate();
   const theme = getTheme(currentKid?.color);
   const todayStr = today();
   const [goals, setGoals] = useState([]);
@@ -20,6 +18,10 @@ export default function Today() {
   const [showCelebration, setShowCelebration] = useState(false);
   const [celebrationData, setCelebrationData] = useState(null);
   const [allDone, setAllDone] = useState(false);
+  const [pending, setPending] = useState(false);
+  const busy = useRef(false);
+  const [saveError, setSaveError] = useState('');
+  const [retryReward, setRetryReward] = useState(false);
 
   const loadData = useCallback(() => {
     if (!currentKid) return;
@@ -34,31 +36,57 @@ export default function Today() {
 
   useEffect(() => { loadData(); }, [loadData]);
 
-  const handleToggle = (goalId) => {
-    const newVal = !completedMap[goalId];
-    toggleGoalLog(goalId, currentKid.id, todayStr);
-    const newMap = { ...completedMap, [goalId]: newVal };
-    setCompletedMap(newMap);
-
-    const total = goals.length;
-    const completed = Object.values(newMap).filter(Boolean).length;
-    const wasAllDone = allDone;
-    const nowAllDone = total > 0 && completed === total;
-    setAllDone(nowAllDone);
-
-    if (nowAllDone && !wasAllDone) {
-      checkForRewards(nowAllDone);
+  const handleToggle = async (goalId) => {
+    if (busy.current) return;
+    busy.current = true;
+    setPending(true);
+    setSaveError('');
+    try {
+      try {
+        await toggleGoalLog(goalId, currentKid.id, todayStr);
+      } catch {
+        setSaveError('That check-in didn’t save. Try again when you’re connected.');
+        return;
+      }
+      loadData();
+      const { total, completed } = getDayCompletion(currentKid.id, todayStr);
+      if (total > 0 && completed === total && !allDone) await saveRewards();
+      else setRetryReward(false);
+    } finally {
+      busy.current = false;
+      setPending(false);
     }
   };
 
-  const checkForRewards = (isAllDone) => {
-    if (!isAllDone) return;
+  const saveRewards = async () => {
+    try {
+      await checkForRewards();
+      setRetryReward(false);
+    } catch {
+      setSaveError('Your check-ins saved, but a reward couldn’t save.');
+      setRetryReward(true);
+    }
+  };
 
+  const retryRewardSave = async () => {
+    if (busy.current) return;
+    busy.current = true;
+    setPending(true);
+    setSaveError('');
+    try {
+      await saveRewards();
+    } finally {
+      busy.current = false;
+      setPending(false);
+    }
+  };
+
+  const checkForRewards = async () => {
     let reward = { icon: '🌟', label: 'Daily Star!', detail: 'You completed all your goals today!' };
-    let alreadyHasStar = hasDailyStarForDate(currentKid.id, todayStr);
+    const alreadyHasStar = hasDailyStarForDate(currentKid.id, todayStr);
 
     if (!alreadyHasStar) {
-      addReward({ kidId: currentKid.id, type: 'star', icon: '⭐', name: 'Daily Star', forDate: todayStr, reason: 'Completed all goals' });
+      await addReward({ kidId: currentKid.id, type: 'star', icon: '⭐', name: 'Daily Star', forDate: todayStr, reason: 'Completed all goals' });
     }
 
     // Check weekly target
@@ -73,14 +101,14 @@ export default function Today() {
 
     if (daysCompleted >= weekTarget) {
       const weekOf = getWeekOf(todayStr);
-      const unlock = addGameUnlock(currentKid.id, weekOf);
-      if (unlock) {
+      const alreadyHasTrophy = getRewards(currentKid.id).some((r) => r.type === 'trophy' && r.forWeek === weekOf);
+      if (!alreadyHasTrophy) {
         reward = {
           icon: '🏆',
           label: 'Trophy Earned!',
-          detail: `You completed your goals ${daysCompleted} days this week! Game unlocked!`,
+          detail: `You completed your goals ${daysCompleted} days this week!`,
         };
-        addReward({ kidId: currentKid.id, type: 'trophy', icon: '🏆', name: 'Weekly Trophy', forWeek: weekOf, reason: `Completed ${daysCompleted}/${weekTarget} days` });
+        await addReward({ kidId: currentKid.id, type: 'trophy', icon: '🏆', name: 'Weekly Trophy', forWeek: weekOf, reason: `Completed ${daysCompleted}/${weekTarget} days` });
       }
     }
 
@@ -104,7 +132,7 @@ export default function Today() {
               {currentKid.avatar}
             </div>
             <div>
-              <p className="text-white/70 text-sm font-medium">Good job,</p>
+              <p className="text-white/70 text-sm font-medium">Hello,</p>
               <h1 className="text-2xl font-black">{currentKid.name}!</h1>
             </div>
           </div>
@@ -132,7 +160,13 @@ export default function Today() {
       </div>
 
       {/* Goals list */}
-      <div className="px-4 pt-5 space-y-3">
+      <div className="px-4 pt-5 space-y-3" aria-busy={pending}>
+        {saveError && <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-900">{saveError}</p>}
+        {retryReward && (
+          <button type="button" onClick={retryRewardSave} disabled={pending} className="rounded-xl bg-indigo-700 px-4 py-3 font-bold text-white">
+            Retry saving reward
+          </button>
+        )}
         {goals.length === 0 ? (
           <div className="text-center py-16 text-gray-400">
             <p className="text-6xl mb-4">📋</p>
@@ -144,6 +178,7 @@ export default function Today() {
             <GoalCheckItem
               key={goal.id}
               goal={goal}
+              disabled={pending}
               completed={completedMap[goal.id] || false}
               onToggle={() => handleToggle(goal.id)}
               theme={theme}

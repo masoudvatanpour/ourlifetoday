@@ -1,4 +1,7 @@
-export const today = () => new Date().toISOString().split('T')[0];
+export const localDateKey = (date) => [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+  .map((part) => String(part).padStart(2, '0')).join('-');
+
+export const today = (date = new Date()) => localDateKey(date);
 
 export const formatDateDisplay = (dateStr) => {
   const d = new Date(dateStr + 'T12:00:00');
@@ -18,7 +21,7 @@ export const getWeekDates = (dateStr = today()) => {
   return Array.from({ length: 7 }, (_, i) => {
     const date = new Date(monday);
     date.setDate(monday.getDate() + i);
-    return date.toISOString().split('T')[0];
+    return localDateKey(date);
   });
 };
 
@@ -30,7 +33,7 @@ export const getLastNDates = (n, fromDate = today()) => {
   for (let i = n - 1; i >= 0; i--) {
     const d = new Date(from);
     d.setDate(from.getDate() - i);
-    dates.push(d.toISOString().split('T')[0]);
+    dates.push(localDateKey(d));
   }
   return dates;
 };
@@ -50,7 +53,7 @@ export const getMonthLabel = (dateStr) => {
 export const addDays = (dateStr, n) => {
   const d = new Date(dateStr + 'T12:00:00');
   d.setDate(d.getDate() + n);
-  return d.toISOString().split('T')[0];
+  return localDateKey(d);
 };
 
 export const isToday = (dateStr) => dateStr === today();

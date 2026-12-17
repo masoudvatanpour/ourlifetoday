@@ -51,17 +51,18 @@ export default function ParentReport() {
         <button onClick={() => navigate('/parent')} className="text-gray-400 text-sm">← Back</button>
         <div>
           <h1 className="text-2xl font-black">Parent Reports</h1>
-          <p className="text-gray-400 text-xs">Last 30 days analysis</p>
+          <p className="text-gray-400 text-xs">Last 30 days, based on currently active goals</p>
         </div>
       </div>
 
       <div className="px-4 pt-5 space-y-6">
+        {reports.length === 0 && <p className="rounded-2xl bg-white p-5 text-gray-700">Add a kid and set a goal to start seeing reports.</p>}
         {/* Comparison */}
         {kids.length >= 2 && (
           <div className="bg-white rounded-2xl p-4 shadow-sm">
             <h3 className="font-black text-gray-700 text-lg mb-3">📊 Kids Comparison</h3>
             <div className="space-y-3">
-              {reports.sort((a, b) => b.rate - a.rate).map(({ kid, rate, perfectDays, last30 }) => {
+              {[...reports].sort((a, b) => b.rate - a.rate).map(({ kid, rate, perfectDays, last30 }) => {
                 const t = getTheme(kid.color);
                 return (
                   <div key={kid.id}>
@@ -82,7 +83,7 @@ export default function ParentReport() {
         )}
 
         {/* Per-kid detailed report */}
-        {reports.map(({ kid, perfectDays, rate, needsWork, crushing, stars, trophies, streak }) => {
+        {reports.map(({ kid, perfectDays, rate, needsWork, crushing, stars, trophies, streak, goalStats }) => {
           const theme = getTheme(kid.color);
           return (
             <div key={kid.id} className="bg-white rounded-2xl overflow-hidden shadow-sm">
@@ -138,7 +139,9 @@ export default function ParentReport() {
                 <div className="bg-blue-50 rounded-xl p-3">
                   <p className="text-sm font-bold text-blue-700">💬 Recommendation:</p>
                   <p className="text-sm text-blue-600 mt-1">
-                    {rate >= 0.8
+                    {goalStats.length === 0
+                      ? "Set a goal to start seeing progress here."
+                      : rate >= 0.8
                       ? `${kid.name} is doing fantastic! Keep celebrating their wins. Consider adding more challenging goals.`
                       : rate >= 0.5
                       ? `${kid.name} is making good progress! ${needsWork.length > 0 ? `Help them focus on "${needsWork[0].title}" this week.` : 'Keep encouraging them!'}`

@@ -12,6 +12,22 @@ export default function ParentKids() {
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(BLANK_KID);
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const commit = async (action, close = false) => {
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      await action();
+      if (close) setEditing(null);
+      reload();
+    } catch {
+      setError('Could not confirm the change. Check your connection before trying again.');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const reload = () => setKids(getKids());
 
@@ -24,15 +40,15 @@ export default function ParentKids() {
       setError('PIN must be exactly 4 digits'); return;
     }
     const id = editing === 'new' ? generateId() : editing;
-    saveKid({ ...form, id, name: form.name.trim() });
-    setEditing(null);
-    reload();
+    if (!Number.isInteger(Number(form.age)) || Number(form.age) < 1 || Number(form.age) > 18) {
+      setError('Age must be between 1 and 18'); return;
+    }
+    void commit(() => saveKid({ ...form, id, age: Number(form.age), name: form.name.trim() }), true);
   };
 
   const handleDelete = (kidId) => {
     if (!confirm('Delete this kid and all their data?')) return;
-    deleteKid(kidId);
-    reload();
+    void commit(() => deleteKid(kidId));
   };
 
   const theme = editing ? getTheme(form.color) : null;
@@ -44,7 +60,7 @@ export default function ParentKids() {
         <div className="flex-1">
           <h1 className="text-2xl font-black">Manage Kids</h1>
         </div>
-        <button onClick={startAdd} className="bg-white text-gray-800 px-4 py-2 rounded-xl font-bold text-sm active:scale-95">
+        <button disabled={busy} onClick={startAdd} className="bg-white text-gray-800 px-4 py-2 rounded-xl font-bold text-sm active:scale-95">
           + Add
         </button>
       </div>
@@ -61,8 +77,8 @@ export default function ParentKids() {
                   <p className="text-sm text-gray-500">Age {kid.age} · PIN: {'•'.repeat(kid.pin.length)} · Weekly target: {kid.weeklyTarget} days</p>
                 </div>
                 <div className="flex gap-2">
-                  <button onClick={() => startEdit(kid)} className="p-2 rounded-xl bg-gray-100 text-gray-600 active:scale-90">✏️</button>
-                  <button onClick={() => handleDelete(kid.id)} className="p-2 rounded-xl bg-red-50 text-red-500 active:scale-90">🗑️</button>
+                  <button disabled={busy} aria-label={`Edit ${kid.name}`} onClick={() => startEdit(kid)} className="p-2 rounded-xl bg-gray-100 text-gray-600 active:scale-90">✏️</button>
+                  <button disabled={busy} aria-label={`Delete ${kid.name}`} onClick={() => handleDelete(kid.id)} className="p-2 rounded-xl bg-red-50 text-red-500 active:scale-90">🗑️</button>
                 </div>
               </div>
             </div>
@@ -77,6 +93,8 @@ export default function ParentKids() {
         )}
       </div>
 
+      {!editing && error && <p role="alert" className="mx-4 mt-3 rounded-xl bg-red-50 p-3 text-red-800">{error}</p>}
+
       {/* Edit/Add form */}
       {editing && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-end">
@@ -85,7 +103,7 @@ export default function ParentKids() {
               {editing === 'new' ? '+ Add Kid' : `Edit ${form.name}`}
             </h2>
 
-            {error && <p className="text-red-500 text-sm mb-3 bg-red-50 p-2 rounded-xl">{error}</p>}
+            {error && <p role="alert" className="text-red-500 text-sm mb-3 bg-red-50 p-2 rounded-xl">{error}</p>}
 
             <div className="space-y-4">
               <div>
@@ -104,17 +122,17 @@ export default function ParentKids() {
                   type="number" min="1" max="18"
                   className="w-full border-2 border-gray-200 rounded-xl p-3 text-lg font-semibold focus:border-gray-400 outline-none"
                   value={form.age}
-                  onChange={(e) => setForm((f) => ({ ...f, age: parseInt(e.target.value) || 6 }))}
+                  onChange={(e) => setForm((f) => ({ ...f, age: e.target.value }))}
                 />
               </div>
 
               <div>
                 <label className="text-sm font-bold text-gray-700 mb-1 block">4-digit PIN</label>
                 <input
-                  type="number" maxLength={4}
+                  type="password" inputMode="numeric" maxLength={4}
                   className="w-full border-2 border-gray-200 rounded-xl p-3 text-lg font-semibold focus:border-gray-400 outline-none"
                   value={form.pin}
-                  onChange={(e) => setForm((f) => ({ ...f, pin: e.target.value.slice(0, 4) }))}
+                  onChange={(e) => setForm((f) => ({ ...f, pin: e.target.value.replace(/\D/g, '').slice(0, 4) }))}
                   placeholder="e.g. 1234"
                 />
               </div>
@@ -169,10 +187,10 @@ export default function ParentKids() {
             </div>
 
             <div className="flex gap-3 mt-6">
-              <button onClick={() => setEditing(null)} className="flex-1 py-4 rounded-2xl border-2 border-gray-200 font-bold text-gray-600 active:scale-95">
+              <button disabled={busy} onClick={() => setEditing(null)} className="flex-1 py-4 rounded-2xl border-2 border-gray-200 font-bold text-gray-600 active:scale-95">
                 Cancel
               </button>
-              <button onClick={handleSave} className="flex-1 py-4 rounded-2xl bg-gray-800 text-white font-black text-lg active:scale-95">
+              <button disabled={busy} onClick={handleSave} className="flex-1 py-4 rounded-2xl bg-gray-800 text-white font-black text-lg active:scale-95">
                 Save
               </button>
             </div>

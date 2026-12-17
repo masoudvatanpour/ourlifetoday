@@ -1,9 +1,8 @@
 {
   "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
+    { "source": "/games", "destination": "/games/index.html" },
+    { "source": "/games/", "destination": "/games/index.html" },
+    { "source": "/((?!games/|assets/).*)", "destination": "/index.html" }
   ],
   "framework": "vite",
   "outputDirectory": "dist",

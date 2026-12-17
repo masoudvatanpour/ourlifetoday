@@ -49,7 +49,7 @@ export default function History() {
     });
 
     return { weeks, monthLabels: labels };
-  }, []);
+  }, [todayStr]);
 
   const dayData = useMemo(() => {
     const map = {};
@@ -59,21 +59,18 @@ export default function History() {
       map[d] = total === 0 ? null : completed / total;
     });
     return map;
-  }, [currentKid]);
+  }, [currentKid, todayStr]);
 
   // Stats
   const { totalDays, perfectDays, currentStreak } = useMemo(() => {
     const days = getLast365Days().filter((d) => !isFuture(d));
-    let totalDays = 0, perfectDays = 0, streak = 0;
-    const rev = [...days].reverse();
-    for (const d of rev) {
-      const r = dayData[d];
-      if (r === null) continue;
-      totalDays++;
-      if (r === 1) { perfectDays++; if (streak >= 0) streak++; }
-      else { if (streak > 0 && d !== todayStr) break; }
+    const tracked = days.filter((date) => dayData[date] != null);
+    let streak = 0;
+    for (const date of [...days].reverse()) {
+      if (dayData[date] === 1) streak++;
+      else if (date !== todayStr) break;
     }
-    return { totalDays, perfectDays, currentStreak: streak };
+    return { totalDays: tracked.length, perfectDays: tracked.filter((date) => dayData[date] === 1).length, currentStreak: streak };
   }, [dayData, todayStr]);
 
   if (!currentKid) return null;

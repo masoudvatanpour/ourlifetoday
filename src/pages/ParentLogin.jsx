@@ -1,3 +1,4 @@
+import { getSettings } from '../lib/storage';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/AuthContext';
 import PinPad from '../components/PinPad';
@@ -27,7 +28,7 @@ export default function ParentLogin() {
           </div>
           <h2 className="text-3xl font-black text-white">Parent Access</h2>
           <p className="text-gray-400 mt-1">Enter your 4-digit PIN</p>
-          <p className="text-gray-500 text-xs mt-1">Default PIN: 0000</p>
+          {getSettings().parentPin === '0000' && <p className="text-gray-400 text-sm mt-1">First time? Use 0000, then set a different PIN in Parent Dashboard.</p>}
         </div>
 
         <div className="text-white">

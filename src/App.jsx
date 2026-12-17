@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './lib/AuthContext';
 import NavBar from './components/NavBar';
 import Login from './pages/Login';
@@ -9,7 +10,6 @@ import History from './pages/History';
 import Dashboard from './pages/Dashboard';
 import Report from './pages/Report';
 import Rewards from './pages/Rewards';
-import Game from './pages/Game';
 import ParentLogin from './pages/ParentLogin';
 import ParentHome from './pages/ParentHome';
 import ParentKids from './pages/ParentKids';
@@ -56,9 +56,19 @@ function RequireParent({ children }) {
   return <RequireSupabaseAuth>{isParent ? children : <Navigate to="/parent/login" replace />}</RequireSupabaseAuth>;
 }
 
+function ArcadeRedirect() {
+  useEffect(() => { window.location.replace('/games/'); }, []);
+  return <main className="olt-empty"><a className="olt-arcade-link" href="/games/">Open the Arcade</a></main>;
+}
+
 function AppRoutes() {
+  const { pathname } = useLocation();
+  const kidPages = ['/today', '/history', '/dashboard', '/report', '/rewards'];
+  const workspace = kidPages.includes(pathname) ? 'olt-workspace olt-kid-space'
+    : ['/parent', '/parent/kids', '/parent/goals', '/parent/report'].includes(pathname)
+      ? 'olt-workspace olt-parent-space' : '';
   return (
-    <>
+    <div className={workspace}>
       <Routes>
         <Route path="/login" element={<Login />} />
 
@@ -70,7 +80,7 @@ function AppRoutes() {
         <Route path="/dashboard" element={<RequireKid><Dashboard /></RequireKid>} />
         <Route path="/report" element={<RequireKid><Report /></RequireKid>} />
         <Route path="/rewards" element={<RequireKid><Rewards /></RequireKid>} />
-        <Route path="/game" element={<RequireKid><Game /></RequireKid>} />
+        <Route path="/game" element={<ArcadeRedirect />} />
 
         <Route path="/parent/login" element={<RequireSupabaseAuth><ParentLogin /></RequireSupabaseAuth>} />
         <Route path="/parent" element={<RequireParent><ParentHome /></RequireParent>} />
@@ -81,7 +91,7 @@ function AppRoutes() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <NavBar />
-    </>
+    </div>
   );
 }
 

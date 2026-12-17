@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const CONFETTI_COLORS = ['#ff6b6b', '#feca57', '#48dbfb', '#ff9ff3', '#54a0ff', '#5f27cd', '#00d2d3', '#ff9f43'];
 const CONFETTI_COUNT = 60;
@@ -12,8 +12,13 @@ function ConfettiPiece({ color, style }) {
   );
 }
 
-export default function CelebrationModal({ show, onClose, title, subtitle, reward, kid }) {
+export default function CelebrationModal({ show, onClose, title, subtitle, reward }) {
   const [pieces, setPieces] = useState([]);
+  const dialog = useRef(null);
+
+  useEffect(() => {
+    if (show && dialog.current && !dialog.current.open) dialog.current.showModal();
+  }, [show]);
 
   useEffect(() => {
     if (!show) return;
@@ -30,7 +35,7 @@ export default function CelebrationModal({ show, onClose, title, subtitle, rewar
   if (!show) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+    <dialog ref={dialog} aria-labelledby="olt-celebrate-title" onCancel={(event) => { event.preventDefault(); onClose(); }} className="m-auto bg-transparent max-w-[calc(100%-2rem)] backdrop:bg-black/50 backdrop:backdrop-blur-sm">
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         {pieces.map((p) => (
           <ConfettiPiece
@@ -48,17 +53,10 @@ export default function CelebrationModal({ show, onClose, title, subtitle, rewar
         ))}
       </div>
 
-      <div className="bg-white rounded-3xl p-8 mx-6 text-center shadow-2xl animate-bounce-in max-w-sm w-full">
+      <div className="relative bg-white rounded-3xl p-8 text-center shadow-2xl animate-bounce-in max-w-sm w-full">
         <div className="text-7xl mb-4 animate-star-burst">{reward?.icon || '🌟'}</div>
-        <h2 className="text-3xl font-black text-gray-800 mb-2">{title}</h2>
+        <h2 id="olt-celebrate-title" className="text-3xl font-black text-gray-800 mb-2">{title}</h2>
         {subtitle && <p className="text-lg text-gray-500 mb-6">{subtitle}</p>}
-
-        {reward && (
-          <div className="bg-yellow-50 border-2 border-yellow-200 rounded-2xl p-4 mb-6">
-            <p className="text-lg font-bold text-yellow-700">{reward.label}</p>
-            <p className="text-sm text-yellow-600">{reward.detail}</p>
-          </div>
-        )}
 
         <button
           onClick={onClose}
@@ -67,6 +65,6 @@ export default function CelebrationModal({ show, onClose, title, subtitle, rewar
           Awesome! 🎉
         </button>
       </div>
-    </div>
+    </dialog>
   );
 }

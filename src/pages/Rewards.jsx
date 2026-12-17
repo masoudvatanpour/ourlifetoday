@@ -1,8 +1,7 @@
 import { useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/AuthContext';
 import { getTheme } from '../lib/themes';
-import { getRewards, getGameUnlocks, getAvailableGameUnlock } from '../lib/storage';
+import { getRewards } from '../lib/storage';
 import { formatShort } from '../lib/dateUtils';
 
 function TrophyCard({ reward }) {
@@ -17,17 +16,15 @@ function TrophyCard({ reward }) {
 
 export default function Rewards() {
   const { currentKid } = useAuth();
-  const navigate = useNavigate();
   const theme = getTheme(currentKid?.color);
 
-  const { stars, trophies, gameUnlocks, hasUnlock } = useMemo(() => {
-    if (!currentKid) return { stars: [], trophies: [], gameUnlocks: [], hasUnlock: false };
+  const { stars, trophies, gameWins } = useMemo(() => {
+    if (!currentKid) return { stars: [], trophies: [], gameWins: [] };
     const all = getRewards(currentKid.id);
     const stars = all.filter((r) => r.type === 'star');
     const trophies = all.filter((r) => r.type === 'trophy');
-    const gameUnlocks = getGameUnlocks(currentKid.id);
-    const hasUnlock = !!getAvailableGameUnlock(currentKid.id);
-    return { stars, trophies, gameUnlocks, hasUnlock };
+    const gameWins = all.filter((r) => r.type === 'game_win');
+    return { stars, trophies, gameWins };
   }, [currentKid]);
 
   if (!currentKid) return null;
@@ -52,21 +49,6 @@ export default function Rewards() {
           </div>
         </div>
 
-        {/* Game unlock banner */}
-        {hasUnlock && (
-          <div className="bg-gradient-to-r from-purple-500 to-pink-500 rounded-3xl p-5 text-white text-center shadow-lg">
-            <p className="text-4xl mb-2">🎮</p>
-            <p className="text-xl font-black">Game Ready!</p>
-            <p className="text-sm opacity-80 mb-3">You earned a game session this week!</p>
-            <button
-              onClick={() => navigate('/game')}
-              className="bg-white text-purple-600 font-black px-8 py-3 rounded-2xl text-lg active:scale-95 transition-transform"
-            >
-              Play Now! 🕹️
-            </button>
-          </div>
-        )}
-
         {/* Trophies */}
         <div className="bg-white rounded-2xl p-4 shadow-sm">
           <div className="flex items-center gap-2 mb-4">
@@ -76,7 +58,7 @@ export default function Rewards() {
           {trophies.length === 0 ? (
             <div className="text-center py-6 text-gray-400">
               <p className="text-4xl mb-2">🏅</p>
-              <p className="font-medium">Complete your goals for a full week to earn a trophy!</p>
+              <p className="font-medium">Reach your weekly goal to earn a trophy!</p>
               <p className="text-sm mt-1">Need {currentKid.weeklyTarget || 5} perfect days in a week</p>
             </div>
           ) : (
@@ -86,34 +68,18 @@ export default function Rewards() {
           )}
         </div>
 
-        {/* Game history */}
-        <div className="bg-white rounded-2xl p-4 shadow-sm">
-          <div className="flex items-center gap-2 mb-4">
-            <span className="text-2xl">🎮</span>
-            <h3 className="font-black text-gray-700 text-xl">Game history</h3>
+        {gameWins.length > 0 && (
+          <div className="bg-white rounded-2xl p-4 shadow-sm">
+            <h3 className="font-black text-gray-700 text-xl mb-4">Past game wins ({gameWins.length})</h3>
+            <div className="grid grid-cols-3 gap-3">
+              {gameWins.map((reward) => <TrophyCard key={reward.id} reward={reward} />)}
+            </div>
           </div>
-          {gameUnlocks.length === 0 ? (
-            <div className="text-center py-4 text-gray-400">
-              <p className="text-sm">No games played yet — earn a trophy to unlock!</p>
-            </div>
-          ) : (
-            <div className="space-y-2">
-              {gameUnlocks.map((u) => (
-                <div key={u.id} className={`flex items-center justify-between p-3 rounded-xl ${u.used ? 'bg-gray-50' : 'bg-green-50'}`}>
-                  <div>
-                    <p className="font-semibold text-sm text-gray-700">Week of {formatShort(u.weekOf)}</p>
-                    <p className="text-xs text-gray-400">{u.used ? 'Played ✓' : 'Available!'}</p>
-                  </div>
-                  {!u.used && (
-                    <button onClick={() => navigate('/game')} className="bg-green-500 text-white text-xs px-3 py-1 rounded-lg font-bold">
-                      Play
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+        )}
+
+        <a href="/games/" className="block py-4 px-5 rounded-2xl bg-purple-700 text-white text-center font-bold">
+          Play Memory Match 🎮
+        </a>
 
         {/* Motivational message */}
         <div className={`${theme.bgMed} rounded-2xl p-4 text-center`}>

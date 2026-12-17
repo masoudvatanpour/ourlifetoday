@@ -1,66 +1,71 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-export default function PinPad({ onSubmit, primaryColor = '#9333ea' }) {
+const digits = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'];
+
+export default function PinPad({ onSubmit, primaryColor = '#704c9e' }) {
   const [pin, setPin] = useState('');
-  const [shake, setShake] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [rejected, setRejected] = useState(false);
+  const entered = useRef('');
+  const busy = useRef(false);
+  const active = useRef(true);
 
-  const handleDigit = (d) => {
-    if (pin.length >= 4 || submitting) return;
-    const newPin = pin + d;
-    setPin(newPin);
-    if (newPin.length === 4) {
-      setSubmitting(true);
-      setTimeout(() => {
-        const success = onSubmit(newPin);
-        if (!success) {
-          setShake(true);
-          setTimeout(() => {
-            setShake(false);
-            setPin('');
-            setSubmitting(false);
-          }, 600);
-        }
-      }, 100);
-    }
-  };
+  useEffect(() => {
+    active.current = true;
+    return () => { active.current = false; };
+  }, []);
 
-  const handleDelete = () => {
-    if (!submitting) setPin((p) => p.slice(0, -1));
-  };
+  const handleDigit = useCallback(async (digit) => {
+    if (busy.current) return;
+    setRejected(false);
+    const value = (entered.current += digit);
+    setPin(value);
+    if (value.length !== 4) return;
+    busy.current = true;
+    setSubmitting(true);
+    let accepted = false;
+    try { accepted = await onSubmit(value); } catch { /* clear digits so the user can retry */ }
+    if (!active.current || accepted) return;
+    busy.current = false;
+    entered.current = '';
+    setPin('');
+    setSubmitting(false);
+    setRejected(true);
+  }, [onSubmit]);
 
-  const digits = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'];
+  const handleDelete = useCallback(() => {
+    if (busy.current) return;
+    entered.current = entered.current.slice(0, -1);
+    setPin(entered.current);
+    setRejected(false);
+  }, []);
+
+  useEffect(() => {
+    const onKey = (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.repeat || event.target?.matches?.('input,textarea,select,[contenteditable]')) return;
+      if (/^\d$/.test(event.key)) {
+        event.preventDefault();
+        handleDigit(event.key);
+      } else if (event.key === 'Backspace' || event.key === 'Delete') {
+        event.preventDefault();
+        handleDelete();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [handleDigit, handleDelete]);
 
   return (
-    <div className="flex flex-col items-center gap-8">
-      <div className={`flex gap-5 ${shake ? 'animate-shake' : ''}`}>
-        {[0, 1, 2, 3].map((i) => (
-          <div
-            key={i}
-            className="w-6 h-6 rounded-full border-2 transition-all duration-150"
-            style={{
-              backgroundColor: i < pin.length ? primaryColor : 'transparent',
-              borderColor: primaryColor,
-              transform: i < pin.length ? 'scale(1.2)' : 'scale(1)',
-            }}
-          />
-        ))}
+    <div className="olt-pad">
+      <p className="sr-only" role="status">{rejected ? 'PIN not accepted. Try again.' : `${pin.length} of 4 digits entered`}</p>
+      <div className="olt-pad-status" aria-hidden="true" style={{ color: primaryColor }}>
+        {[0, 1, 2, 3].map((i) => <span key={i} className="olt-pad-dot" style={{ background: i < pin.length ? 'currentColor' : 'transparent' }} />)}
       </div>
-
-      <div className="grid grid-cols-3 gap-4">
-        {digits.map((d, i) =>
-          d === '' ? (
-            <div key={i} />
-          ) : (
-            <button
-              key={i}
-              onClick={() => (d === '⌫' ? handleDelete() : handleDigit(d))}
-              className="w-20 h-20 rounded-full bg-white shadow-md hover:shadow-lg text-2xl font-bold text-gray-700 active:scale-90 transition-all duration-100 flex items-center justify-center select-none"
-            >
-              {d}
-            </button>
-          )
-        )}
+      <div className="olt-pad-keys" aria-label="PIN keypad">
+        {digits.map((d, i) => d === '' ? <span key={i} /> : (
+          <button key={i} type="button" disabled={submitting} aria-label={d === '⌫' ? 'Delete digit' : undefined}
+            onClick={() => d === '⌫' ? handleDelete() : handleDigit(d)} className="olt-pad-key">{d}</button>
+        ))}
       </div>
     </div>
   );

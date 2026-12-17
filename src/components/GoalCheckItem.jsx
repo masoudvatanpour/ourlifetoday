@@ -1,26 +1,29 @@
 import { CATEGORY_COLORS } from '../lib/themes';
 
-export default function GoalCheckItem({ goal, completed, onToggle, theme }) {
+export default function GoalCheckItem({ goal, completed, onToggle, theme, disabled }) {
   return (
     <button
+      type="button"
+      disabled={disabled}
+      aria-pressed={completed}
       onClick={onToggle}
-      className={`w-full flex items-center gap-4 p-4 rounded-2xl border-2 transition-all duration-200 active:scale-95 select-none ${
+      className={`olt-goal-item w-full flex items-center gap-4 p-4 rounded-2xl border-2 transition-all duration-200 active:scale-95 select-none ${
         completed
           ? `${theme.bgLight} ${theme.borderMed}`
           : 'bg-white border-gray-100 shadow-sm hover:shadow-md'
       }`}
     >
-      <span className="text-4xl flex-shrink-0">{goal.icon}</span>
+      <span className="olt-goal-icon" aria-hidden="true">{goal.icon}</span>
 
       <div className="flex-1 text-left min-w-0">
         <p
-          className={`text-lg font-bold truncate ${
+          className={`text-lg font-bold break-words ${
             completed ? `${theme.text} opacity-70 line-through` : 'text-gray-800'
           }`}
         >
           {goal.title}
         </p>
-        <span className={`text-xs font-medium px-2 py-0.5 rounded-full capitalize ${CATEGORY_COLORS[goal.category]}`}>
+        <span className={`text-xs font-medium px-2 py-0.5 rounded-full capitalize ${CATEGORY_COLORS[goal.category] || CATEGORY_COLORS.other}`}>
           {goal.category}
         </span>
       </div>

@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { supabase } from './supabase';
 import { loadFamilyData, clearLocalData } from './db';
 import { getKids, getSettings } from './storage';
@@ -6,6 +6,7 @@ import { getKids, getSettings } from './storage';
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
+  const sessionUser = useRef(null);
   const [supabaseUser, setSupabaseUser] = useState(null);
   const [currentKid, setCurrentKid] = useState(null);
   const [isParent, setIsParent] = useState(false);
@@ -24,10 +25,14 @@ export function AuthProvider({ children }) {
     const applySession = (session) => {
       if (!active) return;
       setSessionError(false);
-      setSupabaseUser((previous) => {
-        const next = session?.user ?? null;
-        return previous?.id === next?.id ? previous : next;
-      });
+      const next = session?.user ?? null;
+      if (sessionUser.current !== next?.id) {
+        if (sessionUser.current) clearLocalData();
+        sessionUser.current = next?.id ?? null;
+        setCurrentKid(null);
+        setIsParent(false);
+      }
+      setSupabaseUser((previous) => previous?.id === next?.id ? previous : next);
       setLoading(false);
     };
 
@@ -89,7 +94,10 @@ export function AuthProvider({ children }) {
   };
 
   const signOut = async () => {
-    await supabase?.auth.signOut();
+    if (supabase) {
+      const { error } = await supabase.auth.signOut({ scope: 'local' });
+      if (error) throw error;
+    }
     clearLocalData();
     setSupabaseUser(null);
     setCurrentKid(null);
@@ -98,6 +106,7 @@ export function AuthProvider({ children }) {
   };
 
   const loginKid = (kidId, pin) => {
+    if (!userId || readyForUser !== userId) return false;
     const kid = getKids().find((k) => k.id === kidId);
     if (kid && kid.pin === pin) {
       setCurrentKid(kid);
@@ -108,7 +117,7 @@ export function AuthProvider({ children }) {
   };
 
   const loginParent = (pin) => {
-    if (getSettings().parentPin === pin) {
+    if (userId && readyForUser === userId && getSettings().parentPin === pin) {
       setIsParent(true);
       setCurrentKid(null);
       return true;
@@ -118,18 +127,11 @@ export function AuthProvider({ children }) {
 
   const logout = () => { setCurrentKid(null); setIsParent(false); };
 
-  const refreshKid = () => {
-    if (currentKid) {
-      const updated = getKids().find((k) => k.id === currentKid.id);
-      if (updated) setCurrentKid(updated);
-    }
-  };
-
   return (
     <AuthContext.Provider value={{
       supabaseUser, currentKid, isParent, loading, dataReady: Boolean(userId && readyForUser === userId), sessionError, dataError,
       retrySession, retryData, authConfigured: Boolean(supabase),
-      signInWithGoogle, signOut, loginKid, loginParent, logout, refreshKid,
+      signInWithGoogle, signOut, loginKid, loginParent, logout,
     }}>
       {children}
     </AuthContext.Provider>

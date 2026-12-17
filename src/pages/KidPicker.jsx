@@ -1,76 +1,48 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/AuthContext';
 import { getKids } from '../lib/storage';
 import { getTheme } from '../lib/themes';
+import { Brand } from '../components/Brand';
 
 export default function KidPicker() {
   const navigate = useNavigate();
-  const { supabaseUser, signOut } = useAuth();
+  const { signOut } = useAuth();
   const kids = getKids();
+  const [signingOut, setSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState(false);
+  async function leave() {
+    setSigningOut(true);
+    setSignOutError(false);
+    try { await signOut(); }
+    catch { setSignOutError(true); }
+    finally { setSigningOut(false); }
+  }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 flex flex-col p-6">
-      <div className="w-full max-w-sm mx-auto flex flex-col flex-1">
-
-        {/* Header */}
-        <div className="flex items-start justify-between pt-10 mb-8">
-          <div>
-            <div className="text-5xl mb-1">🌟</div>
-            <h1 className="text-3xl font-black text-gray-800">Our Life Today</h1>
-            {supabaseUser && (
-              <p className="text-gray-400 text-xs mt-0.5 truncate max-w-[180px]">{supabaseUser.email}</p>
-            )}
-          </div>
-          <button
-            onClick={signOut}
-            className="text-xs text-gray-400 border border-gray-200 bg-white px-3 py-1.5 rounded-xl mt-1"
-          >
-            Sign out
+    <main className="olt-entry olt-family">
+      <div className="olt-entry-top"><Brand /><button className="olt-quiet" type="button" disabled={signingOut} onClick={leave}>{signingOut ? 'Signing out…' : 'Sign out'}</button></div>
+      {signOutError && <p role="alert" className="mt-4 text-red-800">Sign-out didn’t finish. Please try again.</p>}
+      <section className="olt-family-intro">
+        <p className="olt-kicker">YOUR FAMILY SPACE</p>
+        <h1>Who’s checking in?</h1>
+        <p>Pick your buddy to see today’s goals.</p>
+      </section>
+      <div className="olt-family-grid">
+        {kids.map((kid) => (
+          <button type="button" key={kid.id} onClick={() => navigate(`/pin/${kid.id}`)}
+             className={`olt-profile ${getTheme(kid.color).bgLight}`}>
+            <span className="olt-profile-buddy" aria-hidden="true">{kid.avatar}</span>
+            <strong>{kid.name}</strong>
+            <span className="olt-profile-action">Open my goals</span>
           </button>
-        </div>
-
-        {/* Kids */}
-        <p className="text-gray-600 font-semibold text-lg mb-4">Who's checking in today?</p>
-        <div className="flex flex-col gap-4 flex-1">
-          {kids.map((kid) => {
-            const theme = getTheme(kid.color);
-            return (
-              <button
-                key={kid.id}
-                onClick={() => navigate(`/pin/${kid.id}`)}
-                className={`flex items-center gap-5 p-5 rounded-3xl shadow-lg bg-white border-2 ${theme.border} active:scale-95 transition-all hover:shadow-xl`}
-              >
-                <div className={`w-20 h-20 rounded-2xl flex items-center justify-center text-5xl ${theme.bgLight}`}>
-                  {kid.avatar}
-                </div>
-                <div className="text-left flex-1">
-                  <p className="text-2xl font-black text-gray-800">{kid.name}</p>
-                  <p className={`text-sm font-medium ${theme.text}`}>Age {kid.age} · Tap to log in</p>
-                </div>
-                <svg className={`w-6 h-6 ${theme.text}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                </svg>
-              </button>
-            );
-          })}
-
-          {kids.length === 0 && (
-            <div className="text-center py-16 text-gray-400 flex-1 flex flex-col items-center justify-center">
-              <p className="text-6xl mb-4">👶</p>
-              <p className="text-xl font-semibold">No kids yet!</p>
-              <p className="text-sm mt-2">Use Parent Settings below to add your kids.</p>
-            </div>
-          )}
-        </div>
-
-        {/* Parent Settings */}
-        <button
-          onClick={() => navigate('/parent/login')}
-          className="mt-8 w-full py-4 rounded-2xl bg-gray-800 text-white font-bold text-lg flex items-center justify-center gap-2 active:scale-95 transition-all shadow-md"
-        >
-          🔑 Parent Settings
-        </button>
+        ))}
+        {!kids.length && <div className="olt-empty"><span aria-hidden="true">🌱</span><h2>Let’s make it yours</h2><p>Grown-ups can add the first kid in Parent Settings.</p></div>}
       </div>
-    </div>
+      <div className="olt-family-actions">
+        <button className="olt-action" type="button" onClick={() => navigate('/parent/login')}>🔑 Parent Settings</button>
+        <a className="olt-arcade-link" href="/games/">🎮 Play in the Arcade</a>
+      </div>
+    </main>
   );
 }

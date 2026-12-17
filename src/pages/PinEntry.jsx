@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Navigate } from 'react-router-dom';
 import { getKids } from '../lib/storage';
 import { useAuth } from '../lib/AuthContext';
 import { getTheme } from '../lib/themes';
@@ -11,10 +11,7 @@ export default function PinEntry() {
   const kid = getKids().find((k) => k.id === kidId);
   const theme = kid ? getTheme(kid.color) : getTheme('purple');
 
-  if (!kid) {
-    navigate('/');
-    return null;
-  }
+  if (!kid) return <Navigate to="/" replace />;
 
   const handleSubmit = (pin) => {
     if (loginKid(kidId, pin)) {

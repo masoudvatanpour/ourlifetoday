@@ -36,3 +36,8 @@ Use a test backend when exercising writes.
 
 This branch does not migrate or reset family records. Do not rerun
 `supabase/schema.sql` against the existing project as a recovery step.
+
+## Little Wins Arcade
+Run `npm ci && npm run dev` and open `/games/` for the standalone Memory Match. It needs no account, PIN, backend, or goals. Play untimed or choose the optional five-minute challenge. You can also serve the three files in `public/games/` as a standalone static site.
+
+Run `npm run build` to build both entry points; the static arcade is copied into `dist/games/`. See [release review](docs/release-review.md) for verified flows and current limits.
