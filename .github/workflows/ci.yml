@@ -30,6 +30,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run verify
+      - run: npm ci --prefix scripts/agent
+      - run: npm test --prefix scripts/agent
 
   merge:
     name: Merge after preview

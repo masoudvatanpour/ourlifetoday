@@ -17,6 +17,7 @@
     "react-router-dom": "^6.26.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@vitejs/plugin-react": "^4.3.1",
     "autoprefixer": "^10.4.20",
     "postcss": "^8.4.45",

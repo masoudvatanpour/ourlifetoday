@@ -1,3 +1,5 @@
+import AgentPanel from '../components/AgentPanel';
+import { directory } from '../lib/agentApps';
 import { Brand } from '../components/Brand';
 import SignOut from '../components/SignOut';
 import { sections } from '../lib/apps';
@@ -5,7 +7,7 @@ import { sections } from '../lib/apps';
 export default function AllApps() {
   return (
     <main className="olt-entry">
-      <header className="olt-entry-top"><Brand /><SignOut /></header>
+      <header className="olt-entry-top"><Brand /><div className="flex items-center gap-3"><AgentPanel app={directory} /><SignOut /></div></header>
       <h1 className="mt-8 text-4xl sm:text-5xl font-black tracking-tight">All apps</h1>
       <div className="olt-directory">
         {sections.map(({ title, note, apps }) => (
