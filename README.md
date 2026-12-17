@@ -37,6 +37,19 @@ Use a test backend when exercising writes.
 This branch does not migrate or reset family records. Do not rerun
 `supabase/schema.sql` against the existing project as a recovery step.
 
+## School Week board
+
+Parents get a 🎒 School tab (`/parent/school`): a Monday–Sunday board for
+forms due, outfit themes, lunch plans, pickups, and classes, with a
+"Coming up" strip that flags overdue items. One-off items can be checked
+off; weekly items (pickups, classes) repeat on their weekday.
+
+Syncing the board between phones needs the `school_items` table. One-time
+setup: in the Supabase dashboard → SQL Editor, run only the
+`school_items` section at the end of `supabase/schema.sql` (not the whole
+file). Until then the board still works, saving on the device, and entries
+upload automatically at the next sign-in after setup.
+
 ## Little Wins Arcade
 Run `npm ci && npm run dev` and open `/games/` for 15 arcade, logic, word, and family games, including Dino Egg Adventure. The arcade needs no account, PIN, backend, or goals. Memory Match has both untimed and optional five-minute modes. The whole `public/games/` directory can be served as a standalone static site.
 

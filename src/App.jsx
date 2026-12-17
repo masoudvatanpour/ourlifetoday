@@ -15,6 +15,7 @@ import ParentHome from './pages/ParentHome';
 import ParentKids from './pages/ParentKids';
 import ParentGoals from './pages/ParentGoals';
 import ParentReport from './pages/ParentReport';
+import SchoolWeek from './pages/SchoolWeek';
 
 function Spinner() {
   return (
@@ -65,7 +66,7 @@ function AppRoutes() {
   const { pathname } = useLocation();
   const kidPages = ['/today', '/history', '/dashboard', '/report', '/rewards'];
   const workspace = kidPages.includes(pathname) ? 'olt-workspace olt-kid-space'
-    : ['/parent', '/parent/kids', '/parent/goals', '/parent/report'].includes(pathname)
+    : ['/parent', '/parent/kids', '/parent/goals', '/parent/report', '/parent/school'].includes(pathname)
       ? 'olt-workspace olt-parent-space' : '';
   return (
     <div className={workspace}>
@@ -87,6 +88,7 @@ function AppRoutes() {
         <Route path="/parent/kids" element={<RequireParent><ParentKids /></RequireParent>} />
         <Route path="/parent/goals" element={<RequireParent><ParentGoals /></RequireParent>} />
         <Route path="/parent/report" element={<RequireParent><ParentReport /></RequireParent>} />
+        <Route path="/parent/school" element={<RequireParent><SchoolWeek /></RequireParent>} />
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

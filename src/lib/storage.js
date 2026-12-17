@@ -4,6 +4,7 @@ const KEYS = {
   GOAL_LOGS: 'olt_goal_logs',
   REWARDS: 'olt_rewards',
   GAME_UNLOCKS: 'olt_game_unlocks',
+  SCHOOL_ITEMS: 'olt_school_items',
   SETTINGS: 'olt_settings',
 };
 
@@ -44,6 +45,7 @@ export const deleteKid = (kidId) => {
   set(KEYS.GOAL_LOGS, (get(KEYS.GOAL_LOGS) || []).filter((l) => l.kidId !== kidId));
   set(KEYS.REWARDS, (get(KEYS.REWARDS) || []).filter((r) => r.kidId !== kidId));
   set(KEYS.GAME_UNLOCKS, (get(KEYS.GAME_UNLOCKS) || []).filter((u) => u.kidId !== kidId));
+  set(KEYS.SCHOOL_ITEMS, getSchoolItems().filter((i) => i.kidId !== kidId));
 };
 
 // Goals
@@ -132,6 +134,20 @@ export const markGameUnlockUsed = (unlockId) => {
   const idx = unlocks.findIndex((u) => u.id === unlockId);
   if (idx >= 0) unlocks[idx].used = true;
   set(KEYS.GAME_UNLOCKS, unlocks);
+};
+
+// School Week items
+export const getSchoolItems = () => get(KEYS.SCHOOL_ITEMS) || [];
+export const saveSchoolItem = (item) => {
+  const items = getSchoolItems();
+  const idx = items.findIndex((i) => i.id === item.id);
+  if (idx >= 0) items[idx] = item;
+  else items.push(item);
+  set(KEYS.SCHOOL_ITEMS, items);
+  return item;
+};
+export const deleteSchoolItem = (itemId) => {
+  set(KEYS.SCHOOL_ITEMS, getSchoolItems().filter((i) => i.id !== itemId));
 };
 
 // Initialize with sample data on first run

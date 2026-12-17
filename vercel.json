@@ -37,6 +37,14 @@
       "destination": "/games/story/index.html"
     },
     {
+      "source": "/games/dino",
+      "destination": "/games/dino/index.html"
+    },
+    {
+      "source": "/games/dino/",
+      "destination": "/games/dino/index.html"
+    },
+    {
       "source": "/games/orbit",
       "destination": "/games/orbit/index.html"
     },

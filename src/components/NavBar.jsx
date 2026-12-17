@@ -6,8 +6,9 @@ const kids = [
   ['/report', '💡', 'Report'], ['/rewards', '⭐', 'Rewards'],
 ];
 const parents = [
-  ['/parent', '🏠', 'Home'], ['/parent/kids', '👧', 'Kids'],
-  ['/parent/goals', '✅', 'Goals'], ['/parent/report', '📊', 'Reports'],
+  ['/parent', '🏠', 'Home'], ['/parent/school', '🎒', 'School'],
+  ['/parent/kids', '👧', 'Kids'], ['/parent/goals', '✅', 'Goals'],
+  ['/parent/report', '📊', 'Reports'],
 ];
 
 export default function NavBar() {
