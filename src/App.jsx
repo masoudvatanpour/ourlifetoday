@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './lib/AuthContext';
 import BackButton from './components/BackButton';
 import NavBar from './components/NavBar';
+import AllApps from './pages/AllApps';
 import Login from './pages/Login';
 import KidPicker from './pages/KidPicker';
 import PinEntry from './pages/PinEntry';
@@ -38,24 +39,35 @@ function LoadError({ message, retry }) {
   );
 }
 
-function RequireSupabaseAuth({ children }) {
+function Session({ family = false }) {
+  return <AuthProvider loadFamily={family}><SessionContent family={family} /></AuthProvider>;
+}
+
+function SessionContent({ family }) {
   const { supabaseUser, loading, dataReady, sessionError, dataError, retrySession, retryData } = useAuth();
+  const { pathname } = useLocation();
   if (loading) return <Spinner />;
   if (sessionError) return <LoadError message="We couldn’t check your sign-in. Try again in a moment." retry={retrySession} />;
-  if (!supabaseUser) return <Navigate to="/login" replace />;
-  if (dataError) return <LoadError message="We couldn’t load your family’s data. Nothing was reset." retry={retryData} />;
-  if (!dataReady) return <Spinner />;
-  return children;
+  if (!supabaseUser) return pathname === '/login' ? <Login /> : <Navigate to="/login" replace />;
+  if (!family) return pathname === '/apps/' ? <AllApps /> : <Navigate to="/apps/" replace />;
+  return (
+    <>
+      <BackButton />
+      {dataError ? <LoadError message="We couldn’t load your family’s data. Nothing was reset." retry={retryData} />
+        : dataReady ? <Outlet /> : <Spinner />}
+      <NavBar />
+    </>
+  );
 }
 
-function RequireKid({ children }) {
+function RequireKid() {
   const { currentKid } = useAuth();
-  return <RequireSupabaseAuth>{currentKid ? children : <Navigate to="/" replace />}</RequireSupabaseAuth>;
+  return currentKid ? <div className="olt-workspace olt-kid-space"><Outlet /></div> : <Navigate to="/goals" replace />;
 }
 
-function RequireParent({ children }) {
+function RequireParent() {
   const { isParent } = useAuth();
-  return <RequireSupabaseAuth>{isParent ? children : <Navigate to="/parent/login" replace />}</RequireSupabaseAuth>;
+  return isParent ? <div className="olt-workspace olt-parent-space"><Outlet /></div> : <Navigate to="/parent/login" replace />;
 }
 
 function ArcadeRedirect() {
@@ -63,48 +75,32 @@ function ArcadeRedirect() {
   return <main className="olt-empty"><a className="olt-arcade-link" href="/games/">Open the Arcade</a></main>;
 }
 
-function AppRoutes() {
-  const { pathname } = useLocation();
-  const kidPages = ['/today', '/history', '/dashboard', '/report', '/rewards'];
-  const workspace = kidPages.includes(pathname) ? 'olt-workspace olt-kid-space'
-    : ['/parent', '/parent/kids', '/parent/goals', '/parent/report', '/parent/school'].includes(pathname)
-      ? 'olt-workspace olt-parent-space' : '';
-  return (
-    <div className={workspace}>
-      <Routes>
-        <Route path="/login" element={<Login />} />
-
-        <Route path="/" element={<RequireSupabaseAuth><KidPicker /></RequireSupabaseAuth>} />
-        <Route path="/pin/:kidId" element={<RequireSupabaseAuth><PinEntry /></RequireSupabaseAuth>} />
-
-        <Route path="/today" element={<RequireKid><Today /></RequireKid>} />
-        <Route path="/history" element={<RequireKid><History /></RequireKid>} />
-        <Route path="/dashboard" element={<RequireKid><Dashboard /></RequireKid>} />
-        <Route path="/report" element={<RequireKid><Report /></RequireKid>} />
-        <Route path="/rewards" element={<RequireKid><Rewards /></RequireKid>} />
-        <Route path="/game" element={<ArcadeRedirect />} />
-
-        <Route path="/parent/login" element={<RequireSupabaseAuth><ParentLogin /></RequireSupabaseAuth>} />
-        <Route path="/parent" element={<RequireParent><ParentHome /></RequireParent>} />
-        <Route path="/parent/kids" element={<RequireParent><ParentKids /></RequireParent>} />
-        <Route path="/parent/goals" element={<RequireParent><ParentGoals /></RequireParent>} />
-        <Route path="/parent/report" element={<RequireParent><ParentReport /></RequireParent>} />
-        <Route path="/parent/school" element={<RequireParent><SchoolWeek /></RequireParent>} />
-
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-      <NavBar />
-    </div>
-  );
-}
-
 export default function App() {
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <BackButton />
-        <AppRoutes />
-      </AuthProvider>
+      <Routes>
+        <Route path="/game" element={<ArcadeRedirect />} />
+        <Route element={<Session family />}>
+          <Route path="/goals" element={<KidPicker />} />
+          <Route path="/pin/:kidId" element={<PinEntry />} />
+          <Route path="/parent/login" element={<ParentLogin />} />
+          <Route element={<RequireKid />}>
+            <Route path="/today" element={<Today />} />
+            <Route path="/history" element={<History />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/report" element={<Report />} />
+            <Route path="/rewards" element={<Rewards />} />
+          </Route>
+          <Route element={<RequireParent />}>
+            <Route path="/parent" element={<ParentHome />} />
+            <Route path="/parent/kids" element={<ParentKids />} />
+            <Route path="/parent/goals" element={<ParentGoals />} />
+            <Route path="/parent/report" element={<ParentReport />} />
+            <Route path="/parent/school" element={<SchoolWeek />} />
+          </Route>
+        </Route>
+        <Route path="*" element={<Session />} />
+      </Routes>
     </BrowserRouter>
   );
 }

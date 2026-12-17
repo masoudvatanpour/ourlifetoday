@@ -1,21 +1,33 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
+import { sections } from '../src/lib/apps.js';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-const apps = read('public/apps/index.html');
+
+const apps = sections.flatMap(section => section.apps);
 const arcade = read('public/games/index.html');
 const routes = new Map(JSON.parse(read('vercel.json')).rewrites.map(r => [r.source, r.destination]));
 
 test('the directory has one Arcade link and no individual game launches', () => {
-  const links = [...apps.matchAll(/<a [^>]*href="([^"]+)"/g)].map(m => m[1]);
+  const links = apps.map(app => app.href);
+  assert.equal(new Set(links).size, links.length);
   assert.deepEqual(links.filter(url => url.includes('/games')), ['/games/']);
   assert.equal(new Set(links.filter(url => url.startsWith('/apps/'))).size, 4);
   for (const host of ['family', 'rental', 'meals']) {
     assert.ok(links.includes('https://' + host + '.ourlifetoday.com'));
   }
-  assert.ok(links.includes('/'));
+  assert.ok(links.includes('/goals'));
+  assert.equal(apps.find(app => app.title === 'Security Vulnerability TLDR')?.href,
+    'https://pulse-security-digest-4k7.masoud-vatanpour.chatgpt.site');
   assert.ok(links.includes('/stories/'));
+});
+
+test('old directory URLs use the same session-aware entry as the home page', () => {
+  for (const path of ['/apps', '/apps/', '/apps/index.html']) {
+    assert.equal(routes.get(path), '/index.html');
+  }
+  assert.ok(!readdirSync(new URL('../public/apps/', import.meta.url)).includes('index.html'));
 });
 
 test('each game has one card, a return link and both URL forms', () => {

@@ -1,6 +1,6 @@
 # Our Life Today app directory review
 
-The directory at `/apps/` lists nine apps. **All games** opens `/games/`, the only game catalog. The old `/apps/#games` bookmark points to that link. Kids Goals links to the same catalog from sign-in, the family picker, the kid navigation bar and Rewards. The former `/game` route still redirects there.
+The signed-in directory at `/apps/` lists eleven apps. **Games** opens `/games/`, the only game catalog. The old `/apps/#games` bookmark points to that card. Kids Goals links to the same catalog from the kid navigation bar and Rewards. The former `/game` route still redirects there.
 
 ## App entry points
 
@@ -10,13 +10,15 @@ The directory at `/apps/` lists nine apps. **All games** opens `/games/`, the on
 | Auto Service Copilot | `/apps/auto/` | Northline Auto Care workshop |
 | Turnkey Clean | `/apps/clean/` | Booking and operations demo |
 | Pete’s Handyman Help | `/apps/handyman/` | Local demo with sample-data notice |
-| Kids Goals | `/` | Sign-in screen with a public games link |
+| Kids Goals | `/goals` | Family picker and PIN entry |
+| Games | `/games/` | Little Wins Arcade with 20 games |
+| Security Vulnerability TLDR | [Pulse](https://pulse-security-digest-4k7.masoud-vatanpour.chatgpt.site) | Daily briefing with separate access controls |
 | Little Wins Storybooks | `/stories/` | Illustrated books with narration |
 | Family OS | family.ourlifetoday.com | Public page returned HTTP 200 and the expected title |
 | Rental Brain | rental.ourlifetoday.com | Public page returned HTTP 200 and the expected title |
 | Meal Planner | meals.ourlifetoday.com | Public page returned HTTP 200 and the expected title |
 
-The first six checks used the local production build. The last three checked the external landing pages only. No family account, booking or transaction was used. The separate www homepage still describes a game under Kids Goals. Its source is outside this repository.
+External apps have their own sign-in and access policies. No family account, booking or transaction was used. The separate www homepage still describes a game under Kids Goals. Its source is outside this repository.
 
 ## Arcade
 
