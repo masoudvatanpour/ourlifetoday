@@ -141,6 +141,22 @@
       "destination": "/stories/index.html"
     },
     {
+      "source": "/games/math",
+      "destination": "/games/math/index.html"
+    },
+    {
+      "source": "/games/math/",
+      "destination": "/games/math/index.html"
+    },
+    {
+      "source": "/games/guinea",
+      "destination": "/games/guinea/index.html"
+    },
+    {
+      "source": "/games/guinea/",
+      "destination": "/games/guinea/index.html"
+    },
+    {
       "source": "/((?!apps/|games/|stories/|assets/).*)",
       "destination": "/index.html"
     }
