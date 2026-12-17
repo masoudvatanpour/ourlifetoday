@@ -85,3 +85,12 @@ test('every canvas has a stats row above it, including each Dino level', () => {
     assert.deepEqual(rowsAndFields.map(m => m[0] === '<canvas' ? 'field' : 'row'), expected, game);
   }
 });
+
+test('the directory groups apps by purpose', () => {
+  const category = path => sections.find(section => section.apps.some(app => app.href === path))?.title;
+  assert.equal(category('/goals'), 'Family apps');
+  assert.equal(category('/games/'), 'Games');
+  assert.equal(category('/stories/'), 'Storybooks');
+  assert.equal(category(apps.find(app => app.title === 'Security Vulnerability TLDR').href), 'Work');
+  assert.equal(category('/apps/auto/'), 'Business demos');
+});

@@ -1,6 +1,6 @@
 # Our Life Today app directory review
 
-The signed-in directory at `/apps/` lists eleven apps. **Games** opens `/games/`, the only game catalog. The old `/apps/#games` bookmark points to that card. Kids Goals links to the same catalog from the kid navigation bar and Rewards. The former `/game` route still redirects there.
+The signed-in directory at `/apps/` groups eleven apps under Family apps, Games, Storybooks, Work, and Business demos. **Little Wins Arcade** opens `/games/`, the only game catalog. The old `/apps/#games` bookmark points to that card. Kids Goals links to the same catalog from the kid navigation bar and Rewards. The former `/game` route still redirects there.
 
 ## App entry points
 
@@ -11,7 +11,7 @@ The signed-in directory at `/apps/` lists eleven apps. **Games** opens `/games/`
 | Turnkey Clean | `/apps/clean/` | Booking and operations demo |
 | Pete’s Handyman Help | `/apps/handyman/` | Local demo with sample-data notice |
 | Kids Goals | `/goals` | Family picker and PIN entry |
-| Games | `/games/` | Little Wins Arcade with 20 games |
+| Little Wins Arcade | `/games/` | Little Wins Arcade with 20 games |
 | Security Vulnerability TLDR | [Pulse](https://pulse-security-digest-4k7.masoud-vatanpour.chatgpt.site) | Daily briefing with separate access controls |
 | Little Wins Storybooks | `/stories/` | Illustrated books with narration |
 | Family OS | family.ourlifetoday.com | Public page returned HTTP 200 and the expected title |
@@ -24,7 +24,7 @@ External apps have their own sign-in and access policies. No family account, boo
 
 The former directory duplicated the catalog and listed one game twice. The Arcade also used different layouts for the first ten games and the five family games. The unified grid now has five sections.
 
-| Section | Games |
+| Section | Little Wins Arcade |
 | --- | --- |
 | Family favorites | Guess the Animal, I Spy, Story Builder, Guinea Pig Café |
 | Adventures | Dino Egg Adventure, Three Heroes Star Adventure, Mystery at Moonlight Manor, Dragon Academy |

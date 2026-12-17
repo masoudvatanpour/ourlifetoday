@@ -6,27 +6,29 @@ export default function AllApps() {
   return (
     <main className="olt-entry">
       <header className="olt-entry-top"><Brand /><SignOut /></header>
-      {sections.map(({ title, note, apps }) => (
-        <section key={title || 'All apps'} className={title ? 'mt-8' : 'mt-8 olt-featured'}>
-          {title ? <h2 className="text-2xl font-extrabold tracking-tight">{title}</h2>
-            : <h1 className="text-4xl sm:text-5xl font-black tracking-tight">All apps</h1>}
-          {note && <p className="mt-1 text-sm text-gray-600">{note}</p>}
-          <div className={title ? 'mt-4 grid grid-cols-2 md:grid-cols-4 gap-3' : 'mt-4 grid sm:grid-cols-3 gap-3'}>
-            {apps.map(({ title, href, icon, color, detail, id }) => (
-              <a key={href} href={href} id={id} className="olt-app-card" style={{ '--accent': color }}>
-                <span aria-hidden="true" className="olt-app-icon">{icon}</span>
-                <div>
-                  <h3 className="font-extrabold leading-tight">{title}</h3>
-                  <p className="mt-1 text-sm leading-snug text-gray-600">{detail}</p>
-                </div>
-                <svg aria-hidden="true" className="olt-app-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d={href.startsWith('https:') ? 'M5 19 19 5H7 M19 5v12' : 'M3 12h18m-7-7 7 7-7 7'} />
-                </svg>
-              </a>
-            ))}
-          </div>
-        </section>
-      ))}
+      <h1 className="mt-8 text-4xl sm:text-5xl font-black tracking-tight">All apps</h1>
+      <div className="olt-directory">
+        {sections.map(({ title, note, apps }) => (
+          <section key={title} className={apps.length === 1 ? 'olt-single' : 'olt-group'}>
+            <h2 className="text-2xl font-extrabold tracking-tight">{title}</h2>
+            {note && <p className="mt-1 text-sm text-gray-600">{note}</p>}
+            <div className="olt-cards">
+              {apps.map(({ title, href, icon, color, detail, id }) => (
+                <a key={href} href={href} id={id} className="olt-app-card" style={{ '--accent': color }}>
+                  <span aria-hidden="true" className="olt-app-icon">{icon}</span>
+                  <div>
+                    <h3 className="font-extrabold leading-tight">{title}</h3>
+                    <p className="mt-1 text-sm leading-snug text-gray-600">{detail}</p>
+                  </div>
+                  <svg aria-hidden="true" className="olt-app-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d={href.startsWith('https:') ? 'M5 19 19 5H7 M19 5v12' : 'M3 12h18m-7-7 7 7-7 7'} />
+                  </svg>
+                </a>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
     </main>
   );
 }
