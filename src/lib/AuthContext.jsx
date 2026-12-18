@@ -51,7 +51,19 @@ export function AuthProvider({ children, loadFamily = false }) {
       setLoading(false);
     });
 
-    return () => { active = false; subscription.unsubscribe(); };
+    // Safari can resume a frozen page after another tab refreshed or
+    // signed out. Reconcile the current SDK session on a history restore.
+    const resume = async event => {
+      if (!event.persisted) return;
+      const { data, error } = await supabase.auth.getSession();
+      if (active && !error) applySession(data.session);
+    };
+    window.addEventListener('pageshow', resume);
+    return () => {
+      active = false;
+      window.removeEventListener('pageshow', resume);
+      subscription.unsubscribe();
+    };
   }, [sessionAttempt]);
 
   const userId = supabaseUser?.id;
@@ -86,7 +98,7 @@ export function AuthProvider({ children, loadFamily = false }) {
     if (!supabase) throw new Error('Google sign-in is not configured');
     return supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: window.location.origin, queryParams: { prompt: 'select_account' } },
+      options: { redirectTo: window.location.origin },
     });
   };
 
