@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head><script>if (location.pathname.endsWith("/robot")) document.head.append(Object.assign(document.createElement("base"), { href: location.pathname + "/" }));</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#161141">
+<meta name="description" content="Program a tiny robot, collect the crystals, and find the landing pad.">
+<title>Robot Relay | Little Wins Arcade</title>
+<style>.olt-back{display:inline-flex;align-items:center;min-height:44px}
+:root{color-scheme:dark;--ink:#fff8f0;--dim:#d9cef6;--border:#65609b;--pane:#27204d;--mint:#92f9d4}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:radial-gradient(ellipse at 22% 0,#452779,#1a153d 55%,#100d27);min-height:100vh}
+main{max-width:970px;margin:auto;padding:18px clamp(12px,4vw,30px) 40px}a{color:var(--mint);text-underline-offset:3px}a,button{touch-action:manipulation}
+h1,h2,p{margin:0}h1{font-size:clamp(2.3rem,8vw,4.7rem);line-height:1;letter-spacing:-.065em}h2{font-size:1.2rem}.hero{padding:16px 0 20px}.hero p:last-child{margin-top:10px;color:var(--dim)}.over{font-size:.76rem;text-transform:uppercase;font-weight:850;letter-spacing:.16em;color:var(--mint);margin-bottom:8px}
+.layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:14px;align-items:start}.panel{border:1px solid var(--border);border-radius:22px;background:var(--pane);padding:clamp(12px,2.5vw,20px);box-shadow:0 16px 36px #08061c80}.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:9px}.pill{background:#443867;border-radius:80px;padding:4px 9px;font-size:.84rem;font-weight:750}
+svg{display:block;width:100%;height:auto;margin:auto;background:#1c183d;border-radius:16px;max-height:385px}.caption{margin-top:8px;color:var(--dim);font-size:.88rem}.status{min-height:2.85em;margin:9px 0;color:var(--dim)}.gesture{display:flex;gap:6px;margin:8px 0 12px}.gesture button{flex:1;padding-inline:3px}.gesture strong{display:block;font-size:1.6rem;line-height:1;margin-bottom:3px}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+button{min-height:44px;border:1px solid var(--border);border-radius:10px;background:#3d3164;color:var(--ink);font:inherit;font-size:.84rem;font-weight:760;padding:6px 10px;cursor:pointer}button:hover:not(:disabled){background:#54447c}button:disabled{opacity:.5;cursor:default}.play{background:var(--mint);color:#112b2a;border-color:transparent;flex:1}.play:hover:not(:disabled){background:#d5ffec}a:focus-visible,button:focus-visible{outline:3px solid #ffc56e;outline-offset:2px}
+.queue{list-style:none;margin:0;padding:6px;min-height:55px;display:flex;flex-wrap:wrap;align-content:center;gap:4px;background:#191535;border-radius:11px;border:1px dashed var(--border)}.queue li{display:grid;place-items:center;min-width:31px;height:32px;background:#4b3d70;border-radius:6px;font-weight:900}.queue li.empty{background:none;font-size:.85rem;font-weight:650;color:var(--dim)}.queue li.active{background:#ffcb7d;color:#221333}.levels{display:flex;gap:5px;margin-top:12px;flex-wrap:wrap}.levels button{min-width:44px}.levels [aria-current=true]{background:#ffe3a5;color:#2c1e45;border-color:transparent}
+@media(max-width:710px){.layout{grid-template-columns:1fr}.hero{padding-bottom:12px}.layout svg{max-height:245px}}
+</style>
+</head>
+<body>
+<main>
+<a class="olt-back" href="../">← Back to Arcade</a>
+<header class="hero"><p class="over">Little Wins Arcade · Coding puzzle</p><h1>Robot Relay</h1><p>Plot a route for Pip. Collect every crystal and stop on the glowing landing pad.</p></header>
+<div class="layout">
+<section class="panel" aria-labelledby="room">
+<div class="bar"><h2 id="room"></h2><span class="pill" id="gems"></span></div>
+<svg id="board" role="img" aria-label="Puzzle board"></svg>
+<p class="caption">Crystals glow pink. Rocks block the path. The bright stripe on Pip’s helmet points forward.</p>
+<nav class="levels" aria-label="Stages" id="levels"></nav>
+</section>
+<section class="panel" aria-labelledby="prog">
+<div class="bar"><h2 id="prog">Program Pip</h2><span class="pill" id="budget"></span></div>
+<p class="caption">Turns change Pip’s direction but don’t move it. Add commands, then press Run.</p>
+<div class="gesture"><button data-c="L" type="button"><strong aria-hidden="true">↶</strong>Turn left</button><button data-c="F" type="button"><strong aria-hidden="true">↑</strong>Forward</button><button data-c="R" type="button"><strong aria-hidden="true">↷</strong>Turn right</button></div>
+<ol class="queue" id="queue" aria-label="Program"></ol>
+<div class="actions"><button class="play" id="run" type="button">▶ Run</button><button id="undo" type="button">Undo</button><button id="clear" type="button">Clear</button><button id="hint" type="button">Hint</button></div>
+<p class="status" id="status" role="status" aria-live="polite"></p>
+<button id="next" type="button" hidden>Next stage →</button>
+<button id="replay" type="button" hidden>Replay stage</button>
+<p class="caption">Keyboard: ↑ forward, ← and → turn, Backspace undo. Use the buttons to run or clear.</p>
+</section>
+</div>
+</main>
+<script>
+'use strict';
+const stages=[
+ ['First Spark',['.....','S.C.G','.....']],
+ ['Corner Lab',['S.#..','..C..','..#G.','.....']],
+ ['Crystal Bend',['S....','.#C#.','.C...','...#G']],
+ ['Switchback',['S...C#','##.#..','..C#..','.#...#','...C.G']],
+ ['Vault of Light',['S..#C.','.#.#..','C#..#.','...#C.','.#...#','C..#.G']]
+];
+const dirs=[[1,0],[0,1],[-1,0],[0,-1]], names={L:'Turn left',F:'Forward',R:'Turn right'}, glyph={L:'↶',F:'↑',R:'↷'};
+const $=id=>document.getElementById(id);
+let stage, map, start, goal, crystals, full, state, optimal, commands, busy, won, selected, statusSeq=0, budget;
+function move(s,c){
+ let [x,y,d,g]=s;
+ if(c==='L')return [x,y,(d+3)%4,g];
+ if(c==='R')return [x,y,(d+1)%4,g];
+ x+=dirs[d][0];y+=dirs[d][1];
+ if(!map[y]?.[x] || map[y][x]==='#')return null;
+ const i=crystals.findIndex(k=>k[0]===x&&k[1]===y);
+ if(i>=0)g|=1<<i;
+ return [x,y,d,g];
+}
+function done(s){return s[0]===goal[0]&&s[1]===goal[1]&&s[3]===full}
+function solve(){
+ const Q=[[start,'']],seen=new Set([start.join()]);
+ for(let i=0;i<Q.length;i++){
+  const [s,path]=Q[i];if(done(s))return path;
+  for(const c of ['F','L','R']){
+   const ns=move(s,c);if(!ns||seen.has(ns.join()))continue;
+   seen.add(ns.join());Q.push([ns,path+c]);
+  }
+ }
+ throw new Error('Unsolvable stage');
+}
+function setup(i){
+ statusSeq++;stage=i;map=stages[i][1];crystals=[];
+ map.forEach((row,y)=>[...row].forEach((v,x)=>{if(v==='S')start=[x,y,0,0];if(v==='G')goal=[x,y];if(v==='C')crystals.push([x,y]);}));
+ full=(1<<crystals.length)-1;state=start;optimal=solve();budget=optimal.length+3;commands=[];busy=won=false;selected=-1;
+ $('room').textContent=(i+1)+'. '+stages[i][0];$('status').textContent=i===0?'Pip starts facing right. Try moving straight toward the pad.':'Pip starts facing right. Plan your route!';
+ $('levels').innerHTML=stages.map((s,j)=>'<button type="button" data-level="'+j+'" aria-label="Stage '+(j+1)+': '+s[0]+'" aria-current="'+(j===stage)+'">'+(j+1)+'</button>').join('');
+ draw();update();
+}
+function draw(){
+ const b=$('board'),w=map[0].length*64+20,h=map.length*64+20;
+ b.setAttribute('viewBox','0 0 '+w+' '+h);
+ const [rx,ry,dir,mask]=state;
+ b.setAttribute('aria-label','Pip at column '+(rx+1)+', row '+(ry+1)+', facing '+['right','down','left','up'][dir]+'. Landing pad at column '+(goal[0]+1)+', row '+(goal[1]+1)+'.');
+ let out='<defs><linearGradient id="floor" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#3c3270"/><stop offset="1" stop-color="#292350"/></linearGradient><linearGradient id="gem" x2=".7" y2="1"><stop stop-color="#fff6ff"/><stop offset=".46" stop-color="#eaadff"/><stop offset="1" stop-color="#d350ba"/></linearGradient><linearGradient id="metal" x2=".8" y2="1"><stop stop-color="#fff2ae"/><stop offset="1" stop-color="#f48f57"/></linearGradient></defs>';
+ map.forEach((row,y)=>[...row].forEach((v,x)=>{
+  const k=crystals.findIndex(p=>p[0]===x&&p[1]===y);
+  out+='<g transform="translate('+(10+64*x)+' '+(10+64*y)+')"><rect width="60" height="60" rx="10" fill="url(#floor)"/><path d="M9 12h8m-4-4v8m35 36h4" stroke="#7464aa" stroke-width="1.5" opacity=".6"/>';
+  if(v==='#')out+='<path d="M6 46 13 23 30 10 45 17 54 39 48 51 19 54Z" fill="#7368a8"/><path d="M13 23 30 10 45 17 34 32 23 35Z" fill="#a494d3"/><path d="m34 32 11-15 9 22-6 12-20 3Z" fill="#565184"/>';
+  if(v==='G')out+='<rect x="3" y="3" width="54" height="54" rx="9" fill="#173e4b"/><circle cx="30" cy="30" r="20" fill="#235e61" stroke="#92f9d4" stroke-width="3" stroke-dasharray="3 3"/><circle cx="30" cy="30" r="10" fill="none" stroke="#92f9d4" opacity=".65"/>';
+  if(k>=0&&!(mask&(1<<k)))out+='<circle cx="30" cy="31" r="21" fill="#d862dd" opacity=".2"/><path d="M30 10 45 25 31 50 15 25Z" fill="url(#gem)" stroke="#ffe3ff" stroke-width="1.5"/><path d="m30 11 7 14-6 24-7-24Zm-14 14h28" fill="none" stroke="#fff" opacity=".6"/>';
+  out+='</g>';
+ }));
+ out+='<g transform="translate('+(40+64*rx)+' '+(40+64*ry)+') rotate('+(dir*90)+')"><rect x="-22" y="-21" width="42" height="43" rx="13" fill="#16162a"/><rect x="-22" y="-22" width="41" height="39" rx="10" fill="url(#metal)" stroke="#fff7dc" stroke-width="2"/><rect x="-10" y="-14" width="26" height="24" rx="7" fill="#241c43"/><path d="M0-8v4m0 6v4" stroke="#affce0" stroke-width="3" stroke-linecap="round"/><path d="m17-13 10 11-10 11" fill="#9fffe3" stroke="#fff6e7" stroke-width="1.5"/><path d="M-21-11h-5m5 15h-5" stroke="#d499f3" stroke-width="3" stroke-linecap="round"/></g>';
+ b.innerHTML=out;
+ $('gems').textContent=crystals.filter((_,i)=>mask&(1<<i)).length+' / '+crystals.length+' crystals';
+}
+function update(){
+ $('budget').textContent=commands.length+' / '+budget+' commands';
+ $('queue').innerHTML=commands.length?commands.map((c,i)=>'<li aria-label="'+names[c]+'" title="'+names[c]+'" class="'+(i===selected?'active':'')+'">'+glyph[c]+'</li>').join(''):'<li class="empty">Your commands go here.</li>';
+ document.querySelectorAll('[data-c]').forEach(b=>b.disabled=busy||won||commands.length===budget);
+ for(const id of ['run','undo','clear'])$(id).disabled=busy||won||!commands.length;
+ $('hint').disabled=busy||won;
+ $('next').hidden=!won||stage===stages.length-1;
+ $('replay').hidden=!won;
+}
+function add(c){if(busy||won||commands.length>=budget)return;commands.push(c);update()}
+function finish(text){busy=false;selected=-1;$('status').textContent=text;update();}
+async function run(){
+ if(busy||won||!commands.length)return;
+ busy=true;state=start;const turn=++statusSeq;draw();$('status').textContent='Pip is running your program…';
+ for(const [i,c] of commands.entries()){
+  selected=i;update();
+  await new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion: reduce)').matches?45:210));
+  if(turn!==statusSeq)return;
+  const step=move(state,c);
+  if(!step){finish('Bump! Command '+(i+1)+' hit a wall or rock. Edit your program and try again.');return;}
+  state=step;draw();
+ }
+ won=done(state);
+ finish(won?(stage===stages.length-1?'Vault open! You finished the final stage.':'Relay complete! Every crystal made it to the pad.'):'Not quite. Collect every crystal and end on the landing pad.');
+}
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>add(b.dataset.c));
+$('levels').onclick=e=>{const b=e.target.closest('[data-level]');if(b){const i=+b.dataset.level;setup(i);$('levels').querySelector('[data-level="'+i+'"]').focus();}};
+$('run').onclick=run;$('undo').onclick=()=>{commands.pop();update()};
+$('clear').onclick=()=>{commands=[];state=start;draw();update();$('status').textContent='Program cleared. Pip is back at the start.';};
+$('hint').onclick=()=>{
+ const offset=commands.findIndex((c,i)=>optimal[i]!==c);
+ const n=offset<0?commands.length:offset;
+ $('status').textContent=n>=optimal.length?(commands.length===optimal.length?'This program is ready. Press Run.':'That short route ends at command '+optimal.length+'. Undo the extra commands, or try your own route.'):'One short route uses “'+names[optimal[n]]+'” at command '+(n+1)+'.'+(offset>=0?' You can change that command or try your own route.':'');
+};
+$('replay').onclick=()=>{setup(stage);document.querySelector('[data-c=F]').focus();};
+$('next').onclick=()=>{setup(stage+1);$('levels').querySelector('[aria-current=true]').focus();};
+window.addEventListener('keydown',e=>{
+ if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest('a,[contenteditable],input,textarea,select')||busy||won)return;
+ const c={ArrowUp:'F',ArrowLeft:'L',ArrowRight:'R'}[e.key];
+ if(c){e.preventDefault();add(c);}
+ if(e.key==='Backspace'&&commands.length){e.preventDefault();commands.pop();update();}
+});
+setup(0);
+</script>
+</body>
+</html>
