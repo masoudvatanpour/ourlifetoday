@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html data-game="story" lang="en">
 <head>
   <meta charset="utf-8">
   <script>if (location.pathname.endsWith("/story")) document.head.append(Object.assign(document.createElement("base"), {href:location.pathname+"/"}));</script>
@@ -8,10 +8,11 @@
   <title>Story Builder · Little Wins Arcade</title>
   <link rel="stylesheet" href="../game-shell.css">
   <script src="./story.js" defer></script>
-<link rel="stylesheet" href="../back.css">
+<link rel="stylesheet" href="../player.css">
+<script src="../player.js" defer></script>
 </head>
 <body>
-<div class="olt-back-bar"><a class="olt-back" href="../">← Back to Arcade</a></div>
+<a class="exit-game" href="../" aria-label="Exit game and return to Arcade">×</a>
 
   <main class="game-shell">
     <header class="game-top">

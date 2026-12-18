@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html data-game="guinea" lang="en">
 <head>
 <meta charset="utf-8">
 <script>if (location.pathname.endsWith('/guinea')) document.head.append(Object.assign(document.createElement('base'), { href: location.pathname + '/' }));</script>
@@ -60,11 +60,13 @@
   }
   @media (max-width:560px){ .veg .icon{font-size:1.9rem} .bubble{font-size:1.8rem; min-height:62px} }
 </style>
-<link rel="stylesheet" href="../back.css">
+
 <link rel="stylesheet" href="../character-hud.css">
+<link rel="stylesheet" href="../player.css">
+<script src="../player.js" defer></script>
 </head>
 <body>
-<div class="olt-back-bar"><a class="olt-back" href="../">← Back to Arcade</a></div>
+<a class="exit-game" href="../" aria-label="Exit game and return to Arcade">×</a>
 
 <div class="wrap">
   <header><span>Guinea Pig <strong>Café</strong></span></header>

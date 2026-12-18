@@ -1,0 +1,148 @@
+/* The catalog scrolls normally until a game opens. */
+html:has(#player[open]) { overflow: hidden; overscroll-behavior: none; }
+html[data-game] { height: 100%; }
+html[data-game], html[data-game] body {
+  overflow: clip;
+  overscroll-behavior: none;
+}
+#player {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  background: #19182e;
+  overflow: hidden;
+}
+#player iframe { display: block; border: 0; width: 100%; height: 100%; }
+.exit-game {
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  left: max(8px, env(safe-area-inset-left));
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 2px solid #19182e;
+  border-radius: 50%;
+  background: #ffda57;
+  box-shadow: 0 3px #19182e;
+  color: #19182e;
+  text-decoration: none;
+  font: 800 32px/1 system-ui, sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.exit-game:hover { background: #ffe993; }
+.exit-game:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+html.embedded .exit-game, [data-game] .masthead { display: none; }
+[data-game] .olt-back-bar { display: contents; }
+html[data-game] body {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  position: fixed;
+  inset: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+         max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  min-height: 0;
+}
+html[data-game] [hidden] { display: none !important; }
+html[data-game] body > :is(main, .wrap) {
+  justify-self: stretch;
+  margin: 0 auto;
+  padding-block: 6px;
+}
+@media (orientation: portrait) {
+  html[data-game] body { top: calc(54px + env(safe-area-inset-top)); }
+}
+@media (orientation: landscape) {
+  html[data-game] body { left: calc(56px + env(safe-area-inset-left)); right: calc(56px + env(safe-area-inset-right)); }
+}
+html[data-game] body > :is(.wrap, main:not([class])) { min-width: 0; }
+html[data-game] body > .wrap,
+html:is([data-game="robot"],[data-game="ice"],[data-game="detective"],[data-game="dragon"],[data-game="animal"]) body > main { width: 100%; }
+[data-game] :is(.game-top:not(:has(#spy-progress)), .p-kicker, main > .top, main > header:has(.badge), .eyebrow) { display:none; }
+html[data-game] h1 { font-size: clamp(1.45rem, 4vw, 2rem); margin: .2em 0; }
+html[data-game] .game-panel { padding: .8rem; margin-bottom: .6rem; }
+html[data-game] .dpad { margin-block: 8px; width: clamp(126px, 20vh, 160px); }
+[data-game] .group-shot { max-height: 35vh; object-fit: contain; }
+[data-game] #picker:has(#modes:not([hidden])) .group-shot { display: none; }
+[data-game] #game-screen:has(#overlay[style*="block"]) > :not(#overlay, .hud) { display:none; }
+[data-game] #recap-content { max-height: 22vh; overflow: auto; overscroll-behavior: contain; }
+[data-game="memory"] .game { padding: .8rem; }
+[data-game="memory"] .score { margin: .5rem auto; }
+[data-game="memory"] .feedback { margin-top: .5rem; }
+
+/* Bricky shows one level at a time. Keep the level menu within reach. */
+[data-game="dino"] :is(.road, section[aria-labelledby="road-h"], footer, .kicker, .stats, .bubble, .level-tag) { display:none; }
+[data-game="dino"] .hero { padding: 1rem; gap: 1rem; }
+[data-game="dino"] .hero-art { max-width: min(50vw, 50vh); margin: auto; }
+[data-game="dino"] .cta-row { display:grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+[data-game="dino"] .cta-row .btn { padding: .5rem; font-size: 1rem; }
+[data-game="dino"] .cta-row .btn:first-child { grid-column: 1/-1; }
+[data-game="dino"] section { margin: 0; }
+[data-game="dino"] #levels { float:right; padding: 6px 12px; margin-left: 8px; }
+[data-game="dino"] .section-head { display:block; margin-bottom: 8px; }
+[data-game="dino"] .section-head h2 { font-size: 1.3rem; }
+[data-game="dino"] summary { cursor: pointer; font-weight: 800; padding: 6px 0; }
+[data-game="dino"] .section-head p { max-width: none; font-size: .9rem; }
+[data-game="dino"] .game-shell { clear:both; }
+[data-game="dino"] .howto { font-size:.85rem; padding: 6px 12px; }
+[data-game="dino"] .canvas-wrap:has(.show) canvas { display:none; }
+[data-game="dino"] .win-overlay.show { position:static; padding: 8px; }
+[data-game="dino"] .win-card { padding: 10px; }
+
+/* Put landscape controls alongside tall playing fields. */
+@media (orientation: landscape) and (min-width: 600px) {
+  html:is([data-game="snake"], [data-game="orbit"], [data-game="lander"], [data-game="prism"], [data-game="garden"]) body > main,
+  html[data-game="maze"] body > main .p-card {
+    width: min(100%, 60rem);
+    display: grid;
+    grid-template-columns: 56% minmax(0, 1fr);
+    column-gap: 1.25rem;
+    align-items: center;
+    align-content: center;
+  }
+  html[data-game="maze"] body > main { width: min(100%, 60rem); }
+  [data-game] main:has(> .dpad) > .stage,
+  [data-game="garden"] .field, [data-game="maze"] .maze-board {
+    grid-column: 1;
+    grid-row: 2 / span 10;
+    width: 100%;
+    margin: auto;
+  }
+  [data-game] main:has(> .dpad) > :is(.hud,.readout),
+  [data-game="garden"] .toolbar, [data-game="maze"] .p-head {
+    grid-area: 1 / 1;
+  }
+  [data-game] main:has(> .dpad) > :not(.stage,.hud,.readout),
+  [data-game="garden"] main > :not(.field,.toolbar),
+  [data-game="maze"] .p-card > :not(.maze-board,.p-head) { grid-column: 2; }
+  [data-game] main:has(> .dpad) .actions { justify-content:center; }
+  [data-game] main:has(> .dpad) p { margin: .3rem 0; }
+  [data-game="dino"] .game-shell { display:grid; grid-template-columns: 1fr 170px; }
+  [data-game="dino"] .controls { grid-area: 1 / 2 / 3; flex-direction:column; }
+  [data-game="dino"] .howto { grid-column: 1 / -1; }
+}
+
+@media (orientation: landscape) and (min-width: 640px) {
+  html[data-game="ice"] body > main {
+    display: grid;
+    grid-template-columns: 52% minmax(0, 1fr);
+    gap: 10px 24px;
+    max-width: 960px;
+    align-items: center;
+  }
+  [data-game="ice"] .deck { display:contents; }
+  [data-game="ice"] .hud { grid-area:1 / 1; }
+  [data-game="ice"] .board { grid-area:2 / 1 / span 6; }
+  [data-game="ice"] main > :not(.deck), [data-game="ice"] .deck > :not(.board,.hud) { grid-column:2; }
+}

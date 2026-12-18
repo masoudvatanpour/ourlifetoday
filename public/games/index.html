@@ -9,11 +9,13 @@
   <title>Little Wins Arcade | Family Games</title>
   <link rel="stylesheet" href="./arcade.css">
   <link rel="stylesheet" href="./collection.css">
-  <script src="./memory.js" defer></script>
 <link rel="stylesheet" href="./back.css">
+<link rel="stylesheet" href="./player.css">
+<script src="./player.js" defer></script>
+<script src="./memory.js" defer></script>
 </head>
 <body>
-<div class="olt-back-bar"><a class="olt-back" href="/apps/">← Back to apps</a><button class="olt-back" id="menu" type="button" hidden>← Back to Arcade</button></div>
+<div class="olt-back-bar"><a class="olt-back" href="/apps/">← Back to apps</a><button class="exit-game" id="menu" type="button" aria-label="Exit game and return to Arcade" hidden>×</button></div>
 
   <main class="arcade">
     <header class="masthead"><span>Little Wins <strong>Arcade</strong></span></header>
@@ -182,5 +184,8 @@
       </div>
     </section>
   </main>
+  <dialog id="player" aria-label="Arcade game">
+    <button class="exit-game" type="button" aria-label="Exit game and return to Arcade">×</button>
+  </dialog>
 </body>
 </html>

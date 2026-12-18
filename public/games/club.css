@@ -31,3 +31,20 @@
   .panel { padding: 12px; }
   .club-hud .stat { border-radius: 7px; }
 }
+
+main > header { display:none; }
+main .panel { margin: 8px 0; padding: 10px; border-radius:16px; }
+main h2 { font-size:1.05rem; margin-bottom:4px; }
+main p, main .club-hud { margin: 5px 0; }
+main p { line-height:1.3; }
+main .grid { gap:5px; }
+main button { min-height:44px; padding:6px; }
+main .big { font-size:3rem; }
+main #msg { min-height:1.3em; }
+main #suspects, main #accuse { grid-template-columns: repeat(2, minmax(0,1fr)); }
+@media (min-width: 680px) {
+  main { display:grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; align-items:start; }
+  main > :is(h1,.sub,.club-hud,div.panel) { grid-column:1/-1; }
+  main > section:first-of-type { grid-row:span 2; }
+  main .panel { margin: 0; }
+}
