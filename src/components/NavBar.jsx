@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from 'react-router-dom';
-import { Award, Backpack, CalendarDays, ChartColumn, ClipboardList, Gamepad2,
+import { Award, Bell, Backpack, CalendarDays, ChartColumn, ClipboardList, Gamepad2,
   LayoutDashboard, LogOut, NotebookText, Sun, UsersRound } from 'lucide-react';
 import { useAuth } from '../lib/AuthContext';
 import { Brand } from './Brand';
@@ -11,7 +11,7 @@ const kids = [
 const parents = [
   ['/parent', LayoutDashboard, 'Home'], ['/parent/school', Backpack, 'School'],
   ['/parent/kids', UsersRound, 'Kids'], ['/parent/goals', ClipboardList, 'Goals'],
-  ['/parent/report', ChartColumn, 'Reports'],
+  ['/parent/report', ChartColumn, 'Reports'], ['/parent/reminders', Bell, 'Reminders'],
 ];
 
 export default function NavBar({ parent }) {

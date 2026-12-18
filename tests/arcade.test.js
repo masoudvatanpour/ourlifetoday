@@ -11,10 +11,11 @@ const routes = new Map(JSON.parse(read('vercel.json')).rewrites.map(r => [r.sour
 
 test('the directory has one Arcade link and no individual game launches', () => {
   const links = apps.map(app => app.href);
+  assert.ok(!links.some(url => url.includes('rental.ourlifetoday.com')));
   assert.equal(new Set(links).size, links.length);
   assert.deepEqual(links.filter(url => url.includes('/games')), ['/games/']);
   assert.equal(new Set(links.filter(url => url.startsWith('/apps/'))).size, 4);
-  for (const host of ['family', 'rental', 'meals']) {
+  for (const host of ['family', 'meals']) {
     assert.ok(links.includes('https://' + host + '.ourlifetoday.com'));
   }
   assert.ok(links.includes('/goals'));

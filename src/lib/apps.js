@@ -2,7 +2,7 @@ export const sections = [
   {
     title: 'Games',
     apps: [
-      { title: 'Little Wins Arcade', href: '/games/', icon: 'Gamepad2', color: '#dfd2ff', detail: '24 games for kids and families', id: 'games' },
+      { title: 'Little Wins Arcade', href: '/games/', icon: 'Gamepad2', color: '#dfd2ff', detail: '34 games for kids and families', id: 'games' },
     ],
   },
   {
@@ -29,7 +29,7 @@ export const sections = [
       { title: 'Family OS', href: 'https://family.ourlifetoday.com', icon: 'CalendarDays', color: '#d4f1dd', detail: 'Schedules, tasks and daily plans' },
       { title: 'Kids Goals', href: '/goals', icon: 'Target', color: '#ffe99e', detail: 'Daily goals, progress and rewards' },
       { title: 'Meal Planner', href: 'https://meals.ourlifetoday.com', icon: 'ChefHat', color: '#ffe0c5', detail: 'Weekly meals, recipes and shopping lists' },
-      { title: 'Rental Brain', href: 'https://rental.ourlifetoday.com', icon: 'Building2', color: '#cce5ff', detail: 'Properties, repairs and finances' },
+      { title: 'Reminders', href: '/parent/reminders', icon: 'Bell', color: '#ffe0c5', detail: 'What Muse is tracking for you' },
     ],
   },
   {

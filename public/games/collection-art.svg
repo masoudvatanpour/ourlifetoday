@@ -98,4 +98,50 @@
   <path d="M76 37v4m0 5v3" stroke="#a5f6db" stroke-width="3" stroke-linecap="round"/><path d="m91 34 11 9-11 9Z" fill="#9ef6de" stroke="#f0fff9" stroke-width="1.5"/>
   <path d="m26 23 9 10-9 16-9-16Z" fill="#eca7ff" stroke="#fff0ff"/><path d="m113 48 8 10-8 15-8-15Z" fill="#eca7ff" stroke="#fff0ff"/>
 </symbol>
+<symbol id="four" viewBox="0 0 144 86">
+<path fill="#344b85" d="M25 17h94v55H25z"/><rect x="25" y="12" width="94" height="57" rx="7" fill="#508bd3" stroke="#a4c9f0" stroke-width="2"/><path d="M25 68 18 76h108l-7-8" fill="#264170"/>
+<g fill="#203251"><circle cx="42" cy="26" r="7"/><circle cx="62" cy="26" r="7"/><circle cx="82" cy="26" r="7"/><circle cx="102" cy="26" r="7"/><circle cx="42" cy="44" r="7"/><circle cx="62" cy="44" r="7"/><circle cx="82" cy="44" r="7"/><circle cx="102" cy="44" r="7"/></g>
+<g fill="#ffcf72" stroke="#f89d47" stroke-width="2"><circle cx="62" cy="43" r="7"/><circle cx="82" cy="25" r="7"/><circle cx="42" cy="59" r="7"/><circle cx="102" cy="59" r="7"/></g><g fill="#f37466" stroke="#ab4140" stroke-width="2"><circle cx="82" cy="43" r="7"/><circle cx="62" cy="59" r="7"/><circle cx="82" cy="59" r="7"/></g>
+</symbol>
+<symbol id="reversi" viewBox="0 0 144 86">
+<rect x="36" y="10" width="72" height="66" rx="5" fill="#5d3d34" stroke="#e4be8b" stroke-width="3"/><path d="M42 16h60v54H42" fill="#4a9165"/>
+<path d="M57 16v54m15-54v54m15-54v54M42 30h60M42 43h60M42 57h60" fill="none" stroke="#285b48" stroke-width="1.1"/>
+<g stroke-width="1.5"><circle cx="64" cy="37" r="7" fill="#fff0d1" stroke="#c2a88b"/><circle cx="80" cy="50" r="7" fill="#fff0d1" stroke="#c2a88b"/><circle cx="64" cy="50" r="7" fill="#263638" stroke="#67837c"/><circle cx="80" cy="37" r="7" fill="#263638" stroke="#67837c"/><circle cx="95" cy="50" r="7" fill="#263638" stroke="#67837c"/></g>
+</symbol>
+<symbol id="checkers" viewBox="0 0 144 86">
+<path d="M36 13h72l10 60H25Z" fill="#cf9c6f" stroke="#f5c898" stroke-width="3"/>
+<path d="M37 14h16l-2 14H35Zm32 0h16l1 14H69Zm-34 14h16l-2 14H32Zm16 0h18v14H49Zm35 0h24l3 14H87ZM32 42h17l-2 15H29Zm37 0h18l2 15H69ZM47 57h22v15H45Zm42 0h26l3 15H90" fill="#714841"/>
+<g stroke-width="2"><ellipse cx="82" cy="54" rx="11" ry="7" fill="#a4313e" stroke="#ffd0a3"/><ellipse cx="60" cy="31" rx="11" ry="7" fill="#3b2830" stroke="#a5776b"/><ellipse cx="52" cy="64" rx="11" ry="7" fill="#a4313e" stroke="#ffd0a3"/></g><path d="m77 52 3 2 2-4 2 4 3-2-1 5h-8z" fill="#ffc570"/>
+</symbol>
+<symbol id="mines" viewBox="0 0 144 86">
+<rect x="37" y="9" width="70" height="68" rx="5" fill="#bdb6a7" stroke="#efe9d9" stroke-width="3"/><path fill="#8a9793" d="M45 18h54v51H45z"/><path d="M63 18v51m18-51v51M45 35h54M45 52h54" stroke="#dfdfd3" stroke-width="2"/>
+<path fill="#e4e1cf" d="M64 36h16v15H64zM82 53h16v15H82z"/><text x="72" y="48" fill="#3b5b92" font-size="12" text-anchor="middle" font-family="sans-serif" font-weight="bold">2</text><path d="M52 46h8m-4 0V29l9 4-9 4" stroke="#513d37" stroke-width="2.5" fill="#ee7955"/><path d="M85 60h9m-4.5-5v10m-4-9 8 8m0-8-8 8" stroke="#545451" stroke-width="1.5"/><circle cx="89.5" cy="60" r="3.5" fill="#545451"/>
+</symbol>
+<symbol id="basketball" viewBox="0 0 144 86">
+<path d="M0 53h144v33H0z" fill="#aa5a48"/><path d="M0 57h144m-58 29 12-28m18 28-12-28" stroke="#f6c99e" opacity=".8"/><path d="M109 56V17" stroke="#696989" stroke-width="4"/>
+<path fill="#e8e7db" d="M78 16h34v23H78z"/><path fill="none" d="M87 23h16v11H87z" stroke="#b96149" stroke-width="2"/><path d="m86 38 6 15h8l7-15m-16 6h11m-10 4h8" fill="none" stroke="#f5dbbe"/><ellipse cx="96" cy="37" rx="12" ry="3" fill="none" stroke="#f97d48" stroke-width="2.5"/>
+<circle cx="47" cy="48" r="14" fill="#e78953" stroke="#ffaf71" stroke-width="2"/><path d="M33 48h28M47 34v28m-11-22q18 8 20 18m-2-20q-14 8-16 21" fill="none" stroke="#713830" stroke-width="1.2"/>
+</symbol>
+<symbol id="bowling" viewBox="0 0 144 86">
+<path d="M49 18h48l35 68H13Z" fill="#c7945a"/><path d="M56 18 31 86m35-68-11 68m24-68 15 68m-3-68 27 68M44 45h57" stroke="#e6bb83" fill="none" opacity=".75"/>
+<path id="pin-bowling" d="M0 0q-4 5-1 11l-3 7q0 4 5 4t5-4l-3-7q3-6-1-11Z" fill="#faeee0"/><use href="#pin-bowling" x="63" y="11"/><use href="#pin-bowling" x="80" y="11"/><use href="#pin-bowling" x="71" y="16"/><path d="M60 19h7m10 0h7m-16 5h7" stroke="#bb5254" stroke-width="2.1"/>
+<circle cx="63" cy="64" r="14" fill="#294855" stroke="#a4c9c6" stroke-width="2"/><circle cx="58" cy="58" r="2" fill="#18282e"/><circle cx="64" cy="55" r="2" fill="#18282e"/><circle cx="64" cy="62" r="2" fill="#18282e"/>
+</symbol>
+<symbol id="freekick" viewBox="0 0 144 86">
+<path d="M0 34h144v52H0Z" fill="#458057"/><path d="M0 45h144m-144 19h144M38 86l24-52m39 52L84 34" stroke="#6eb583" opacity=".65"/>
+<path d="M40 49V19h64v30m-64-23h64m-64 7h64m-64 7h64m-51-21v30m13-30v30m13-30v30m13-30v30" fill="none" stroke="#c4d9bd" stroke-width=".7"/><path d="M40 50V18h64v32" fill="none" stroke="#fff6df" stroke-width="3.2"/>
+<circle cx="52" cy="64" r="12" fill="#f6efdc"/><path d="m52 59 5 4-2 5h-6l-2-5Z" fill="#31464a"/><path d="m45 57 2 6-6 2m17-7-1 5 6 3m-13 1-2 6m7-6 2 6" stroke="#31464a" fill="none"/>
+</symbol>
+<symbol id="parking" viewBox="0 0 144 86">
+<rect x="22" y="10" width="100" height="65" rx="8" fill="#495367" stroke="#7d8a9e" stroke-width="2"/><path d="M34 20h76M34 53h76M34 20v33m25-33v33m25-33v33m25-33v33" fill="none" stroke="#f5d889" stroke-width="2.2"/><rect x="60" y="21" width="23" height="31" fill="#88d4b6" opacity=".35"/>
+<g transform="translate(69 58) rotate(-55)"><rect x="-10" y="-17" width="20" height="34" rx="5" fill="#f3a481" stroke="#fce4b1" stroke-width="1.5"/><path d="M-7-8H7l-2 8H-5zM-5 7H5l2 5H-7z" fill="#394866"/><path d="M-7-13h4m6 0h4" stroke="#fff6ba" stroke-width="2"/></g>
+</symbol>
+<symbol id="sailing" viewBox="0 0 144 86">
+<path d="M0 48q25-9 48 0t48 0 48 0v38H0Z" fill="#377f96"/><path d="M5 64q12-4 24 0t24 0m38 9q12-4 24 0t24 0M18 53h9m85 8h17" fill="none" stroke="#9fdbd7" stroke-width="2" stroke-linecap="round"/>
+<path d="M68 14v47M68 16 43 52h25zm5 7 18 29H73Z" fill="#f7eed9" stroke="#c4e4dd" stroke-width="1.2"/><path d="m43 58 56-3-13 13H52Z" fill="#e7a16f"/><path d="M107 48v13m-5 2h11" stroke="#ffd283" stroke-width="3"/><circle cx="107" cy="46" r="4" fill="#f48b72"/>
+</symbol>
+<symbol id="fishing" viewBox="0 0 144 86">
+<path d="M0 46 23 26l15 14 23-20 16 18 18-11 29 18 20-5v46H0Z" fill="#59816d"/><path d="M0 58q63-12 144 0v28H0Z" fill="#4b8f9d"/><path d="M9 69h28m75 6h19m-79-8h11" stroke="#b7e7d4" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M18 80 66 20q17-12 22 11l11 27" fill="none" stroke="#ffdcb0" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="100" cy="63" rx="5" ry="8" fill="#fff0d8"/><path d="M95 62q0 10 5 10t5-10" fill="#e57a65"/><ellipse cx="100" cy="71" rx="13" ry="3" fill="none" stroke="#c1eae0" opacity=".65"/>
+</symbol>
 </svg>

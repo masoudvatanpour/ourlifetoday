@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUpRight, BookOpen, BriefcaseBusiness, Building2, CalendarDays, Car, ChefHat,
+import { ArrowUpRight, BookOpen, BriefcaseBusiness, Bell, CalendarDays, Car, ChefHat,
   Dumbbell, Gamepad2, House, LayoutGrid, Search, ShieldCheck, ShoppingCart, Sparkles,
   Store, Target, Wrench } from 'lucide-react';
 import AgentPanel from '../components/AgentPanel';
@@ -9,7 +9,7 @@ import SignOut from '../components/SignOut';
 import { sections } from '../lib/apps';
 
 const icons = { Gamepad2, BookOpen, Dumbbell, ShieldCheck, CalendarDays, Target,
-  ChefHat, Building2, ShoppingCart, Car, Sparkles, Wrench };
+  ChefHat, Bell, ShoppingCart, Car, Sparkles, Wrench };
 const filters = [
   ['All apps', LayoutGrid], ['Family apps', House], ['Games', Gamepad2],
   ['Storybooks', BookOpen], ['Health', Dumbbell], ['Work', BriefcaseBusiness], ['Business demos', Store],

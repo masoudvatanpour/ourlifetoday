@@ -15,7 +15,6 @@ The signed-in directory at `/apps/` groups eleven apps under Family apps, Games,
 | Security Vulnerability TLDR | [Pulse](https://pulse-security-digest-4k7.masoud-vatanpour.chatgpt.site) | Daily briefing with separate access controls |
 | Little Wins Storybooks | `/stories/` | Illustrated books with narration |
 | Family OS | family.ourlifetoday.com | Public page returned HTTP 200 and the expected title |
-| Rental Brain | rental.ourlifetoday.com | Public page returned HTTP 200 and the expected title |
 | Meal Planner | meals.ourlifetoday.com | Public page returned HTTP 200 and the expected title |
 
 External apps have their own sign-in and access policies. No family account, booking or transaction was used. The separate www homepage still describes a game under Kids Goals. Its source is outside this repository.

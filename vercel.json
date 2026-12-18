@@ -205,6 +205,86 @@
       "destination": "/games/robot/index.html"
     },
     {
+      "source": "/games/four",
+      "destination": "/games/four/index.html"
+    },
+    {
+      "source": "/games/four/",
+      "destination": "/games/four/index.html"
+    },
+    {
+      "source": "/games/checkers",
+      "destination": "/games/checkers/index.html"
+    },
+    {
+      "source": "/games/checkers/",
+      "destination": "/games/checkers/index.html"
+    },
+    {
+      "source": "/games/reversi",
+      "destination": "/games/reversi/index.html"
+    },
+    {
+      "source": "/games/reversi/",
+      "destination": "/games/reversi/index.html"
+    },
+    {
+      "source": "/games/mines",
+      "destination": "/games/mines/index.html"
+    },
+    {
+      "source": "/games/mines/",
+      "destination": "/games/mines/index.html"
+    },
+    {
+      "source": "/games/basketball",
+      "destination": "/games/basketball/index.html"
+    },
+    {
+      "source": "/games/basketball/",
+      "destination": "/games/basketball/index.html"
+    },
+    {
+      "source": "/games/bowling",
+      "destination": "/games/bowling/index.html"
+    },
+    {
+      "source": "/games/bowling/",
+      "destination": "/games/bowling/index.html"
+    },
+    {
+      "source": "/games/freekick",
+      "destination": "/games/freekick/index.html"
+    },
+    {
+      "source": "/games/freekick/",
+      "destination": "/games/freekick/index.html"
+    },
+    {
+      "source": "/games/parking",
+      "destination": "/games/parking/index.html"
+    },
+    {
+      "source": "/games/parking/",
+      "destination": "/games/parking/index.html"
+    },
+    {
+      "source": "/games/sailing",
+      "destination": "/games/sailing/index.html"
+    },
+    {
+      "source": "/games/sailing/",
+      "destination": "/games/sailing/index.html"
+    },
+    {
+      "source": "/games/fishing",
+      "destination": "/games/fishing/index.html"
+    },
+    {
+      "source": "/games/fishing/",
+      "destination": "/games/fishing/index.html"
+    },
+    {
       "source": "/((?!apps/|games/|stories/|workout/|assets/).*)",
       "destination": "/index.html"
     }

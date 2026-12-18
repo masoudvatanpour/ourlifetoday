@@ -1,0 +1,24 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { groupReminders, dueLabel } from '../src/lib/reminders.js';
+
+test('groups waiting, upcoming, completed', () => {
+  const g = groupReminders([
+    { slug: 'a', title: 'A', status: 'active', attention: 'waiting', sort_order: 2 },
+    { slug: 'b', title: 'B', status: 'active', attention: 'upcoming', sort_order: 1 },
+    { slug: 'c', title: 'C', status: 'completed', attention: 'done', updated_at: '2026-12-17' },
+    { slug: 'd', title: 'D', status: 'active', attention: 'waiting', sort_order: 1 },
+  ]);
+  assert.deepEqual(g.waiting.map((i) => i.slug), ['d', 'a']);
+  assert.deepEqual(g.upcoming.map((i) => i.slug), ['b']);
+  assert.deepEqual(g.completed.map((i) => i.slug), ['c']);
+  assert.deepEqual(groupReminders([]), { waiting: [], upcoming: [], completed: [] });
+});
+
+test('due labels', () => {
+  const today = new Date('2026-12-18T09:00:00');
+  assert.equal(dueLabel(null, today), null);
+  assert.match(dueLabel('2026-12-18', today), /today/);
+  assert.match(dueLabel('2026-12-19', today), /tomorrow/);
+  assert.match(dueLabel('2026-12-17', today), /overdue/);
+});

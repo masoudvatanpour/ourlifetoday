@@ -72,8 +72,33 @@ setup: in the Supabase dashboard → SQL Editor, run only the
 file). Until then the board still works, saving on the device, and entries
 upload automatically at the next sign-in after setup.
 
+## Reminders
+
+Parents get a 🔔 Reminders tab (`/parent/reminders`, also in All apps →
+Family apps): the items Muse tracks, grouped "Waiting on you", "Upcoming",
+and recently completed. This repository is public, so reminder data is
+**never committed here** — it lives in Supabase behind row-level security,
+readable only by the signed-in family account, and the page sits behind
+sign-in + parent PIN like School Week.
+
+One-time setup:
+
+1. In the Supabase dashboard → SQL Editor, run
+   `supabase/migrations/202612180001_reminders.sql` (after the agent-bridge
+   migration). Until then the page shows "No reminders synced yet".
+2. Pair Muse for this app, same flow as the workout bridge
+   (`docs/agent-bridge.md`): generate a worker token on a trusted host,
+   paste only its 64-character fingerprint into Ask → Muse → Connect on
+   the Reminders page, and store the token in Muse's secure vault (never
+   in chat, the repo, or the browser). Pairing expires after 30 days;
+   disconnecting revokes it.
+3. Muse then syncs the full tracked-item list via
+   `POST /rest/v1/rpc/reminders_sync` with the publishable key and the
+   `x-agent-token` header (`{"args": {"items": [...]}}`, full replace,
+   max 100 items), and re-syncs whenever tracked items change.
+
 ## Little Wins Arcade
-Run `npm ci && npm run dev` and open `/games/` for 24 arcade, logic, word, and family games, including Dino Egg Adventure and Three Heroes Star Adventure. New titles: Cloud Hopper, Penguin Ice Slide, Firefly Orchestra, and Robot Relay. The arcade needs no account, PIN, backend, or goals. Memory Match has both untimed and optional five-minute modes. The whole `public/games/` directory can be served as a standalone static site.
+Run `npm ci && npm run dev` and open `/games/` for 34 arcade, logic, word, and family games, including Dino Egg Adventure and Three Heroes Star Adventure. The tabletop shelf includes Four in a Row, Checkers, Reversi, and Minesweeper. The sports and skill shelves include Court Basketball, Ten-Pin Bowling, Free Kick Football, Parking Practice, Sailing Regatta, and Lake Fishing. The arcade needs no account, PIN, backend, or goals. Memory Match has both untimed and optional five-minute modes. The whole `public/games/` directory can be served as a standalone static site.
 
 ## Little Wins Storybooks
 

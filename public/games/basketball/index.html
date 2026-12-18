@@ -1,0 +1,37 @@
+<!doctype html><html data-game="basketball" lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Court Basketball | Little Wins Arcade</title><script>if(location.pathname.endsWith('/basketball'))document.head.append(Object.assign(document.createElement('base'),{href:location.pathname+'/'}))</script><style>*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#243e46,#101b25 65%);color:#fff5df;font:16px system-ui}main{max-width:730px;margin:auto;padding:14px}h1{font-size:clamp(32px,8vw,66px);letter-spacing:-.056em;margin:0}p{margin:8px 0;color:#e3e8e1}.olt-back{display:inline-flex;align-items:center;min-height:44px;color:#9df8de}.bar,.buttons{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:10px 0}.bar select{max-width:50%}button,select{font:inherit;font-weight:700;color:#fff8e9;background:#293e48;border:1px solid #86a9a6;border-radius:8px;padding:8px 12px;min-height:44px}button:disabled{opacity:.55}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #ffd88a;outline-offset:2px}#go{background:#a6efdc;color:#132529}canvas{display:block;width:100%;height:auto;border-radius:14px;border:1px solid #809899;touch-action:none}label{display:flex;align-items:center;gap:4px;flex-wrap:wrap}input{accent-color:#9af6d9;max-width:128px;min-height:44px}#status{min-height:2.5em}</style><script>if(location.pathname.endsWith("/basketball"))document.head.append(Object.assign(document.createElement("base"),{href:location.pathname+"/"}));</script><link rel="stylesheet" href="../player.css"><script src="../player.js" defer></script></head><body><a class="exit-game" href="../" aria-label="Exit game and return to Arcade">×</a><main><h1>Court Basketball</h1><p>Take five shots from progressively farther out. Drag back on the ball to aim and shoot, or use the sliders. Challenge hides the arc.</p><div class="bar"><strong id="hud"></strong><select id="mode" aria-label="Difficulty"><option>Practice</option><option>Challenge</option></select></div><canvas id="court" width="640" height="360" aria-label="Court Basketball playing area"></canvas><div class="buttons"><label>Angle <input id="angle" type="range" min="20" max="82"></label><label>Power <input id="power" type="range" min="40" max="145"></label><button id="go">Shoot</button><button id="reset">Restart</button></div><p id="status" role="status"></p></main><script>'use strict';
+const $=id=>document.getElementById(id),cv=$('court'),g=cv.getContext('2d'),hard=()=>$('mode').selectedIndex===1,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+function say(s){$('status').textContent=s}
+function dot(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()}
+function path(pts,c,width=1){g.strokeStyle=c;g.lineWidth=width;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke()}
+function pt(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*640/r.width,(e.clientY-r.top)*360/r.height]}
+const spots=[350,278,198,110,50], rim=502,Y=134,G=.23,R=9;let shot,n,score,made,drag,id;
+const speed=() => +$('power').value/10,ang=()=>+$('angle').value*Math.PI/180;
+function origin(){return {x:spots[Math.min(n,4)],y:255}}
+function reset(){shot=null;n=score=0;made=false;drag=null;id=null; $('angle').value=56;$('power').value=79;sync();say('Set your arc, or drag the ball backward and release.');}
+function sync(){ $('hud').textContent=score+' / 5 made · Shot '+Math.min(n+1,5)+' / 5';$('go').disabled=!!shot||n>=5 }
+function fire(){if(shot||n>=5)return;let o=origin();shot={...o,vx:Math.cos(ang())*speed(),vy:-Math.sin(ang())*speed(),t:0};made=false;sync();say('Ball in the air…')}
+function end(){n++;if(made)score++;shot=null;sync();say(n===5?'Round complete: '+score+' / 5 made. Restart to try again.':made?'Basket! Step back for the next shot.':'Missed. Step back and adjust your aim.')}
+function tick(){if(!shot)return;let b=shot;let old=b.y;b.vy+=G*.5;b.x+=b.vx*.5;b.y+=b.vy*.5;b.t+=.5;
+if(b.x+R>=538&&b.x<538&&b.y>72&&b.y<155&&b.vx>0){b.x=538-R;b.vx*=-.69}
+for(const x of [483,522]){let u=b.x-x,v=b.y-Y,d=Math.hypot(u,v);if(d>0&&d<R+3){u/=d;v/=d;let s=b.vx*u+b.vy*v;b.x=x+u*(R+3);b.y=Y+v*(R+3);if(s<0){b.vx-=1.65*s*u;b.vy-=1.65*s*v}}}
+if(b.vy>0&&old<Y&&b.y>=Y&&b.x>493&&b.x<512)made=true;
+if(b.y>318-R&&b.vy>0){b.y=318-R;b.vy*=-.43;b.vx*=.73}
+if(b.x< -20||b.x>660||b.t>(made?130:190))end()
+}
+function draw(){let grad=g.createLinearGradient(0,0,0,360);grad.addColorStop(0,'#243747');grad.addColorStop(.75,'#6c6b67');g.fillStyle=grad;g.fillRect(0,0,640,360);
+for(let i=0;i<11;i++){g.fillStyle=i%2?'#425868':'#3d5260';g.fillRect(i*61,38,58,218)}
+for(let y=55;y<205;y+=42)path([[0,y],[640,y]],'#a1b3bc55',2);
+g.fillStyle='#172c38';g.fillRect(0,262,640,56);g.fillStyle='#c38d58';g.fillRect(0,318,640,42);for(let x=0;x<640;x+=24)path([[x,318],[x-24,360]],'#845b3d',1);
+path([[0,318],[640,318]],'#efdeb1',2);path([[540,83],[584,83],[584,320]],'#bacad1',6);
+g.fillStyle='#dce7e9';g.fillRect(537,71,5,84);g.fillStyle='#e36b3c';g.fillRect(537,105,4,32);
+for(let i=0;i<5;i++){let x=483+i*10;path([[x,134],[494+i*4,157],[522-i*9,134]],'#e3ded3',1)}path([[482,134],[539,134]],'#f56e49',3);
+let o=shot||origin();if(!shot&&!hard()&&n<5)for(let t=4;t<65;t+=5){let x=o.x+Math.cos(ang())*speed()*t,y=o.y-Math.sin(ang())*speed()*t+G*t*t/2;if(x>480||y>314)break;dot(x,y,2,'#fff4dda0')}
+dot(o.x,o.y,R,'#f58b42');g.save();g.beginPath();g.arc(o.x,o.y,R,0,7);g.clip();path([[o.x-10,o.y],[o.x+10,o.y]],'#702f1d',1.5);g.strokeStyle='#702f1d';g.beginPath();g.ellipse(o.x,o.y,4,R,0,0,7);g.stroke();g.restore();
+}
+cv.onpointerdown=e=>{let p=pt(e),o=origin();if(shot||n>=5||Math.hypot(p[0]-o.x,p[1]-o.y)>35)return;id=e.pointerId;drag=p;cv.setPointerCapture(id)};
+cv.onpointermove=e=>{if(e.pointerId!==id||!drag)return;let [x,y]=pt(e),o=origin(),dx=o.x-x,dy=y-o.y;$('angle').value=cl(Math.atan2(dy,dx)*180/Math.PI,20,82);$('power').value=cl(Math.hypot(dx,dy)*1.55,40,145)};
+cv.onpointerup=e=>{if(e.pointerId===id){let [x,y]=pt(e);if(Math.hypot(x-drag[0],y-drag[1])>6)fire();drag=null;id=null}};
+cv.onpointercancel=()=>{drag=null;id=null};
+$('go').onclick=fire;$('reset').onclick=$('mode').onchange=reset;
+function frame(){tick();tick();draw();requestAnimationFrame(frame)}reset();frame();
+</script></body></html>
