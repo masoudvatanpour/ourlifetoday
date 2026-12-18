@@ -1,4 +1,7 @@
-# Our Life Today app directory review
+# Our Life Today app directory review (historical)
+
+> This snapshot predates the public directory and Studio access changes.
+> Use the [current public app review](public-app-review.md) for visibility, entry points and findings.
 
 The signed-in directory at `/apps/` groups apps by purpose. The Arcade is independent of Family Goals. Rental Brain is visible only to the assigned Google account.
 

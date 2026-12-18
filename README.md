@@ -18,6 +18,14 @@ for development and in Vercel for the desired deployment. Use the browser-safe
 publishable/anonymous key only; never set a service-role key as a Vite variable.
 Use a test backend when exercising writes.
 
+## Public app review
+
+Use the [20-point review skill](.agents/skills/public-app-review/SKILL.md) for feature work.
+The [current review](docs/public-app-review.md) covers the landing pages, account entry,
+Arcade and Storybooks. Keep its evidence current when behavior changes. The test suite
+checks coverage of the catalog and the 20 questions. Legal and accessibility decisions
+still require review of the actual experience.
+
 ## CI and deployment
 
 Run `npm ci` and `npm run verify` on Node 24 to reproduce the pipeline.
