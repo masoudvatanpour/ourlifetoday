@@ -25,7 +25,7 @@ function draw(hint=-1){
     b.setAttribute('aria-label',`Lantern row ${Math.floor(i/n)+1}, column ${i%n+1}`);
   });
   $('hint').disabled=lit===0; $('next').hidden=lit>0;
-  $('next').textContent=tier===levels.length-1?'Play again':'Next pattern';
+  $('next').textContent=tier===levels.length-1?'Play again':'Next level';
   return lit;
 }
 function tap(i){

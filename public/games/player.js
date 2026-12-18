@@ -4,9 +4,23 @@
   const mode = new URLSearchParams(location.search).get('mode');
   if (player && (mode === 'free' || mode === 'timed')) root.dataset.game = 'memory';
 
+  // WebKit can pan the outer page even when the iframe has no scroll range.
+  function preventPan(event) {
+    if (event.cancelable && !event.target.closest('input, textarea, #recap-content')) {
+      event.preventDefault();
+    }
+  }
+  const touchOptions = { passive: false, capture: true };
+
   if (player && !root.dataset.game) {
+    let catalogY = 0;
+
     // Keep the catalog mounted so closing a game preserves its scroll position.
     function launch(url, title) {
+      catalogY = window.scrollY;
+      document.body.style.top = -catalogY + 'px';
+      root.classList.add('playing');
+      document.addEventListener('touchmove', preventPan, touchOptions);
       const frame = document.createElement('iframe');
       frame.title = title;
       frame.src = url;
@@ -32,11 +46,16 @@
     player.querySelector('.exit-game').addEventListener('click', () => {
       player.querySelector('iframe').remove();
       player.close();
+      document.removeEventListener('touchmove', preventPan, touchOptions);
+      root.classList.remove('playing');
+      document.body.style.removeProperty('top');
+      window.scrollTo({ top: catalogY, behavior: 'instant' });
       if (document.fullscreenElement === root) document.exitFullscreen().catch(() => {});
     });
     return;
   }
 
+  document.addEventListener('touchmove', preventPan, touchOptions);
   const stage = document.querySelector('body > main, body > .wrap');
   if (window.frameElement?.closest('#player')) root.classList.add('embedded');
 

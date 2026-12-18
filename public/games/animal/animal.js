@@ -104,7 +104,7 @@
     choices.replaceChildren();
     feedback.textContent = "";
     byId("round").textContent = `Round ${round}`;
-    next.textContent = "Skip to another animal";
+    next.textContent = "Skip animal";
     nextClue.textContent = "Another clue";
     letter.textContent = "First letter";
     nextClue.disabled = letter.disabled = false;

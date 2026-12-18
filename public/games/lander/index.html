@@ -40,7 +40,7 @@ button:disabled{opacity:.45;cursor:default}
   <button type="button" class="down" data-key="Down" aria-label="Descend"></button>
   <button type="button" class="left" data-key="Left" aria-label="Left"></button>
 </div>
-<div class="actions"><label>Difficulty <select id="difficulty"><option value="easy">Relaxed</option><option value="normal" selected>Standard</option><option value="hard">Expert</option></select></label><div class="top"><button type="button" id="start">Start game</button><button type="button" id="pause" disabled>Pause</button></div></div>
+<div class="actions"><label>Difficulty <select id="difficulty"><option value="easy">Relaxed</option><option value="normal" selected>Standard</option><option value="hard">Expert</option></select></label><div class="control-row"><button type="button" id="start">Start</button><button type="button" id="pause" disabled>Pause</button></div></div>
 <p id="notice" role="status">Ready when you are.</p><p id="shortcuts">Use Left and Right to steer. Hold Up or Space to brake and Down to descend faster.</p></main>
 <script>(()=>{"use strict";
 
@@ -60,7 +60,7 @@ function text(x,y,s,size=16,color='#fff'){c.fillStyle=color;c.font=`800 ${size}p
 function down(k){return held.has(k)||[...pointerKeys.values()].includes(k);}
 function refresh(){for(const e of document.querySelectorAll('[data-key]'))e.classList.toggle('active',down(e.dataset.key));}
 function clearKeys(){held.clear();pointerKeys.clear();refresh();}
-function setPhase(p){phase=p;$('pause').disabled=!['play','pause'].includes(p);$('pause').textContent=p==='pause'?'Resume':'Pause';$('start').textContent=p==='ready'?'Start game':p==='done'?'Play again':'Restart';}
+function setPhase(p){phase=p;$('pause').disabled=!['play','pause'].includes(p);$('pause').textContent=p==='pause'?'Resume':'Pause';$('start').textContent=p==='ready'?'Start':p==='done'?'Play again':'Restart';}
 function finish(msg){status(msg);setPhase('done');clearKeys();$('start').focus({preventScroll:true});}
 function start(){mode=$('difficulty').value;clearKeys();elapsed=0;reset();setPhase('play');status('Playing · '+names[mode]);}
 function pause(){if(phase==='play'){setPhase('pause');clearKeys();status('Paused. Resume whenever you’re ready.');}else if(phase==='pause'){setPhase('play');status('Playing · '+names[mode]);}}

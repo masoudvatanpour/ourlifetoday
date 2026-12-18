@@ -37,10 +37,9 @@ button{min-height:44px;border:1px solid var(--border);border-radius:10px;backgro
 <p class="caption">Turns change Pip’s direction but don’t move it. Add commands, then press Run.</p>
 <div class="gesture"><button data-c="L" type="button"><strong aria-hidden="true">↶</strong>Turn left</button><button data-c="F" type="button"><strong aria-hidden="true">↑</strong>Forward</button><button data-c="R" type="button"><strong aria-hidden="true">↷</strong>Turn right</button></div>
 <ol class="queue" id="queue" aria-label="Program"></ol>
-<div class="actions"><button class="play" id="run" type="button">▶ Run</button><button id="undo" type="button">Undo</button><button id="clear" type="button">Clear</button><button id="hint" type="button">Hint</button></div>
+<div class="actions control-row"><button class="play" id="run" type="button">▶ Run</button><button id="undo" type="button">Undo</button><button id="clear" type="button">Clear</button><button id="hint" type="button">Hint</button></div>
 <p class="status" id="status" role="status" aria-live="polite"></p>
-<button id="next" type="button" hidden>Next stage →</button>
-<button id="replay" type="button" hidden>Replay stage</button>
+<div class="control-row"><button id="replay" type="button" hidden>Restart</button><button id="next" type="button" hidden>Next level</button></div>
 <p class="caption">Keyboard: ↑ forward, ← and → turn, Backspace undo. Use the buttons to run or clear.</p>
 </section>
 </div>
