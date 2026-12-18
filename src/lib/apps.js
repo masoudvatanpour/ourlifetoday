@@ -30,7 +30,6 @@ export const sections = [
       { title: 'Reminders', href: '/parent/reminders', icon: '🔔', color: '#ffe0c5', detail: 'What Muse is tracking for you' },
       { title: 'Kids Goals', href: '/goals', icon: '🌟', color: '#ffe99e', detail: 'Daily goals, progress and rewards' },
       { title: 'Meal Planner', href: 'https://meals.ourlifetoday.com', icon: '🍽️', color: '#ffe0c5', detail: 'Weekly meals, recipes and shopping lists' },
-      { title: 'Rental Brain', href: 'https://rental.ourlifetoday.com', icon: '🏘️', color: '#cce5ff', detail: 'Properties, repairs and finances' },
     ],
   },
   {
