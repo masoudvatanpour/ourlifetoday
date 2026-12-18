@@ -149,3 +149,18 @@ These estimates exclude other apps and are separate from provider billing.
 For deployment, apply the Studio list migration and deploy the function
 with JWT verification and the same API secret as `olt-ask`. Only token
 counts are logged in the usage table. No AI agent pairing is required.
+
+### Piano Coach pilot
+
+Open My Studio → Piano Coach. Hear it plays the current exercise at the
+selected tempo. Practice with the on-screen piano, a computer keyboard,
+Web MIDI where available, or microphone input over HTTPS. The microphone
+starts only on request. Leave space between notes and release the sustain
+pedal. Pitch estimation expects one note at a time. The tempo estimate
+uses the median time between correct notes on a clean run.
+
+The browser keeps the sound and exercise state in memory. The pilot makes
+no audio uploads, AI calls or practice-history writes. Switching exercises,
+hiding the page, finishing a run or leaving stops active listening.
+The app checks Studio membership before mounting practice. As with the
+other client code in this repository, the algorithm and exercises are public.

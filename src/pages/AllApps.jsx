@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase';
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, Building2, BookOpen, Bell, CalendarDays, Car, ChefHat,
   Dumbbell, Gamepad2, House, LayoutGrid, LockKeyhole, Search, ShieldCheck, ShoppingCart, Sparkles,
-  PanelsTopLeft, Target, Wrench } from 'lucide-react';
+  Piano, PanelsTopLeft, Target, Wrench } from 'lucide-react';
 import AgentPanel from '../components/AgentPanel';
 import { directory } from '../lib/agentApps';
 import { Brand } from '../components/Brand';
@@ -12,7 +12,7 @@ import SignOut from '../components/SignOut';
 import { sections, workouts } from '../lib/apps';
 import { studioFile } from '../lib/studio';
 
-const icons = { Gamepad2, BookOpen, Dumbbell, ShieldCheck, CalendarDays, Target,
+const icons = { Piano, Gamepad2, BookOpen, Dumbbell, ShieldCheck, CalendarDays, Target,
   ChefHat, Building2, Bell, ShoppingCart, Car, Sparkles, Wrench };
 
 export default function AllApps() {
@@ -32,6 +32,7 @@ function Directory({ user }) {
     const { signal } = controller;
     studioFile('catalog', signal).then(json => {
       if (json && !signal.aborted) setStudio([
+        { title:'Piano Coach', href:'/studio/piano', icon:'Piano', color:'#e2dafa', detail:'Practice a melody with live note feedback' },
         { title:'Shopping list', href:'/studio/list', icon:'ShoppingCart', color:'#d4f1dd', detail:'Start from a photo, voice dictation or text' },
         ...JSON.parse(json),
       ]);

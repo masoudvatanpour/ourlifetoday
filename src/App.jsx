@@ -1,5 +1,5 @@
 import { returnRoute } from './lib/returnRoute';
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './lib/AuthContext';
 import BackButton from './components/BackButton';
@@ -21,6 +21,8 @@ import ParentGoals from './pages/ParentGoals';
 import ParentReport from './pages/ParentReport';
 import SchoolWeek from './pages/SchoolWeek';
 import Reminders from './pages/Reminders';
+
+const Piano = lazy(() => import('./pages/Piano'));
 
 function Spinner() {
   return (
@@ -84,6 +86,7 @@ function SessionContent({ page }) {
   if (sessionError) return <LoadError message="We couldn’t check your sign-in. Try again in a moment." retry={retrySession} />;
   if (page === 'login') return supabaseUser ? <Navigate to="/apps/" replace /> : <Login />;
   if (!supabaseUser) return <Navigate to="/login" state={{ from: returnRoute(pathname) }} replace />;
+  if (page === 'piano') return <Suspense fallback={<Spinner />}><Piano key={supabaseUser.id} /></Suspense>;
   if (page === 'shopping') return <Shopping key={supabaseUser.id} />;
   if (page === 'studio') return <Studio key={supabaseUser.id + pathname} />;
   if (page === 'reminders') return <Reminders key={supabaseUser.id} />;
@@ -138,6 +141,7 @@ export default function App() {
           </Route>
         </Route>
         <Route path="/parent/reminders" element={<Session page="reminders" />} />
+        <Route path="/studio/piano" element={<Session page="piano" />} />
         <Route path="/studio/list" element={<Session page="shopping" />} />
         <Route path="/studio/:id" element={<Session page="studio" />} />
         <Route path="/rentals/*" element={<Session page="rentals" />} />
