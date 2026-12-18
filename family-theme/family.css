@@ -1,0 +1,20 @@
+:root { --olt-app: "Family OS"; }
+#root .bg-violet-600.text-white, #root .bg-violet-500.text-white { background-color: var(--olt-green); }
+#root .text-violet-600, #root .text-violet-700 { color: var(--olt-green); }
+#root .bg-violet-50:not(.min-h-screen) { background-color: #e4f2e9; }
+#root .from-pink-500.to-green-500 { background: var(--olt-green); }
+#root .bg-white > :is(.bg-blue-500,.bg-purple-500,.bg-violet-500).flex { background: #2e5749; }
+#root .bg-white > :is(.bg-blue-500,.bg-purple-500,.bg-violet-500).flex span { color: white; }
+#root .border-l-4.flex { padding-block: 10px; overflow-wrap: anywhere; }
+#root .border-l-4.flex :is(.text-blue-600,.text-purple-600,.text-pink-600,.text-green-600,.text-blue-700,.text-purple-700,.text-pink-700,.text-green-700) { color: var(--olt-ink); }
+#root .fixed.bottom-24 { box-shadow: 0 4px 14px #17242030; }
+@media (max-width: 560px) {
+  #root .px-4.py-4 > .grid.grid-cols-2 { grid-template-columns: minmax(0,1fr); }
+}
+@media (min-width: 900px) {
+  #root .fixed.bottom-24 { bottom: 24px; right: 26px; }
+  #root .px-4.py-4 > .grid.grid-cols-1 { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+  #root .min-h-screen > .px-4.py-4 { padding-inline: var(--olt-pad); }
+  #root .rounded-2xl > .p-2 { padding: 14px; }
+  #root .rounded-2xl .text-xs { font-size: 14px; line-height: 1.5; }
+}

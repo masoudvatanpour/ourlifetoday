@@ -30,13 +30,12 @@ export default function Rewards() {
   if (!currentKid) return null;
 
   return (
-    <div className={`min-h-screen pb-28 ${theme.bgLight}`}>
-      <div className={`bg-gradient-to-br ${theme.gradient} px-5 pt-12 pb-6 text-white`}>
-        <h1 className="text-3xl font-black mb-1">⭐ My Rewards</h1>
-        <p className="text-white/70 text-sm">Your amazing collection!</p>
-      </div>
+    <>
+      <header className="page-head">
+        <div><h1>My rewards</h1><p>Stars and trophies you’ve earned</p></div>
+      </header>
 
-      <div className="px-4 pt-5 space-y-5">
+      <div className="space-y-5">
         {/* Star counter */}
         <div className={`bg-white rounded-3xl p-6 shadow-sm border-2 border-yellow-200`}>
           <div className="flex items-center gap-4">
@@ -77,7 +76,7 @@ export default function Rewards() {
           </div>
         )}
 
-        <a href="/games/" className="block py-4 px-5 rounded-2xl bg-purple-700 text-white text-center font-bold">
+        <a href="/games/" className="block py-4 px-5 rounded-2xl bg-emerald-700 text-white text-center font-bold">
           All games 🎮
         </a>
 
@@ -92,6 +91,6 @@ export default function Rewards() {
           </p>
         </div>
       </div>
-    </div>
+    </>
   );
 }

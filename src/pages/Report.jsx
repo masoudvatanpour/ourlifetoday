@@ -1,8 +1,8 @@
+import { getProgress } from '../lib/progress';
 import { useMemo } from 'react';
 import { useAuth } from '../lib/AuthContext';
 import { getTheme } from '../lib/themes';
-import { getGoals, getGoalLogs, getDayCompletion } from '../lib/storage';
-import { getLastNDates, getDayName, today, isFuture } from '../lib/dateUtils';
+import { getDayName, today } from '../lib/dateUtils';
 
 function InsightCard({ emoji, title, items, bg, textColor }) {
   return (
@@ -12,7 +12,7 @@ function InsightCard({ emoji, title, items, bg, textColor }) {
         <h3 className={`font-bold text-lg ${textColor}`}>{title}</h3>
       </div>
       {items.length === 0 ? (
-        <p className="text-sm opacity-60">Nothing to show yet — keep going!</p>
+        <p className="text-sm">Nothing to show yet — keep going!</p>
       ) : (
         <div className="space-y-2">
           {items.map((item) => (
@@ -20,7 +20,7 @@ function InsightCard({ emoji, title, items, bg, textColor }) {
               <span className="text-xl">{item.icon}</span>
               <div className="flex-1">
                 <p className={`text-sm font-semibold ${textColor}`}>{item.title}</p>
-                <p className="text-xs opacity-60">{Math.round(item.rate * 100)}% of days</p>
+                <p className="text-xs">{Math.round(item.rate * 100)}% of days</p>
               </div>
             </div>
           ))}
@@ -36,26 +36,15 @@ export default function Report() {
   const todayStr = today();
 
   const analysis = useMemo(() => {
-    if (!currentKid) return {};
-    const last30 = getLastNDates(30).filter((d) => !isFuture(d));
-    const goals = getGoals(currentKid.id).filter((g) => g.active);
-    const logs = getGoalLogs(currentKid.id, last30[0], last30[last30.length - 1]);
-
-    const goalRates = goals.map((g) => {
-      const completedDays = logs.filter((l) => l.goalId === g.id).length;
-      return { ...g, rate: last30.length > 0 ? completedDays / last30.length : 0 };
-    });
-
+    const { days, goalStats: goalRates, perfectDays, totalDays, streak } = getProgress(currentKid.id, todayStr);
     const crushing = goalRates.filter((g) => g.rate >= 0.75).sort((a, b) => b.rate - a.rate);
     const steady = goalRates.filter((g) => g.rate >= 0.4 && g.rate < 0.75).sort((a, b) => b.rate - a.rate);
     const needsWork = goalRates.filter((g) => g.rate < 0.4).sort((a, b) => a.rate - b.rate);
 
     // Best/worst days of week
     const dayMap = { Mon: [], Tue: [], Wed: [], Thu: [], Fri: [], Sat: [], Sun: [] };
-    last30.forEach((d) => {
-      const { total, completed } = getDayCompletion(currentKid.id, d);
-      const name = getDayName(d);
-      if (total > 0 && dayMap[name] !== undefined) dayMap[name].push(completed / total);
+    days.forEach(({ date, rate }) => {
+      if (rate !== null) dayMap[getDayName(date)].push(rate);
     });
     const dayAvgs = Object.entries(dayMap).map(([day, rates]) => ({
       day,
@@ -63,28 +52,11 @@ export default function Report() {
       count: rates.length,
     })).filter((d) => d.count > 0).sort((a, b) => b.avg - a.avg);
 
-    // Overall completion
-    const totalPossible = last30.length;
-    const perfectDays = last30.filter((d) => {
-      const { total, completed } = getDayCompletion(currentKid.id, d);
-      return total > 0 && completed === total;
-    }).length;
-
-    // Streak calc
-    let streak = 0;
-    for (const d of [...last30].reverse()) {
-      const { total, completed } = getDayCompletion(currentKid.id, d);
-      if (total > 0 && completed === total) streak++;
-      else { if (d !== todayStr) break; }
-    }
-
-    return { crushing, steady, needsWork, dayAvgs, perfectDays, totalPossible, streak, goalRates };
+    return { crushing, steady, needsWork, dayAvgs, perfectDays, totalDays, streak };
   }, [currentKid, todayStr]);
 
-  if (!currentKid) return null;
-
-  const { crushing = [], steady = [], needsWork = [], dayAvgs = [], perfectDays = 0, totalPossible = 0, streak = 0 } = analysis;
-  const overallRate = totalPossible > 0 ? Math.round((perfectDays / totalPossible) * 100) : 0;
+  const { crushing, steady, needsWork, dayAvgs, perfectDays, totalDays, streak } = analysis;
+  const overallRate = totalDays ? Math.round((perfectDays / totalDays) * 100) : 0;
 
   const summaryMessage = () => {
     if (overallRate >= 80) return { text: `You're a SUPERSTAR, ${currentKid.name}! 🌟 Keep up the amazing work!`, color: 'text-green-700', bg: 'bg-green-50' };
@@ -95,20 +67,19 @@ export default function Report() {
   const msg = summaryMessage();
 
   return (
-    <div className={`min-h-screen pb-28 ${theme.bgLight}`}>
-      <div className={`bg-gradient-to-br ${theme.gradient} px-5 pt-12 pb-6 text-white`}>
-        <h1 className="text-3xl font-black mb-1">💡 My Report</h1>
-        <p className="text-white/70 text-sm">Last 30 days · what's working?</p>
-      </div>
+    <>
+      <header className="page-head">
+        <div><h1>My report</h1><p>How your goals went over the last 30 days</p></div>
+      </header>
 
-      <div className="px-4 pt-5 space-y-4">
+      <div className="space-y-4">
         {/* Summary banner */}
         <div className={`${msg.bg} rounded-2xl p-4 border-2 border-white shadow-sm`}>
           <p className={`text-lg font-bold ${msg.color}`}>{msg.text}</p>
           <div className="flex gap-4 mt-3">
             <div className="text-center">
               <p className={`text-3xl font-black ${msg.color}`}>{overallRate}%</p>
-              <p className="text-xs text-gray-500">overall</p>
+              <p className="text-xs text-gray-500">perfect day rate</p>
             </div>
             <div className="text-center">
               <p className={`text-3xl font-black ${msg.color}`}>{streak}</p>
@@ -121,29 +92,32 @@ export default function Report() {
           </div>
         </div>
 
-        <InsightCard
-          emoji="🚀"
-          title="Crushing it!"
-          items={crushing}
-          bg="bg-green-50"
-          textColor="text-green-800"
-        />
+        <div className="grid gap-4 lg:grid-cols-3">
+          <InsightCard
+            emoji="🚀"
+            title="Crushing it!"
+            items={crushing}
+            bg="bg-green-50"
+            textColor="text-green-800"
+          />
 
-        <InsightCard
-          emoji="📈"
-          title="Getting there..."
-          items={steady}
-          bg="bg-blue-50"
-          textColor="text-blue-800"
-        />
+          <InsightCard
+            emoji="📈"
+            title="Getting there..."
+            items={steady}
+            bg="bg-blue-50"
+            textColor="text-blue-800"
+          />
 
-        <InsightCard
-          emoji="🎯"
-          title="Focus on these"
-          items={needsWork}
-          bg="bg-orange-50"
-          textColor="text-orange-800"
-        />
+          <InsightCard
+            emoji="🎯"
+            title="Focus on these"
+            items={needsWork}
+            bg="bg-orange-50"
+            textColor="text-orange-800"
+          />
+
+        </div>
 
         {/* Best days */}
         {dayAvgs.length > 0 && (
@@ -178,6 +152,6 @@ export default function Report() {
           </p>
         </div>
       </div>
-    </div>
+    </>
   );
 }

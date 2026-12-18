@@ -1,0 +1,20 @@
+:root { --olt-app: "Meal Planner"; }
+#root :is(.bg-amber-600,.bg-amber-500).text-white { background-color: var(--olt-green); }
+#root :is(.text-amber-600,.text-amber-700,.text-amber-800) { color: var(--olt-green); }
+#root :is(.bg-amber-50,.bg-amber-100) { background-color: #e5f1e7; }
+#root :is(.border-amber-200,.border-amber-400,.border-amber-500,.border-amber-300) { border-color: #388260; }
+#root .rounded-2xl > .bg-stone-100 { background: #e9eeea; color: var(--olt-ink); }
+#root .min-h-full > .px-4 { padding-inline: var(--olt-pad); }
+#root .min-h-full > .pb-4 button { min-height: 40px; }
+@media (min-width: 740px) {
+  #root .min-h-full > :is(.space-y-3,.space-y-4).flex-1,
+  #root .min-h-full .space-y-3:has(> .bg-white.rounded-2xl) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(min(100%,305px),1fr));
+    gap: 16px;
+    align-content: start;
+    align-items: start;
+  }
+  #root .min-h-full :is(.space-y-3,.space-y-4) > .bg-white.rounded-2xl { margin: 0; }
+  #root .min-h-full > .flex-1 > .rounded-2xl > .flex { padding-block: 12px; }
+}

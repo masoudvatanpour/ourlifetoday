@@ -1,8 +1,8 @@
+import { getProgress } from '../lib/progress';
 import { useMemo } from 'react';
 import { useAuth } from '../lib/AuthContext';
 import { getTheme } from '../lib/themes';
-import { getDayCompletion } from '../lib/storage';
-import { getLast365Days, getMonthLabel, getDayName, today, isFuture } from '../lib/dateUtils';
+import { getLast365Days, getMonthLabel, today, isFuture } from '../lib/dateUtils';
 
 function DayCell({ date, rate, isToday }) {
   let bg = 'bg-gray-100';
@@ -16,7 +16,7 @@ function DayCell({ date, rate, isToday }) {
   return (
     <div
       className={`w-3.5 h-3.5 rounded-sm ${bg} ${isToday ? 'ring-2 ring-gray-600 ring-offset-1' : ''}`}
-      title={date}
+      title={rate === null ? date : `${date} · ${Math.round(rate * 100)}%`}
     />
   );
 }
@@ -51,38 +51,17 @@ export default function History() {
     return { weeks, monthLabels: labels };
   }, [todayStr]);
 
-  const dayData = useMemo(() => {
-    const map = {};
-    getLast365Days().forEach((d) => {
-      if (isFuture(d)) { map[d] = null; return; }
-      const { total, completed } = getDayCompletion(currentKid?.id, d);
-      map[d] = total === 0 ? null : completed / total;
-    });
-    return map;
-  }, [currentKid, todayStr]);
-
-  // Stats
-  const { totalDays, perfectDays, currentStreak } = useMemo(() => {
-    const days = getLast365Days().filter((d) => !isFuture(d));
-    const tracked = days.filter((date) => dayData[date] != null);
-    let streak = 0;
-    for (const date of [...days].reverse()) {
-      if (dayData[date] === 1) streak++;
-      else if (date !== todayStr) break;
-    }
-    return { totalDays: tracked.length, perfectDays: tracked.filter((date) => dayData[date] === 1).length, currentStreak: streak };
-  }, [dayData, todayStr]);
-
-  if (!currentKid) return null;
+  const { days, totalDays, perfectDays, streak: currentStreak } = useMemo(
+    () => getProgress(currentKid.id, todayStr, 365), [currentKid.id, todayStr]);
+  const dayData = Object.fromEntries(days.map(day => [day.date, day.rate]));
 
   return (
-    <div className={`min-h-screen pb-28 ${theme.bgLight}`}>
-      <div className={`bg-gradient-to-br ${theme.gradient} px-5 pt-12 pb-6 text-white`}>
-        <h1 className="text-3xl font-black mb-1">📅 My History</h1>
-        <p className="text-white/70 text-sm">Your last 365 days</p>
-      </div>
+    <>
+      <header className="page-head">
+        <div><h1>My history</h1><p>Activity over the last 365 days</p></div>
+      </header>
 
-      <div className="px-4 pt-5">
+      <div>
         {/* Stats row */}
         <div className="grid grid-cols-3 gap-3 mb-6">
           {[
@@ -104,12 +83,18 @@ export default function History() {
 
           {/* Day labels */}
           <div className="flex gap-1 mb-1 pl-0">
-            <div className="flex flex-col gap-1 mr-1">
+            <div className="flex flex-col gap-1 mr-1 pt-7">
               {['S','M','T','W','T','F','S'].map((d, i) => (
                 <div key={i} className="w-3.5 h-3.5 flex items-center justify-center text-[8px] text-gray-400">{d}</div>
               ))}
             </div>
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto p-1" ref={node => { if (node) node.scrollLeft = node.scrollWidth; }}>
+              <div className="h-6 relative text-xs text-gray-500">
+                {monthLabels.map(({ wi, month }, i) => (
+                  (i === monthLabels.length - 1 || monthLabels[i + 1].wi - wi >= 2) &&
+                  <span key={wi} className="absolute" style={{ left: `${wi * 1.125}rem` }}>{month}</span>
+                ))}
+              </div>
               <div className="flex gap-1">
                 {weeks.map((week, wi) => (
                   <div key={wi} className="flex flex-col gap-1">
@@ -136,9 +121,9 @@ export default function History() {
         <div className="flex items-center gap-3 mt-3 justify-center flex-wrap text-xs text-gray-500">
           {[
             { bg: 'bg-gray-100', label: 'No data' },
-            { bg: 'bg-red-200', label: 'Some' },
-            { bg: 'bg-yellow-300', label: 'Half' },
-            { bg: 'bg-green-300', label: 'Most' },
+            { bg: 'bg-red-200', label: 'None' },
+            { bg: 'bg-yellow-300', label: 'Under half' },
+            { bg: 'bg-green-300', label: 'At least half' },
             { bg: 'bg-green-500', label: 'All ✓' },
           ].map(({ bg, label }) => (
             <div key={label} className="flex items-center gap-1">
@@ -148,6 +133,6 @@ export default function History() {
           ))}
         </div>
       </div>
-    </div>
+    </>
   );
 }

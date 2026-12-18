@@ -80,7 +80,7 @@ export default function SchoolWeek() {
             checked={item.done}
             onChange={() => toggleDone(item)}
             aria-label={`Mark done: ${item.title}`}
-            className="mt-1 h-5 w-5 shrink-0 accent-purple-700"
+            className="mt-1 h-5 w-5 shrink-0 accent-emerald-700"
           />
         ) : (
           <span aria-hidden="true" className="mt-0.5 w-5 shrink-0 text-center text-sm">↻</span>
@@ -90,7 +90,7 @@ export default function SchoolWeek() {
           {item.title}
           {item.detail && <span className="block text-sm text-gray-500">{item.detail}</span>}
         </span>
-        <span className="shrink-0 rounded-full bg-purple-50 px-2 py-0.5 text-xs font-semibold text-purple-700">
+        <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
           {kid ? `${kid.avatar} ${kid.name}` : 'Everyone'}
         </span>
         <button
@@ -106,104 +106,104 @@ export default function SchoolWeek() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-28">
-      <div className="bg-gray-800 px-5 pt-12 pb-6 text-white">
-        <h1 className="text-3xl font-black">🎒 School Week</h1>
-        <p className="mt-1 text-sm text-gray-400">
-          Forms, outfits, lunches, pickups — the whole week at a glance
-        </p>
-      </div>
+    <>
+      <header className="page-head">
+        <div><h1>School week</h1><p>Forms, outfits, lunches and pickups</p></div>
+        <a className="primary school-shortcut" href="#add-school">Add item</a>
+      </header>
 
-      <div className="space-y-4 px-4 pt-5">
-        {!isSchoolSyncReady() && (
-          <p className="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
-            Saving on this device only for now. Run the one-time School Week
-            setup in Supabase (see README) to sync between phones — entries
-            you add here upload automatically once it's done.
-          </p>
-        )}
+      <div className="school-layout">
+        <div className="space-y-4">
+          {!isSchoolSyncReady() && (
+            <p className="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
+              Saving on this device only for now. Run the one-time School Week
+              setup in Supabase (see README) to sync between phones — entries
+              you add here upload automatically once it's done.
+            </p>
+          )}
 
-        {comingUp.length > 0 && (
-          <section className="rounded-2xl bg-white p-4 shadow-sm" aria-label="Coming up">
-            <h2 className="font-black text-gray-800">⏰ Coming up</h2>
-            <ul className="mt-1 divide-y divide-gray-100">
-              {comingUp.map((item) => (
-                <li key={item.id} className="flex items-center gap-2 py-1.5">
-                  <span aria-hidden="true">{kindIcon(item.kind)}</span>
-                  <span className="flex-1">
-                    {item.title}
-                    {item.kidId && kidName(item.kidId) && (
-                      <span className="text-gray-500"> · {kidName(item.kidId).name}</span>
-                    )}
-                  </span>
-                  <span className={`text-sm font-semibold ${item.overdue ? 'text-red-600' : 'text-gray-500'}`}>
-                    {item.overdue ? `Overdue · ${formatShort(item.date)}`
-                      : item.date === today() ? 'Today' : formatShort(item.date)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        <div className="flex items-center justify-between">
-          <button
-            type="button"
-            onClick={() => setWeekAnchor(addDays(weekDates[0], -7))}
-            className="rounded-xl bg-white px-3 py-2 font-semibold shadow-sm"
-          >
-            ← Prev
-          </button>
-          <button
-            type="button"
-            onClick={() => setWeekAnchor(today())}
-            className="rounded-xl bg-purple-700 px-3 py-2 font-semibold text-white shadow-sm"
-          >
-            This week
-          </button>
-          <button
-            type="button"
-            onClick={() => setWeekAnchor(addDays(weekDates[0], 7))}
-            className="rounded-xl bg-white px-3 py-2 font-semibold shadow-sm"
-          >
-            Next →
-          </button>
-        </div>
-        <p className="text-center text-sm font-semibold text-gray-500">
-          Week of {formatShort(weekDates[0])} – {formatShort(weekDates[6])}
-        </p>
-
-        {weekDates.map((dateStr) => {
-          const dayItems = itemsForDate(items, dateStr);
-          const past = dateStr < today();
-          return (
-            <section
-              key={dateStr}
-              aria-label={`${getDayName(dateStr)} ${formatShort(dateStr)}`}
-              className={`rounded-2xl bg-white p-4 shadow-sm ${isToday(dateStr) ? 'ring-2 ring-purple-500' : ''} ${past ? 'opacity-60' : ''}`}
-            >
-              <h2 className="font-black text-gray-800">
-                {getDayName(dateStr)} <span className="font-semibold text-gray-400">{formatShort(dateStr)}</span>
-                {isToday(dateStr) && <span className="ml-2 rounded-full bg-purple-700 px-2 py-0.5 text-xs text-white">Today</span>}
-              </h2>
-              {dayItems.length === 0 ? (
-                <p className="mt-1 text-sm text-gray-400">Nothing on the board.</p>
-              ) : (
-                <ul className="mt-1 divide-y divide-gray-100">{dayItems.map(itemRow)}</ul>
-              )}
+          {comingUp.length > 0 && (
+            <section className="rounded-2xl bg-white p-4 shadow-sm" aria-label="Coming up">
+              <h2 className="font-black text-gray-800">Coming up</h2>
+              <ul className="mt-1 divide-y divide-gray-100">
+                {comingUp.map((item) => (
+                  <li key={item.id} className="flex items-center gap-2 py-1.5">
+                    <span aria-hidden="true">{kindIcon(item.kind)}</span>
+                    <span className="flex-1">
+                      {item.title}
+                      {item.kidId && kidName(item.kidId) && (
+                        <span className="text-gray-500"> · {kidName(item.kidId).name}</span>
+                      )}
+                    </span>
+                    <span className={`text-sm font-semibold ${item.overdue ? 'text-red-600' : 'text-gray-500'}`}>
+                      {item.overdue ? `Overdue · ${formatShort(item.date)}`
+                        : item.date === today() ? 'Today' : formatShort(item.date)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </section>
-          );
-        })}
+          )}
 
-        <section className="rounded-2xl bg-white p-4 shadow-sm" aria-label="Add to the board">
-          <h2 className="font-black text-gray-800">➕ Add to the board</h2>
+          <div className="flex items-center justify-between">
+            <button
+              type="button"
+              onClick={() => setWeekAnchor(addDays(weekDates[0], -7))}
+              className="rounded-xl bg-white px-2 py-2 font-semibold shadow-sm"
+            >
+              ← Prev
+            </button>
+            <button
+              type="button"
+              onClick={() => setWeekAnchor(today())}
+              className="rounded-xl bg-emerald-700 px-3 py-2 font-semibold text-white shadow-sm"
+            >
+              This week
+            </button>
+            <button
+              type="button"
+              onClick={() => setWeekAnchor(addDays(weekDates[0], 7))}
+              className="rounded-xl bg-white px-2 py-2 font-semibold shadow-sm"
+            >
+              Next →
+            </button>
+          </div>
+          <p className="text-center text-sm font-semibold text-gray-500">
+            Week of {formatShort(weekDates[0])} – {formatShort(weekDates[6])}
+          </p>
+
+          {weekDates.map((dateStr) => {
+            const dayItems = itemsForDate(items, dateStr);
+            const past = dateStr < today();
+            return (
+              <section
+                key={dateStr}
+                aria-label={`${getDayName(dateStr)} ${formatShort(dateStr)}`}
+                className={`rounded-2xl bg-white p-4 shadow-sm ${isToday(dateStr) ? 'ring-2 ring-emerald-500' : ''} ${past ? 'bg-gray-50' : ''}`}
+              >
+                <h2 className="font-black text-gray-800">
+                  {getDayName(dateStr)} <span className="font-semibold text-gray-400">{formatShort(dateStr)}</span>
+                  {isToday(dateStr) && <span className="ml-2 rounded-full bg-emerald-700 px-2 py-0.5 text-xs text-white">Today</span>}
+                </h2>
+                {dayItems.length === 0 ? (
+                  <p className="mt-1 text-sm text-gray-400">Nothing on the board.</p>
+                ) : (
+                  <ul className="mt-1 divide-y divide-gray-100">{dayItems.map(itemRow)}</ul>
+                )}
+              </section>
+            );
+          })}
+
+        </div>
+        <section className="panel p-5" aria-label="Add to the board">
+          <h2 id="add-school">Add to the board</h2>
           <div className="mt-3 flex flex-wrap gap-2">
             {QUICK_ADD.map((chip) => (
               <button
                 key={chip.kind}
                 type="button"
                 onClick={() => quickAdd(chip)}
-                className="rounded-full bg-purple-50 px-3 py-1.5 text-sm font-semibold text-purple-700"
+                className="rounded-full bg-emerald-50 px-3 py-1.5 text-sm font-semibold text-emerald-700"
               >
                 {kindIcon(chip.kind)} {SCHOOL_KINDS.find((k) => k.kind === chip.kind).label}
               </button>
@@ -211,14 +211,14 @@ export default function SchoolWeek() {
           </div>
           <form onSubmit={addItem} className="mt-3 space-y-3">
             <input
-              id="school-title"
+              id="school-title" aria-label="Title"
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
               placeholder="What's happening? e.g. Book exchange book due"
               className="w-full rounded-xl border border-gray-200 px-3 py-2.5"
             />
             <input
-              value={form.detail}
+              aria-label="Details" value={form.detail}
               onChange={(e) => setForm({ ...form, detail: e.target.value })}
               placeholder="Detail (optional) — e.g. wrapped, in backpack"
               className="w-full rounded-xl border border-gray-200 px-3 py-2.5"
@@ -263,7 +263,7 @@ export default function SchoolWeek() {
                   type="checkbox"
                   checked={form.repeatsWeekly}
                   onChange={(e) => setForm({ ...form, repeatsWeekly: e.target.checked })}
-                  className="h-5 w-5 accent-purple-700"
+                  className="h-5 w-5 accent-emerald-700"
                 />
                 Repeats weekly
               </label>
@@ -271,9 +271,9 @@ export default function SchoolWeek() {
             {message && <p role="alert" className="text-sm font-semibold text-red-600">{message}</p>}
             <button
               type="submit"
-              className="w-full rounded-xl bg-purple-700 py-3 font-black text-white"
+              className="w-full rounded-xl bg-emerald-700 py-3 font-black text-white"
             >
-              Add it
+              Add item
             </button>
             <p className="text-xs text-gray-400">
               Tip: add pickups and classes once with “Repeats weekly” and they
@@ -282,6 +282,6 @@ export default function SchoolWeek() {
           </form>
         </section>
       </div>
-    </div>
+    </>
   );
 }

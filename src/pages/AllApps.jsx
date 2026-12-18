@@ -1,43 +1,79 @@
+import { useState } from 'react';
+import { ArrowUpRight, BookOpen, BriefcaseBusiness, Building2, CalendarDays, Car, ChefHat,
+  Dumbbell, Gamepad2, House, LayoutGrid, Search, ShieldCheck, ShoppingCart, Sparkles,
+  Store, Target, Wrench } from 'lucide-react';
 import AgentPanel from '../components/AgentPanel';
 import { directory } from '../lib/agentApps';
 import { Brand } from '../components/Brand';
 import SignOut from '../components/SignOut';
 import { sections } from '../lib/apps';
 
+const icons = { Gamepad2, BookOpen, Dumbbell, ShieldCheck, CalendarDays, Target,
+  ChefHat, Building2, ShoppingCart, Car, Sparkles, Wrench };
+const filters = [
+  ['All apps', LayoutGrid], ['Family apps', House], ['Games', Gamepad2],
+  ['Storybooks', BookOpen], ['Health', Dumbbell], ['Work', BriefcaseBusiness], ['Business demos', Store],
+];
+
 export default function AllApps() {
+  const [category, setCategory] = useState('All apps');
+  const [query, setQuery] = useState('');
+  const results = sections.filter(s => category === 'All apps' || category === s.title)
+    .map(s => ({ ...s, apps: s.apps.filter(app =>
+      [s.title, app.title, app.detail].join(' ').toLowerCase().includes(query.trim().toLowerCase())) }))
+    .filter(s => s.apps.length);
+  const shortcuts = results.filter(s => s.title !== 'Family apps' && s.title !== 'Business demos');
+  const groups = results.filter(s => !shortcuts.includes(s));
+
   return (
-    <main className="olt-entry">
-      <header className="olt-entry-top"><Brand /><div className="flex items-center gap-3"><AgentPanel app={directory} /><SignOut /></div></header>
-      <h1 className="mt-8 text-4xl sm:text-5xl font-black tracking-tight">All apps</h1>
-      <div className="olt-directory">
-        {sections.map(({ title, apps }) => apps.length === 1 ? (
-          <AppCard key={title} app={apps[0]} category={title} />
-        ) : (
-          <section key={title} className="olt-group">
-            <h2 className="text-2xl font-extrabold tracking-tight">{title}</h2>
-            <div className="olt-cards">
-              {apps.map(app => <AppCard key={app.href} app={app} />)}
-            </div>
-          </section>
+    <div className="shell directory">
+      <nav className="rail" aria-label="App categories">
+        <Brand />
+        <div className="rail-label">Browse</div>
+        {filters.map(([label, Icon]) => (
+          <button className="nav-item" key={label} aria-pressed={label === category}
+            onClick={() => { setCategory(label); setQuery(''); window.scrollTo(0, 0); }}>
+            <Icon aria-hidden />{label}
+          </button>
         ))}
+      </nav>
+      <div className="workspace">
+        <header className="entry-bar">
+          <Brand />
+          <div className="flex items-center gap-3"><AgentPanel app={directory} /><SignOut /></div>
+        </header>
+        <main className="content">
+          <header className="page-head">
+            <h1>{category}</h1>
+            <label className="search"><Search size={18} aria-hidden />
+              <input type="search" aria-label="Search apps" placeholder="Search apps" value={query} onChange={e => setQuery(e.target.value)} />
+            </label>
+          </header>
+          {shortcuts.length > 0 && <div className="app-grid">
+            {shortcuts.map(s => <AppCard key={s.title} app={s.apps[0]} category={s.title} />)}
+          </div>}
+          {groups.map(({ title, apps }) => (
+            <section key={title}>
+              {category !== title && <h2>{title}</h2>}
+              <div className="app-grid">{apps.map(app => <AppCard key={app.href} app={app} />)}</div>
+            </section>
+          ))}
+          {!results.length && <p role="status">No matching apps. <button className="underline" onClick={() => setQuery('')}>Clear search</button></p>}
+        </main>
       </div>
-    </main>
+    </div>
   );
 }
 
 function AppCard({ app, category }) {
-  const { title, href, icon, color, detail, id } = app;
+  const Icon = icons[app.icon];
   return (
-    <a href={href} id={id} className={category ? 'olt-app-card olt-shortcut' : 'olt-app-card'} style={{ '--accent': color }}>
-      <span aria-hidden="true" className="olt-app-icon">{icon}</span>
-      <div>
-        {category && <h2 className="text-xl font-extrabold tracking-tight">{category}</h2>}
-        <h3 className="font-extrabold leading-tight">{title}</h3>
-        <p className="mt-1 text-sm leading-snug text-gray-600">{detail}</p>
-      </div>
-      <svg aria-hidden="true" className="olt-app-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M3 12h18m-7-7 7 7-7 7" />
-      </svg>
+    <a href={app.href} id={app.id} className="app-card panel">
+      <span className="app-icon" style={{ background: app.color }}><Icon aria-hidden /></span>
+      <ArrowUpRight className="app-arrow" size={18} aria-hidden />
+      {category && <small>{category}</small>}
+      <strong>{app.title}</strong>
+      <p>{app.detail}</p>
     </a>
   );
 }

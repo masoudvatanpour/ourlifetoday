@@ -1,34 +1,24 @@
-import { useLocation, useNavigate } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/AuthContext';
+import { Brand } from './Brand';
+import SignOut from './SignOut';
 
-function destination(path) {
-  if (path === '/parent' || path === '/parent/login' || path === '/today' || path.startsWith('/pin/')) {
-    return ['/goals', 'profiles'];
-  }
-  if (path.startsWith('/parent/')) return ['/parent', 'Parent Dashboard'];
-  if (['/history', '/dashboard', '/report', '/rewards'].includes(path)) return ['/today', 'Today'];
-  return ['/apps/', 'apps'];
-}
-
-export default function BackButton() {
-  const { pathname } = useLocation();
+export default function BackButton({ profiles = false }) {
   const navigate = useNavigate();
-  const { logout, dataReady } = useAuth();
-  const [to, label] = destination(dataReady ? pathname.replace(/\/+$/, '') : '/');
-
-  function goBack() {
-    // Returning to the picker must lock the active profile again.
-    if (to === '/goals') logout();
-    navigate(to, { replace: true });
+  const { logout } = useAuth();
+  function back() {
+    logout();
+    navigate('/goals', { replace: true });
   }
-
   return (
-    <div className="olt-back-bar">
-      {to === '/apps/' ? (
-        <a className="olt-back" href={to}>← Back to apps</a>
-      ) : (
-        <button type="button" className="olt-back" onClick={goBack}>← Back to {label}</button>
-      )}
-    </div>
+    <header className="entry-bar">
+      <Brand title="Kids Goals" />
+      <div className="flex gap-3 items-center">
+        {profiles ? <button onClick={back}><ArrowLeft />Profiles</button> :
+          <a href="/apps/"><ArrowLeft />All apps</a>}
+        {!profiles && <SignOut />}
+      </div>
+    </header>
   );
 }

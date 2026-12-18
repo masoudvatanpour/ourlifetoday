@@ -1,15 +1,13 @@
 import { useParams, useNavigate, Navigate } from 'react-router-dom';
 import { getKids } from '../lib/storage';
 import { useAuth } from '../lib/AuthContext';
-import { getTheme } from '../lib/themes';
-import PinPad from '../components/PinPad';
+import PinScreen from '../components/PinScreen';
 
 export default function PinEntry() {
   const { kidId } = useParams();
   const navigate = useNavigate();
   const { loginKid } = useAuth();
   const kid = getKids().find((k) => k.id === kidId);
-  const theme = kid ? getTheme(kid.color) : getTheme('purple');
 
   if (!kid) return <Navigate to="/goals" replace />;
 
@@ -21,24 +19,5 @@ export default function PinEntry() {
     return false;
   };
 
-  return (
-    <div
-      className={`min-h-screen flex flex-col items-center justify-center p-6 ${theme.bgLight}`}
-    >
-      <div className="w-full max-w-xs">
-
-        <div className="text-center mb-10">
-          <div className={`w-24 h-24 rounded-3xl ${theme.bgMed} flex items-center justify-center text-6xl mx-auto mb-4 shadow-md`}>
-            {kid.avatar}
-          </div>
-          <h2 className="text-3xl font-black text-gray-800">{kid.name}</h2>
-          <p className="text-gray-500 mt-1">Enter your secret PIN</p>
-        </div>
-
-        <div style={{ color: theme.primaryHex }}>
-          <PinPad onSubmit={handleSubmit} primaryColor={theme.primaryHex} />
-        </div>
-      </div>
-    </div>
-  );
+  return <PinScreen kid={kid} onSubmit={handleSubmit} />;
 }

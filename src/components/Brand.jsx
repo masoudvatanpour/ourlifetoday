@@ -1,49 +1,33 @@
-export function Brand() {
-  return <div className="olt-brand"><img src="/star.svg" width="43" height="43" alt="" /><div><span>Our Life Today</span><small>FAMILY · WORK · PLAY</small></div></div>;
+import { House } from 'lucide-react';
+
+export function Brand({ title = 'Our Life Today' }) {
+  return (
+    <div className="brand">
+      <span><House size={23} strokeWidth={2.3} aria-hidden /></span>
+      {title}
+    </div>
+  );
 }
 
 export function AppGarden() {
   return (
-    <svg className="olt-garden" viewBox="0 0 450 350" aria-hidden="true">
-      <defs>
-        <pattern id="garden-dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.2" fill="#665183" opacity=".22" /></pattern>
-      </defs>
-      <circle cx="225" cy="172" r="143" fill="#eeebfb" />
-      <circle cx="225" cy="172" r="143" fill="url(#garden-dots)" />
-      <path d="M45 222c-7-35 67-91 171-125s195-34 208-3-63 92-167 126S52 257 45 222Z" stroke="#ad93dd" strokeWidth="2" fill="none" strokeDasharray="4 8" />
-      <g stroke="#3e2c5c" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-        <g transform="translate(73 49) rotate(-12 40 40)">
-          <rect width="80" height="80" rx="22" fill="#bcecd5" />
-          <path d="M18 37 40 18l22 19v24H18Z" fill="#fffdf6" />
-          <path d="M14 39 40 15l26 24" fill="none" strokeWidth="5" />
-          <path d="M33 61V45h14v16" fill="#ffb9a0" />
-        </g>
-        <g transform="translate(298 50) rotate(12 40 40)">
-          <rect width="80" height="80" rx="22" fill="#aecffb" />
-          <path d="M30 29v-6q0-4 4-4h12q4 0 4 4v6" fill="none" />
-          <rect x="15" y="28" width="50" height="32" rx="6" fill="#fffdf6" />
-          <path d="M15 39q25 12 50 0" fill="none" />
-          <rect x="36" y="40" width="8" height="9" rx="2" fill="#ffde79" />
-        </g>
-        <g transform="translate(78 214) rotate(10 40 40)">
-          <rect width="80" height="80" rx="22" fill="#ffbea4" />
-          <path d="M40 26H27q-9 0-12 12l-3 15q0 13 12 6l9-9h14l9 9q12 7 12-6l-3-15q-3-12-12-12Z" fill="#fffdf6" />
-          <path d="M22 38h11m-5.5-5.5v11" strokeWidth="4" />
-          <circle cx="50" cy="40" r="3.5" fill="#ac8fef" /><circle cx="58" cy="34" r="3.5" fill="#bcecd5" />
-        </g>
-        <g transform="translate(292 214) rotate(-10 40 40)">
-          <rect width="80" height="80" rx="22" fill="#f6c5df" />
-          <path d="M40 28Q30 21 15 23v33q15-2 25 5 10-7 25-5V23q-15-2-25 5Zm0 0v33" fill="#fffdf6" />
-          <path d="m22 34 10 2m-10 7 10 2m16-9 10-2m-10 11 10-2" fill="none" strokeWidth="2.5" />
-        </g>
+    <svg viewBox="0 0 480 420" aria-hidden="true" className="garden">
+      <circle cx="310" cy="154" r="84" fill="#f5cf72" />
+      <path fill="#c4dcb9" d="M0 207Q89 159 249 240Q370 280 480 176V420H0Z"/>
+      <path fill="#6ea182" d="M0 195Q129 322 344 226Q430 191 480 213V420H0Z"/>
+      <g fill="#245945">
+        <path d="M355 285q28-256 56 0M320 281q20-184 43 0M62 290q30-326 60 0"/>
+        <circle cx="94" cy="275" r="42"/>
       </g>
-      <g transform="translate(146 85) rotate(8 80 80)">
-        <path d="M80 4c5 0 8 6 11 13l17 37 42 4c13 1 17 10 7 19l-31 28 10 41c3 12-5 17-16 11l-40-23-38 23c-11 7-19 2-16-11l9-40L4 77c-9-9-5-18 8-19l40-4 17-38c3-7 6-12 11-12Z" fill="#ffde79" stroke="#3e2c5c" strokeWidth="4" strokeLinejoin="round"/>
-        <ellipse cx="52" cy="101" rx="9" ry="5" fill="#f39b82"/><ellipse cx="108" cy="101" rx="9" ry="5" fill="#f39b82"/>
-        <path d="M62 84v3m36-3v3m-24 13q6 8 13 0" fill="none" stroke="#3e2c5c" strokeWidth="4.5" strokeLinecap="round"/>
-      </g>
-      <circle cx="60" cy="188" r="7" fill="#fcbdab"/><circle cx="390" cy="175" r="8" fill="#98dbc1"/><circle cx="185" cy="50" r="5" fill="#f1bd43"/>
-      <path d="M225 266v24m-12-12h24m23-238v26m-13-13h26" fill="none" stroke="#6d5199" strokeWidth="4" strokeLinecap="round" />
+      <path fill="#fef7dc" d="M141 304V191L199 136L259 191V304Z"/>
+      <path fill="#e0af7b" d="M259 191H341V304H259Z"/>
+      <path fill="#bb5d42" d="M129 194L199 126H288L354 194H250L199 145L150 194Z"/>
+      <path fill="#172420" d="M183 304V251a16 16 0 0 1 32 0v53M277 222h17v32h-17zM307 222h17v32h-17z"/>
+      <circle cx="199" cy="193" r="11" fill="#235c49"/>
+      <path fill="#438062" d="M0 316Q188 248 480 304V420H0Z"/>
+      <path fill="#174d3b" d="M0 384Q175 351 480 260V420H0Z"/>
+      <path fill="#d6ed9c" d="M196 280Q310 307 193 337T175 420H28Q1 381 160 337T190 280"/>
+      <path d="M66 119q11-6 20 6q8-14 19-13m8-22q10-3 15 6q6-10 13-9" fill="none" stroke="#245945" strokeWidth="4" strokeLinecap="round"/>
     </svg>
   );
 }

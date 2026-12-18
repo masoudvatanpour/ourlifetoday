@@ -1,30 +1,16 @@
+import { getProgress } from '../lib/progress';
 import { useMemo } from 'react';
-import { getKids, getGoals, getDayCompletion, getGoalLogs, getRewards } from '../lib/storage';
+import { getKids, getRewards } from '../lib/storage';
 import { getTheme } from '../lib/themes';
-import { getLastNDates, today, isFuture, formatShort } from '../lib/dateUtils';
+import { today } from '../lib/dateUtils';
 
 export default function ParentReport() {
   const kids = getKids();
   const todayStr = today();
 
   const reports = useMemo(() => {
-    const last30 = getLastNDates(30).filter((d) => !isFuture(d));
     return kids.map((kid) => {
-      const goals = getGoals(kid.id).filter((g) => g.active);
-      const logs = getGoalLogs(kid.id, last30[0], last30[last30.length - 1]);
-
-      const perfectDays = last30.filter((d) => {
-        const { total, completed } = getDayCompletion(kid.id, d);
-        return total > 0 && completed === total;
-      }).length;
-
-      const rate = last30.length > 0 ? perfectDays / last30.length : 0;
-
-      const goalStats = goals.map((g) => {
-        const done = logs.filter((l) => l.goalId === g.id).length;
-        return { ...g, rate: last30.length > 0 ? done / last30.length : 0 };
-      });
-
+      const { goalStats, perfectDays, streak, rate, totalDays } = getProgress(kid.id, todayStr);
       const needsWork = goalStats.filter((g) => g.rate < 0.4).sort((a, b) => a.rate - b.rate);
       const crushing = goalStats.filter((g) => g.rate >= 0.75).sort((a, b) => b.rate - a.rate);
 
@@ -32,34 +18,24 @@ export default function ParentReport() {
       const stars = rewards.filter((r) => r.type === 'star').length;
       const trophies = rewards.filter((r) => r.type === 'trophy').length;
 
-      let streak = 0;
-      for (const d of [...last30].reverse()) {
-        const { total, completed } = getDayCompletion(kid.id, d);
-        if (total > 0 && completed === total) streak++;
-        else { if (d !== todayStr) break; }
-      }
-
-      return { kid, perfectDays, rate, goalStats, needsWork, crushing, stars, trophies, streak, last30: last30.length };
+      return { kid, perfectDays, rate, goalStats, needsWork, crushing, stars, trophies, streak, totalDays };
     });
   }, [todayStr]);
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-28">
-      <div className="bg-gray-800 px-5 pt-12 pb-6 text-white flex flex-wrap items-center gap-3">
-        <div>
-          <h1 className="text-2xl font-black">Parent Reports</h1>
-          <p className="text-gray-400 text-xs">Last 30 days, based on currently active goals</p>
-        </div>
-      </div>
+    <>
+      <header className="page-head">
+        <div><h1>Parent reports</h1><p>Last 30 days, based on currently active goals</p></div>
+      </header>
 
-      <div className="px-4 pt-5 space-y-6">
+      <div className="space-y-6">
         {reports.length === 0 && <p className="rounded-2xl bg-white p-5 text-gray-700">Add a kid and set a goal to start seeing reports.</p>}
         {/* Comparison */}
         {kids.length >= 2 && (
           <div className="bg-white rounded-2xl p-4 shadow-sm">
-            <h3 className="font-black text-gray-700 text-lg mb-3">📊 Kids Comparison</h3>
+            <h3 className="font-black text-gray-700 text-lg mb-3">Perfect day rate</h3>
             <div className="space-y-3">
-              {[...reports].sort((a, b) => b.rate - a.rate).map(({ kid, rate, perfectDays, last30 }) => {
+              {[...reports].sort((a, b) => b.rate - a.rate).map(({ kid, rate, perfectDays, totalDays }) => {
                 const t = getTheme(kid.color);
                 return (
                   <div key={kid.id}>
@@ -71,7 +47,7 @@ export default function ParentReport() {
                     <div className="h-3 bg-gray-100 rounded-full overflow-hidden">
                       <div className="h-full rounded-full" style={{ width: `${rate * 100}%`, backgroundColor: t.primaryHex }} />
                     </div>
-                    <p className="text-xs text-gray-400 mt-0.5">{perfectDays} perfect days out of {last30}</p>
+                    <p className="text-xs text-gray-400 mt-0.5">{totalDays ? `${perfectDays} perfect days out of ${totalDays}` : 'No active goals'}</p>
                   </div>
                 );
               })}
@@ -84,7 +60,7 @@ export default function ParentReport() {
           const theme = getTheme(kid.color);
           return (
             <div key={kid.id} className="bg-white rounded-2xl overflow-hidden shadow-sm">
-              <div className={`bg-gradient-to-r ${theme.gradient} p-4 text-white flex items-center gap-3`}>
+              <div className={`bg-emerald-900 p-4 text-white flex items-center gap-3`}>
                 <span className="text-4xl">{kid.avatar}</span>
                 <div>
                   <h3 className="text-xl font-black">{kid.name}'s Report</h3>
@@ -93,7 +69,7 @@ export default function ParentReport() {
               </div>
 
               <div className="p-4 space-y-4">
-                <div className="grid grid-cols-4 gap-2 text-center">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
                   {[
                     { v: `${Math.round(rate * 100)}%`, l: 'Success rate' },
                     { v: perfectDays, l: 'Perfect days' },
@@ -150,6 +126,6 @@ export default function ParentReport() {
           );
         })}
       </div>
-    </div>
+    </>
   );
 }

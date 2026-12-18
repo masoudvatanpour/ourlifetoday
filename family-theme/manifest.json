@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Our Life Today · Family theme",
+  "version": "1.0.0",
+  "description": "Styles for Family OS, Meal Planner and Rental Brain.",
+  "content_scripts": [
+    { "matches": ["https://family.ourlifetoday.com/*"], "css": ["base.css", "family.css"] },
+    { "matches": ["https://meals.ourlifetoday.com/*"], "css": ["base.css", "meals.css"] },
+    { "matches": ["https://rental.ourlifetoday.com/*"], "css": ["base.css", "rental.css"] }
+  ]
+}

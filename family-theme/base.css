@@ -1,0 +1,91 @@
+/* Load with exactly one app stylesheet. No dependency on the directory origin. */
+:root {
+  --olt-ink: #172420;
+  --olt-green: #164e3d;
+  --olt-lime: #d6ed9c;
+  --olt-paper: #f4f6f4;
+  --olt-line: #dfe6e1;
+  --olt-muted: #596b62;
+  --olt-width: 228px;
+  --olt-pad: clamp(16px, 3vw, 42px);
+}
+html body, #root .min-h-screen {
+  background-color: var(--olt-paper);
+  color: var(--olt-ink);
+  font-family: "DM Sans", Inter, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+#root > .min-h-screen {
+  max-width: 1180px;
+  margin-inline: auto;
+}
+#root :is(h1,h2,h3) { font-weight: 750; letter-spacing: -.035em; }
+#root h1 { font-size: clamp(24px, 2.6vw, 34px); line-height: 1.25; }
+#root :is(.text-gray-900,.text-gray-800,.text-stone-800) { color: var(--olt-ink); }
+#root :is(.text-gray-400,.text-gray-500,.text-stone-400,.text-stone-500) { color: var(--olt-muted); }
+#root :is(.text-gray-300,.text-stone-300):is(button,button *) { color: #728279; }
+#root .bg-white:is(.rounded-2xl,.rounded-xl).shadow-sm {
+  border-radius: 14px;
+  box-shadow: 0 2px 4px #17242005;
+}
+#root :is(.border-gray-100,.border-stone-100) { border-color: var(--olt-line); }
+#root :is(.pt-12,.pt-10).bg-white.border-b {
+  padding: calc(24px + env(safe-area-inset-top)) var(--olt-pad) 20px;
+  background: transparent;
+  box-shadow: none;
+}
+#root :is(.pt-12,.pt-10).border-b + :is(.px-4,.px-5) { padding-inline: var(--olt-pad); }
+#root :is(input, select, textarea) { accent-color: var(--olt-green); }
+#root :is(a,button,input,select,textarea):focus-visible { outline: 3px solid #609a7c; outline-offset: 2px; }
+#root nav.fixed.bottom-0 {
+  background: var(--olt-ink);
+  color: white;
+  padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
+  border: 0;
+  z-index: 30;
+}
+#root nav.fixed > div { gap: 4px; }
+#root nav.fixed button {
+  min-width: 0;
+  flex: 1;
+  padding: 7px 0;
+  color: #d7e2da;
+  border-radius: 8px;
+}
+#root nav.fixed button:hover { background: #2b4038; }
+#root nav.fixed button:is(.bg-blue-50,.bg-amber-50,.bg-violet-50) {
+  color: var(--olt-ink);
+  background: var(--olt-lime);
+}
+#root nav.fixed button:focus-visible { outline-color: var(--olt-lime); }
+#root .fixed.bottom-0.rounded-t-3xl { background: var(--olt-ink); }
+@media (min-width: 900px) {
+  #root:has(nav.fixed) { padding-left: var(--olt-width); }
+  #root nav.fixed.bottom-0 {
+    inset: 0 auto 0 0;
+    width: var(--olt-width);
+    padding: 28px 18px;
+    overflow-y: auto;
+  }
+  #root nav.fixed::before {
+    content: var(--olt-app);
+    display: block;
+    margin: 2px 8px 38px;
+    border-left: 5px solid var(--olt-lime);
+    padding-left: 12px;
+    font-size: 20px;
+    line-height: 32px;
+    font-weight: 750;
+    letter-spacing: -.035em;
+  }
+  #root nav.fixed > div { flex-direction: column; height: auto; align-items: stretch; }
+  #root nav.fixed button { flex-direction: row; gap: 12px; padding: 13px; }
+  #root nav.fixed button span { font-size: 15px; }
+  #root nav.fixed button svg { width: 19px; height: 19px; }
+  #root .fixed.bottom-0.rounded-t-3xl { max-width: 520px; margin: auto; }
+  #root .fixed.inset-0 > .rounded-t-3xl { margin-inline: auto; max-width: 560px; }
+  #root .min-h-screen > .pb-32 { padding-bottom: 42px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root *, #root *::before, #root *::after { transition-duration: .01ms; animation-duration: .01ms; }
+}

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 const digits = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'];
 
-export default function PinPad({ onSubmit, primaryColor = '#704c9e' }) {
+export default function PinPad({ onSubmit, primaryColor = '#164e3d' }) {
   const [pin, setPin] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [rejected, setRejected] = useState(false);
@@ -57,7 +57,7 @@ export default function PinPad({ onSubmit, primaryColor = '#704c9e' }) {
 
   return (
     <div className="olt-pad">
-      <p className="sr-only" role="status">{rejected ? 'PIN not accepted. Try again.' : `${pin.length} of 4 digits entered`}</p>
+      <p className={rejected ? 'text-red-700 text-sm' : 'sr-only'} role="status">{rejected ? 'PIN not accepted. Try again.' : `${pin.length} of 4 digits entered`}</p>
       <div className="olt-pad-status" aria-hidden="true" style={{ color: primaryColor }}>
         {[0, 1, 2, 3].map((i) => <span key={i} className="olt-pad-dot" style={{ background: i < pin.length ? 'currentColor' : 'transparent' }} />)}
       </div>

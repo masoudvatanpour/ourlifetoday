@@ -1,17 +1,17 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from '../lib/AuthContext';
-import { getTheme } from '../lib/themes';
+import { Check, Trophy } from 'lucide-react';
 import {
   getGoals, isGoalCompleted, getDayCompletion, hasDailyStarForDate, getRewards,
 } from '../lib/storage';
 import { toggleGoalLog, addReward } from '../lib/db';
-import { today, formatDateDisplay, getWeekDates, getWeekOf } from '../lib/dateUtils';
+import { today, formatDateDisplay, getWeekDates, getWeekOf, getDayName, formatShort } from '../lib/dateUtils';
 import GoalCheckItem from '../components/GoalCheckItem';
 import CelebrationModal from '../components/CelebrationModal';
 
 export default function Today() {
   const { currentKid } = useAuth();
-  const theme = getTheme(currentKid?.color);
+
   const todayStr = today();
   const [goals, setGoals] = useState([]);
   const [completedMap, setCompletedMap] = useState({});
@@ -122,77 +122,70 @@ export default function Today() {
   const total = goals.length;
   const progress = total > 0 ? completedCount / total : 0;
 
+  const days = getWeekDates(todayStr).map(date => {
+    const { total, completed } = getDayCompletion(currentKid.id, date);
+    return { date, perfect: date <= todayStr && total > 0 && completed === total };
+  });
+  const perfectDays = days.filter(day => day.perfect).length;
+  const target = currentKid.weeklyTarget || 5;
+
   return (
-    <div className={`min-h-screen pb-28 ${theme.bgLight}`}>
-      {/* Header */}
-      <div className={`bg-gradient-to-br ${theme.gradient} px-5 pt-12 pb-8 text-white`}>
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-3xl">
-              {currentKid.avatar}
-            </div>
-            <div>
-              <p className="text-white/70 text-sm font-medium">Hello,</p>
-              <h1 className="text-2xl font-black">{currentKid.name}!</h1>
-            </div>
-          </div>
-          <div className="text-right">
-            <p className="text-white/70 text-xs">Today</p>
-            <p className="font-bold text-sm">{formatDateDisplay(todayStr).split(',')[0]}</p>
-          </div>
+    <>
+      <header className="page-head">
+        <div>
+          <h1>Hello, {currentKid.name}!</h1>
+          <p>{formatDateDisplay(todayStr)}</p>
         </div>
+        <span className="avatar bg-emerald-50">{currentKid.avatar}</span>
+      </header>
+      <div className="today-layout">
+        <section className="panel checklist" aria-busy={pending}>
+          <header>
+            <h2>Today’s goals</h2>
+            <div aria-live="polite">{allDone ? 'All done!' : `${completedCount} of ${total} complete`}</div>
+            <progress aria-label="Daily progress" value={progress} max="1" />
+          </header>
+          {saveError && <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-900">{saveError}</p>}
+          {retryReward && (
+            <button type="button" onClick={retryRewardSave} disabled={pending} className="rounded-xl bg-emerald-800 px-4 py-3 font-bold text-white">
+              Retry saving reward
+            </button>
+          )}
+          {goals.length === 0 ? (
+            <div className="text-center py-16 text-gray-400">
+              <p className="text-6xl mb-4">📋</p>
+              <p className="text-xl font-semibold">No goals yet!</p>
+              <p className="text-sm mt-2">Ask a parent to add some goals for you.</p>
+            </div>
+          ) : (
+            goals.map((goal) => (
+              <GoalCheckItem
+                key={goal.id}
+                goal={goal}
+                disabled={pending}
+                completed={completedMap[goal.id] || false}
+                onToggle={() => handleToggle(goal.id)}
+              />
+            ))
+          )}
 
-        {/* Progress */}
-        <div className="bg-white/20 rounded-2xl p-4">
-          <div className="flex justify-between items-center mb-2">
-            <span className="font-bold">
-              {allDone ? '🎉 All done!' : `${completedCount} of ${total} goals`}
-            </span>
-            <span className="font-bold text-lg">{Math.round(progress * 100)}%</span>
-          </div>
-          <div className="h-3 bg-white/30 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-white rounded-full transition-all duration-500"
-              style={{ width: `${progress * 100}%` }}
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Goals list */}
-      <div className="px-4 pt-5 space-y-3" aria-busy={pending}>
-        {saveError && <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-900">{saveError}</p>}
-        {retryReward && (
-          <button type="button" onClick={retryRewardSave} disabled={pending} className="rounded-xl bg-indigo-700 px-4 py-3 font-bold text-white">
-            Retry saving reward
-          </button>
-        )}
-        {goals.length === 0 ? (
-          <div className="text-center py-16 text-gray-400">
-            <p className="text-6xl mb-4">📋</p>
-            <p className="text-xl font-semibold">No goals yet!</p>
-            <p className="text-sm mt-2">Ask a parent to add some goals for you.</p>
-          </div>
-        ) : (
-          goals.map((goal) => (
-            <GoalCheckItem
-              key={goal.id}
-              goal={goal}
-              disabled={pending}
-              completed={completedMap[goal.id] || false}
-              onToggle={() => handleToggle(goal.id)}
-              theme={theme}
-            />
-          ))
-        )}
-
-        {allDone && goals.length > 0 && (
-          <div className={`mt-4 p-5 rounded-3xl ${theme.bgMed} text-center border-2 ${theme.borderMed}`}>
-            <p className="text-4xl mb-2">🎊</p>
-            <p className={`text-xl font-black ${theme.textDark}`}>Amazing work today!</p>
-            <p className={`text-sm ${theme.text} mt-1`}>You're on a roll! Keep it up!</p>
-          </div>
-        )}
+        </section>
+        <aside className="panel weekly">
+          <Trophy aria-hidden />
+          <h2>Weekly trophy</h2>
+          <p>{perfectDays} of {target} perfect days</p>
+          <ol>
+            {days.map(({ date, perfect }) => (
+              <li key={date} aria-current={date === todayStr ? 'date' : undefined}>
+                {getDayName(date)}
+                <span className={perfect ? 'perfect' : ''}>
+                  {perfect ? <><Check size={17} aria-hidden /><span className="sr-only">Complete</span></> : formatShort(date).split(' ')[1]}
+                </span>
+              </li>
+            ))}
+          </ol>
+          <small>{perfectDays >= target ? 'You reached your weekly goal!' : 'Finish all your goals in a day to earn a star.'}</small>
+        </aside>
       </div>
 
       <CelebrationModal
@@ -202,6 +195,6 @@ export default function Today() {
         subtitle={celebrationData?.detail}
         reward={celebrationData}
       />
-    </div>
+    </>
   );
 }

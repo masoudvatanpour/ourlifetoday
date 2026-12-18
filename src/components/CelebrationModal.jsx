@@ -60,7 +60,7 @@ export default function CelebrationModal({ show, onClose, title, subtitle, rewar
 
         <button
           onClick={onClose}
-          className="w-full py-4 rounded-2xl bg-gray-800 text-white text-xl font-bold active:scale-95 transition-transform"
+          className="w-full py-4 rounded-2xl bg-emerald-800 text-white text-xl font-bold active:scale-95 transition-transform"
         >
           Awesome! 🎉
         </button>

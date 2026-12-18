@@ -1,35 +1,39 @@
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
+import { Award, Backpack, CalendarDays, ChartColumn, ClipboardList, Gamepad2,
+  LayoutDashboard, LogOut, NotebookText, Sun, UsersRound } from 'lucide-react';
 import { useAuth } from '../lib/AuthContext';
+import { Brand } from './Brand';
 
 const kids = [
-  ['/today', '☀️', 'Today'], ['/history', '🗓️', 'History'], ['/dashboard', '📊', 'Stats'],
-  ['/report', '💡', 'Report'], ['/rewards', '⭐', 'Rewards'],
+  ['/today', Sun, 'Today'], ['/history', CalendarDays, 'History'], ['/dashboard', ChartColumn, 'Stats'],
+  ['/report', NotebookText, 'Report'], ['/rewards', Award, 'Rewards'],
 ];
 const parents = [
-  ['/parent', '🏠', 'Home'], ['/parent/school', '🎒', 'School'],
-  ['/parent/kids', '👧', 'Kids'], ['/parent/goals', '✅', 'Goals'],
-  ['/parent/report', '📊', 'Reports'],
+  ['/parent', LayoutDashboard, 'Home'], ['/parent/school', Backpack, 'School'],
+  ['/parent/kids', UsersRound, 'Kids'], ['/parent/goals', ClipboardList, 'Goals'],
+  ['/parent/report', ChartColumn, 'Reports'],
 ];
 
-export default function NavBar() {
-  const { pathname } = useLocation();
-  const { currentKid, isParent, logout } = useAuth();
-  const parentView = isParent && parents.some(([path]) => pathname === path);
-  const kidView = currentKid && kids.some(([path]) => pathname === path);
-  if (!parentView && !kidView) return null;
+export default function NavBar({ parent }) {
+  const { currentKid, logout } = useAuth();
+  const navigate = useNavigate();
+  function exit() {
+    logout();
+    navigate('/goals', { replace: true });
+  }
   return (
-    <nav className="olt-dock" aria-label={parentView ? 'Parent navigation' : 'Kid navigation'}>
-      <div className="olt-dock-inner">
-        {(parentView ? parents : kids).map(([path, icon, label]) => (
-          <NavLink className="olt-dock-link" key={path} to={path} end>
-            <span aria-hidden="true">{icon}</span><span>{label}</span>
-          </NavLink>
-        ))}
-        {kidView && <a className="olt-dock-link" href="/games/"><span aria-hidden="true">🎮</span><span>Games</span></a>}
-        <button type="button" className="olt-dock-link" onClick={logout}>
-          <span aria-hidden="true">🚪</span><span>Exit</span>
-        </button>
-      </div>
+    <nav className="rail goal-nav" aria-label={parent ? 'Parent navigation' : 'Kid navigation'}>
+      <Brand title="Kids Goals" />
+      <div className="rail-label">{parent ? 'Parent' : currentKid.name}</div>
+      {(parent ? parents : kids).map(([path, Icon, label]) => (
+        <NavLink className="nav-item" key={path} to={path} end>
+          <Icon aria-hidden />{label}
+        </NavLink>
+      ))}
+      {!parent && <a className="nav-item" href="/games/"><Gamepad2 aria-hidden />Games</a>}
+      <button type="button" className="nav-item exit" onClick={exit}>
+        <LogOut aria-hidden />Exit
+      </button>
     </nav>
   );
 }
