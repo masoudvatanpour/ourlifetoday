@@ -3,14 +3,14 @@ import { supabase } from '../lib/supabase';
 import { promptFor } from '../lib/agentApps';
 import styles from './AgentPanel.css?inline';
 
-const agents = { codex: 'Codex', muse: 'Muse' };
+const agents = { ai: 'AI', codex: 'Codex', muse: 'Muse' };
 const day = 86400000;
 
 export default function AgentPanel({ app }) {
   const dialog = useRef();
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState(null);
-  const [agent, setAgent] = useState('codex');
+  const [agent, setAgent] = useState('ai');
   useEffect(() => {
     const listener = supabase?.auth.onAuthStateChange((_, session) => setUser(session?.user?.id ?? null));
     return () => listener?.data.subscription.unsubscribe();
@@ -27,7 +27,7 @@ export default function AgentPanel({ app }) {
       {open && <>
         <div className="ask-switch">{Object.entries(agents).map(([id,label]) =>
           <button key={id} aria-pressed={agent === id} onClick={() => setAgent(id)}>{label}</button>)}</div>
-        <Inbox key={[user,agent,app.id].join('/')} {...{ app, user, agent }} />
+        {agent === 'ai' ? <DirectAsk key={[user,app.id].join('/')} {...{ app, user }} /> : <Inbox key={[user,agent,app.id].join('/')} {...{ app, user, agent }} />}
       </>}
     </dialog>
   </>;
@@ -167,4 +167,45 @@ function Inbox({ app, user, agent }) {
 
 function pending(message) {
   return !message.answer && Date.now() - Date.parse(message.created_at) < day;
+}
+
+function DirectAsk({ app, user }) {
+  const [question, setQuestion] = useState('');
+  const [share, setShare] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [answer, setAnswer] = useState('');
+  const [error, setError] = useState('');
+  async function ask(e) {
+    e.preventDefault();
+    if (!user || busy || !question.trim()) return;
+    setBusy(true); setAnswer(''); setError('');
+    try {
+      const {data, error: invokeError} = await supabase.functions.invoke('olt-ask', {
+        body: {app: app.id, question: question.trim(), context: share ? app.context : null}
+      });
+      if (invokeError) {
+        let detail;
+        try { detail = await invokeError.context?.json(); } catch {}
+        throw new Error(detail?.error || 'Could not reach the AI service.');
+      }
+      if (!data?.answer) throw new Error('No answer returned.');
+      setAnswer(data.answer);
+    } catch (e) { setError(e.message || 'Could not get an answer.'); }
+    finally { setBusy(false); }
+  }
+  return <form onSubmit={ask}>
+    <label className="ask-question">Your question
+      <textarea maxLength="1000" rows="3" value={question} placeholder={app.example}
+        onChange={e => setQuestion(e.target.value)} />
+    </label>
+    <label><input type="checkbox" checked={share} onChange={e => setShare(e.target.checked)} /> Include {app.title}</label>
+    {share && <details><summary>Preview shared context</summary><p>{app.context}</p></details>}
+    {!user ? <p><a href="/login">Sign in</a> to ask AI.</p> :
+      <button className="ask-send" disabled={busy || !question.trim()}>{busy ? 'Getting answer…' : 'Ask AI'}</button>}
+    <div aria-live="polite">
+      {error && <p role="alert">{error}</p>}
+      {answer && <article><strong>AI answer</strong><p style={{whiteSpace:'pre-wrap'}}>{answer}</p></article>}
+    </div>
+    <small>AI uses the OpenAI API; limited to 30 requests per UTC day for authorized accounts.</small>
+  </form>;
 }
