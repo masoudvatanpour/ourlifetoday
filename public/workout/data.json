@@ -1,9 +1,117 @@
 {
   "gym": "CrossFit Kenmore",
-  "updated": "2026-12-17T16:10:49-08:00",
+  "updated": "2026-12-18T07:03:46-08:00",
   "days": [
     {
       "label": "Today",
+      "date": "2026-12-18",
+      "weekday": "Friday",
+      "dateLabel": "Dec 18",
+      "summary": "Heavy deadlifts, then the Holiday Banger.",
+      "parts": [
+        {
+          "kind": "Strength",
+          "cap": "3 sets · every 2:30",
+          "movements": [
+            {
+              "slug": "deadlift",
+              "name": "Deadlift",
+              "total": "3 × 5 reps · 70–75%",
+              "note": "touch and go"
+            }
+          ]
+        },
+        {
+          "kind": "Metcon",
+          "name": "Holiday Banger",
+          "cap": "For time · 10 min cap",
+          "movements": [
+            {
+              "slug": "hang-power-snatch",
+              "name": "Hang Power Snatch",
+              "total": "50 reps · 125/85 lb",
+              "scaled": {
+                "name": "Hang Power Snatch or Clean",
+                "total": "50 reps · 95/65 or 135/95 lb"
+              }
+            },
+            {
+              "slug": "toes-to-bar",
+              "name": "TTB",
+              "total": "3 × 12 reps",
+              "scaled": {
+                "total": "3 × 15 reps"
+              }
+            },
+            {
+              "slug": "pull-up",
+              "name": "Pull-Ups",
+              "total": "3 × 9 reps",
+              "scaled": {
+                "name": "Skip"
+              }
+            },
+            {
+              "slug": "chest-to-bar",
+              "name": "CTB",
+              "total": "3 × 6 reps",
+              "scaled": {
+                "name": "Skip"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Tomorrow",
+      "date": "2026-12-19",
+      "weekday": "Saturday",
+      "dateLabel": "Dec 19",
+      "summary": "Box jumps and dumbbell snatches into double-unders and burpees; partner version splits reps.",
+      "parts": [
+        {
+          "kind": "Metcon",
+          "name": "No Meat, No Pudding",
+          "cap": "16 min AMRAP",
+          "movements": [
+            {
+              "slug": "box-jump-over",
+              "name": "Box Jump Overs",
+              "total": "10 × 10 reps · 24/20 in",
+              "scaled": {
+                "total": "10 × 10 reps · 20/16 in"
+              }
+            },
+            {
+              "slug": "db-snatch",
+              "name": "Single-Arm Alternating DB Snatches",
+              "total": "10 × 10 reps · 50/35 lb",
+              "scaled": {
+                "total": "10 × 10 reps · 35/20 lb"
+              }
+            },
+            {
+              "slug": "double-under",
+              "name": "DU",
+              "total": "100 reps / round",
+              "scaled": {
+                "name": "SU",
+                "total": "100 reps / round"
+              }
+            },
+            {
+              "slug": "burpee-over-db",
+              "name": "Lateral Burpees Over DB",
+              "total": "25 reps / round"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
       "date": "2026-12-17",
       "weekday": "Thursday",
       "dateLabel": "Dec 17",
@@ -65,69 +173,6 @@
         }
       ]
     },
-    {
-      "label": "Tomorrow",
-      "date": "2026-12-18",
-      "weekday": "Friday",
-      "dateLabel": "Dec 18",
-      "summary": "Heavy deadlifts, then the Holiday Banger.",
-      "parts": [
-        {
-          "kind": "Strength",
-          "cap": "3 sets · every 2:30",
-          "movements": [
-            {
-              "slug": "deadlift",
-              "name": "Deadlift",
-              "total": "3 × 5 reps · 70–75%",
-              "note": "touch and go"
-            }
-          ]
-        },
-        {
-          "kind": "Metcon",
-          "name": "Holiday Banger",
-          "cap": "For time · 10 min cap",
-          "movements": [
-            {
-              "slug": "hang-power-snatch",
-              "name": "Hang Power Snatch",
-              "total": "50 reps · 125/85 lb",
-              "scaled": {
-                "name": "Hang Power Snatch or Clean",
-                "total": "50 reps · 95/65 or 135/95 lb"
-              }
-            },
-            {
-              "slug": "toes-to-bar",
-              "name": "TTB",
-              "total": "3 × 12 reps",
-              "scaled": {
-                "total": "3 × 15 reps"
-              }
-            },
-            {
-              "slug": "pull-up",
-              "name": "Pull-Ups",
-              "total": "3 × 9 reps",
-              "scaled": {
-                "name": "Skip"
-              }
-            },
-            {
-              "slug": "chest-to-bar",
-              "name": "CTB",
-              "total": "3 × 6 reps",
-              "scaled": {
-                "name": "Skip"
-              }
-            }
-          ]
-        }
-      ]
-    }
-  ],
-  "history": [
     {
       "date": "2026-12-16",
       "dateLabel": "Dec 16",
