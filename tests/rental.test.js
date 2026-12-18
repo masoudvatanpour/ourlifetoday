@@ -25,7 +25,7 @@ test('family upgrade preserves profiles and rental access requires the assigned 
   const alice = randomUUID(), bob = randomUUID();
   const sql = file => readFileSync('supabase/'+file,'utf8');
   await db.exec(`
-    create role authenticated; create role anon;
+    create role authenticated; create role anon; create role service_role;
     create schema auth;
     create table auth.users(id uuid primary key);
     insert into auth.users values ('${alice}'), ('${bob}');
@@ -54,6 +54,7 @@ test('family upgrade preserves profiles and rental access requires the assigned 
   await db.exec(sql('migrations/20261218171000_workspace_access.sql'));
   await db.exec(sql('migrations/20261218172000_personal_reminders.sql'));
   await db.exec(sql('migrations/20261218173000_studio_entries.sql'));
+  await db.exec(sql('migrations/20261218174000_studio_list.sql'));
   await db.exec(`insert into studio_access values ('${alice}',repeat('a',64))`);
   await db.exec(`insert into rental_owners values ('${alice}'); set role anon;`);
   for (const table of ['rental_owners','rental_entries','rental_properties','studio_access','workout_days','personal_reminders'])
@@ -66,6 +67,9 @@ test('family upgrade preserves profiles and rental access requires the assigned 
   const [{id}] = await query("insert into rental_properties(address) values ('Example') returning id");
   await query(`insert into rental_entries(property_id,kind,date,title) values ('${id}','Reminder',current_date,'Task')`);
   assert.equal((await query('select * from studio_access')).length,1);
+  await query("insert into studio_list(title) values ('Milk')");
+  await query("update studio_list set checked=true");
+  await assert.rejects(query("insert into studio_usage(input_tokens,output_tokens) values(1,2)"),/permission denied/);
   await query("insert into workout_days(day,title,plan) values(current_date,'Lift','5 sets')");
   await query("insert into personal_reminders(title) values('Personal')");
   await query("update personal_reminders set status='completed'");
@@ -78,6 +82,9 @@ test('family upgrade preserves profiles and rental access requires the assigned 
     assert.deepEqual(await query('select * from '+table),[]);
   for (const table of ['studio_access','workout_days']) assert.deepEqual(await query('select * from '+table),[]);
   assert.deepEqual(await query('select title from personal_reminders'),[]);
+  assert.deepEqual(await query('select title from studio_list'),[]);
+  await assert.rejects(query("insert into studio_list(title) values ('Other')"),/row-level security/);
+  await assert.rejects(query("insert into entry_connections(fingerprint,scopes) values(repeat('b',64),array['reminders'])"),/row-level security/);
   await assert.rejects(query(`insert into studio_access values ('${bob}',repeat('b',64))`),/permission denied/);
   await assert.rejects(query(`insert into rental_owners values ('${alice}')`),/row-level security/);
   await query(`insert into rental_owners(owner_id) values ('${bob}')`);

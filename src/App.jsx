@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from './lib/AuthContext';
 import BackButton from './components/BackButton';
 import NavBar from './components/NavBar';
 import AllApps from './pages/AllApps';
+import Shopping from './pages/Shopping';
 import Studio from './pages/Studio';
 import Login from './pages/Login';
 import KidPicker from './pages/KidPicker';
@@ -83,6 +84,7 @@ function SessionContent({ page }) {
   if (sessionError) return <LoadError message="We couldn’t check your sign-in. Try again in a moment." retry={retrySession} />;
   if (page === 'login') return supabaseUser ? <Navigate to="/apps/" replace /> : <Login />;
   if (!supabaseUser) return <Navigate to="/login" state={{ from: returnRoute(pathname) }} replace />;
+  if (page === 'shopping') return <Shopping key={supabaseUser.id} />;
   if (page === 'studio') return <Studio key={supabaseUser.id + pathname} />;
   if (page === 'reminders') return <Reminders key={supabaseUser.id} />;
   if (page === 'rentals') return <Rentals key={supabaseUser.id} />;
@@ -136,6 +138,7 @@ export default function App() {
           </Route>
         </Route>
         <Route path="/parent/reminders" element={<Session page="reminders" />} />
+        <Route path="/studio/list" element={<Session page="shopping" />} />
         <Route path="/studio/:id" element={<Session page="studio" />} />
         <Route path="/rentals/*" element={<Session page="rentals" />} />
         <Route path="/login" element={<Session page="login" />} />

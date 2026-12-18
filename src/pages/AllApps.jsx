@@ -31,7 +31,10 @@ function Directory({ user }) {
     const controller = new AbortController();
     const { signal } = controller;
     studioFile('catalog', signal).then(json => {
-      if (json && !signal.aborted) setStudio(JSON.parse(json));
+      if (json && !signal.aborted) setStudio([
+        { title:'Shopping list', href:'/studio/list', icon:'ShoppingCart', color:'#d4f1dd', detail:'Start from a photo, voice dictation or text' },
+        ...JSON.parse(json),
+      ]);
     }).catch(() => { if (!signal.aborted) setError('Some apps couldn’t load. Refresh to try again.'); });
     supabase.from('workout_settings').select('enabled').abortSignal(signal).maybeSingle().then(({ data, error }) => {
       if (!signal.aborted && !error) setTraining(data?.enabled ?? false);

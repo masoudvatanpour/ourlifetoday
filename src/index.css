@@ -157,9 +157,28 @@ small, .text-gray-400, .text-gray-500 { color: var(--muted); }
 .directory .content { max-width: 1370px; }
 .directory section { margin-top: 30px; }
 .directory h2 { margin-bottom: 13px; }
-.search { display: flex; align-items: center; padding-left: 14px; color: var(--muted); background: white; border: 1px solid var(--line); border-radius: 10px; }
+.search { display: flex; align-items: center; gap: 10px; padding: 0 14px; min-height: 46px; width: min(340px, 100%); color: var(--muted); background: white; border: 1px solid var(--line); border-radius: 10px; }
 .search:focus-within { box-shadow: 0 0 0 2px var(--green); }
-.content .search input, .content .search input:focus { padding: 10px; font-size: 15px; border: none; outline: none; width: 100%; }
+.search svg { flex: none; }
+.content .search input, .content .search input:focus {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 22px;
+  height: 44px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  outline: none;
+  min-width: 0;
+  flex: 1;
+}
+.search input::-webkit-search-decoration { -webkit-appearance: none; }
+.search input::placeholder { color: var(--muted); opacity: 1; }
 .app-grid, .profile-grid, .summary-grid, .today-layout, .school-layout { display: grid; gap: 18px; }
 .app-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
 .app-card, .profile { position: relative; padding: 20px; transition: border-color .18s, box-shadow .18s, transform .18s; }
@@ -323,3 +342,5 @@ body:has(dialog[open]) { overflow: hidden; }
   .directory .nav-item svg { display: none; }
   .directory .app-card { padding: 11px; }
 }
+.list-text { display: block; width: 100%; min-height: 96px; margin-top: 9px; border: 1px solid #cbd5cf; border-radius: 10px; font-weight: 400; padding: 12px; resize: vertical; }
+.primary:disabled, .olt-quiet:disabled { opacity: .55; cursor: default; }

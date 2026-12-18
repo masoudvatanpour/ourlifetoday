@@ -134,3 +134,18 @@ All apps and Today’s Workout share a context preview, an inbox and optional
 navigation suggestions. Git still publishes the workout. See the
 [agent setup guide](docs/agent-bridge.md) for the separate Supabase migration,
 vault-backed worker, MCP tools, usage limits and adding another app.
+
+### Shopping list pilot
+
+Open My Studio → Shopping list with the authorized Google account.
+Typing and keyboard dictation produce text. Select Photo to choose or
+capture an image. Draft with AI sends the text and a resized JPEG to the
+`studio-list` Supabase function. It checks Studio membership and the daily
+AI budget, then returns an editable draft. Only Save writes list items.
+Use my lines bypasses the AI service. Usage shows estimated daily list
+costs using $0.40 per million input and $1.60 per million output tokens.
+These estimates exclude other apps and are separate from provider billing.
+
+For deployment, apply the Studio list migration and deploy the function
+with JWT verification and the same API secret as `olt-ask`. Only token
+counts are logged in the usage table. No AI agent pairing is required.
