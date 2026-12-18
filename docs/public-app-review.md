@@ -1,12 +1,12 @@
 # Our Life Today public app review
 
-**18 December 2026 · Source revision `eff2d17` · Engineering review**
+**18 December 2026 · Baseline `eff2d17` with the Story Builder privacy fix · Engineering review**
 
 Use all 20 questions when features change. A shared privacy notice with short sections for each app is a sensible first step. Keep important explanations beside sign-in, recording and other collection points. The evidence does not justify a blanket consent banner or a refund policy for free games. Confirm hosting, storage purposes, audiences and applicable laws before deciding.
 
 ## What to do first
 
-1. **Engineering · Story Builder.** A test sentence entered the URL when the script failed. A URL can be retained in browser history and server logs. Remove the unnecessary form field name and test a blocked script as well as normal play. Keep children's free text out of requests, analytics and logs.
+1. **Engineering · Story Builder.** The sentence field now has no submission name. This keeps text out of the URL even if the script fails. Preserve that behavior when adding features. Handling of historical logs still needs operator review.
 2. **Owner and privacy reviewer · All entry points.** Establish the operator and a monitored privacy, support and removal channel. Confirm actual logging, retention, subprocessors, markets and audience ages. Publish a reviewed plain-language notice where visitors enter, including directly opened games. Include a short parent-facing section. Do not guess contact details or age thresholds.
 3. **Engineering and content owner · Child-facing pages.** Remove unnecessary third-party fonts, explain shared-device recording before capture, and confirm rights for characters, stories, names, illustrations, fonts and family likenesses. Verify which files are original, commissioned, licensed or generated. Avoid adding trackers or sending voices to another service without a fresh review.
 4. **Design and engineering · Access.** Restore zoom, correct the three invalid accessible names, improve focus when opening and closing stories, and verify keyboard operation, canvas alternatives and contrast. Retest with VoiceOver and an actual phone.
@@ -25,8 +25,8 @@ No evidence of a checkout, paid trial, advertising pixel or testimonial section 
 | 3 | Cookie policy | Action · Document persistent Supabase sessions and hosting storage. | Action · Document temporary return path, session persistence and Google’s separate handling. | Verify · No game storage found. Confirm host logs, fonts and shared-origin storage. | Action · Explain IndexedDB per browser and origin, persistence and deletion. | Verify · No cookies observed on the first visit. Check providers. |
 | 4 | Cookie consent | Verify · No optional tracker seen. Classify any host tools. | Verify · Distinguish requested login storage from optional tracking. | Verify · Inspect external font requests and any future tracking before use. | Verify · Check device storage rules for requested playback and database creation on opening a book. | Verify · Assess external fonts and optional scripts before adding a banner. |
 | 5 | Refund policy | N/A · Free directory. | N/A · No paid registration. | N/A · No purchases found. | N/A · No paid books found. | N/A · No sale on the landing page. |
-| 6 | Form consent | Observed · Search filters locally. No marketing form. | Action · Explain the data flow. Keep marketing choices separate from sign-in. | Action · Story Builder fallback can send free text. Avoid soliciting personal details. | Action · Ask users to record or import only with permission. Review child voice rules. | N/A · No input or form observed on landing. |
-| 7 | Only necessary data | Observed · No account needed for browsing or search. | Verify · Confirm Google scopes, account fields, access and retention. | Action · Keep typed stories on device under failure conditions. | Verify · Page clips have delete controls. Check imported audio, duration and retention. | Verify · Justify remote fonts and server logs. |
+| 6 | Form consent | Observed · Search filters locally. No marketing form. | Action · Explain the data flow. Keep marketing choices separate from sign-in. | Observed · Story Builder handles sentences locally. Avoid soliciting personal details. | Action · Ask users to record or import only with permission. Review child voice rules. | N/A · No input or form observed on landing. |
+| 7 | Only necessary data | Observed · No account needed for browsing or search. | Verify · Confirm Google scopes, account fields, access and retention. | Observed · The fallback omits typed sentences from submission. | Verify · Page clips have delete controls. Check imported audio, duration and retention. | Verify · Justify remote fonts and server logs. |
 | 8 | Analytics tracking | Verify · No client analytics seen. Check Vercel settings. | Verify · Check provider logs and ensure callback URLs are redacted. | Verify · No analytics found in the game source or launch tests. | Verify · No playback or recording telemetry seen. Keep audio out of logs. | Verify · Font hosts contacted. No analytics identified on load. |
 | 9 | Third-party embeds | Observed · No external requests on clean directory load. | Observed · Google via Supabase starts on request. Provider flow untested. | Action · Players are same-origin frames. Dino Egg Adventure requests Google Fonts. | Observed · Bundled artwork and local audio. No remote player found. | Action · Review Google Fonts and the four outbound domains. |
 | 10 | Accessibility | Verify · Test zoom, tab selection and announcements for changing results. | Verify · Test error, pending and return states with a screen reader. | Action · Zoom limits, game state alternatives, timing and motion need review. | Action · Move focus into the reader and back to the selected book. | Action · Scanner flagged viewport restrictions. Test magnification. |
@@ -64,7 +64,7 @@ All 34 titles inherit the Arcade column. The table records the specific evidence
 | `robot/` | Robot Relay | Contrast. Verify command feedback and keyboard sequencing. |
 | `animal/` | Guess the Animal | Verify clues, choices and feedback with a screen reader. |
 | `spy/` | I Spy | Review equivalent clues for visual search tasks. |
-| `story/` | Story Builder | Script failure can expose user input in a URL. Use synthetic text to retest. |
+| `story/` | Story Builder | Checked synthetic text with the script running and blocked. The browser omitted the sentence from requests in both cases. |
 | `guinea/` | Guinea Pig Café | Viewport limits zoom. Verify enlarged controls. |
 | `dino/` | Dino Egg Adventure | External font requests. Check all eight canvas levels, fallback fonts and input methods. |
 | `heroes/` | Three Heroes Star Adventure | Viewport limits zoom. Check keyboard alternatives and canvas state. |

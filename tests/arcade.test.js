@@ -123,3 +123,11 @@ test('public directory lists direct launches and restorable private destinations
   for (const app of sections[1].apps) assert.equal(returnRoute(app.href),app.href);
   assert.ok(apps.every(app=>app.href.startsWith('/')));
 });
+
+test('Story Builder excludes the sentence from native form submission if JavaScript fails', () => {
+  const html = read('public/games/story/index.html');
+  const field = html.match(/<input\b[^>]*\bid="sentence"[^>]*>/i)?.[0];
+  assert.ok(field, 'Expected the story sentence input');
+  // The script uses the element ID. A name would send this text in a fallback GET.
+  assert.doesNotMatch(field, /\sname\s*=/i);
+});
