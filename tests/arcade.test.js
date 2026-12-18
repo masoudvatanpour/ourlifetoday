@@ -99,6 +99,12 @@ test('every canvas has a stats row above it, including each Dino level', () => {
   }
 });
 
+test('four direct shortcuts precede the family and business groups', () => {
+  assert.deepEqual(sections.map(section => section.title),
+    ['Games', 'Storybooks', 'Health', 'Work', 'Family apps', 'Business demos']);
+  assert.ok(sections.slice(0, 4).every(section => section.apps.length === 1));
+});
+
 test('the directory groups apps by purpose', () => {
   const category = path => sections.find(section => section.apps.some(app => app.href === path))?.title;
   assert.equal(category('/goals'), 'Family apps');

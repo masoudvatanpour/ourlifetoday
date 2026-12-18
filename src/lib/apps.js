@@ -1,14 +1,5 @@
 export const sections = [
   {
-    title: 'Family apps',
-    apps: [
-      { title: 'Family OS', href: 'https://family.ourlifetoday.com', icon: '🏡', color: '#d4f1dd', detail: 'Schedules, tasks and daily plans' },
-      { title: 'Kids Goals', href: '/goals', icon: '🌟', color: '#ffe99e', detail: 'Daily goals, progress and rewards' },
-      { title: 'Meal Planner', href: 'https://meals.ourlifetoday.com', icon: '🍽️', color: '#ffe0c5', detail: 'Weekly meals, recipes and shopping lists' },
-      { title: 'Rental Brain', href: 'https://rental.ourlifetoday.com', icon: '🏘️', color: '#cce5ff', detail: 'Properties, repairs and finances' },
-    ],
-  },
-  {
     title: 'Games',
     apps: [
       { title: 'Little Wins Arcade', href: '/games/', icon: '🎮', color: '#dfd2ff', detail: '24 games for kids and families', id: 'games' },
@@ -30,6 +21,15 @@ export const sections = [
     title: 'Work',
     apps: [
       { title: 'Security Vulnerability TLDR', href: 'https://pulse-security-digest-4k7.masoud-vatanpour.chatgpt.site', icon: '🛡️', color: '#cce5ff', detail: 'Pulse daily briefing · ChatGPT sign-in' },
+    ],
+  },
+  {
+    title: 'Family apps',
+    apps: [
+      { title: 'Family OS', href: 'https://family.ourlifetoday.com', icon: '🏡', color: '#d4f1dd', detail: 'Schedules, tasks and daily plans' },
+      { title: 'Kids Goals', href: '/goals', icon: '🌟', color: '#ffe99e', detail: 'Daily goals, progress and rewards' },
+      { title: 'Meal Planner', href: 'https://meals.ourlifetoday.com', icon: '🍽️', color: '#ffe0c5', detail: 'Weekly meals, recipes and shopping lists' },
+      { title: 'Rental Brain', href: 'https://rental.ourlifetoday.com', icon: '🏘️', color: '#cce5ff', detail: 'Properties, repairs and finances' },
     ],
   },
   {
