@@ -1,6 +1,0 @@
-@import url("../games/back.css");
-
-/* Keep the demos' fixed sidebars and sticky controls clear of the return bar. */
-#app .sidebar { top: var(--olt-bar-height); overflow-y: auto; }
-#app .topbar { top: var(--olt-bar-height); }
-#root .quote { top: calc(var(--olt-bar-height) + 20px); }

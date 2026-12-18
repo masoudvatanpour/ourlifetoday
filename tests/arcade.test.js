@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import test from 'node:test';
 import { returnRoute } from '../src/lib/returnRoute.js';
 import { sections } from '../src/lib/apps.js';
@@ -15,13 +15,8 @@ test('the directory has one Arcade link and no individual game launches', () => 
   assert.ok(!links.some(url => url.includes('rental.ourlifetoday.com')));
   assert.equal(new Set(links).size, links.length);
   assert.deepEqual(links.filter(url => url.includes('/games')), ['/games/']);
-  assert.equal(new Set(links.filter(url => url.startsWith('/apps/'))).size, 4);
-  for (const host of ['family', 'meals']) {
-    assert.ok(links.includes('https://' + host + '.ourlifetoday.com'));
-  }
+  assert.ok(!links.some(url => url.startsWith('/apps/')));
   assert.ok(links.includes('/goals'));
-  assert.equal(apps.find(app => app.title === 'Security Vulnerability TLDR')?.href,
-    'https://pulse-security-digest-4k7.masoud-vatanpour.chatgpt.site');
   assert.ok(links.includes('/stories/'));
 });
 
@@ -29,7 +24,9 @@ test('old directory URLs use the same session-aware entry as the home page', () 
   for (const path of ['/apps', '/apps/', '/apps/index.html']) {
     assert.equal(routes.get(path), '/index.html');
   }
-  assert.ok(!readdirSync(new URL('../public/apps/', import.meta.url)).includes('index.html'));
+  for (const demo of ['auto','handyman','clean','storekeeper']) {
+    assert.equal(existsSync('public/apps/'+demo),false);
+  }
 });
 
 test('each game has one card, a full-screen player and an accessible exit', () => {
@@ -101,21 +98,6 @@ test('every canvas has a stats row above it, including each Dino level', () => {
   }
 });
 
-test('four direct shortcuts precede the family and business groups', () => {
-  assert.deepEqual(sections.map(section => section.title),
-    ['Games', 'Storybooks', 'Health', 'Work', 'Family apps', 'Business demos']);
-  assert.ok(sections.slice(0, 4).every(section => section.apps.length === 1));
-});
-
-test('the directory groups apps by purpose', () => {
-  const category = path => sections.find(section => section.apps.some(app => app.href === path))?.title;
-  assert.equal(category('/goals'), 'Family apps');
-  assert.equal(category('/games/'), 'Games');
-  assert.equal(category('/stories/'), 'Storybooks');
-  assert.equal(category(apps.find(app => app.title === 'Security Vulnerability TLDR').href), 'Work');
-  assert.equal(category('/apps/auto/'), 'Business demos');
-});
-
 test('the directory uses the same arrow for every destination', () => {
   const directory = read('src/pages/AllApps.jsx');
   assert.doesNotMatch(directory, /href\.startsWith/);
@@ -135,13 +117,9 @@ test('storybook audio uses local recordings without synthetic narration', () => 
 });
 
 test('public directory lists direct launches and restorable private destinations', () => {
-  const visible = apps.filter(app => !app.signedInOnly);
-  const local = visible.filter(app => app.href.startsWith('/'));
-  const gated = local.filter(app => app.requiresSignIn);
-  assert.deepEqual(gated.map(app => app.href), ['/goals', '/rentals', '/parent/reminders']);
-  for (const app of gated) assert.equal(returnRoute(app.href), app.href);
-  assert.equal(gated.find(app => app.href === '/rentals').ownerOnly, true);
-  assert.deepEqual(local.filter(app => !app.requiresSignIn).map(app => app.href), [
-    '/games/', '/stories/', '/workout/', '/apps/storekeeper/', '/apps/auto/', '/apps/clean/', '/apps/handyman/',
-  ]);
+  assert.deepEqual(sections.map(s=>s.title),['Public','My apps']);
+  assert.deepEqual(sections[0].apps.map(app=>app.href),['/games/','/stories/']);
+  assert.deepEqual(sections[1].apps.map(app=>app.href),['/goals','/rentals','/parent/reminders']);
+  for (const app of sections[1].apps) assert.equal(returnRoute(app.href),app.href);
+  assert.ok(apps.every(app=>app.href.startsWith('/')));
 });

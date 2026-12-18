@@ -6,7 +6,8 @@ import { useAuth } from '../lib/AuthContext';
 import { Brand, AppGarden } from '../components/Brand';
 
 export default function Login() {
-  const destination = returnRoute(useLocation().state?.from);
+  const location = useLocation();
+  const destination = returnRoute(location.state?.from ?? new URLSearchParams(location.search).get('next'));
   const { signInWithGoogle, authConfigured } = useAuth();
   const [signingIn, setSigningIn] = useState(false);
   const [signInError, setSignInError] = useState(false);
@@ -36,8 +37,11 @@ export default function Login() {
         <section>
           <h1>{destination.startsWith('/rentals') ? 'Sign in to Rental Brain' :
             destination.startsWith('/parent/reminders') ? 'Sign in to Reminders' :
+            destination.startsWith('/studio/') ? 'Sign in to continue' :
+            destination === '/workout/' ? 'Sign in to Workouts' :
             destination === '/apps/' ? 'Welcome back' : 'Sign in to Family Goals'}</h1>
           <p>{destination.startsWith('/rentals') ? 'Use the Google account linked to your rental portfolio.' :
+            destination === '/workout/' ? 'Use your Google account to open your training plan.' :
             destination === '/apps/' ? 'Sign in to open your private apps.' : 'Use your family Google account to continue.'}</p>
 
           <button

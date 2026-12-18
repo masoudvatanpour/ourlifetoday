@@ -8,6 +8,10 @@ async function main(op) {
     return;
   }
   if (op === 'fingerprint') return console.log(fingerprint(process.env.OLT_AGENT_TOKEN));
+  if (op === 'entries') {
+    const { serveEntries } = await import('./entries.js');
+    return serveEntries(createWorker(process.env, fetch, true));
+  }
   const call = createWorker(process.env);
   if (op === 'once') {
     const { execFile } = await import('node:child_process');
@@ -31,7 +35,7 @@ async function main(op) {
     return serve(call);
   }
   if (!['claim','reply','suggest','receipt'].includes(op)) {
-    throw Error('Expected generate, fingerprint, mcp, once, claim, reply, suggest or receipt');
+    throw Error('Expected generate, fingerprint, mcp, entries, once, claim, reply, suggest or receipt');
   }
   let input = '';
   if (op !== 'claim') {

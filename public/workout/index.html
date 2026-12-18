@@ -5,7 +5,7 @@
 <script>if (location.pathname.endsWith('/workout')) document.head.append(Object.assign(document.createElement('base'), { href: location.pathname + '/' }));</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#dff9e8">
-<meta name="description" content="Today's and tomorrow's CrossFit Kenmore workouts, in pictures. Updated daily.">
+<meta name="description" content="Your workout plan and history.">
 <title>Today's Workout | Our Life Today</title>
 <link rel="stylesheet" href="/games/back.css">
 <style>
@@ -71,11 +71,28 @@
   .hist-body { padding: 0 .8rem 1rem; }
   .hist-body .part-head { margin-top: 1rem; }
   .state { text-align: center; padding: 2.5rem 1.2rem; color: var(--quiet); font-weight: 700; }
+  #personal { margin-bottom: 1rem; }
+  #personal summary { cursor:pointer; font-weight:700; padding:1rem; }
+  #personal form { display:grid; gap:12px; padding:0 1rem 1rem; }
+  #personal input, #personal textarea, #personal button { display:block; font:inherit; width:100%; border:1px solid #c4d5ce; border-radius:10px; padding:12px; }
+  #personal button { background:#1e473d; color:white; font-weight:700; cursor:pointer; }
+  .notes { padding:1rem; white-space:pre-wrap; overflow-wrap:anywhere; }
 </style>
 </head>
 <body>
 <div class="olt-back-bar"><div id="workout-agent"></div><a class="olt-back" href="/apps/">← Back to apps</a></div>
 <div class="wrap">
+  <p id="source" class="foot" role="status"></p>
+  <details class="card" id="personal" hidden>
+    <summary>Add or edit my workout</summary>
+    <form>
+      <label>Date<input type="date" required name="day"></label>
+      <label>Workout<input required name="title" maxlength="100" placeholder="Gym or workout name"></label>
+      <label>Plan<textarea required name="plan" rows="5" maxlength="4000" placeholder="Paste a workout or enter movements and sets"></textarea></label>
+      <button>Save workout</button>
+      <span role="alert"></span>
+    </form>
+  </details>
   <main id="app"><div class="card state">Loading your workout…</div></main>
   <p class="foot" id="foot"></p>
 </div>
@@ -107,6 +124,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 let data = null, active = 0; // active: day index, or "history"
 
 function partsHtml(day) {
+  if (day.personal) return '<article class="card notes"><h2>'+esc(day.title)+'</h2>'+esc(day.plan)+'</article>';
   return (day.parts || []).map(part => `
     <div class="part-head">
       <span class="kind">${esc(part.kind)}</span>
@@ -151,7 +169,7 @@ function historyHtml() {
       <details class="card hist-day">
         <summary>
           <span class="when">${esc(day.weekday)} · ${esc(day.dateLabel)}</span>
-          <h2>${esc((day.parts || []).find(p => p.name)?.name || "Workout")}</h2>
+          <h2>${esc(day.title || (day.parts || []).find(p => p.name)?.name || "Workout")}</h2>
           <p>${esc(day.summary)}</p>
           <span class="tap">Tap to open ▾</span>
         </summary>
@@ -182,13 +200,7 @@ function render() {
   }
 }
 
-fetch("data.json", { cache: "no-store" })
-  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-  .then(json => { data = json; render(); })
-  .catch(() => {
-    document.getElementById("app").innerHTML =
-      `<div class="card state">Couldn't load the workout right now.<br>Pull to refresh and try again.</div>`;
-  });
+window.setWorkout = (payload, index) => { data = payload; active = index; render(); };
 </script>
 <script type="module" src="/src/workout-agent.js"></script>
 </body>

@@ -21,3 +21,20 @@ test('MCP worker starts over stdio with only the four scoped tools', async t => 
     assert.doesNotMatch(JSON.stringify(tool.inputSchema), /token|owner_id|user_id/);
   }
 });
+test('MCP worker starts over stdio with only the four add actions in entries mode', async t => {
+  const client = new Client({ name:'test', version:'1' });
+  t.after(() => client.close());
+  await client.connect(new StdioClientTransport({
+    command:process.execPath, args:['index.js','entries'],
+    env:{
+      OLT_AGENT_TOKEN: 'olt_' + randomBytes(32).toString('hex'),
+      OLT_SUPABASE_URL: 'https://example.supabase.co',
+      OLT_PUBLISHABLE_KEY:'sb_publishable_test',
+    },
+  }));
+  const { tools } = await client.listTools();
+  assert.deepEqual(tools.map(tool => tool.name).sort(),['olt_add_expense','olt_add_goal','olt_add_reminder','olt_add_rental_reminder']);
+  for (const tool of tools) {
+    assert.doesNotMatch(JSON.stringify(tool.inputSchema), /token|owner_id|user_id/);
+  }
+});

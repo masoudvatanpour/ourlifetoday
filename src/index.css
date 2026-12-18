@@ -6,42 +6,42 @@
   font-family: 'DM Sans';
   font-weight: 400;
   font-display: swap;
-  src: url('/apps/storekeeper/vendor/font-0.ttf') format('truetype');
+  src: url('/vendor/font-0.ttf') format('truetype');
 }
 
 @font-face {
   font-family: 'DM Sans';
   font-weight: 500;
   font-display: swap;
-  src: url('/apps/storekeeper/vendor/font-1.ttf') format('truetype');
+  src: url('/vendor/font-1.ttf') format('truetype');
 }
 
 @font-face {
   font-family: 'DM Sans';
   font-weight: 600;
   font-display: swap;
-  src: url('/apps/storekeeper/vendor/font-2.ttf') format('truetype');
+  src: url('/vendor/font-2.ttf') format('truetype');
 }
 
 @font-face {
   font-family: 'DM Sans';
   font-weight: 700;
   font-display: swap;
-  src: url('/apps/storekeeper/vendor/font-3.ttf') format('truetype');
+  src: url('/vendor/font-3.ttf') format('truetype');
 }
 
 @font-face {
   font-family: 'Manrope';
   font-weight: 700;
   font-display: swap;
-  src: url('/apps/storekeeper/vendor/font-7.ttf') format('truetype');
+  src: url('/vendor/font-7.ttf') format('truetype');
 }
 
 @font-face {
   font-family: 'Manrope';
   font-weight: 800;
   font-display: swap;
-  src: url('/apps/storekeeper/vendor/font-8.ttf') format('truetype');
+  src: url('/vendor/font-8.ttf') format('truetype');
 }
 
 :root {
@@ -301,4 +301,25 @@ body:has(dialog[open]) { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+.directory .app-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,230px),1fr)); }
+.directory .public-apps { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.public-apps .app-card { background: linear-gradient(115deg,#fff 35%,#f2edff); }
+.public-apps .app-card + .app-card { background: linear-gradient(115deg,#fff 35%,#fceef4); }
+.directory section:first-of-type { margin-top: 0; }
+@media (max-width: 735px) {
+  .directory .rail { gap: 4px; padding-inline: 10px; }
+  .directory .nav-item { flex: 1; justify-content: center; padding-inline: 5px; font-size: 13px; }
+  .directory .content { padding-top: 18px; }
+  .directory section { margin-top: 22px; }
+  .directory .app-grid:not(.public-apps) .app-card { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 2px 12px; }
+  .directory .app-grid:not(.public-apps) .app-icon { grid-row: 1/3; margin: 0; }
+  .directory .app-grid:not(.public-apps) .app-arrow { display: none; }
+  .directory .app-grid:not(.public-apps) .app-lock { grid-column: 3; grid-row: 1/3; margin: 0; }
+  .directory .app-grid:not(.public-apps) p { grid-column: 2; margin: 0; }
+}
+@media (max-width: 370px) {
+  .directory .nav-item svg { display: none; }
+  .directory .app-card { padding: 11px; }
 }

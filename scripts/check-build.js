@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync, statSync } from 'node:fs';
+import { readFileSync, statSync, existsSync } from 'node:fs';
 
 const { rewrites } = JSON.parse(readFileSync('vercel.json', 'utf8'));
 const pages = new Set(rewrites.map(route => route.destination));
@@ -13,6 +13,8 @@ function checkFile(path) {
   assert.ok(file.isFile() && file.size > 0, `Invalid build output: ${path}`);
 }
 
+assert.equal(existsSync('dist/workout/data.json'),false);
+for (const path of ['auto','clean','handyman','storekeeper']) assert.equal(existsSync('dist/apps/'+path),false);
 checkFile('/src/workout-agent.js');
 for (const page of pages) checkFile(page);
 

@@ -62,9 +62,8 @@ Google SSO identifies the account. Family Goals at `/goals` uses a shared profil
 Anyone signed into that account can manage the family, see school items and use Reminders.
 A profile is a view of the account. Sign out before handing a device to someone outside the household.
 
-Rental Brain runs at `/rentals` on this same origin. Only a Google account provisioned in
-`rental_owners` can read or change its own properties and entries. Browser users cannot enrol
-themselves. Keep addresses and tenant data out of source, bundled fixtures and migration files.
+Rental Brain runs at `/rentals` on this same origin. Each Google account initializes its own
+`rental_owners` row on first open. RLS and composite keys restrict all records to that account. Keep addresses and tenant data out of source, bundled fixtures and migration files.
 
 For a new installation run the base schema, then the rental workspace and shared goals
 migrations. On existing installations apply only pending migrations. Deploy the matching client before applying the retire profile codes
@@ -80,29 +79,22 @@ off; weekly items (pickups, classes) repeat on their weekday.
 The signed-in account saves the board in Supabase. Device-only items from
 older versions lack an account identifier and are never automatically uploaded.
 
-## Reminders
+## Reminders and MCP
 
-Parents get a 🔔 Reminders tab (`/parent/reminders`, also in All apps →
-Family apps): the items Muse tracks, grouped "Waiting on you", "Upcoming",
-and recently completed. This repository is public, so reminder data is
-**never committed here** — it lives in Supabase behind row-level security,
-readable only by the signed-in family account.
+The signed-in Reminders page stores individual items in `personal_reminders`.
+The old full-list sync is independent and unnecessary. Install the agent bridge,
+workspace access, personal reminders and Studio entries migrations in order.
 
-One-time setup:
-
-1. In the Supabase dashboard → SQL Editor, run
-   `supabase/migrations/202612180001_reminders.sql` (after the agent-bridge
-   migration). Until then the page shows "No reminders synced yet".
-2. Pair Muse for this app, same flow as the workout bridge
-   (`docs/agent-bridge.md`): generate a worker token on a trusted host,
-   paste only its 64-character fingerprint into Ask → Muse → Connect on
-   the Reminders page, and store the token in Muse's secure vault (never
-   in chat, the repo, or the browser). Pairing expires after 30 days;
-   disconnecting revokes it.
-3. Muse then syncs the full tracked-item list via
-   `POST /rest/v1/rpc/reminders_sync` with the publishable key and the
-   `x-agent-token` header (`{"args": {"items": [...]}}`, full replace,
-   max 100 items), and re-syncs whenever tracked items change.
+For an optional add-only MCP client, follow the vault setup in
+[the agent guide](docs/agent-bridge.md) with a fresh token. Open Reminders,
+select Connect an AI client, enter its fingerprint, and grant only the
+desired scopes. Start the MCP server with `node scripts/agent/index.js entries`
+using the vault-injected environment. The server accepts personal reminders,
+daily goals by exact profile name, and rental reminders or expenses by
+unique address prefix. It cannot read lists, edit or delete items. Identical
+requests within five minutes are deduplicated. A Studio connection lasts
+30 days, is limited to 60 additions per UTC day, and can be disconnected
+in Reminders. Keep this separate from Q&A workers.
 
 ## Little Wins Arcade
 Run `npm ci && npm run dev` and open `/games/` for 34 arcade, logic, word, and family games, including Dino Egg Adventure and Three Heroes Star Adventure. The tabletop shelf includes Four in a Row, Checkers, Reversi, and Minesweeper. The sports and skill shelves include Court Basketball, Ten-Pin Bowling, Free Kick Football, Parking Practice, Sailing Regatta, and Lake Fishing. The arcade needs no account, PIN, backend, or goals. Memory Match has both untimed and optional five-minute modes. The whole `public/games/` directory can be served as a standalone static site.
@@ -118,42 +110,23 @@ Recording requires a secure context and microphone permission.
 
 Run `npm run build` to build both entry points; the static arcade is copied into `dist/games/`. See [release review](docs/release-review.md) for verified flows and current limits.
 
-## Today's Workout
-
-Open `/workout/` for a visual view of today's and tomorrow's CrossFit
-Kenmore workouts, plus a History tab of past days: a short summary up top,
-then a card per movement with an illustration, total reps/load, and a
-plain-English description. Static like the arcade — no account. Content
-lives in `public/workout/data.json` (`days` for today/tomorrow, `history`
-append-only newest-first, deduped by date) and is refreshed by the daily
-workout routine (7 AM and 4 PM pulls), which commits and deploys data
-updates without per-update approval (Masoud's standing authorization,
-Dec 17, 2026). Movement illustrations are embedded in
-`public/workout/index.html` keyed by slug; unknown slugs fall back to the
-hero image.
-
 ## App directory
 
-On ourlifetoday.vercel.app and kids.ourlifetoday.com, `/` opens the public
-`/apps/` directory. Games, stories, workouts and business demos open directly.
-Family Goals, Reminders and Rental Brain route signed-out visitors to
-`/login`. Google sign-in returns to the requested app via an allowlisted
-path. Signing in from the directory returns to All apps. Rental Brain
-also requires a matching Google identity in `rental_owners`.
-The separate Family OS and Meal Planner links appear after sign-in and
-their own hosts control access. Pulse uses ChatGPT sign-in. The separate
-www homepage is managed elsewhere.
+The public directory offers games and stories. The My apps links request
+Google sign-in and restore an allowlisted path. Keep the same browser and
+origin to reuse a session. Studio membership belongs to an account and is
+shared by anyone using its login. The external sites manage their own access.
 
-## App demos
+Turn on Workouts in My apps to enter a daily plan. Personal entries live
+in Supabase. The legacy scheduled gym feed still lives in Git, which is
+public. Never add personal entries there. Builds omit the static feed and
+serve it through a Studio-authorized function on Vercel.
 
-Open /apps/ for Storekeeper (Grocery-Store/dist), Auto Service Copilot
-(auto-service-copilot/dist), Turnkey Clean (Vite build with --base=./) and
-Pete’s Handyman Help (professional-business-copilot/public adapted to hash
-routes and sessionStorage). These static demos are accessible without family
-sign-in. Use fictional data only. The handyman demo has no server, real admin
-authentication or message delivery. Keep its demo adapter when refreshing assets.
-
-See the [app directory review](docs/app-directory-review.md) for the app inventory, Arcade categories and navigation checks.
+Only an authorized Studio account can read the package key through RLS.
+Source files and the 32-byte key must stay outside this public checkout.
+Rebuild with `node scripts/package-studio.js /path/to/private-source`.
+The private catalog lists app metadata and relative source folders.
+Never store sensitive data in a demo. Treat older Git revisions as public.
 
 ## Ask Codex or Muse
 

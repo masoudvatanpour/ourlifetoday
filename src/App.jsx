@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from './lib/AuthContext';
 import BackButton from './components/BackButton';
 import NavBar from './components/NavBar';
 import AllApps from './pages/AllApps';
+import Studio from './pages/Studio';
 import Login from './pages/Login';
 import KidPicker from './pages/KidPicker';
 import Rentals from './pages/Rentals';
@@ -68,7 +69,9 @@ function ReturnFromGoogle() {
       target = sessionStorage.getItem('olt_return');
       sessionStorage.removeItem('olt_return');
     } catch { /* Restricted storage falls back to All apps. */ }
-    navigate(returnRoute(target), { replace: true });
+    const path = returnRoute(target);
+    if (path === '/workout/') window.location.replace(path);
+    else navigate(path, { replace: true });
   }, [navigate]);
   return <Spinner />;
 }
@@ -80,6 +83,8 @@ function SessionContent({ page }) {
   if (sessionError) return <LoadError message="We couldn’t check your sign-in. Try again in a moment." retry={retrySession} />;
   if (page === 'login') return supabaseUser ? <Navigate to="/apps/" replace /> : <Login />;
   if (!supabaseUser) return <Navigate to="/login" state={{ from: returnRoute(pathname) }} replace />;
+  if (page === 'studio') return <Studio key={supabaseUser.id + pathname} />;
+  if (page === 'reminders') return <Reminders key={supabaseUser.id} />;
   if (page === 'rentals') return <Rentals key={supabaseUser.id} />;
   if (dataError) return <><BackButton /><LoadError message="We couldn’t load your family’s data. Nothing was reset." retry={retryData} /></>;
   return dataReady ? <Outlet /> : <Spinner />;
@@ -128,9 +133,10 @@ export default function App() {
             <Route path="/parent/goals" element={<ParentGoals />} />
             <Route path="/parent/report" element={<ParentReport />} />
             <Route path="/parent/school" element={<SchoolWeek />} />
-            <Route path="/parent/reminders" element={<Reminders />} />
           </Route>
         </Route>
+        <Route path="/parent/reminders" element={<Session page="reminders" />} />
+        <Route path="/studio/:id" element={<Session page="studio" />} />
         <Route path="/rentals/*" element={<Session page="rentals" />} />
         <Route path="/login" element={<Session page="login" />} />
         <Route path="/" element={<AuthProvider><Home /></AuthProvider>} />

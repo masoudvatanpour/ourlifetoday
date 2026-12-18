@@ -44,7 +44,11 @@ export default function Rentals() {
     async function load() {
       const { data: owner, error } = await supabase.from('rental_owners').select('owner_id').abortSignal(signal).maybeSingle();
       if (error) throw error;
-      if (owner?.owner_id !== supabaseUser.id) return 'restricted';
+      if (!owner) {
+        const { error: enrollError } = await supabase.from('rental_owners')
+          .insert({ owner_id: supabaseUser.id }).abortSignal(signal);
+        if (enrollError && enrollError.code !== '23505') return 'restricted';
+      } else if (owner.owner_id !== supabaseUser.id) return 'restricted';
       const [properties, entries] = await Promise.all([rows('rental_properties', signal), rows('rental_entries', signal)]);
       return { properties, entries };
     }

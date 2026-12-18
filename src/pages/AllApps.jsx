@@ -2,44 +2,60 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../lib/AuthContext';
 import { supabase } from '../lib/supabase';
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, Building2, BookOpen, BriefcaseBusiness, Bell, CalendarDays, Car, ChefHat,
+import { ArrowUpRight, Building2, BookOpen, Bell, CalendarDays, Car, ChefHat,
   Dumbbell, Gamepad2, House, LayoutGrid, LockKeyhole, Search, ShieldCheck, ShoppingCart, Sparkles,
-  Store, Target, Wrench } from 'lucide-react';
+  PanelsTopLeft, Target, Wrench } from 'lucide-react';
 import AgentPanel from '../components/AgentPanel';
 import { directory } from '../lib/agentApps';
 import { Brand } from '../components/Brand';
 import SignOut from '../components/SignOut';
-import { sections } from '../lib/apps';
+import { sections, workouts } from '../lib/apps';
+import { studioFile } from '../lib/studio';
 
 const icons = { Gamepad2, BookOpen, Dumbbell, ShieldCheck, CalendarDays, Target,
   ChefHat, Building2, Bell, ShoppingCart, Car, Sparkles, Wrench };
-const filters = [
-  ['All apps', LayoutGrid], ['Family apps', House], ['Games', Gamepad2],
-  ['Storybooks', BookOpen], ['Health', Dumbbell], ['Work', BriefcaseBusiness], ['Business demos', Store],
-];
 
 export default function AllApps() {
   const { supabaseUser } = useAuth();
-  const userId = supabaseUser?.id;
-  const [rentalOwner, setRentalOwner] = useState(null);
-  useEffect(() => {
-    setRentalOwner(null);
-    if (!userId) return;
-    let active = true;
-    supabase.from('rental_owners').select('owner_id').maybeSingle().then(({ data }) => {
-      if (active) setRentalOwner(data?.owner_id);
-    });
-    return () => { active = false; };
-  }, [userId]);
+  return <Directory key={supabaseUser?.id ?? 'guest'} user={supabaseUser} />;
+}
+
+function Directory({ user }) {
+  const [studio, setStudio] = useState([]);
   const [category, setCategory] = useState('All apps');
   const [query, setQuery] = useState('');
-  const results = sections.filter(s => category === 'All apps' || category === s.title)
+  const [error, setError] = useState('');
+  const [training, setTraining] = useState(null);
+  useEffect(() => {
+    if (!user) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    studioFile('catalog', signal).then(json => {
+      if (json && !signal.aborted) setStudio(JSON.parse(json));
+    }).catch(() => { if (!signal.aborted) setError('Some apps couldn’t load. Refresh to try again.'); });
+    supabase.from('workout_settings').select('enabled').abortSignal(signal).maybeSingle().then(({ data, error }) => {
+      if (!signal.aborted && !error) setTraining(data?.enabled ?? false);
+    });
+    return () => controller.abort();
+  }, [user]);
+
+  async function toggleTraining() {
+    setError('');
+    const { error } = await supabase.from('workout_settings').upsert({ owner_id: user.id, enabled: !training });
+    if (error) setError('Couldn’t save your workout preference.');
+    else setTraining(!training);
+  }
+  const filters = [['All apps', LayoutGrid], ['My apps', House]];
+  if (studio.length) filters.push(['My Studio', PanelsTopLeft]);
+  const groups = [
+    sections[0],
+    { title: 'My apps', apps: training ? [...sections[1].apps,workouts] : sections[1].apps },
+    { title: 'My Studio', apps: studio },
+  ];
+  const results = groups.filter(s => category === 'All apps' || category === s.title)
     .map(s => ({ ...s, apps: s.apps.filter(app =>
-      (userId ? !app.ownerOnly || rentalOwner === userId : !app.signedInOnly) &&
       [s.title, app.title, app.detail].join(' ').toLowerCase().includes(query.trim().toLowerCase())) }))
     .filter(s => s.apps.length);
-  const shortcuts = results.filter(s => s.title !== 'Family apps' && s.title !== 'Business demos');
-  const groups = results.filter(s => !shortcuts.includes(s));
 
   return (
     <div className="shell directory">
@@ -56,24 +72,27 @@ export default function AllApps() {
       <div className="workspace">
         <header className="entry-bar">
           <Brand />
-          {supabaseUser
-            ? <div className="flex items-center gap-3"><AgentPanel app={directory} /><SignOut /></div>
+          {user
+            ? <div className="flex items-center gap-3">{studio.length > 0 && <AgentPanel app={directory} />}<SignOut /></div>
             : <Link className="olt-quiet" to="/login">Sign in</Link>}
         </header>
         <main className="content">
           <header className="page-head">
-            <div><h1>{category}</h1><p className="text-sm">{supabaseUser ? `Signed in as ${supabaseUser.email}` : 'Browse freely. Sign in for private apps.'}</p></div>
+            <div><h1>{category}</h1>{user && <p className="text-sm">{user.email}</p>}</div>
             <label className="search"><Search size={18} aria-hidden />
               <input type="search" aria-label="Search apps" placeholder="Search apps" value={query} onChange={e => setQuery(e.target.value)} />
             </label>
           </header>
-          {shortcuts.length > 0 && <div className="app-grid">
-            {shortcuts.map(s => <AppCard key={s.title} app={s.apps[0]} category={s.title} />)}
-          </div>}
-          {groups.map(({ title, apps }) => (
-            <section key={title}>
-              {category !== title && <h2>{title}</h2>}
-              <div className="app-grid">{apps.map(app => <AppCard key={app.href} app={app} />)}</div>
+          {error && <p role="alert">{error}</p>}
+          {results.map(({ title, apps }) => (
+            <section key={title} aria-label={title}>
+              {category !== title && title !== 'Public' && <h2>{title}</h2>}
+              <div className={'app-grid' + (title === 'Public' ? ' public-apps' : '')}>
+                {apps.map(app => <AppCard key={app.href} app={app} locked={!user && title === 'My apps'} />)}
+              </div>
+              {title === 'My apps' && training !== null && !query &&
+                <button className="olt-quiet mt-4" onClick={toggleTraining}><Dumbbell size={17} />
+                  {training ? 'Hide Workouts' : 'Add Workouts'}</button>}
             </section>
           ))}
           {!results.length && <p role="status">No matching apps. <button className="underline" onClick={() => setQuery('')}>Clear search</button></p>}
@@ -83,17 +102,15 @@ export default function AllApps() {
   );
 }
 
-function AppCard({ app, category }) {
-  const { supabaseUser } = useAuth();
+function AppCard({ app, locked }) {
   const Icon = icons[app.icon];
   return (
     <a href={app.href} id={app.id} className="app-card panel">
       <span className="app-icon" style={{ background: app.color }}><Icon aria-hidden /></span>
       <ArrowUpRight className="app-arrow" size={18} aria-hidden />
-      {category && <small>{category}</small>}
       <strong>{app.title}</strong>
       <p>{app.detail}</p>
-      {app.requiresSignIn && !supabaseUser && <span className="app-lock"><LockKeyhole size={14} aria-hidden />Sign in</span>}
+      {locked && <span className="app-lock"><LockKeyhole size={14} aria-hidden />Sign in</span>}
     </a>
   );
 }

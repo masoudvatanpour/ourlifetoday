@@ -285,10 +285,11 @@
       "destination": "/games/fishing/index.html"
     },
     {
-      "source": "/((?!apps/|games/|stories/|workout/|assets/).*)",
+      "source": "/((?!api/|packages/|vendor/|apps/|games/|stories/|workout/|assets/).*)",
       "destination": "/index.html"
     }
   ],
+  "functions": { "api/workout.js": { "includeFiles": "public/workout/data.json" } },
   "framework": "vite",
   "buildCommand": "npm run verify",
   "outputDirectory": "dist",

@@ -3,7 +3,7 @@ import { sections } from './apps.js';
 export const directory = {
   id: 'directory', title: 'All apps',
   context: sections.map(s => s.apps.map(a => a.title).join(', ')).join('\n'),
-  example: 'Which app can help me plan dinner?',
+  example: 'Where can I check my goals?',
   actions: {
     open_workout: { label: 'Open Today’s Workout', run: () => location.assign('/workout/') },
     open_goals: { label: 'Open Family Goals', run: () => location.assign('/goals') },
