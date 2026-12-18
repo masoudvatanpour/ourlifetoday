@@ -1,0 +1,66 @@
+<!doctype html><html data-game="checkers" lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Checkers | Little Wins Arcade</title><script>if(location.pathname.endsWith('/checkers'))document.head.append(Object.assign(document.createElement('base'),{href:location.pathname+'/'}));</script><style>*{box-sizing:border-box}body{margin:0;color:#fff0db;font:16px/1.45 system-ui,sans-serif;background:radial-gradient(ellipse at 50% 0,#6c3d26,#2b1c1b 65%,#1d1211);min-height:100vh}main{width:min(100%,37rem);margin:auto;padding:10px clamp(10px,4vw,24px) 30px}a{color:#ffe4b5;display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px}header{padding:8px 0 12px}small{font-size:.72rem;letter-spacing:.16em;font-weight:850;color:#f3c997}h1{font-size:clamp(2.1rem,9vw,4.2rem);font-family:Georgia,serif;letter-spacing:-.045em;line-height:1;margin:.2em 0}p{margin:.4em 0;color:#ffdfbe}.hud,.toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 0}.hud strong{font-size:1rem}.hud span{font-size:.84rem;color:#ffdfb7}.board{display:grid;overflow:hidden;border:clamp(4px,2vw,12px) solid #905a38;border-radius:.7rem;background:#5d3a2b;box-shadow:0 12px 25px #130a07a0,inset 0 0 0 1px #dab28f;touch-action:manipulation}.cell{padding:0;border:0;min-width:0;min-height:0;width:100%;aspect-ratio:1;display:grid;place-items:center;position:relative;cursor:pointer;touch-action:manipulation}button,select{font:inherit}.toolbar button,.toolbar select{min-height:44px;border-radius:8px;border:1px solid #e0b690;color:#fff4db;background:#513222;padding:6px 12px;cursor:pointer}.toolbar [aria-pressed=true]{background:#ffdfac;color:#321b15;border-color:#ffdfac}button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ffdf77;outline-offset:2px;z-index:1}.cell:focus-visible{outline-offset:-4px}details{margin-top:10px}summary{cursor:pointer;color:#ffe7bd;min-height:34px}details p{font-size:.9rem}.board{grid-template-columns:repeat(8,1fr)}.light{background:repeating-linear-gradient(6deg,#f2ca9b 0 3px,#ecc294 4px 6px)}.dark{background:repeating-linear-gradient(10deg,#895638 0 3px,#8e5d3d 4px 6px)}.piece{width:78%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:clamp(1rem,5vw,2.2rem);font-weight:900;box-shadow:inset 0 0 0 2px #ffffff48,inset 0 -4px 1px #160d0b73,0 4px 4px #1e120e90}.red{color:#fff5d0;background:radial-gradient(circle at 36% 29%,#e67858 0 10%,#b1282d 60%,#7f1126 87%)}.cream{color:#674122;background:radial-gradient(circle at 36% 29%,#fff3d2 0 10%,#e5ba75 60%,#b88042 87%)}.chosen,.playable:hover{box-shadow:inset 0 0 0 3px #ffe094}.target:after{content:'';width:24%;height:24%;border-radius:100%;background:#ffe8a9;box-shadow:0 0 0 3px #41261b66}</style><script>if(location.pathname.endsWith("/checkers"))document.head.append(Object.assign(document.createElement("base"),{href:location.pathname+"/"}));</script><link rel="stylesheet" href="../player.css"><script src="../player.js" defer></script></head><body><a class="exit-game" href="../" aria-label="Exit game and return to Arcade">×</a><main><header><small>THE TABLETOP COLLECTION</small><h1>Checkers</h1><p>A game for two on one device. Red goes first.</p></header><section><div class="hud"><strong id="turn" role="status"></strong><span id="score"></span></div><div id="board" class="board" aria-label="Checkers board"></div><div class="toolbar"><button id="reset">New match</button></div></section><details><summary>How to play</summary><p>Pick a piece, then pick a marked square. Move one diagonal step forward, or jump an opponent piece into the empty square beyond. You must jump if you can and keep jumping with that piece. Reach the far edge to become a king. Crowning ends your turn; kings can move and jump backward. Win by taking all opposing pieces or blocking all their moves.</p><p>Keyboard: arrow keys move between squares. Enter or Space picks a piece or moves it.</p></details></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),board=$('board'),cells=[];
+let b,t,select,locked,ended,quiet,seen,focus=40;
+const enemy=p=>p===1?'Cream':'Red',label=p=>enemy(-p);
+function moves(i,jump){
+ const p=b[i],s=Math.sign(p);if(!p)return [];
+ const row=i>>3,col=i%8,dirs=Math.abs(p)===2?[-1,1]:[-s],out=[];
+ for(const dr of dirs)for(const dc of [-1,1]){
+  const r=row+dr,c=col+dc;if(r<0||r>7||c<0||c>7)continue;
+  const mid=8*r+c;
+  if(!jump&&!b[mid])out.push({to:mid});
+  if(jump&&b[mid]*p<0&&r+dr>=0&&r+dr<8&&c+dc>=0&&c+dc<8&&!b[mid+8*dr+dc])out.push({to:mid+8*dr+dc,cap:mid});
+ }return out;
+}
+function options(){
+ if(locked)return new Map([[select,moves(select,true)]]);
+ const pairs=b.map((p,i)=>Math.sign(p)===t?i:-1).filter(i=>i>=0);
+ const collect=jump=>new Map(pairs.map(i=>[i,moves(i,jump)]).filter(([,m])=>m.length));
+ const jumps=collect(true);return jumps.size?jumps:collect(false);
+}
+function paint(){
+ const legal=ended?new Map():options(),targets=legal.get(select)||[];
+ cells.forEach((cell,i)=>{
+  const p=b[i],dark=((i>>3)+(i%8))%2;
+  cell.className='cell '+(dark?'dark':'light')+(i===select?' chosen':'')+(targets.some(m=>m.to===i)?' target':'')+(legal.has(i)?' playable':'');
+  cell.innerHTML=p?'<span class="piece '+(p>0?'red':'cream')+'" aria-hidden="true">'+(Math.abs(p)===2?'♛':'')+'</span>':'';
+  cell.tabIndex=i===focus?0:-1;
+  cell.setAttribute('aria-label',String.fromCharCode(65+i%8)+(8-(i>>3))+(p?', '+label(Math.sign(p))+(Math.abs(p)===2?' king':' piece'):', empty')+(targets.some(m=>m.to===i)?', legal destination':legal.has(i)?', can move':''));
+  cell.setAttribute('aria-pressed',String(i===select));
+ });
+ $('score').textContent='Red '+b.filter(p=>p>0).length+' · Cream '+b.filter(p=>p<0).length;
+ $('turn').textContent=ended||label(t)+' to move'+(locked?' · Keep jumping':Array.from(legal.values()).some(m=>m[0]?.cap!==undefined)?' · Jump required':'');
+}
+function choose(i){
+ if(ended)return;
+ const legal=options(),m=(legal.get(select)||[]).find(m=>m.to===i);
+ if(!m){if(!locked)select=legal.has(i)&&select!==i?i:-1;paint();return;}
+ const p=b[select];b[select]=0;b[i]=p;
+ if(m.cap!==undefined)b[m.cap]=0;
+ const crown=Math.abs(p)===1&&(p>0?i<8:i>=56);if(crown)b[i]*=2;
+ if(m.cap!==undefined||Math.abs(p)===1)quiet=0;else quiet++;
+ if(!crown&&m.cap!==undefined&&moves(i,true).length){select=i;locked=true;paint();return;}
+ select=-1;locked=false;t=-t;
+ const key=t+'|'+b.join(),n=(seen.get(key)||0)+1;seen.set(key,n);
+ if(!options().size)ended=enemy(t)+' wins!';
+ else if(n>=3)ended='Draw · Same position three times';
+ else if(quiet>=80)ended='Draw · 40 moves each without progress';
+ paint();
+}
+function reset(){
+ b=Array.from({length:64},(_,i)=>((i>>3)+i%8)%2?(i<24?-1:i>=40?1:0):0);
+ t=1;select=-1;locked=false;ended='';quiet=0;seen=new Map([[t+'|'+b.join(),1]]);focus=40;paint();
+}
+for(let i=0;i<64;i++){
+ const cell=document.createElement('button');cell.type='button';
+ cell.addEventListener('click',()=>{focus=i;choose(i);});cells.push(cell);board.append(cell);
+ cell.addEventListener('keydown',e=>{
+  const delta={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key];if(!delta)return;
+  e.preventDefault();const r=(i>>3)+delta[0],c=i%8+delta[1];if(r<0||r>7||c<0||c>7)return;
+  cells[focus].tabIndex=-1;focus=r*8+c;cells[focus].tabIndex=0;cells[focus].focus();
+ });
+}
+$('reset').onclick=reset;reset();
+</script></body></html>

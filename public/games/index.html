@@ -5,7 +5,7 @@
     <script>if (location.pathname.endsWith('/games')) document.head.append(Object.assign(document.createElement('base'), { href: location.pathname + '/' }));</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#e3fbec">
-  <meta name="description" content="Twenty-four games for kids and families. No sign-in or unlocks.">
+  <meta name="description" content="Thirty-four games for kids and families. No sign-in or unlocks.">
   <title>Little Wins Arcade | Family Games</title>
   <link rel="stylesheet" href="./arcade.css">
   <link rel="stylesheet" href="./collection.css">
@@ -21,17 +21,75 @@
     <header class="masthead"><span>Little Wins <strong>Arcade</strong></span></header>
     <section id="welcome" class="welcome" aria-labelledby="title">
       <h1 id="title">Pick a game!</h1>
-      <p class="intro">24 games to play without signing in.</p>
+      <p class="intro">34 games to play without signing in.</p>
       <nav class="collection-nav" aria-label="Jump to a category">
-        <a href="#new">New games</a>
+        <a href="#classics">Tabletop classics</a>
+        <a href="#sports">Sports challenges</a>
+        <a href="#outdoors">Real-world skill games</a>
+        <a href="#new">Previous additions</a>
         <a href="#favorites">Family favorites</a>
         <a href="#adventures">Adventures</a>
         <a href="#action">Action</a>
         <a href="#puzzles">Puzzles</a>
         <a href="#brain">Learning &amp; memory</a>
       </nav>
+      <section class="collection" id="classics" aria-labelledby="classics-heading">
+        <h2 id="classics-heading">Tabletop classics</h2>
+        <div class="collection-grid">
+          <a class="collection-card" href="./four/">
+            <div class="collection-art" style="--art:#334772" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#four"/></svg></div>
+            <div class="collection-caption"><span>Strategy</span><h3>Four in a Row</h3><p>Drop discs and line up four before your opponent.</p></div>
+          </a>
+          <a class="collection-card" href="./checkers/">
+            <div class="collection-art" style="--art:#65483d" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#checkers"/></svg></div>
+            <div class="collection-caption"><span>Strategy</span><h3>Checkers</h3><p>Jump pieces, crown kings, and outplay a friend.</p></div>
+          </a>
+          <a class="collection-card" href="./reversi/">
+            <div class="collection-art" style="--art:#35624d" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#reversi"/></svg></div>
+            <div class="collection-caption"><span>Strategy</span><h3>Reversi</h3><p>Bracket your opponent’s discs to flip them.</p></div>
+          </a>
+          <a class="collection-card" href="./mines/">
+            <div class="collection-art" style="--art:#51656a" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#mines"/></svg></div>
+            <div class="collection-caption"><span>Logic</span><h3>Minesweeper</h3><p>Read the numbered clues and mark hidden mines.</p></div>
+          </a>
+        </div>
+      </section>
+      <section class="collection" id="sports" aria-labelledby="sports-heading">
+        <h2 id="sports-heading">Sports challenges</h2>
+        <div class="collection-grid">
+          <a class="collection-card" href="./basketball/">
+            <div class="collection-art" style="--art:#694e60" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#basketball"/></svg></div>
+            <div class="collection-caption"><span>Shooting</span><h3>Court Basketball</h3><p>Find the right arc and sink shots from farther out.</p></div>
+          </a>
+          <a class="collection-card" href="./bowling/">
+            <div class="collection-art" style="--art:#5d4e49" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#bowling"/></svg></div>
+            <div class="collection-caption"><span>Precision</span><h3>Ten-Pin Bowling</h3><p>Line up your roll and play for strikes and spares.</p></div>
+          </a>
+          <a class="collection-card" href="./freekick/">
+            <div class="collection-art" style="--art:#435f5a" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#freekick"/></svg></div>
+            <div class="collection-caption"><span>Soccer</span><h3>Free Kick Football</h3><p>Bend a shot past the wall and goalkeeper.</p></div>
+          </a>
+        </div>
+      </section>
+      <section class="collection" id="outdoors" aria-labelledby="outdoors-heading">
+        <h2 id="outdoors-heading">Real-world skill games</h2>
+        <div class="collection-grid">
+          <a class="collection-card" href="./parking/">
+            <div class="collection-art" style="--art:#414d68" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#parking"/></svg></div>
+            <div class="collection-caption"><span>Driving</span><h3>Parking Practice</h3><p>Steer, reverse, and park inside the lines.</p></div>
+          </a>
+          <a class="collection-card" href="./sailing/">
+            <div class="collection-art" style="--art:#316e84" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#sailing"/></svg></div>
+            <div class="collection-caption"><span>Sailing</span><h3>Sailing Regatta</h3><p>Read the wind and steer a course around buoys.</p></div>
+          </a>
+          <a class="collection-card" href="./fishing/">
+            <div class="collection-art" style="--art:#4f7366" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#fishing"/></svg></div>
+            <div class="collection-caption"><span>Patience</span><h3>Lake Fishing</h3><p>Watch for a bite and reel in without snapping the line.</p></div>
+          </a>
+        </div>
+      </section>
       <section class="collection" id="new" aria-labelledby="new-heading">
-        <h2 id="new-heading">New in the Arcade</h2>
+        <h2 id="new-heading">Previous additions</h2>
         <div class="collection-grid">
           <a class="collection-card" href="./cloud/">
             <div class="collection-art" style="--art:#376582" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#cloud"/></svg></div>

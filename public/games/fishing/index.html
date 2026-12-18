@@ -1,0 +1,37 @@
+<!doctype html><html data-game="fishing" lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lake Fishing | Little Wins Arcade</title><style>*{box-sizing:border-box}body{margin:0;background:#101d24;color:#f8f6e9;font:16px/1.45 system-ui}main{max-width:720px;margin:auto;padding:16px}h1{margin:6px 0;font-size:clamp(32px,7vw,57px);letter-spacing:-.05em}p{margin:6px 0 12px}a{display:inline-flex;align-items:center;min-height:44px;color:#a9e6da}canvas{width:100%;height:auto;display:block;border-radius:16px;border:1px solid #547181;background:#41585a}.panel{margin-top:12px;padding:12px;background:#22343c;border-radius:14px}.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}label{display:flex;flex-direction:column;font-weight:700}input{width:100%;min-height:40px;accent-color:#f6b862}button{min-height:46px;border:1px solid #adc8c9;background:#294753;color:#fff;font:700 1rem system-ui;padding:5px 14px;border-radius:10px;cursor:pointer;touch-action:manipulation}button.primary{background:#f6b862;color:#192934;border-color:#f6b862}button:disabled{opacity:.55;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ffe1a1;outline-offset:2px}.bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.stats{color:#bde6de;font-weight:750;min-height:24px}.note{color:#d4e0de;font-size:.88rem}meter{width:100%;height:20px}meter::-webkit-meter-optimum-value{background:#7de5bc}</style><script>if(!location.pathname.endsWith('/')&&!location.pathname.endsWith('.html'))document.head.append(Object.assign(document.createElement('base'),{href:location.pathname+'/'}));</script><script>if(location.pathname.endsWith("/fishing"))document.head.append(Object.assign(document.createElement("base"),{href:location.pathname+"/"}));</script><link rel="stylesheet" href="../player.css"><script src="../player.js" defer></script></head><body><a class="exit-game" href="../" aria-label="Exit game and return to Arcade">×</a><main><h1>Lake Fishing</h1><p>Watch the bobber, hook a bite, then reel without letting the line snap.</p><canvas width="700" height="380" aria-label="Lake Fishing playfield" role="img"></canvas><div class="panel"><label>Cast distance <output id="out"></output><input id="cast" type="range" min="25" max="100" value="55"></label><p id="lake" class="stats"></p><label>Line tension <meter id="tension" min="0" max="100" low="24" high="72" optimum="52" value="0"></meter></label><label>Reel progress <meter id="progress" min="0" max="100" value="0"></meter></label><div class="bar"><button class="primary" id="action">Cast line</button><button id="new">New outing</button></div><p class="note">Tap when the bobber dips (“Bite!”). Hold Reel or Space to gain line, then release when the tension rises. Catch two fish to unlock the next spot.</p><p id="status" class="stats" role="status"></p></div></main><script>
+const $=id=>document.getElementById(id),ctx=document.querySelector('canvas').getContext('2d');
+function line(x,y,a,b,c,w=1){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.stroke()}
+function dot(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+function fill(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+function grad(y1,y2,a,b){const g=ctx.createLinearGradient(0,y1,0,y2);g.addColorStop(0,a);g.addColorStop(1,b);return g}
+function message(t){$('status').textContent=t}
+
+let mode='ready',now=0,mark=0,next=0,bob=0,spot=0,count=0,dist=55,tension=0,progress=0,held=false,fish=0,last=0,slack=0;
+const spots=['Quiet cove','Reed bank','Windy point'],names=['Bluegill','Yellow perch','Rainbow trout','Smallmouth bass'];
+function set(m,t){mode=m;mark=now;message(t);$('action').textContent={ready:'Cast line',wait:'Hook',bite:'Hook now',reel:'Hold to reel',done:'Cast again'}[m];$('cast').disabled=m!=='ready'&&m!=='done';$('lake').textContent=spots[spot]+' · Fish caught: '+count}
+function press(){if(mode==='ready'||mode==='done'){dist=+$('cast').value;fish=(Math.floor(dist/23)+spot+count)%4;bob=(dist-55)*2;next=now+1900+Math.random()*1600;tension=progress=slack=0;set('wait','Line in the water. Watch for a dip.')}else if(mode==='wait'){set('done','Too early. Cast again and wait for the bite.')}else if(mode==='bite'){tension=39;progress=0;slack=0;set('reel','Hooked! Hold and release to manage the tension.')}else if(mode==='reel'){held=true}}
+function stop(){held=false}
+$('action').onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();$('action').setPointerCapture(e.pointerId);press()};for(const k of ['onpointerup','onpointercancel','onlostpointercapture'])$('action')[k]=stop;
+$('action').onclick=e=>{if(e.detail===0&&mode!=='reel')press()};
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&(e.target===document.body||e.target===$('action'))){e.preventDefault();if(!e.repeat)press()}});
+document.addEventListener('keyup',e=>{if(e.code==='Space')stop()});window.addEventListener('blur',stop);document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+$('new').onclick=()=>{count=spot=tension=progress=0;stop();set('ready','Pick a distance and cast.')};
+$('cast').oninput=()=>{$('out').textContent=$('cast').value+'%'};$('cast').oninput();
+function frame(ms){now=ms;const dt=Math.min(.045,Math.max(0,(now-last)/1000));last=now;
+if(mode==='wait'&&now>=next)set('bite','Bite! Hook now.');
+if(mode==='bite'&&now-mark>2150-spot*325)set('done','The fish slipped away. Try another cast.');
+if(mode==='reel'){const pull=(Math.sin(now*.0033+fish)+1)*(.5+spot*.26), delta=held?23+fish*2+pull*6:-27+pull*5;tension=Math.max(0,tension+delta*dt);
+if(held&&tension<90)progress+=dt*(49-spot*5- fish*2);else if(!held)progress=Math.max(0,progress-dt*4);
+slack=tension<9?slack+dt:0;
+if(tension>=100||slack>1.5){set('done',tension>=100?'Line snapped. Release sooner on the next fish.':'Too much slack. Reel sooner next time.');stop()}
+else if(progress>=100){count++;spot=Math.min(2,Math.floor(count/2));set('done','Landed a '+names[fish]+'! '+(count===2||count===4?'A new spot is open.':'Cast again when you’re ready.'));stop()}}
+$('tension').value=tension;$('progress').value=progress;
+fill(0,0,700,170,grad(0,170,'#84a5bd','#f1d8b3'));dot(542,65,28,'#f9dd9c');
+for(let i=0;i<13;i++){let x=(i*67)%740-20,h=22+(i*43)%68;ctx.fillStyle='#426968';ctx.beginPath();ctx.moveTo(x-64,170);ctx.lineTo(x,138-h);ctx.lineTo(x+85,170);ctx.fill()}
+fill(0,165,700,215,grad(165,380,'#557c7c','#214b54'));
+for(let i=0;i<85;i++){let y=173+(i*17)%207,x=(i*73+18*Math.sin(ms*.001+i))%700;line(x,y,x+7+(i*19)%48,y,i%4?'#d3ece528':'#f3ecd750')}
+fill(0,324,177,56,'#775849');for(let i=0;i<8;i++)line(0,327+i*8,177,327+i*8,'#a88967',3);
+line(99,350,243,135,'#3b2921',6);line(119,320,243,135,'#dbbd83',2);dot(131,314,12,'#48555b');
+if(mode!=='ready'){const x=365+bob+(mode==='reel'?Math.sin(ms*.007)*12:0),y=214+(100-dist)*.68+Math.sin(ms*.004)*2+(mode==='bite'?Math.abs(Math.sin(ms*.014))*18:0);line(243,135,x,y,'#e6d9a8');if(mode!=='done'){for(let i=0;i<3;i++){const r=5+((ms*.014+i*9)%28);ctx.beginPath();ctx.ellipse(x,y,r,r*.28,0,0,Math.PI*2);ctx.strokeStyle=mode==='bite'?'#fff2a3':'#abe7e06e';ctx.lineWidth=1;ctx.stroke()}dot(x,y,7,mode==='bite'?'#ffd570':'#eb7158');fill(x-6,y,12,3,'#fff1cd')}}
+requestAnimationFrame(frame)}set('ready','Pick a distance and cast.');requestAnimationFrame(frame);
+</script></body></html>

@@ -98,7 +98,7 @@ One-time setup:
    max 100 items), and re-syncs whenever tracked items change.
 
 ## Little Wins Arcade
-Run `npm ci && npm run dev` and open `/games/` for 24 arcade, logic, word, and family games, including Dino Egg Adventure and Three Heroes Star Adventure. New titles: Cloud Hopper, Penguin Ice Slide, Firefly Orchestra, and Robot Relay. The arcade needs no account, PIN, backend, or goals. Memory Match has both untimed and optional five-minute modes. The whole `public/games/` directory can be served as a standalone static site.
+Run `npm ci && npm run dev` and open `/games/` for 34 arcade, logic, word, and family games, including Dino Egg Adventure and Three Heroes Star Adventure. The tabletop shelf includes Four in a Row, Checkers, Reversi, and Minesweeper. The sports and skill shelves include Court Basketball, Ten-Pin Bowling, Free Kick Football, Parking Practice, Sailing Regatta, and Lake Fishing. The arcade needs no account, PIN, backend, or goals. Memory Match has both untimed and optional five-minute modes. The whole `public/games/` directory can be served as a standalone static site.
 
 ## Little Wins Storybooks
 
