@@ -1,6 +1,6 @@
 # Our Life Today
 
-A signed-in app directory and family goal tracker for kids and parents. The browser app uses React/Vite and
+A public app directory and family goal tracker for kids and parents. The browser app uses React/Vite and
 the existing Supabase project for Google sign-in and family data.
 
 ## Build
@@ -134,11 +134,15 @@ hero image.
 
 ## App directory
 
-On kids.ourlifetoday.com, the home page and old directory URLs use the same
-Supabase session check. Signed-out visitors go to `/login`. Returning users
-and Google sign-ins go to `/apps/`. Family Goals opens `/goals` and loads
-family data only when the tracker is opened. The directory links to Pulse
-with its own access controls. The separate www homepage is managed elsewhere.
+On ourlifetoday.vercel.app and kids.ourlifetoday.com, `/` opens the public
+`/apps/` directory. Games, stories, workouts and business demos open directly.
+Family Goals, Reminders and Rental Brain route signed-out visitors to
+`/login`. Google sign-in returns to the requested app via an allowlisted
+path. Signing in from the directory returns to All apps. Rental Brain
+also requires a matching Google identity in `rental_owners`.
+The separate Family OS and Meal Planner links appear after sign-in and
+their own hosts control access. Pulse uses ChatGPT sign-in. The separate
+www homepage is managed elsewhere.
 
 ## App demos
 

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
+import { returnRoute } from '../src/lib/returnRoute.js';
 import { sections } from '../src/lib/apps.js';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
@@ -131,4 +132,16 @@ test('storybook audio uses local recordings without synthetic narration', () => 
     assert.ok(shelf.includes("cover: './" + name + ".svg'"));
     assert.match(read('public/stories/' + name + '.svg'), /<svg/);
   }
+});
+
+test('public directory lists direct launches and restorable private destinations', () => {
+  const visible = apps.filter(app => !app.signedInOnly);
+  const local = visible.filter(app => app.href.startsWith('/'));
+  const gated = local.filter(app => app.requiresSignIn);
+  assert.deepEqual(gated.map(app => app.href), ['/goals', '/rentals', '/parent/reminders']);
+  for (const app of gated) assert.equal(returnRoute(app.href), app.href);
+  assert.equal(gated.find(app => app.href === '/rentals').ownerOnly, true);
+  assert.deepEqual(local.filter(app => !app.requiresSignIn).map(app => app.href), [
+    '/games/', '/stories/', '/workout/', '/apps/storekeeper/', '/apps/auto/', '/apps/clean/', '/apps/handyman/',
+  ]);
 });

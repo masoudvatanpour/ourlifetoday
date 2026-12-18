@@ -1,8 +1,9 @@
+import { Link } from 'react-router-dom';
 import { useAuth } from '../lib/AuthContext';
 import { supabase } from '../lib/supabase';
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, Building2, BookOpen, BriefcaseBusiness, Bell, CalendarDays, Car, ChefHat,
-  Dumbbell, Gamepad2, House, LayoutGrid, Search, ShieldCheck, ShoppingCart, Sparkles,
+  Dumbbell, Gamepad2, House, LayoutGrid, LockKeyhole, Search, ShieldCheck, ShoppingCart, Sparkles,
   Store, Target, Wrench } from 'lucide-react';
 import AgentPanel from '../components/AgentPanel';
 import { directory } from '../lib/agentApps';
@@ -19,19 +20,23 @@ const filters = [
 
 export default function AllApps() {
   const { supabaseUser } = useAuth();
+  const userId = supabaseUser?.id;
   const [rentalOwner, setRentalOwner] = useState(null);
   useEffect(() => {
+    setRentalOwner(null);
+    if (!userId) return;
     let active = true;
     supabase.from('rental_owners').select('owner_id').maybeSingle().then(({ data }) => {
       if (active) setRentalOwner(data?.owner_id);
     });
     return () => { active = false; };
-  }, [supabaseUser.id]);
+  }, [userId]);
   const [category, setCategory] = useState('All apps');
   const [query, setQuery] = useState('');
   const results = sections.filter(s => category === 'All apps' || category === s.title)
     .map(s => ({ ...s, apps: s.apps.filter(app =>
-      (!app.ownerOnly || rentalOwner === supabaseUser.id) && [s.title, app.title, app.detail].join(' ').toLowerCase().includes(query.trim().toLowerCase())) }))
+      (userId ? !app.ownerOnly || rentalOwner === userId : !app.signedInOnly) &&
+      [s.title, app.title, app.detail].join(' ').toLowerCase().includes(query.trim().toLowerCase())) }))
     .filter(s => s.apps.length);
   const shortcuts = results.filter(s => s.title !== 'Family apps' && s.title !== 'Business demos');
   const groups = results.filter(s => !shortcuts.includes(s));
@@ -51,11 +56,13 @@ export default function AllApps() {
       <div className="workspace">
         <header className="entry-bar">
           <Brand />
-          <div className="flex items-center gap-3"><AgentPanel app={directory} /><SignOut /></div>
+          {supabaseUser
+            ? <div className="flex items-center gap-3"><AgentPanel app={directory} /><SignOut /></div>
+            : <Link className="olt-quiet" to="/login">Sign in</Link>}
         </header>
         <main className="content">
           <header className="page-head">
-            <div><h1>{category}</h1><p className="text-sm">Signed in as {supabaseUser.email}</p></div>
+            <div><h1>{category}</h1><p className="text-sm">{supabaseUser ? `Signed in as ${supabaseUser.email}` : 'Browse freely. Sign in for private apps.'}</p></div>
             <label className="search"><Search size={18} aria-hidden />
               <input type="search" aria-label="Search apps" placeholder="Search apps" value={query} onChange={e => setQuery(e.target.value)} />
             </label>
@@ -77,6 +84,7 @@ export default function AllApps() {
 }
 
 function AppCard({ app, category }) {
+  const { supabaseUser } = useAuth();
   const Icon = icons[app.icon];
   return (
     <a href={app.href} id={app.id} className="app-card panel">
@@ -85,6 +93,7 @@ function AppCard({ app, category }) {
       {category && <small>{category}</small>}
       <strong>{app.title}</strong>
       <p>{app.detail}</p>
+      {app.requiresSignIn && !supabaseUser && <span className="app-lock"><LockKeyhole size={14} aria-hidden />Sign in</span>}
     </a>
   );
 }

@@ -26,11 +26,11 @@ export const sections = [
   {
     title: 'Family apps',
     apps: [
-      { title: 'Family OS', href: 'https://family.ourlifetoday.com', icon: 'CalendarDays', color: '#d4f1dd', detail: 'Schedules, tasks and daily plans' },
-      { title: 'Family Goals', href: '/goals', icon: 'Target', color: '#ffe99e', detail: 'Daily check-ins and weekly targets' },
-      { title: 'Meal Planner', href: 'https://meals.ourlifetoday.com', icon: 'ChefHat', color: '#ffe0c5', detail: 'Weekly meals, recipes and shopping lists' },
-      { title: 'Rental Brain', href: '/rentals', icon: 'Building2', color: '#cce5ff', detail: 'Properties, reminders and finances', ownerOnly: true },
-      { title: 'Reminders', href: '/parent/reminders', icon: 'Bell', color: '#ffe0c5', detail: 'What Muse is tracking for you' },
+      { title: 'Family OS', signedInOnly: true, href: 'https://family.ourlifetoday.com', icon: 'CalendarDays', color: '#d4f1dd', detail: 'Schedules, tasks and daily plans' },
+      { title: 'Family Goals', requiresSignIn: true, href: '/goals', icon: 'Target', color: '#ffe99e', detail: 'Daily check-ins and weekly targets' },
+      { title: 'Meal Planner', signedInOnly: true, href: 'https://meals.ourlifetoday.com', icon: 'ChefHat', color: '#ffe0c5', detail: 'Weekly meals, recipes and shopping lists' },
+      { title: 'Rental Brain', requiresSignIn: true, href: '/rentals', icon: 'Building2', color: '#cce5ff', detail: 'Properties, reminders and finances', ownerOnly: true },
+      { title: 'Reminders', requiresSignIn: true, href: '/parent/reminders', icon: 'Bell', color: '#ffe0c5', detail: 'What Muse is tracking for you' },
     ],
   },
   {

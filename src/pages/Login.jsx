@@ -1,4 +1,5 @@
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { returnRoute } from '../lib/returnRoute';
 import { useState } from 'react';
 import { useAuth } from '../lib/AuthContext';
@@ -26,13 +27,18 @@ export default function Login() {
 
   return (
     <main className="login">
-      <Brand />
+      <header className="flex items-center justify-between">
+        <Brand />
+        <Link className="olt-quiet" to="/apps/" replace><ArrowLeft size={16} aria-hidden />All apps</Link>
+      </header>
       <div className="login-panel panel">
         <AppGarden />
         <section>
-          <h1>Welcome back</h1>
+          <h1>{destination.startsWith('/rentals') ? 'Sign in to Rental Brain' :
+            destination.startsWith('/parent/reminders') ? 'Sign in to Reminders' :
+            destination === '/apps/' ? 'Welcome back' : 'Sign in to Family Goals'}</h1>
           <p>{destination.startsWith('/rentals') ? 'Use the Google account linked to your rental portfolio.' :
-            destination === '/apps/' ? 'Sign in to open your apps.' : 'Use your family Google account to continue.'}</p>
+            destination === '/apps/' ? 'Sign in to open your private apps.' : 'Use your family Google account to continue.'}</p>
 
           <button
             onClick={startSignIn}

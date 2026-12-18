@@ -166,6 +166,7 @@ small, .text-gray-400, .text-gray-500 { color: var(--muted); }
 .app-card:hover, .profile:hover { transform: translateY(-2px); border-color: #95ad9f; box-shadow: 0 5px 16px #24362f0d; }
 .app-icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; margin-bottom: 19px; }
 .app-arrow { position: absolute; top: 18px; right: 17px; color: var(--muted); }
+.app-lock { display: flex; align-items: center; gap: 5px; margin-top: 12px; color: var(--green); font-size: 13px; font-weight: 700; }
 .app-card strong { display: block; font-size: 17px; line-height: 1.3; }
 .app-card small { display: block; margin-bottom: 4px; }
 .app-card p, .weekly p { color: var(--muted); font-size: 14px; margin-top: 6px; line-height: 1.45; }

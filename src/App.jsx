@@ -1,5 +1,5 @@
 import { returnRoute } from './lib/returnRoute';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './lib/AuthContext';
 import BackButton from './components/BackButton';
@@ -40,8 +40,21 @@ function LoadError({ message, retry }) {
   );
 }
 
-function Session({ family = false }) {
-  return <AuthProvider loadFamily={family}><SessionContent family={family} /></AuthProvider>;
+function Session({ page }) {
+  return <AuthProvider loadFamily={page === 'family'}><SessionContent page={page} /></AuthProvider>;
+}
+
+// Only a pending OAuth return needs to wait for Supabase. Ordinary visitors
+// can browse even if the session service is unavailable.
+function Home() {
+  const { loading, supabaseUser } = useAuth();
+  const [pending] = useState(() => {
+    try { return Boolean(sessionStorage.getItem('olt_return')); }
+    catch { return false; }
+  });
+  if (pending && loading) return <Spinner />;
+  if (pending && supabaseUser) return <ReturnFromGoogle />;
+  return <Navigate to="/apps/" replace />;
 }
 
 function ReturnFromGoogle() {
@@ -60,16 +73,14 @@ function ReturnFromGoogle() {
   return <Spinner />;
 }
 
-function SessionContent({ family }) {
+function SessionContent({ page }) {
   const { supabaseUser, loading, dataReady, sessionError, dataError, retrySession, retryData } = useAuth();
   const { pathname } = useLocation();
   if (loading) return <Spinner />;
   if (sessionError) return <LoadError message="We couldn’t check your sign-in. Try again in a moment." retry={retrySession} />;
-  if (!supabaseUser) return pathname === '/login' ? <Login /> :
-    <Navigate to="/login" state={{ from: returnRoute(pathname) }} replace />;
-  if (pathname === '/') return <ReturnFromGoogle />;
-  if (!family && /^\/rentals(\/|$)/.test(pathname)) return <Rentals key={supabaseUser.id} />;
-  if (!family) return pathname === '/apps/' ? <AllApps /> : <Navigate to="/apps/" replace />;
+  if (page === 'login') return supabaseUser ? <Navigate to="/apps/" replace /> : <Login />;
+  if (!supabaseUser) return <Navigate to="/login" state={{ from: returnRoute(pathname) }} replace />;
+  if (page === 'rentals') return <Rentals key={supabaseUser.id} />;
   if (dataError) return <><BackButton /><LoadError message="We couldn’t load your family’s data. Nothing was reset." retry={retryData} /></>;
   return dataReady ? <Outlet /> : <Spinner />;
 }
@@ -100,7 +111,7 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/game" element={<ArcadeRedirect />} />
-        <Route element={<Session family />}>
+        <Route element={<Session page="family" />}>
           <Route path="/goals" element={<KidPicker />} />
           <Route path="/pin/:kidId" element={<Navigate to="/goals" replace />} />
           <Route path="/parent/login" element={<Navigate to="/parent" replace />} />
@@ -120,8 +131,11 @@ export default function App() {
             <Route path="/parent/reminders" element={<Reminders />} />
           </Route>
         </Route>
-        <Route path="/rentals/*" element={<Session />} />
-        <Route path="*" element={<Session />} />
+        <Route path="/rentals/*" element={<Session page="rentals" />} />
+        <Route path="/login" element={<Session page="login" />} />
+        <Route path="/" element={<AuthProvider><Home /></AuthProvider>} />
+        <Route path="/apps" element={<AuthProvider><AllApps /></AuthProvider>} />
+        <Route path="*" element={<Navigate to="/apps/" replace />} />
       </Routes>
     </BrowserRouter>
   );
