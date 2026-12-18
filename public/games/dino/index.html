@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html data-game="dino" lang="en">
 <head>
 <meta charset="utf-8" />
 
@@ -220,14 +220,17 @@
     *{transition:none !important}
   }
 </style>
-<link rel="stylesheet" href="../back.css">
+
 <link rel="stylesheet" href="../dpad.css">
 <script src="../platform-pad.js"></script>
+<link rel="stylesheet" href="../player.css">
+<script src="../player.js" defer></script>
 </head>
 <body>
-<div class="olt-back-bar"><a class="olt-back" href="../">← Back to Arcade</a></div>
+<a class="exit-game" href="../" aria-label="Exit game and return to Arcade">×</a>
 
 <div class="wrap">
+  <button class="btn btn-ghost" id="levels" hidden>Levels</button>
 
 
   <!-- 1 · MEET THE HERO (from the photo) -->
@@ -244,14 +247,14 @@
         <div class="stat"><b>Weakness</b><span>Mud puddles</span></div>
       </div>
       <div class="cta-row">
-        <a class="btn btn-primary" href="#play8">Play Level 8: Rainbow Bridges ↓</a>
+        <a class="btn btn-primary" href="#play8">Play Level 8: Rainbow Bridges</a>
         <a class="btn btn-ghost" href="#play7">Level 7</a>
         <a class="btn btn-ghost" href="#play6">Level 6</a>
         <a class="btn btn-ghost" href="#play5">Level 5</a>
         <a class="btn btn-ghost" href="#play4">Level 4</a>
         <a class="btn btn-ghost" href="#play3">Level 3</a>
         <a class="btn btn-ghost" href="#play2">Level 2</a>
-        <a class="btn btn-ghost" href="#play">Replay Level 1</a>
+        <a class="btn btn-ghost" href="#play">Level 1</a>
       </div>
     </div>
     <div class="hero-art">
@@ -268,7 +271,7 @@
     <div class="section-head">
       <div>
         <h2 id="play-h">Level 1: Egg Meadow</h2>
-        <p>An easy first stroll. Hop across the meadow, collect the 5 sparkly eggs, and waddle Bricky home to the Nest. No baddies, no timers that matter — just bouncing.</p>
+        <details><summary>Level guide</summary><p>An easy first stroll. Hop across the meadow, collect the 5 sparkly eggs, and waddle Bricky home to the Nest. No baddies, no timers that matter — just bouncing.</p></details>
       </div>
       <span class="level-tag">LEVEL 1 · EASY</span>
     </div>
@@ -286,7 +289,7 @@
             <p id="winText">Bricky reached the Nest.</p>
             <div class="stars" id="winStars"></div>
             <button type="button" class="btn btn-primary" id="playAgainBtn">Play again</button>
-            <div style="margin-top:10px"><a class="btn btn-ghost" href="#play2" style="padding:9px 16px;font-size:.98rem">Now try Level 2: Double-Jump Ridge ↓</a></div>
+            <div style="margin-top:10px"><a class="btn btn-ghost" href="#play2" style="padding:9px 16px;font-size:.98rem">Now try Level 2: Double-Jump Ridge</a></div>
           </div>
         </div>
       </div>
@@ -312,7 +315,7 @@
     <div class="section-head">
       <div>
         <h2 id="play2-h">Level 2: Double-Jump Ridge</h2>
-        <p>No twist got picked for today, so this one is Muse’s choice: <b>Double Jump!</b> Bricky’s springy new boots let him jump a second time in mid-air. The ridge is a little trickier than the meadow — 7 eggs to collect, wider gaps over muddy pits, and high ledges that only a double jump can reach. Fall in a pit and Bricky pops right back to the last grass he stood on.</p>
+        <details><summary>Level guide</summary><p>No twist got picked for today, so this one is Muse’s choice: <b>Double Jump!</b> Bricky’s springy new boots let him jump a second time in mid-air. The ridge is a little trickier than the meadow — 7 eggs to collect, wider gaps over muddy pits, and high ledges that only a double jump can reach. Fall in a pit and Bricky pops right back to the last grass he stood on.</p></details>
       </div>
       <span class="level-tag">LEVEL 2</span>
     </div>
@@ -330,7 +333,7 @@
             <p id="winText2">Bricky reached the Nest.</p>
             <div class="stars" id="winStars2"></div>
             <button type="button" class="btn btn-primary" id="playAgainBtn2">Play again</button>
-            <div style="margin-top:10px"><a class="btn btn-ghost" href="#play3" style="padding:9px 16px;font-size:.98rem">Now try Level 3: Moving Platforms ↓</a></div>
+            <div style="margin-top:10px"><a class="btn btn-ghost" href="#play3" style="padding:9px 16px;font-size:.98rem">Now try Level 3: Moving Platforms</a></div>
           </div>
         </div>
       </div>
@@ -356,7 +359,7 @@
     <div class="section-head">
       <div>
         <h2 id="play3-h">Level 3: Moving-Platform River</h2>
-        <p>Today’s twist is the one that got picked: <b>Moving Platforms!</b> A wide river has flooded the path home, and the only way across is to hop onto the chunky orange platforms sliding back and forth and ride them over the water. This route is longer than the ridge — <b>9 eggs</b> to find, two river crossings, and a lift platform that carries Bricky up to the highest egg. Bricky keeps his springy double-jump boots, and the clock is generous: <b>4 whole minutes</b>. Splash into the river and he pops right back to the last grass he stood on.</p>
+        <details><summary>Level guide</summary><p>Today’s twist is the one that got picked: <b>Moving Platforms!</b> A wide river has flooded the path home, and the only way across is to hop onto the chunky orange platforms sliding back and forth and ride them over the water. This route is longer than the ridge — <b>9 eggs</b> to find, two river crossings, and a lift platform that carries Bricky up to the highest egg. Bricky keeps his springy double-jump boots, and the clock is generous: <b>4 whole minutes</b>. Splash into the river and he pops right back to the last grass he stood on.</p></details>
       </div>
       <span class="level-tag">LEVEL 3</span>
     </div>
@@ -374,7 +377,7 @@
             <p id="winText3">Bricky reached the Nest.</p>
             <div class="stars" id="winStars3"></div>
             <button type="button" class="btn btn-primary" id="playAgainBtn3">Play again</button>
-            <div style="margin-top:10px"><a class="btn btn-ghost" href="#play4" style="padding:9px 16px;font-size:.98rem">Now try Level 4: Icy Slides ↓</a></div>
+            <div style="margin-top:10px"><a class="btn btn-ghost" href="#play4" style="padding:9px 16px;font-size:.98rem">Now try Level 4: Icy Slides</a></div>
           </div>
         </div>
       </div>
@@ -400,7 +403,7 @@
     <div class="section-head">
       <div>
         <h2 id="play4-h">Level 4: Icy Slides</h2>
-        <p>Today’s twist is the one that got picked: <b>Icy Slides!</b> Bricky has wandered into a frozen cave, and the whole floor is shiny, slippery ice — he slides when he runs and takes a while to stop, so jumps and landings need a little extra care. The chunky orange <b>moving platforms</b> from the river are back to carry him over the deep icy chasms, and he still has his springy double-jump boots. This cave is a little trickier than the river — <b>10 eggs</b> to find — but the clock is kind: <b>4½ whole minutes</b>. Slide into a chasm and Bricky pops right back to the last icy bank he stood on. <b>Tip:</b> let go of the direction button early and let the slide carry you, or tap the opposite way to brake.</p>
+        <details><summary>Level guide</summary><p>Today’s twist is the one that got picked: <b>Icy Slides!</b> Bricky has wandered into a frozen cave, and the whole floor is shiny, slippery ice — he slides when he runs and takes a while to stop, so jumps and landings need a little extra care. The chunky orange <b>moving platforms</b> from the river are back to carry him over the deep icy chasms, and he still has his springy double-jump boots. This cave is a little trickier than the river — <b>10 eggs</b> to find — but the clock is kind: <b>4½ whole minutes</b>. Slide into a chasm and Bricky pops right back to the last icy bank he stood on. <b>Tip:</b> let go of the direction button early and let the slide carry you, or tap the opposite way to brake.</p></details>
       </div>
       <span class="level-tag">LEVEL 4</span>
     </div>
@@ -418,7 +421,7 @@
             <p id="winText4">Bricky reached the Nest.</p>
             <div class="stars" id="winStars4"></div>
             <button type="button" class="btn btn-primary" id="playAgainBtn4">Play again</button>
-            <div style="margin-top:10px"><a class="btn btn-ghost" href="#play5" style="padding:9px 16px;font-size:.98rem">Now try Level 5: Rolling Snowballs ↓</a></div>
+            <div style="margin-top:10px"><a class="btn btn-ghost" href="#play5" style="padding:9px 16px;font-size:.98rem">Now try Level 5: Rolling Snowballs</a></div>
           </div>
         </div>
       </div>
@@ -444,7 +447,7 @@
     <div class="section-head">
       <div>
         <h2 id="play5-h">Level 5: Rolling Snowballs</h2>
-        <p>Today’s twist is the one that got picked: <b>Rolling Snowballs!</b> Bricky has climbed out of the frozen cave onto a snowy slope, and big round snowballs keep rolling down toward him. <b>Jump clean over each one</b> — or wait in a safe spot and slip past between them. The <b>slippery ice</b> from the cave is still underfoot, the chunky orange <b>moving platforms</b> still carry him over the chasms, and he still has his springy double-jump boots. This slope is a little trickier than the cave — <b>12 eggs</b> to find — but Bricky now has <b>3 hearts</b>: getting bonked by a snowball costs just one heart and the snowball bursts, so one mistake never ends the run. The clock is kind too: <b>5 whole minutes</b>.</p>
+        <details><summary>Level guide</summary><p>Today’s twist is the one that got picked: <b>Rolling Snowballs!</b> Bricky has climbed out of the frozen cave onto a snowy slope, and big round snowballs keep rolling down toward him. <b>Jump clean over each one</b> — or wait in a safe spot and slip past between them. The <b>slippery ice</b> from the cave is still underfoot, the chunky orange <b>moving platforms</b> still carry him over the chasms, and he still has his springy double-jump boots. This slope is a little trickier than the cave — <b>12 eggs</b> to find — but Bricky now has <b>3 hearts</b>: getting bonked by a snowball costs just one heart and the snowball bursts, so one mistake never ends the run. The clock is kind too: <b>5 whole minutes</b>.</p></details>
       </div>
       <span class="level-tag">LEVEL 5</span>
     </div>
@@ -463,7 +466,7 @@
             <p id="winText5">Bricky reached the Nest.</p>
             <div class="stars" id="winStars5"></div>
             <button type="button" class="btn btn-primary" id="playAgainBtn5">Play again</button>
-            <div style="margin-top:10px"><a class="btn btn-ghost" href="#play6" style="padding:9px 16px;font-size:.98rem">Now try Level 6: Lava Pits ↓</a></div>
+            <div style="margin-top:10px"><a class="btn btn-ghost" href="#play6" style="padding:9px 16px;font-size:.98rem">Now try Level 6: Lava Pits</a></div>
           </div>
         </div>
       </div>
@@ -489,7 +492,7 @@
     <div class="section-head">
       <div>
         <h2 id="play6-h">Level 6: Lava Pits</h2>
-        <p>Today’s surprise twist: <b>Lava Pits!</b> Bricky has wandered into a glowing volcanic cave, and the rocky path home keeps breaking apart over pools of bubbling lava. The pits here are <b>wider than any jump so far</b> — he’ll need his springy double-jump boots for the narrow ones, and the chunky <b>moving stone platforms</b> to ride across the widest ones. There are <b>14 eggs</b> sparkling in the cave, and Bricky still has <b>3 hearts</b>: splash into the lava and it costs just one heart, and he pops right back onto the <b>last safe platform</b> he stood on — the eggs he already found stay found, so one mistake never means starting the level over. The clock is kind too: <b>6 whole minutes</b>.</p>
+        <details><summary>Level guide</summary><p>Today’s surprise twist: <b>Lava Pits!</b> Bricky has wandered into a glowing volcanic cave, and the rocky path home keeps breaking apart over pools of bubbling lava. The pits here are <b>wider than any jump so far</b> — he’ll need his springy double-jump boots for the narrow ones, and the chunky <b>moving stone platforms</b> to ride across the widest ones. There are <b>14 eggs</b> sparkling in the cave, and Bricky still has <b>3 hearts</b>: splash into the lava and it costs just one heart, and he pops right back onto the <b>last safe platform</b> he stood on — the eggs he already found stay found, so one mistake never means starting the level over. The clock is kind too: <b>6 whole minutes</b>.</p></details>
       </div>
       <span class="level-tag">LEVEL 6</span>
     </div>
@@ -508,7 +511,7 @@
             <p id="winText6">Bricky reached the Nest.</p>
             <div class="stars" id="winStars6"></div>
             <button type="button" class="btn btn-primary" id="playAgainBtn6">Play again</button>
-            <div style="margin-top:10px"><a class="btn btn-ghost" href="#play7" style="padding:9px 16px;font-size:.98rem">Now try Level 7: Gravity Flip ↓</a></div>
+            <div style="margin-top:10px"><a class="btn btn-ghost" href="#play7" style="padding:9px 16px;font-size:.98rem">Now try Level 7: Gravity Flip</a></div>
           </div>
         </div>
       </div>
@@ -534,7 +537,7 @@
     <div class="section-head">
       <div>
         <h2 id="play7-h">Level 7: Gravity-Flip Cave</h2>
-        <p>The twist: <b>Gravity Flip!</b> Bricky has found a topsy-turvy crystal cave where he can <b>flip gravity and run upside down on the ceiling</b> as easily as on the floor. He’ll need both: <b>lava pits</b> bubble in the floor below, <b>spike traps</b> bristle from the ceiling above, and the <b>16 eggs</b> are scattered half and half — <b>8 on the floor and 8 on the ceiling</b>. The widest lava pits can only be crossed on the ceiling, and the longest spike fields can only be passed on the floor, so keep flipping! Bricky still has <b>3 hearts</b> — a lava splash or a spike bonk costs just one and pops him back to the last safe spot, eggs kept — and the clock is kind: <b>6½ whole minutes</b>. The Nest only counts once <b>all 16 eggs</b> are found, so if you arrive early, flip back and hunt for the rest.</p>
+        <details><summary>Level guide</summary><p>The twist: <b>Gravity Flip!</b> Bricky has found a topsy-turvy crystal cave where he can <b>flip gravity and run upside down on the ceiling</b> as easily as on the floor. He’ll need both: <b>lava pits</b> bubble in the floor below, <b>spike traps</b> bristle from the ceiling above, and the <b>16 eggs</b> are scattered half and half — <b>8 on the floor and 8 on the ceiling</b>. The widest lava pits can only be crossed on the ceiling, and the longest spike fields can only be passed on the floor, so keep flipping! Bricky still has <b>3 hearts</b> — a lava splash or a spike bonk costs just one and pops him back to the last safe spot, eggs kept — and the clock is kind: <b>6½ whole minutes</b>. The Nest only counts once <b>all 16 eggs</b> are found, so if you arrive early, flip back and hunt for the rest.</p></details>
       </div>
       <span class="level-tag">LEVEL 7</span>
     </div>
@@ -554,7 +557,7 @@
             <p id="winText7">Bricky reached the Nest.</p>
             <div class="stars" id="winStars7"></div>
             <button type="button" class="btn btn-primary" id="playAgainBtn7">Play again</button>
-            <div style="margin-top:10px"><a class="btn btn-ghost" href="#play8" style="padding:9px 16px;font-size:.98rem">Now try Level 8: Rainbow Bridges — the finale ↓</a></div>
+            <div style="margin-top:10px"><a class="btn btn-ghost" href="#play8" style="padding:9px 16px;font-size:.98rem">Now try Level 8: Rainbow Bridges — the finale</a></div>
           </div>
         </div>
       </div>
@@ -580,7 +583,7 @@
     <div class="section-head">
       <div>
         <h2 id="play8-h">Level 8: Rainbow Bridges</h2>
-        <p>The finale is here — and the twist is <b>Rainbow Bridges!</b> High above the clouds, floating islands drift in the sky, linked by arcing bridges of rainbow light. Cross each one to reach the <b>golden nest</b> at the end of the adventure. Some bridges <b>fade in and out</b>: cross while they are <b>bright</b>, because when they start <b>blinking</b> they are about to disappear — hurry across or wait on the island for them to shine again. Others <b>bob gently up and down</b> as Bricky rides them. There are <b>18 eggs</b> sparkling along the bridges and islands (a few need a jump), Bricky still has his springy double-jump boots, and the clock gives him <b>7 whole minutes</b>. Every island is a <b>checkpoint</b>: tumble into the clouds and he pops right back onto the last island he stood on, eggs kept — never back to the start.</p>
+        <details><summary>Level guide</summary><p>The finale is here — and the twist is <b>Rainbow Bridges!</b> High above the clouds, floating islands drift in the sky, linked by arcing bridges of rainbow light. Cross each one to reach the <b>golden nest</b> at the end of the adventure. Some bridges <b>fade in and out</b>: cross while they are <b>bright</b>, because when they start <b>blinking</b> they are about to disappear — hurry across or wait on the island for them to shine again. Others <b>bob gently up and down</b> as Bricky rides them. There are <b>18 eggs</b> sparkling along the bridges and islands (a few need a jump), Bricky still has his springy double-jump boots, and the clock gives him <b>7 whole minutes</b>. Every island is a <b>checkpoint</b>: tumble into the clouds and he pops right back onto the last island he stood on, eggs kept — never back to the start.</p></details>
       </div>
       <span class="level-tag">LEVEL 8 · FINALE · NEW TODAY</span>
     </div>
@@ -599,7 +602,7 @@
             <p id="winText8">Bricky reached the golden nest.</p>
             <div class="stars" id="winStars8"></div>
             <button type="button" class="btn btn-primary" id="playAgainBtn8">Play the finale again</button>
-            <div style="margin-top:10px"><a class="btn btn-ghost" href="#play" style="padding:9px 16px;font-size:.98rem">Replay the adventure from Level 1 ↑</a></div>
+            <div style="margin-top:10px"><a class="btn btn-ghost" href="#play" style="padding:9px 16px;font-size:.98rem">Replay the adventure from Level 1</a></div>
           </div>
         </div>
       </div>
@@ -874,12 +877,16 @@
     ctx.restore();
   }
 
-  function loop(){ step(); requestAnimationFrame(loop); }
+  function loop(){
+    if (canvas.closest('section').hidden) keys.left = keys.right = keys.down = false;
+    else step();
+    requestAnimationFrame(loop);
+  }
 
   /* --- input --- */
   function onKey(down){
     return function(e){
-      if(window.__brickyActive===2||window.__brickyActive===3||window.__brickyActive===4||window.__brickyActive===5||window.__brickyActive===6||window.__brickyActive===7||window.__brickyActive===8) return;
+      if(window.__brickyActive!==1) return;
       var k = e.key;
       if(k==='ArrowLeft'||k==='a'||k==='A'){ keys.left = down; e.preventDefault(); }
       else if(k==='ArrowRight'||k==='d'||k==='D'){ keys.right = down; e.preventDefault(); }
@@ -900,7 +907,7 @@
   canvas.addEventListener('pointerdown', function(){ canvas.focus(); });
 
   document.getElementById('restartBtn').addEventListener('click', function(){ reset(); canvas.focus({preventScroll:true}); });
-  document.getElementById('playAgainBtn').addEventListener('click', function(){ reset(); document.getElementById('play').scrollIntoView({behavior:'smooth', block:'center'}); });
+  document.getElementById('playAgainBtn').addEventListener('click', function(){ reset(); canvas.focus({preventScroll:true}); });
 
   reset();
   if(heroImg.complete) draw(); else heroImg.onload = draw;
@@ -1228,7 +1235,11 @@
     ctx.restore();
   }
 
-  function loop(){ step(); requestAnimationFrame(loop); }
+  function loop(){
+    if (canvas.closest('section').hidden) keys.left = keys.right = keys.down = false;
+    else step();
+    requestAnimationFrame(loop);
+  }
 
   /* --- input (keyboard steers this level only while it's the active one) --- */
   function onKey(down){
@@ -1264,7 +1275,7 @@
   });
 
   document.getElementById('restartBtn2').addEventListener('click', function(){ window.__brickyActive = 2; reset(); canvas.focus({preventScroll:true}); });
-  document.getElementById('playAgainBtn2').addEventListener('click', function(){ reset(); document.getElementById('play2').scrollIntoView({behavior:'smooth', block:'center'}); });
+  document.getElementById('playAgainBtn2').addEventListener('click', function(){ reset(); canvas.focus({preventScroll:true}); });
 
   reset();
   if(heroImg.complete) draw(); else heroImg.onload = draw;
@@ -1683,7 +1694,11 @@
     ctx.restore();
   }
 
-  function loop(){ step(); requestAnimationFrame(loop); }
+  function loop(){
+    if (canvas.closest('section').hidden) keys.left = keys.right = keys.down = false;
+    else step();
+    requestAnimationFrame(loop);
+  }
 
   /* --- input (keyboard steers this level only while it's the active one) --- */
   function onKey(down){
@@ -1723,7 +1738,7 @@
   });
 
   document.getElementById('restartBtn3').addEventListener('click', function(){ window.__brickyActive = 3; reset(); canvas.focus({preventScroll:true}); });
-  document.getElementById('playAgainBtn3').addEventListener('click', function(){ reset(); document.getElementById('play3').scrollIntoView({behavior:'smooth', block:'center'}); });
+  document.getElementById('playAgainBtn3').addEventListener('click', function(){ reset(); canvas.focus({preventScroll:true}); });
 
   reset();
   if(heroImg.complete) draw(); else heroImg.onload = draw;
@@ -2169,7 +2184,11 @@
     ctx.restore();
   }
 
-  function loop(){ step(); requestAnimationFrame(loop); }
+  function loop(){
+    if (canvas.closest('section').hidden) keys.left = keys.right = keys.down = false;
+    else step();
+    requestAnimationFrame(loop);
+  }
 
   /* --- input (keyboard steers this level only while it's the active one) --- */
   function onKey(down){
@@ -2213,7 +2232,7 @@
   });
 
   document.getElementById('restartBtn4').addEventListener('click', function(){ window.__brickyActive = 4; reset(); canvas.focus({preventScroll:true}); });
-  document.getElementById('playAgainBtn4').addEventListener('click', function(){ reset(); document.getElementById('play4').scrollIntoView({behavior:'smooth', block:'center'}); });
+  document.getElementById('playAgainBtn4').addEventListener('click', function(){ reset(); canvas.focus({preventScroll:true}); });
 
   reset();
   if(heroImg.complete) draw(); else heroImg.onload = draw;
@@ -2812,7 +2831,11 @@
     ctx.restore();
   }
 
-  function loop(){ step(); requestAnimationFrame(loop); }
+  function loop(){
+    if (canvas.closest('section').hidden) keys.left = keys.right = keys.down = false;
+    else step();
+    requestAnimationFrame(loop);
+  }
 
   /* --- input (keyboard steers this level only while it's the active one) --- */
   function onKey(down){
@@ -2854,7 +2877,7 @@
   });
 
   document.getElementById('restartBtn5').addEventListener('click', function(){ window.__brickyActive = 5; reset(); canvas.focus({preventScroll:true}); });
-  document.getElementById('playAgainBtn5').addEventListener('click', function(){ reset(); document.getElementById('play5').scrollIntoView({behavior:'smooth', block:'center'}); });
+  document.getElementById('playAgainBtn5').addEventListener('click', function(){ reset(); canvas.focus({preventScroll:true}); });
 
   reset();
   if(heroImg.complete) draw(); else heroImg.onload = draw;
@@ -3392,7 +3415,11 @@
     ctx.restore();
   }
 
-  function loop(){ step(); requestAnimationFrame(loop); }
+  function loop(){
+    if (canvas.closest('section').hidden) keys.left = keys.right = keys.down = false;
+    else step();
+    requestAnimationFrame(loop);
+  }
 
   /* --- input (keyboard steers this level only while it's the active one) --- */
   function onKey(down){
@@ -3435,7 +3462,7 @@
   });
 
   document.getElementById('restartBtn6').addEventListener('click', function(){ window.__brickyActive = 6; reset(); canvas.focus({preventScroll:true}); });
-  document.getElementById('playAgainBtn6').addEventListener('click', function(){ reset(); document.getElementById('play6').scrollIntoView({behavior:'smooth', block:'center'}); });
+  document.getElementById('playAgainBtn6').addEventListener('click', function(){ reset(); canvas.focus({preventScroll:true}); });
 
   reset();
   if(heroImg.complete) draw(); else heroImg.onload = draw;
@@ -3991,7 +4018,11 @@
     ctx.restore();
   }
 
-  function loop(){ step(); requestAnimationFrame(loop); }
+  function loop(){
+    if (canvas.closest('section').hidden) keys.left = keys.right = keys.down = false;
+    else step();
+    requestAnimationFrame(loop);
+  }
 
   /* --- input (keyboard steers this level only while it's the active one) --- */
   function onKey(down){
@@ -4036,7 +4067,7 @@
   });
 
   document.getElementById('restartBtn7').addEventListener('click', function(){ window.__brickyActive = 7; reset(); canvas.focus({preventScroll:true}); });
-  document.getElementById('playAgainBtn7').addEventListener('click', function(){ reset(); document.getElementById('play7').scrollIntoView({behavior:'smooth', block:'center'}); });
+  document.getElementById('playAgainBtn7').addEventListener('click', function(){ reset(); canvas.focus({preventScroll:true}); });
 
   reset();
   if(heroImg.complete) draw(); else heroImg.onload = draw;
@@ -4710,7 +4741,11 @@
     ctx.restore();
   }
 
-  function loop(){ step(); requestAnimationFrame(loop); }
+  function loop(){
+    if (canvas.closest('section').hidden) keys.left = keys.right = keys.down = false;
+    else step();
+    requestAnimationFrame(loop);
+  }
 
   /* --- input (keyboard steers this level only while it's the active one) --- */
   function onKey(down){
@@ -4758,11 +4793,42 @@
   });
 
   document.getElementById('restartBtn8').addEventListener('click', function(){ window.__brickyActive = 8; reset(); canvas.focus({preventScroll:true}); });
-  document.getElementById('playAgainBtn8').addEventListener('click', function(){ reset(); document.getElementById('play8').scrollIntoView({behavior:'smooth', block:'center'}); });
+  document.getElementById('playAgainBtn8').addEventListener('click', function(){ reset(); canvas.focus({preventScroll:true}); });
 
   reset();
   if(heroImg.complete) draw(); else heroImg.onload = draw;
   requestAnimationFrame(loop);
+})();
+</script>
+<script>
+(() => {
+  const picker = document.querySelector('.hero');
+  const levels = [...document.querySelectorAll('section[id^="play"]')];
+  const menu = document.getElementById('levels');
+
+  function select(id) {
+    const level = levels.find(section => section.id === id);
+    picker.hidden = !!level;
+    menu.hidden = !level;
+    for (const section of levels) section.hidden = section !== level;
+    window.__brickyActive = level ? levels.indexOf(level) + 1 : -1;
+    if (level) {
+      level.querySelector('details').open = false;
+      level.querySelector('canvas').focus({preventScroll:true});
+    }
+  }
+
+  document.querySelectorAll('a[href^="#play"]').forEach(link => {
+    link.addEventListener('click', event => {
+      event.preventDefault();
+      select(link.hash.slice(1));
+    });
+  });
+  menu.addEventListener('click', () => {
+    select();
+    picker.querySelector('a').focus({preventScroll:true});
+  });
+  select(location.hash.slice(1));
 })();
 </script>
 </body>

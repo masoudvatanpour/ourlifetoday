@@ -30,7 +30,7 @@ test('old directory URLs use the same session-aware entry as the home page', () 
   assert.ok(!readdirSync(new URL('../public/apps/', import.meta.url)).includes('index.html'));
 });
 
-test('each game has one card, a return link and both URL forms', () => {
+test('each game has one card, a full-screen player and an accessible exit', () => {
   const entries = readdirSync(new URL('../public/games/', import.meta.url), {withFileTypes: true});
   const folders = entries.filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
   const links = [...arcade.matchAll(/<a [^>]*href="\.\/(\w+)\/"/g)].map(m => m[1]);
@@ -38,8 +38,17 @@ test('each game has one card, a return link and both URL forms', () => {
   const files = entries.map(entry => entry.name).filter(name => name.endsWith('.html') && name !== 'index.html');
   const pages = [...arcade.matchAll(/href="\.\/(\w+\.html)"/g)].map(m => m[1]);
   assert.deepEqual(pages.sort(), files.sort());
+  function checkPlayer(html, prefix) {
+    assert.ok(html.includes('href="' + prefix + 'player.css"'));
+    assert.ok(html.includes('src="' + prefix + 'player.js"'));
+    assert.equal(html.match(/<a class="exit-game"/g)?.length, 1);
+    assert.ok(html.includes('class="exit-game" href="' + prefix + '" aria-label="Exit game and return to Arcade"'));
+    assert.match(html, /<html data-game="/);
+  }
+  assert.match(arcade, /<dialog id="player"[^>]*>\s*<button class="exit-game"/);
+  assert.match(arcade, /<button class="exit-game" id="menu"/);
   for (const page of files) {
-    assert.match(read('public/games/' + page), /class="olt-back" href="\.\/">← Back to Arcade<\/a>/);
+    checkPlayer(read('public/games/' + page), './');
   }
   // Memory Match is embedded with two modes, sharing one card.
   assert.equal(arcade.match(/class="collection-card\b/g).length, folders.length + files.length + 1);
@@ -51,7 +60,7 @@ test('each game has one card, a return link and both URL forms', () => {
   assert.match(arcade, /id="timed"/);
   for (const folder of folders) {
     const path = '/games/' + folder;
-    assert.match(read('public' + path + '/index.html'), /class="olt-back" href="\.\.\/"[^>]*>← Back to Arcade<\/a>/, path);
+    checkPlayer(read('public' + path + '/index.html'), '../');
     for (const variant of [path, path + '/']) {
       assert.equal(routes.get(variant), path + '/index.html', variant);
     }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html data-game="math" lang="en">
 <head>
 <meta charset="utf-8">
 <script>if (location.pathname.endsWith('/math')) document.head.append(Object.assign(document.createElement('base'), { href: location.pathname + '/' }));</script>
@@ -55,11 +55,13 @@
   .mode-btn:hover { border-color:#7ac74f; }
   @media (max-width:560px){ .hero-card img{height:115px} .buddies img.hero{height:115px} .buddies img.bricky{height:82px} }
 </style>
-<link rel="stylesheet" href="../back.css">
+
 <link rel="stylesheet" href="../character-hud.css">
+<link rel="stylesheet" href="../player.css">
+<script src="../player.js" defer></script>
 </head>
 <body>
-<div class="olt-back-bar"><a class="olt-back" href="../">← Back to Arcade</a></div>
+<a class="exit-game" href="../" aria-label="Exit game and return to Arcade">×</a>
 
 <div class="wrap">
   <header><span>Dino <strong>Math</strong></span></header>

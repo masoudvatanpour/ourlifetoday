@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><script>if (location.pathname.endsWith('/snake')) document.head.append(Object.assign(document.createElement('base'), { href: location.pathname + '/' }));</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html data-game="snake" lang="en"><head><script>if (location.pathname.endsWith('/snake')) document.head.append(Object.assign(document.createElement('base'), { href: location.pathname + '/' }));</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#071b18"><title>Neon Snake | Little Wins Arcade</title>
 <style>:root{--accent:#a8ff74;--pop:#e19aff;--bg:#071b18}
 *{box-sizing:border-box} :root{color-scheme:dark}
@@ -22,11 +22,14 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(
 button:disabled{opacity:.45;cursor:default}
 #notice{min-height:2.9em;margin:.55rem 0 0}
 @media(max-width:350px){.actions{justify-content:flex-start}h1{font-size:2.1rem}}
-</style><link rel="stylesheet" href="../back.css">
+</style>
 <link rel="stylesheet" href="../dpad.css">
+<link rel="stylesheet" href="../player.css">
+<script src="../player.js" defer></script>
 </head>
 <body>
-<div class="olt-back-bar"><a class="olt-back" href="../">← Back to Arcade</a></div>
+<a class="exit-game" href="../" aria-label="Exit game and return to Arcade">×</a>
+
 <main><header><span class="badge">LITTLE WINS ARCADE</span></header>
 <div class="top"><span class="badge">GRID CIRCUIT</span></div><h1>Neon Snake</h1><p id="instructions">Collect glowing orbs to grow. Avoid your own trail and the walls. Reach 20 orbs to clear the circuit.</p>
 <div class="hud" id="hud"></div>

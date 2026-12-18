@@ -38,13 +38,7 @@
   function menu() {
     stopTimers();
     phase = "menu";
-    show(welcome);
-    const url = new URL(location.href);
-    if (url.searchParams.has("mode")) {
-      url.searchParams.delete("mode");
-      history.replaceState(null, "", url);
-    }
-    byId(timed ? "timed" : "play").focus();
+    location.replace("./");
   }
 
   function shuffle() {
@@ -158,8 +152,6 @@
     }
   }
 
-  byId("play").addEventListener("click", () => start(false));
-  byId("timed").addEventListener("click", () => start(true));
   byId("again").addEventListener("click", () => start(timed));
   byId("menu").addEventListener("click", menu);
 
