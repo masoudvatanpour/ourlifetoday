@@ -117,3 +117,10 @@ sign-in. Use fictional data only. The handyman demo has no server, real admin
 authentication or message delivery. Keep its demo adapter when refreshing assets.
 
 See the [app directory review](docs/app-directory-review.md) for the app inventory, Arcade categories and navigation checks.
+
+## Ask Codex or Muse
+
+All apps and Today’s Workout share a context preview, an inbox and optional
+navigation suggestions. Git still publishes the workout. See the
+[agent setup guide](docs/agent-bridge.md) for the separate Supabase migration,
+vault-backed worker, MCP tools, usage limits and adding another app.

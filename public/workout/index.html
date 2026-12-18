@@ -74,7 +74,7 @@
 </style>
 </head>
 <body>
-<div class="olt-back-bar"><a class="olt-back" href="/apps/">← Back to apps</a></div>
+<div class="olt-back-bar"><div id="workout-agent"></div><a class="olt-back" href="/apps/">← Back to apps</a></div>
 <div class="wrap">
   <main id="app"><div class="card state">Loading your workout…</div></main>
   <p class="foot" id="foot"></p>
@@ -161,7 +161,18 @@ function historyHtml() {
       </details>`).join("")}`;
 }
 
+window.workoutView = () => data && ({
+  day: data.days[active],
+  available: tab => tab === "history" ? Boolean(data.history?.length) : Boolean(data.days[tab]),
+  select: tab => {
+    active = tab;
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+});
+
 function render() {
+  window.dispatchEvent(new Event("workout-change"));
   document.getElementById("app").innerHTML = active === "history" ? historyHtml() : dayHtml(data.days[active]);
   document.querySelectorAll(".tab").forEach(btn =>
     btn.addEventListener("click", () => { active = btn.dataset.day === "history" ? "history" : Number(btn.dataset.day); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }));
@@ -179,5 +190,6 @@ fetch("data.json", { cache: "no-store" })
       `<div class="card state">Couldn't load the workout right now.<br>Pull to refresh and try again.</div>`;
   });
 </script>
+<script type="module" src="/src/workout-agent.js"></script>
 </body>
 </html>

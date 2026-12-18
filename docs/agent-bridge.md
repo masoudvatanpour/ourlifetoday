@@ -1,0 +1,146 @@
+# Ask Codex or Muse
+
+On **All apps** or **Today’s Workout**, select **Ask**. Choose an agent, type a
+question and preview exactly which page details will accompany it. Uncheck
+the context box to send only the question. On the Codex tab, **Copy for
+ChatGPT** also works without pairing. Open ChatGPT and paste to send it.
+No question or credential goes in a link.
+
+For in-app replies, sign in and pair a worker. Each connection is specific to
+one Supabase account, one app and one agent. The agent label identifies the
+worker you chose. This does not verify a provider's identity. All users of a
+shared Google sign-in share that account's inbox. Kids' PINs do not isolate
+accounts. No kid data, family records, full browser URLs or page HTML are
+collected by the provided adapters.
+
+## Set up the database once
+
+1. Use a test project with Google sign-in first. Apply only
+   [the agent migration](../supabase/migrations/202612170001_agent_bridge.sql)
+   using Supabase SQL Editor as the owner. Leave `agent_private` outside the
+   exposed schemas. Keep the existing app's browser-safe Supabase settings.
+2. Check that a signed-out browser cannot read `agent_requests` or call
+   `agent_account`. Confirm that the gateway forwards the worker's
+   `x-agent-token` header over HTTPS without recording it in logs.
+3. Pair two test accounts separately. Send a question from each, claim from
+   one worker and check only the matching question appears. Reply, verify
+   the inbox and test disconnect. Repeat with a different agent and app.
+   The automated PostgreSQL tests use simulated Supabase roles and claims.
+   Hosted Auth, gateway and vault configuration need this separate check.
+
+## Pair one worker
+
+Run Node 24 on a trusted host. Use a separate vault entry and process per
+connection. The browser only needs the public fingerprint. Never paste a
+worker token into a chat, repository, URL, browser form, Vite variable,
+command argument or agent configuration.
+
+For example, with a configured Linux Secret Service and `secret-tool`, run
+the following on the worker host. Choose a unique local slot for each pairing.
+Use your own vault's equivalent stdin and process injection options elsewhere.
+
+```sh
+slot=alice-workout-muse
+node scripts/agent/index.js generate | secret-tool store --label="OLT $slot" olt-slot "$slot"
+export OLT_SUPABASE_URL=https://PROJECT_REF.supabase.co
+export OLT_PUBLISHABLE_KEY=sb_publishable_REPLACE_WITH_PROJECT_KEY
+worker() {
+  OLT_AGENT_TOKEN="$(secret-tool lookup olt-slot "$slot")" node scripts/agent/index.js "$@"
+}
+worker fingerprint
+```
+
+Verify the project URL independently. Use its publishable key, never a
+service-role key. The generator streams 32 random bytes encoded as a bearer
+token to the vault. The fingerprint command prints its SHA-256 digest.
+In **Ask → Connect**, enter only that 64-character digest. Verify the app,
+account and agent. Allow navigation suggestions only if wanted.
+Never pair a fingerprint supplied by an unknown person.
+
+The token expires after 30 days. Under connection settings, **Disconnect and
+erase inbox** revokes access and deletes associated messages. Clear the old
+vault entry and pair a fresh token to rotate. Revocation cannot retract data
+already delivered to the responder.
+
+## Connect Codex or Muse
+
+Choose one method per worker. No OpenAI API key, public listener, webhook,
+SQS resource or paid model request is created by this repo. A ChatGPT
+subscription does not supply an always-on API worker.
+
+- **MCP over stdio**. Run `npm ci --prefix scripts/agent`. Register an absolute
+  path to a trusted wrapper running `worker mcp` in a compatible host.
+  The wrapper should set the project configuration and load the token from
+  the vault as above. Use absolute paths for Node and the worker script.
+  With Codex CLI, for example, run
+  `codex mcp add olt-workout -- /absolute/path/to/vault-wrapper`.
+  Use the same stdio command in Muse if supported. Test the connection with
+  `npm test --prefix scripts/agent`. Ask the host to call `olt_claim` once,
+  answer the returned question using only the provided context, then call
+  `olt_reply` with the returned ID and lease. An empty claim means stop.
+  Use `olt_suggest` when explicitly asked to propose navigation, and
+  `olt_receipt` to check the user's decision. An MCP connection alone does
+  not wake an idle agent.
+- **Scheduled local responder**. Schedule a vault wrapper running
+  `worker once /absolute/path/to/trusted-responder` every five minutes
+  on your own host. Each run processes at most one question. The executable
+  gets one JSON object on stdin with `app`, `agent`, `question`, `context`
+  and `actions`. It must return only JSON like
+  `{"answer":"Try three steady rounds.","action":"show_today"}` on stdout
+  within 210 seconds. Omit the action unless enabled and requested. No
+  shell is used to interpret input. Only PATH is inherited from the
+  environment. Run the responder in a separate restricted environment with
+  no filesystem secrets, shell tools or unrelated integrations. Environment
+  filtering alone does not sandbox a process.
+- **CLI**. `worker claim` returns the job including its ID and five-minute
+  lease, or null. Pipe JSON with `id`, `lease`, `answer` and optional `action`
+  into `worker reply`. Pipe `answer` and `action` into `worker suggest` to start
+  a proposal. Pipe its returned ID as `{"id":"…"}` into `worker receipt`.
+  Keep job output and leases out of logs. Expired claims can be picked up
+  again. Don't attach side effects to generating an answer.
+
+Treat every question, context and reply as untrusted text. Use a dedicated
+agent profile without other tools. The app renders plain text. Navigation
+requires explicit user acceptance. Receipts record consent, not proof of
+navigation. Directory supports `open_goals` and `open_workout`. Workout
+supports `show_today`, `show_tomorrow` and `show_history` when available.
+
+## Costs, retention and rollout
+
+The bridge permits 30 new questions or suggestions per account per UTC day,
+1,000 characters per question, 4 KiB of context and 4,000 characters per reply.
+Requests and approvals expire after 24 hours. Open the panel or refresh to
+see the latest ten entries. While waiting, the visible panel checks up to
+12 more times with increasing delays. A five-minute worker schedule makes
+288 checks a day per connection even when idle. Prefer manual checks for
+infrequent use. Model hosts may have separate charges or usage limits.
+Free-tier quotas can be exhausted. Monitor egress and keep billing limits
+enabled. Before broad public signup, add gateway rate limits for reads and
+invalid tokens, signup abuse protection and project-wide budget alerts.
+
+Inbox reads are limited to 30 days. Old rows are pruned on a later submission
+by that account. For inactive accounts schedule the following daily in a
+trusted database job if automatic deletion is needed. Deleting an expired
+connection also deletes its inbox.
+
+```sql
+delete from public.agent_requests where created_at <= now() - interval '30 days';
+delete from agent_private.connections where expires_at <= now();
+```
+
+## Add an app
+
+Define a stable ID, title, explicit context serializer, example question
+and fixed action handlers in `src/lib/agentApps.js`. Mount
+`<AgentPanel app={adapter} />` in React or use the standalone workout
+entry as a reference. Extend the database app constraint and action
+allowlist in a new migration and the MCP enum in `scripts/agent/mcp.js`.
+Test wrong-account, wrong-app, disabled-action and revocation cases.
+Do not dispatch arbitrary URLs, code or database writes from a model.
+Sensitive mutations require new server-side authorization and individual
+review. Static publishing and child-facing pages stay independent.
+
+Run `npm run verify` and the separate worker test above before release.
+To roll back, disable the workers, revoke their connections and revert the
+app changes. Revoke execute on the two public RPCs and select privileges
+on the inbox before removing database objects in a reviewed migration.

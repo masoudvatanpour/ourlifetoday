@@ -13,6 +13,7 @@ function checkFile(path) {
   assert.ok(file.isFile() && file.size > 0, `Invalid build output: ${path}`);
 }
 
+checkFile('/src/workout-agent.js');
 for (const page of pages) checkFile(page);
 
 const html = readFileSync('dist/index.html', 'utf8');
