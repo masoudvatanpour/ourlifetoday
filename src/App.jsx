@@ -18,6 +18,7 @@ import ParentKids from './pages/ParentKids';
 import ParentGoals from './pages/ParentGoals';
 import ParentReport from './pages/ParentReport';
 import SchoolWeek from './pages/SchoolWeek';
+import Reminders from './pages/Reminders';
 
 function Spinner() {
   return (
@@ -97,6 +98,7 @@ export default function App() {
             <Route path="/parent/goals" element={<ParentGoals />} />
             <Route path="/parent/report" element={<ParentReport />} />
             <Route path="/parent/school" element={<SchoolWeek />} />
+            <Route path="/parent/reminders" element={<Reminders />} />
           </Route>
         </Route>
         <Route path="*" element={<Session />} />
