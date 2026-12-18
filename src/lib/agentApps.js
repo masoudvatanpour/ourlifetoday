@@ -6,7 +6,7 @@ export const directory = {
   example: 'Which app can help me plan dinner?',
   actions: {
     open_workout: { label: 'Open Today’s Workout', run: () => location.assign('/workout/') },
-    open_goals: { label: 'Open Kids Goals', run: () => location.assign('/goals') },
+    open_goals: { label: 'Open Family Goals', run: () => location.assign('/goals') },
   },
 };
 

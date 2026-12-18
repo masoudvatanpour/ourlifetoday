@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from '../lib/AuthContext';
+import { Link } from 'react-router-dom';
 import { Check, Trophy } from 'lucide-react';
 import {
   getGoals, isGoalCompleted, getDayCompletion, hasDailyStarForDate, getRewards,
@@ -13,6 +14,7 @@ export default function Today() {
   const { currentKid } = useAuth();
 
   const todayStr = today();
+  const [remainingOnly, setRemainingOnly] = useState(false);
   const [goals, setGoals] = useState([]);
   const [completedMap, setCompletedMap] = useState({});
   const [showCelebration, setShowCelebration] = useState(false);
@@ -133,7 +135,7 @@ export default function Today() {
     <>
       <header className="page-head">
         <div>
-          <h1>Hello, {currentKid.name}!</h1>
+          <h1>{currentKid.name}’s day</h1>
           <p>{formatDateDisplay(todayStr)}</p>
         </div>
         <span className="avatar bg-emerald-50">{currentKid.avatar}</span>
@@ -141,7 +143,12 @@ export default function Today() {
       <div className="today-layout">
         <section className="panel checklist" aria-busy={pending}>
           <header>
-            <h2>Today’s goals</h2>
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <h2>My checklist</h2>
+              <button className="filter-toggle" aria-pressed={remainingOnly} onClick={() => setRemainingOnly(!remainingOnly)}>
+                {remainingOnly ? 'Show all' : 'Remaining only'}
+              </button>
+            </div>
             <div aria-live="polite">{allDone ? 'All done!' : `${completedCount} of ${total} complete`}</div>
             <progress aria-label="Daily progress" value={progress} max="1" />
           </header>
@@ -155,10 +162,11 @@ export default function Today() {
             <div className="text-center py-16 text-gray-400">
               <p className="text-6xl mb-4">📋</p>
               <p className="text-xl font-semibold">No goals yet!</p>
-              <p className="text-sm mt-2">Ask a parent to add some goals for you.</p>
+              <p className="text-sm mt-2"><Link className="underline" to="/parent/goals" state={{ kidId: currentKid.id }}>Set up your goals</Link></p>
             </div>
           ) : (
-            goals.map((goal) => (
+            remainingOnly && allDone ? <p className="p-6">Everything is checked off.</p> :
+            goals.filter(g => !remainingOnly || !completedMap[g.id]).map((goal) => (
               <GoalCheckItem
                 key={goal.id}
                 goal={goal}
@@ -170,6 +178,7 @@ export default function Today() {
           )}
 
         </section>
+        <div className="space-y-4">
         <aside className="panel weekly">
           <Trophy aria-hidden />
           <h2>Weekly trophy</h2>
@@ -186,6 +195,8 @@ export default function Today() {
           </ol>
           <small>{perfectDays >= target ? 'You reached your weekly goal!' : 'Finish all your goals in a day to earn a star.'}</small>
         </aside>
+        <Link className="olt-quiet w-full" to="/parent/goals" state={{ kidId: currentKid.id }}>Manage my goals</Link>
+        </div>
       </div>
 
       <CelebrationModal

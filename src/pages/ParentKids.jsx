@@ -6,7 +6,7 @@ import { getKids, generateId } from '../lib/storage';
 import { saveKid, deleteKid } from '../lib/db';
 import { getTheme, AVATARS, COLOR_OPTIONS } from '../lib/themes';
 
-const BLANK_KID = { name: '', pin: '', avatar: '🦋', color: 'purple', weeklyTarget: 5, age: 6 };
+const BLANK_KID = { name: '', avatar: '🦋', color: 'purple', weeklyTarget: 5, age: 12 };
 
 export default function ParentKids() {
   const { state } = useLocation();
@@ -38,9 +38,6 @@ export default function ParentKids() {
 
   const handleSave = () => {
     if (!form.name.trim()) { setError('Name is required'); return; }
-    if (!form.pin || form.pin.length !== 4 || !/^\d{4}$/.test(form.pin)) {
-      setError('PIN must be exactly 4 digits'); return;
-    }
     const id = editing === 'new' ? generateId() : editing;
     if (!Number.isInteger(Number(form.age)) || Number(form.age) < 1 || Number(form.age) > 18) {
       setError('Age must be between 1 and 18'); return;
@@ -58,9 +55,9 @@ export default function ParentKids() {
   return (
     <>
       <header className="page-head">
-        <h1>Manage kids</h1>
+        <h1>Profiles</h1>
         <button className="primary" disabled={busy} onClick={startAdd}>
-          <Plus size={18} />Add kid
+          <Plus size={18} />Add profile
         </button>
       </header>
 
@@ -73,7 +70,7 @@ export default function ParentKids() {
                 <div className={`w-14 h-14 rounded-2xl ${t.bgLight} flex items-center justify-center text-4xl`}>{kid.avatar}</div>
                 <div className="flex-1">
                   <p className="text-xl font-black text-gray-800">{kid.name}</p>
-                  <p className="text-sm text-gray-500">Age {kid.age} · PIN: {'•'.repeat(kid.pin.length)} · Weekly target: {kid.weeklyTarget} days</p>
+                  <p className="text-sm text-gray-500">Age {kid.age} · Weekly target: {kid.weeklyTarget} days</p>
                 </div>
                 <div className="flex gap-2">
                   <button disabled={busy} aria-label={`Edit ${kid.name}`} onClick={() => startEdit(kid)} className="p-2 rounded-xl bg-gray-100 text-gray-600 active:scale-90"><Pencil size={18} /></button>
@@ -87,7 +84,7 @@ export default function ParentKids() {
         {kids.length === 0 && !editing && (
           <div className="text-center py-12 text-gray-400">
             <p className="text-5xl mb-3">👶</p>
-            <p className="font-medium">No kids yet. Add one!</p>
+            <p className="font-medium">Add a profile to get started.</p>
           </div>
         )}
       </div>
@@ -96,7 +93,7 @@ export default function ParentKids() {
 
       {/* Edit/Add form */}
       {editing && (
-        <Editor title={editing === 'new' ? 'Add Kid' : `Edit ${form.name}`} error={error} busy={busy}
+        <Editor title={editing === 'new' ? 'Add profile' : `Edit ${form.name}`} error={error} busy={busy}
           onSave={handleSave} onCancel={() => { setEditing(null); setError(''); }}>
           <div>
             <label htmlFor="edit-Name" className="text-sm font-bold text-gray-700 mb-1 block">Name</label>
@@ -104,7 +101,7 @@ export default function ParentKids() {
               className="w-full border-2 border-gray-200 rounded-xl p-3 text-lg font-semibold focus:border-gray-400 outline-none"
               value={form.name}
               onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-              placeholder="Kid's name"
+              placeholder="Name"
             />
           </div>
 
@@ -115,17 +112,6 @@ export default function ParentKids() {
               className="w-full border-2 border-gray-200 rounded-xl p-3 text-lg font-semibold focus:border-gray-400 outline-none"
               value={form.age}
               onChange={(e) => setForm((f) => ({ ...f, age: e.target.value }))}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="edit-4-digit" className="text-sm font-bold text-gray-700 mb-1 block">4-digit PIN</label>
-            <input id="edit-4-digit"
-              type="password" inputMode="numeric" maxLength={4}
-              className="w-full border-2 border-gray-200 rounded-xl p-3 text-lg font-semibold focus:border-gray-400 outline-none"
-              value={form.pin}
-              onChange={(e) => setForm((f) => ({ ...f, pin: e.target.value.replace(/\D/g, '').slice(0, 4) }))}
-              placeholder="e.g. 1234"
             />
           </div>
 

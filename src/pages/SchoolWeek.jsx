@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { getKids, getSchoolItems, generateId } from '../lib/storage';
-import { saveSchoolItem, deleteSchoolItem, isSchoolSyncReady } from '../lib/db';
+import { saveSchoolItem, deleteSchoolItem } from '../lib/db';
 import { SCHOOL_KINDS, kindIcon, itemsForDate, upcomingItems } from '../lib/schoolWeek';
 import { today, getWeekDates, addDays, formatShort, getDayName, isToday } from '../lib/dateUtils';
 
@@ -25,6 +25,16 @@ export default function SchoolWeek() {
   const weekDates = useMemo(() => getWeekDates(weekAnchor), [weekAnchor]);
   const comingUp = useMemo(() => upcomingItems(items, today(), 5), [items]);
   const kidName = (kidId) => kids.find((k) => k.id === kidId);
+
+  const [busy, setBusy] = useState(false);
+  async function commit(action) {
+    if (busy) return;
+    setBusy(true);
+    setMessage('');
+    try { await action(); }
+    catch { setMessage('Could not save the change. Check your connection and try again.'); }
+    finally { setBusy(false); }
+  }
 
   const refresh = () => setItems(getSchoolItems());
 
@@ -78,7 +88,7 @@ export default function SchoolWeek() {
           <input
             type="checkbox"
             checked={item.done}
-            onChange={() => toggleDone(item)}
+            disabled={busy} onChange={() => commit(() => toggleDone(item))}
             aria-label={`Mark done: ${item.title}`}
             className="mt-1 h-5 w-5 shrink-0 accent-emerald-700"
           />
@@ -95,7 +105,7 @@ export default function SchoolWeek() {
         </span>
         <button
           type="button"
-          onClick={() => removeItem(item)}
+          disabled={busy} onClick={() => commit(() => removeItem(item))}
           aria-label={`Delete: ${item.title}`}
           className="shrink-0 px-1 text-gray-400 hover:text-red-600"
         >
@@ -114,14 +124,6 @@ export default function SchoolWeek() {
 
       <div className="school-layout">
         <div className="space-y-4">
-          {!isSchoolSyncReady() && (
-            <p className="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
-              Saving on this device only for now. Run the one-time School Week
-              setup in Supabase (see README) to sync between phones — entries
-              you add here upload automatically once it's done.
-            </p>
-          )}
-
           {comingUp.length > 0 && (
             <section className="rounded-2xl bg-white p-4 shadow-sm" aria-label="Coming up">
               <h2 className="font-black text-gray-800">Coming up</h2>
@@ -209,7 +211,7 @@ export default function SchoolWeek() {
               </button>
             ))}
           </div>
-          <form onSubmit={addItem} className="mt-3 space-y-3">
+          <form onSubmit={event => { event.preventDefault(); commit(() => addItem(event)); }} className="mt-3 space-y-3">
             <input
               id="school-title" aria-label="Title"
               value={form.title}
@@ -270,7 +272,7 @@ export default function SchoolWeek() {
             </div>
             {message && <p role="alert" className="text-sm font-semibold text-red-600">{message}</p>}
             <button
-              type="submit"
+              type="submit" disabled={busy}
               className="w-full rounded-xl bg-emerald-700 py-3 font-black text-white"
             >
               Add item

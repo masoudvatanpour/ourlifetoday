@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase';
 import { groupReminders, dueLabel } from '../lib/reminders';
 import AgentPanel from '../components/AgentPanel';
 
-// Parent-only (RequireParent route): Muse's tracked items, synced into
+// Shared Google account: Muse's tracked items, synced into
 // Supabase by the paired worker. Nothing here is in the public repo.
 export default function Reminders() {
   const [items, setItems] = useState(null); // null = loading
@@ -59,7 +59,7 @@ export default function Reminders() {
   );
 
   return (
-    <main className="min-h-screen px-4 pb-28 pt-4">
+    <section>
       <div className="mx-auto max-w-2xl">
         <div className="flex items-center justify-between gap-3">
           <h1 className="text-2xl font-bold text-gray-900">🔔 Reminders</h1>
@@ -92,6 +92,6 @@ export default function Reminders() {
           </details>
         )}
       </div>
-    </main>
+    </section>
   );
 }

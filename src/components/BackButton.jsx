@@ -13,7 +13,7 @@ export default function BackButton({ profiles = false }) {
   }
   return (
     <header className="entry-bar">
-      <Brand title="Kids Goals" />
+      <Brand title="Family Goals" />
       <div className="flex gap-3 items-center">
         {profiles ? <button onClick={back}><ArrowLeft />Profiles</button> :
           <a href="/apps/"><ArrowLeft />All apps</a>}

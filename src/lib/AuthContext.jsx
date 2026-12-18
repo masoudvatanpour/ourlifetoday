@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { supabase } from './supabase';
 import { loadFamilyData, clearLocalData } from './db';
-import { getKids, getSettings } from './storage';
+import { getKids } from './storage';
 
 const AuthContext = createContext(null);
 
@@ -9,7 +9,6 @@ export function AuthProvider({ children, loadFamily = false }) {
   const sessionUser = useRef(null);
   const [supabaseUser, setSupabaseUser] = useState(null);
   const [currentKid, setCurrentKid] = useState(null);
-  const [isParent, setIsParent] = useState(false);
   const [loading, setLoading] = useState(true);
   const [readyForUser, setReadyForUser] = useState(null);
   const [sessionError, setSessionError] = useState(false);
@@ -30,7 +29,6 @@ export function AuthProvider({ children, loadFamily = false }) {
         if (sessionUser.current) clearLocalData();
         sessionUser.current = next?.id ?? null;
         setCurrentKid(null);
-        setIsParent(false);
       }
       setSupabaseUser((previous) => previous?.id === next?.id ? previous : next);
       setLoading(false);
@@ -59,7 +57,6 @@ export function AuthProvider({ children, loadFamily = false }) {
   const userId = supabaseUser?.id;
   useEffect(() => {
     setCurrentKid(null);
-    setIsParent(false);
     setReadyForUser(null);
     setDataError(false);
     if (!loadFamily || !userId) return;
@@ -89,7 +86,7 @@ export function AuthProvider({ children, loadFamily = false }) {
     if (!supabase) throw new Error('Google sign-in is not configured');
     return supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: window.location.origin },
+      options: { redirectTo: window.location.origin, queryParams: { prompt: 'select_account' } },
     });
   };
 
@@ -101,37 +98,20 @@ export function AuthProvider({ children, loadFamily = false }) {
     clearLocalData();
     setSupabaseUser(null);
     setCurrentKid(null);
-    setIsParent(false);
     setReadyForUser(null);
   };
 
-  const loginKid = (kidId, pin) => {
-    if (!userId || readyForUser !== userId) return false;
-    const kid = getKids().find((k) => k.id === kidId);
-    if (kid && kid.pin === pin) {
-      setCurrentKid(kid);
-      setIsParent(false);
-      return true;
-    }
-    return false;
-  };
+  function chooseProfile(id) {
+    setCurrentKid(getKids().find(kid => kid.id === id) ?? null);
+  }
 
-  const loginParent = (pin) => {
-    if (userId && readyForUser === userId && getSettings().parentPin === pin) {
-      setIsParent(true);
-      setCurrentKid(null);
-      return true;
-    }
-    return false;
-  };
-
-  const logout = () => { setCurrentKid(null); setIsParent(false); };
+  const logout = () => setCurrentKid(null);
 
   return (
     <AuthContext.Provider value={{
-      supabaseUser, currentKid, isParent, loading, dataReady: Boolean(userId && readyForUser === userId), sessionError, dataError,
+      supabaseUser, currentKid, loading, dataReady: Boolean(userId && readyForUser === userId), sessionError, dataError,
       retrySession, retryData, authConfigured: Boolean(supabase),
-      signInWithGoogle, signOut, loginKid, loginParent, logout,
+      signInWithGoogle, signOut, chooseProfile, logout,
     }}>
       {children}
     </AuthContext.Provider>

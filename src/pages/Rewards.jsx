@@ -18,13 +18,12 @@ export default function Rewards() {
   const { currentKid } = useAuth();
   const theme = getTheme(currentKid?.color);
 
-  const { stars, trophies, gameWins } = useMemo(() => {
-    if (!currentKid) return { stars: [], trophies: [], gameWins: [] };
+  const { stars, trophies } = useMemo(() => {
+    if (!currentKid) return { stars: [], trophies: [] };
     const all = getRewards(currentKid.id);
     const stars = all.filter((r) => r.type === 'star');
     const trophies = all.filter((r) => r.type === 'trophy');
-    const gameWins = all.filter((r) => r.type === 'game_win');
-    return { stars, trophies, gameWins };
+    return { stars, trophies };
   }, [currentKid]);
 
   if (!currentKid) return null;
@@ -32,7 +31,7 @@ export default function Rewards() {
   return (
     <>
       <header className="page-head">
-        <div><h1>My rewards</h1><p>Stars and trophies you’ve earned</p></div>
+        <div><h1>Milestones</h1><p>Stars and trophies you’ve earned</p></div>
       </header>
 
       <div className="space-y-5">
@@ -66,19 +65,6 @@ export default function Rewards() {
             </div>
           )}
         </div>
-
-        {gameWins.length > 0 && (
-          <div className="bg-white rounded-2xl p-4 shadow-sm">
-            <h3 className="font-black text-gray-700 text-xl mb-4">Past game wins ({gameWins.length})</h3>
-            <div className="grid grid-cols-3 gap-3">
-              {gameWins.map((reward) => <TrophyCard key={reward.id} reward={reward} />)}
-            </div>
-          </div>
-        )}
-
-        <a href="/games/" className="block py-4 px-5 rounded-2xl bg-emerald-700 text-white text-center font-bold">
-          All games 🎮
-        </a>
 
         {/* Motivational message */}
         <div className={`${theme.bgMed} rounded-2xl p-4 text-center`}>

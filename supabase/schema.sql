@@ -3,7 +3,6 @@
 create table if not exists public.families (
   id uuid primary key default gen_random_uuid(),
   user_id uuid references auth.users(id) on delete cascade not null unique,
-  parent_pin text not null default '0000',
   created_at timestamptz not null default now()
 );
 alter table public.families enable row level security;
@@ -14,7 +13,6 @@ create table if not exists public.kids (
   id text primary key,
   family_id uuid references public.families(id) on delete cascade not null,
   name text not null,
-  pin text not null,
   avatar text not null default '🦋',
   color text not null default 'purple',
   weekly_target int not null default 5,

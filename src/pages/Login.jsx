@@ -1,8 +1,11 @@
+import { useLocation } from 'react-router-dom';
+import { returnRoute } from '../lib/returnRoute';
 import { useState } from 'react';
 import { useAuth } from '../lib/AuthContext';
 import { Brand, AppGarden } from '../components/Brand';
 
 export default function Login() {
+  const destination = returnRoute(useLocation().state?.from);
   const { signInWithGoogle, authConfigured } = useAuth();
   const [signingIn, setSigningIn] = useState(false);
   const [signInError, setSignInError] = useState(false);
@@ -11,6 +14,7 @@ export default function Login() {
     setSigningIn(true);
     setSignInError(false);
     try {
+      try { sessionStorage.setItem('olt_return', destination); } catch { /* Optional. */ }
       const { error } = await signInWithGoogle();
       if (error) throw error;
     } catch {
@@ -27,7 +31,8 @@ export default function Login() {
         <AppGarden />
         <section>
           <h1>Welcome back</h1>
-          <p >Sign in to open all your apps.</p>
+          <p>{destination.startsWith('/rentals') ? 'Use the Google account linked to your rental portfolio.' :
+            destination === '/apps/' ? 'Sign in to open your apps.' : 'Use your family Google account to continue.'}</p>
 
           <button
             onClick={startSignIn}

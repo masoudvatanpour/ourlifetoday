@@ -1,5 +1,7 @@
-import { useState } from 'react';
-import { ArrowUpRight, BookOpen, BriefcaseBusiness, Bell, CalendarDays, Car, ChefHat,
+import { useAuth } from '../lib/AuthContext';
+import { supabase } from '../lib/supabase';
+import { useEffect, useState } from 'react';
+import { ArrowUpRight, Building2, BookOpen, BriefcaseBusiness, Bell, CalendarDays, Car, ChefHat,
   Dumbbell, Gamepad2, House, LayoutGrid, Search, ShieldCheck, ShoppingCart, Sparkles,
   Store, Target, Wrench } from 'lucide-react';
 import AgentPanel from '../components/AgentPanel';
@@ -9,18 +11,27 @@ import SignOut from '../components/SignOut';
 import { sections } from '../lib/apps';
 
 const icons = { Gamepad2, BookOpen, Dumbbell, ShieldCheck, CalendarDays, Target,
-  ChefHat, Bell, ShoppingCart, Car, Sparkles, Wrench };
+  ChefHat, Building2, Bell, ShoppingCart, Car, Sparkles, Wrench };
 const filters = [
   ['All apps', LayoutGrid], ['Family apps', House], ['Games', Gamepad2],
   ['Storybooks', BookOpen], ['Health', Dumbbell], ['Work', BriefcaseBusiness], ['Business demos', Store],
 ];
 
 export default function AllApps() {
+  const { supabaseUser } = useAuth();
+  const [rentalOwner, setRentalOwner] = useState(null);
+  useEffect(() => {
+    let active = true;
+    supabase.from('rental_owners').select('owner_id').maybeSingle().then(({ data }) => {
+      if (active) setRentalOwner(data?.owner_id);
+    });
+    return () => { active = false; };
+  }, [supabaseUser.id]);
   const [category, setCategory] = useState('All apps');
   const [query, setQuery] = useState('');
   const results = sections.filter(s => category === 'All apps' || category === s.title)
     .map(s => ({ ...s, apps: s.apps.filter(app =>
-      [s.title, app.title, app.detail].join(' ').toLowerCase().includes(query.trim().toLowerCase())) }))
+      (!app.ownerOnly || rentalOwner === supabaseUser.id) && [s.title, app.title, app.detail].join(' ').toLowerCase().includes(query.trim().toLowerCase())) }))
     .filter(s => s.apps.length);
   const shortcuts = results.filter(s => s.title !== 'Family apps' && s.title !== 'Business demos');
   const groups = results.filter(s => !shortcuts.includes(s));
@@ -44,7 +55,7 @@ export default function AllApps() {
         </header>
         <main className="content">
           <header className="page-head">
-            <h1>{category}</h1>
+            <div><h1>{category}</h1><p className="text-sm">Signed in as {supabaseUser.email}</p></div>
             <label className="search"><Search size={18} aria-hidden />
               <input type="search" aria-label="Search apps" placeholder="Search apps" value={query} onChange={e => setQuery(e.target.value)} />
             </label>

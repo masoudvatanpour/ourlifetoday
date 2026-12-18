@@ -1,6 +1,6 @@
 # Our Life Today app directory review
 
-The signed-in directory at `/apps/` groups eleven apps under Family apps, Games, Storybooks, Work, and Business demos. **Little Wins Arcade** opens `/games/`, the only game catalog. The old `/apps/#games` bookmark points to that card. Kids Goals links to the same catalog from the kid navigation bar and Rewards. The former `/game` route still redirects there.
+The signed-in directory at `/apps/` groups apps by purpose. The Arcade is independent of Family Goals. Rental Brain is visible only to the assigned Google account.
 
 ## App entry points
 
@@ -10,7 +10,8 @@ The signed-in directory at `/apps/` groups eleven apps under Family apps, Games,
 | Auto Service Copilot | `/apps/auto/` | Northline Auto Care workshop |
 | Turnkey Clean | `/apps/clean/` | Booking and operations demo |
 | Pete’s Handyman Help | `/apps/handyman/` | Local demo with sample-data notice |
-| Kids Goals | `/goals` | Family picker and PIN entry |
+| Family Goals | `/goals` | Shared Google account and profile picker |
+| Rental Brain | `/rentals` | Account-scoped property and activity lists |
 | Little Wins Arcade | `/games/` | Little Wins Arcade with 20 games |
 | Security Vulnerability TLDR | [Pulse](https://pulse-security-digest-4k7.masoud-vatanpour.chatgpt.site) | Daily briefing with separate access controls |
 | Little Wins Storybooks | `/stories/` | Illustrated books with narration |

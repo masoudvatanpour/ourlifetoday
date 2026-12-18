@@ -54,10 +54,21 @@ last working deployment in Vercel and revert the change through a pull request.
    for client-side routes. Verify direct navigation to `/login` and the original
    domain's Google return path.
 4. Verify account sign-in with an authorized account. Use a test family/backend
-   to verify writes. Confirm that sign-in opens All apps and Kids Goals opens the family picker.
+   to verify writes. Confirm that sign-in opens All apps and Family Goals opens the family picker.
 
-This branch does not migrate or reset family records. Do not rerun
-`supabase/schema.sql` against the existing project as a recovery step.
+## Shared account and rentals
+
+Google SSO identifies the account. Family Goals at `/goals` uses a shared profile picker.
+Anyone signed into that account can manage the family, see school items and use Reminders.
+A profile is a view of the account. Sign out before handing a device to someone outside the household.
+
+Rental Brain runs at `/rentals` on this same origin. Only a Google account provisioned in
+`rental_owners` can read or change its own properties and entries. Browser users cannot enrol
+themselves. Keep addresses and tenant data out of source, bundled fixtures and migration files.
+
+For a new installation run the base schema, then the rental workspace and shared goals
+migrations. On existing installations apply only pending migrations. Deploy the matching client before applying the retire profile codes
+migration, which removes the two obsolete PIN columns. Clients built around the old PIN columns are incompatible.
 
 ## School Week board
 
@@ -66,11 +77,8 @@ forms due, outfit themes, lunch plans, pickups, and classes, with a
 "Coming up" strip that flags overdue items. One-off items can be checked
 off; weekly items (pickups, classes) repeat on their weekday.
 
-Syncing the board between phones needs the `school_items` table. One-time
-setup: in the Supabase dashboard → SQL Editor, run only the
-`school_items` section at the end of `supabase/schema.sql` (not the whole
-file). Until then the board still works, saving on the device, and entries
-upload automatically at the next sign-in after setup.
+The signed-in account saves the board in Supabase. Device-only items from
+older versions lack an account identifier and are never automatically uploaded.
 
 ## Reminders
 
@@ -78,8 +86,7 @@ Parents get a 🔔 Reminders tab (`/parent/reminders`, also in All apps →
 Family apps): the items Muse tracks, grouped "Waiting on you", "Upcoming",
 and recently completed. This repository is public, so reminder data is
 **never committed here** — it lives in Supabase behind row-level security,
-readable only by the signed-in family account, and the page sits behind
-sign-in + parent PIN like School Week.
+readable only by the signed-in family account.
 
 One-time setup:
 
@@ -129,7 +136,7 @@ hero image.
 
 On kids.ourlifetoday.com, the home page and old directory URLs use the same
 Supabase session check. Signed-out visitors go to `/login`. Returning users
-and Google sign-ins go to `/apps/`. Kids Goals opens `/goals` and loads
+and Google sign-ins go to `/apps/`. Family Goals opens `/goals` and loads
 family data only when the tracker is opened. The directory links to Pulse
 with its own access controls. The separate www homepage is managed elsewhere.
 

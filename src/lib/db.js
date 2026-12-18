@@ -6,20 +6,21 @@ import {
   saveGoal as lsSaveGoal, deleteGoal as lsDeleteGoal,
   toggleGoalLog as lsToggleGoalLog, getGoalLogs as lsGetGoalLogs,
   addReward as lsAddReward,
-  getSchoolItems as lsGetSchoolItems,
+  replaceSnapshot,
   saveSchoolItem as lsSaveSchoolItem, deleteSchoolItem as lsDeleteSchoolItem,
-  saveSettings as lsSaveSettings, generateId,
+  generateId,
 } from './storage';
 
 let familyId = null;
-// The school_items table is added by a one-time SQL setup. Until it exists
-// the board keeps working from the local cache instead of breaking sign-in.
-let schoolSyncReady = false;
-export const isSchoolSyncReady = () => schoolSyncReady;
+// Purge pre-upgrade copies, including the old plaintext PIN fields.
+// Unsynced school entries predate account scoping and must never auto-upload.
+for (const key of ['olt_kids','olt_goals','olt_goal_logs','olt_rewards','olt_game_unlocks','olt_settings']) {
+  try { localStorage.removeItem(key); } catch { /* Browser storage is optional. */ }
+}
 
 const sb = () => supabase; // null-safe accessor
 
-// --- On login: pull all family data from Supabase into localStorage ---
+// --- On login: pull all family data from Supabase into memory ---
 const unwrap = ({ data, error }) => {
   if (error) throw error;
   return data;
@@ -30,14 +31,14 @@ export const loadFamilyData = async (userId, signal) => {
   const client = sb();
   const query = (builder) => signal ? builder.abortSignal(signal) : builder;
 
-  let family = unwrap(await query(client.from('families').select('id, parent_pin')
+  let family = unwrap(await query(client.from('families').select('id')
     .eq('user_id', userId).maybeSingle()));
   if (!family) {
     const result = await query(client.from('families').insert({ user_id: userId })
-      .select('id, parent_pin').single());
+      .select('id').single());
     // Two devices can create the same family at once. Only retry a duplicate.
     family = result.error?.code === '23505'
-      ? unwrap(await query(client.from('families').select('id, parent_pin')
+      ? unwrap(await query(client.from('families').select('id')
         .eq('user_id', userId).single()))
       : unwrap(result);
   }
@@ -52,7 +53,7 @@ export const loadFamilyData = async (userId, signal) => {
       if (batch.length < size) return rows;
     }
   };
-  const kids = await paginate(() => client.from('kids').select('*').eq('family_id', family.id));
+  const kids = await paginate(() => client.from('kids').select('id,name,age,color,avatar,weekly_target').eq('family_id', family.id));
   const kidIds = kids.map((kid) => kid.id);
   const [goals, logs, rewards] = kidIds.length ? await Promise.all([
     paginate(() => client.from('goals').select('*').in('kid_id', kidIds)),
@@ -61,23 +62,14 @@ export const loadFamilyData = async (userId, signal) => {
     paginate(() => client.from('rewards').select('*').in('kid_id', kidIds)),
   ]) : [[], [], []];
 
-  // School Week items sync when the table exists; before the one-time SQL
-  // setup, keep whatever is cached locally rather than failing sign-in.
-  let schoolItems = null;
-  try {
-    schoolItems = await paginate(() => client.from('school_items').select('*')
-      .eq('family_id', family.id));
-    schoolSyncReady = true;
-  } catch {
-    schoolSyncReady = false;
-  }
+  const schoolItems = await paginate(() => client.from('school_items').select('*').eq('family_id', family.id));
 
   // Never replace cached family data with a partially loaded snapshot or
   // let a request from a previous session write into the new session.
   if (signal?.aborted) return;
   const snapshot = {
     olt_kids: kids.map((k) => ({
-      id: k.id, name: k.name, pin: k.pin, avatar: k.avatar,
+      id: k.id, name: k.name, avatar: k.avatar,
       color: k.color, weeklyTarget: k.weekly_target, age: k.age,
     })),
     olt_goals: goals.map((g) => ({
@@ -94,32 +86,17 @@ export const loadFamilyData = async (userId, signal) => {
       reason: r.reason, earnedAt: r.earned_at,
     })),
   };
-  Object.entries(snapshot).forEach(([key, value]) => localStorage.setItem(key, JSON.stringify(value)));
-  if (schoolItems) {
-    const remote = schoolItems.map((i) => ({
+  snapshot.olt_school_items = schoolItems.map((i) => ({
       id: i.id, kidId: i.kid_id, date: i.date, kind: i.kind, title: i.title,
       detail: i.detail || '', repeatsWeekly: i.repeats_weekly, done: i.done,
-    }));
-    // Upload anything created locally before sync was set up.
-    const remoteIds = new Set(remote.map((i) => i.id));
-    const localOnly = lsGetSchoolItems().filter((i) => !remoteIds.has(i.id));
-    for (const item of localOnly) {
-      try {
-        unwrap(await client.from('school_items').upsert(schoolItemRow(item, family.id)));
-        remote.push(item);
-      } catch { /* stays local; retried next sign-in */ }
-    }
-    localStorage.setItem('olt_school_items', JSON.stringify(remote));
-  }
-  lsSaveSettings({ parentPin: family.parent_pin || '0000', initialized: true });
+  }));
+  replaceSnapshot(snapshot);
   familyId = family.id;
 };
 
 export const clearLocalData = () => {
-  ['olt_kids', 'olt_goals', 'olt_goal_logs', 'olt_rewards', 'olt_game_unlocks', 'olt_school_items', 'olt_settings']
-    .forEach((k) => localStorage.removeItem(k));
+  replaceSnapshot();
   familyId = null;
-  schoolSyncReady = false;
 };
 
 // --- Write-through functions (same API as storage.js) ---
@@ -138,7 +115,7 @@ const confirmed = async (builder, family) => {
 export const saveKid = async (kid) => {
   const family = requireFamily();
   await confirmed(sb().from('kids').upsert({
-    id: kid.id, family_id: family, name: kid.name, pin: kid.pin,
+    id: kid.id, family_id: family, name: kid.name,
     avatar: kid.avatar, color: kid.color, weekly_target: kid.weeklyTarget, age: kid.age,
   }), family);
   return lsSaveKid(kid);
@@ -201,17 +178,6 @@ export const addReward = async (reward) => {
   return lsAddReward(reward);
 };
 
-export const saveSettings = async (settings) => {
-  const family = requireFamily();
-  if (!/^\d{4}$/.test(settings.parentPin)) throw new Error('Invalid PIN');
-  await confirmed(sb().from('families').update({ parent_pin: settings.parentPin }).eq('id', family), family);
-  lsSaveSettings(settings);
-};
-
-// --- School Week board ---
-// Writes go to Supabase when the table exists; before the one-time setup
-// (or if a write fails) the item still saves to the local cache and is
-// uploaded on a later sign-in, so the board never loses an entry.
 const schoolItemRow = (item, family) => ({
   id: item.id, family_id: family, kid_id: item.kidId || null,
   date: item.date, kind: item.kind, title: item.title,
@@ -219,26 +185,14 @@ const schoolItemRow = (item, family) => ({
   done: !!item.done,
 });
 
-export const saveSchoolItem = async (item) => {
-  const saved = lsSaveSchoolItem(item);
-  if (schoolSyncReady && familyId && sb()) {
-    try {
-      unwrap(await sb().from('school_items').upsert(schoolItemRow(item, familyId)));
-    } catch {
-      schoolSyncReady = false;
-    }
-  }
-  return saved;
+export const saveSchoolItem = async item => {
+  const family = requireFamily();
+  await confirmed(sb().from('school_items').upsert(schoolItemRow(item, family)), family);
+  return lsSaveSchoolItem(item);
 };
 
-export const deleteSchoolItem = async (itemId) => {
-  lsDeleteSchoolItem(itemId);
-  if (schoolSyncReady && familyId && sb()) {
-    try {
-      unwrap(await sb().from('school_items').delete()
-        .eq('id', itemId).eq('family_id', familyId));
-    } catch {
-      schoolSyncReady = false;
-    }
-  }
+export const deleteSchoolItem = async id => {
+  const family = requireFamily();
+  await confirmed(sb().from('school_items').delete().eq('id', id), family);
+  lsDeleteSchoolItem(id);
 };

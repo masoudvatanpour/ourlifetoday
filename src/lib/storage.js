@@ -3,31 +3,16 @@ const KEYS = {
   GOALS: 'olt_goals',
   GOAL_LOGS: 'olt_goal_logs',
   REWARDS: 'olt_rewards',
-  GAME_UNLOCKS: 'olt_game_unlocks',
   SCHOOL_ITEMS: 'olt_school_items',
-  SETTINGS: 'olt_settings',
 };
 
-const get = (key) => {
-  try {
-    const val = localStorage.getItem(key);
-    return val ? JSON.parse(val) : null;
-  } catch {
-    return null;
-  }
-};
-
-const set = (key, value) => {
-  localStorage.setItem(key, JSON.stringify(value));
-};
+// Keep family snapshots in memory. Never persist profiles across Google sessions.
+let snapshot = {};
+export function replaceSnapshot(next = {}) { snapshot = next; }
+const get = key => snapshot[key];
+const set = (key, value) => { snapshot[key] = value; };
 
 export const generateId = () => `${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-
-// Settings
-export const getSettings = () =>
-  get(KEYS.SETTINGS) || { parentPin: '0000', initialized: false };
-export const saveSettings = (settings) =>
-  set(KEYS.SETTINGS, { ...getSettings(), ...settings });
 
 // Kids
 export const getKids = () => get(KEYS.KIDS) || [];
@@ -44,7 +29,6 @@ export const deleteKid = (kidId) => {
   set(KEYS.GOALS, (get(KEYS.GOALS) || []).filter((g) => g.kidId !== kidId));
   set(KEYS.GOAL_LOGS, (get(KEYS.GOAL_LOGS) || []).filter((l) => l.kidId !== kidId));
   set(KEYS.REWARDS, (get(KEYS.REWARDS) || []).filter((r) => r.kidId !== kidId));
-  set(KEYS.GAME_UNLOCKS, (get(KEYS.GAME_UNLOCKS) || []).filter((u) => u.kidId !== kidId));
   set(KEYS.SCHOOL_ITEMS, getSchoolItems().filter((i) => i.kidId !== kidId));
 };
 
@@ -115,27 +99,6 @@ export const hasDailyStarForDate = (kidId, date) =>
     (r) => r.kidId === kidId && r.type === 'star' && r.forDate === date
   );
 
-// Game Unlocks
-export const getGameUnlocks = (kidId) =>
-  (get(KEYS.GAME_UNLOCKS) || []).filter((u) => u.kidId === kidId);
-export const getAvailableGameUnlock = (kidId) =>
-  (get(KEYS.GAME_UNLOCKS) || []).find((u) => u.kidId === kidId && !u.used);
-export const addGameUnlock = (kidId, weekOf) => {
-  const unlocks = get(KEYS.GAME_UNLOCKS) || [];
-  // Don't add duplicate for same week
-  if (unlocks.some((u) => u.kidId === kidId && u.weekOf === weekOf)) return null;
-  const unlock = { id: generateId(), kidId, weekOf, used: false, createdAt: new Date().toISOString() };
-  unlocks.push(unlock);
-  set(KEYS.GAME_UNLOCKS, unlocks);
-  return unlock;
-};
-export const markGameUnlockUsed = (unlockId) => {
-  const unlocks = get(KEYS.GAME_UNLOCKS) || [];
-  const idx = unlocks.findIndex((u) => u.id === unlockId);
-  if (idx >= 0) unlocks[idx].used = true;
-  set(KEYS.GAME_UNLOCKS, unlocks);
-};
-
 // School Week items
 export const getSchoolItems = () => get(KEYS.SCHOOL_ITEMS) || [];
 export const saveSchoolItem = (item) => {
@@ -148,33 +111,4 @@ export const saveSchoolItem = (item) => {
 };
 export const deleteSchoolItem = (itemId) => {
   set(KEYS.SCHOOL_ITEMS, getSchoolItems().filter((i) => i.id !== itemId));
-};
-
-// Initialize with sample data on first run
-export const initializeDefaultData = () => {
-  const settings = getSettings();
-  if (settings.initialized) return;
-
-  const kids = [
-    { id: 'kid1', name: 'Emma', pin: '1234', avatar: '🦋', color: 'purple', weeklyTarget: 5, age: 7 },
-    { id: 'kid2', name: 'Leo', pin: '5678', avatar: '🦁', color: 'blue', weeklyTarget: 5, age: 5 },
-  ];
-
-  const goals = [
-    { id: 'g1', kidId: 'kid1', title: 'Brush teeth', icon: '🦷', category: 'health', active: true, order: 0 },
-    { id: 'g2', kidId: 'kid1', title: 'Make my bed', icon: '🛏️', category: 'chore', active: true, order: 1 },
-    { id: 'g3', kidId: 'kid1', title: 'Read for 15 min', icon: '📚', category: 'learning', active: true, order: 2 },
-    { id: 'g4', kidId: 'kid1', title: 'Do some exercise', icon: '🏃', category: 'health', active: true, order: 3 },
-    { id: 'g5', kidId: 'kid1', title: 'Help set the table', icon: '🍽️', category: 'chore', active: true, order: 4 },
-    { id: 'g6', kidId: 'kid1', title: 'Be kind to sibling', icon: '💝', category: 'kindness', active: true, order: 5 },
-    { id: 'g7', kidId: 'kid2', title: 'Brush teeth', icon: '🦷', category: 'health', active: true, order: 0 },
-    { id: 'g8', kidId: 'kid2', title: 'Clean up toys', icon: '🧸', category: 'chore', active: true, order: 1 },
-    { id: 'g9', kidId: 'kid2', title: 'Practice writing', icon: '✏️', category: 'learning', active: true, order: 2 },
-    { id: 'g10', kidId: 'kid2', title: 'Eat vegetables', icon: '🥦', category: 'health', active: true, order: 3 },
-    { id: 'g11', kidId: 'kid2', title: 'Help tidy up', icon: '🧹', category: 'chore', active: true, order: 4 },
-  ];
-
-  set(KEYS.KIDS, kids);
-  set(KEYS.GOALS, goals);
-  saveSettings({ initialized: true, parentPin: '0000' });
 };

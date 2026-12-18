@@ -1,29 +1,62 @@
-import { Link } from 'react-router-dom';
-import { ArrowRight, KeyRound } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowRight, CalendarDays, ListChecks, SlidersHorizontal, UsersRound } from 'lucide-react';
+import { useAuth } from '../lib/AuthContext';
 import { getKids } from '../lib/storage';
-import { getTheme } from '../lib/themes';
+import { getProgress } from '../lib/progress';
+import { formatDateDisplay, today } from '../lib/dateUtils';
 import BackButton from '../components/BackButton';
 
 export default function KidPicker() {
-  const kids = getKids();
+  const { chooseProfile } = useAuth();
+  const navigate = useNavigate();
+  const date = today();
+  const profiles = getKids().map(kid => ({ kid, ...getProgress(kid.id, date, 7) }));
+  const completed = profiles.reduce((n, p) => n + p.days.at(-1).completed, 0);
+  const total = profiles.reduce((n, p) => n + p.goalStats.length, 0);
+
   return (
     <>
       <BackButton />
-      <main className="content profiles">
+      <main className="content family-overview">
         <header className="page-head">
-          <div><h1>Who’s checking in?</h1><p>Choose your profile to see today’s goals.</p></div>
-          <Link className="primary" to="/parent/login"><KeyRound size={18} />Parent settings</Link>
+          <div><h1>Family Goals</h1><p>{formatDateDisplay(date)}</p></div>
+          <Link className="primary" to="/parent"><SlidersHorizontal size={18} />Manage family</Link>
         </header>
+        <section className="family-total">
+          <div>
+            <small>Today’s progress</small>
+            <h2>{total ? `${completed} of ${total} goals complete` : 'Set your first goals'}</h2>
+            <progress aria-label="Family goals today" value={completed} max={total || 1} />
+          </div>
+          <Link to="/parent/report">See family report <ArrowRight size={18} /></Link>
+        </section>
+        <h2>Choose a profile</h2>
         <div className="profile-grid">
-          {kids.map(kid => (
-            <Link key={kid.id} to={`/pin/${kid.id}`} className="panel profile">
-              <span className={getTheme(kid.color).bgLight} aria-hidden>{kid.avatar}</span>
-              <strong>{kid.name}</strong>
-              <small>Open my goals <ArrowRight size={16} /></small>
-            </Link>
-          ))}
+          {profiles.map(({ kid, days, streak }) => {
+            const day = days.at(-1);
+            return (
+              <button key={kid.id} className="panel profile" onClick={() => {
+                chooseProfile(kid.id);
+                navigate('/today');
+              }}>
+                <span className="avatar" aria-hidden>{kid.avatar}</span>
+                <strong>{kid.name}</strong>
+                <p>{day.total ? `${day.completed} of ${day.total} done today` : 'No active goals'}</p>
+                <div className="week-bars" aria-label="Last seven days">
+                  {days.map(d => <i key={d.date} title={formatDateDisplay(d.date)}
+                    style={{ '--fill': (d.rate || 0) * 100 + '%' }} />)}
+                </div>
+                <small>{streak ? `${streak === 7 ? '7+' : streak} day streak` : 'Open checklist'} <ArrowRight size={16} /></small>
+              </button>
+            );
+          })}
+          {!profiles.length && <Link className="panel p-6" to="/parent/kids" state={{ add: true }}>Add a profile to start →</Link>}
         </div>
-        {!kids.length && <p className="panel p-6">Open parent settings to add your first child.</p>}
+        <div className="family-links">
+          <Link to="/parent/kids"><UsersRound />Profiles</Link>
+          <Link to="/parent/goals"><ListChecks />Manage goals</Link>
+          <Link to="/parent/school"><CalendarDays />School week</Link>
+        </div>
       </main>
     </>
   );

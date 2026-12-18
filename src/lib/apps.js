@@ -27,8 +27,9 @@ export const sections = [
     title: 'Family apps',
     apps: [
       { title: 'Family OS', href: 'https://family.ourlifetoday.com', icon: 'CalendarDays', color: '#d4f1dd', detail: 'Schedules, tasks and daily plans' },
-      { title: 'Kids Goals', href: '/goals', icon: 'Target', color: '#ffe99e', detail: 'Daily goals, progress and rewards' },
+      { title: 'Family Goals', href: '/goals', icon: 'Target', color: '#ffe99e', detail: 'Daily check-ins and weekly targets' },
       { title: 'Meal Planner', href: 'https://meals.ourlifetoday.com', icon: 'ChefHat', color: '#ffe0c5', detail: 'Weekly meals, recipes and shopping lists' },
+      { title: 'Rental Brain', href: '/rentals', icon: 'Building2', color: '#cce5ff', detail: 'Properties, reminders and finances', ownerOnly: true },
       { title: 'Reminders', href: '/parent/reminders', icon: 'Bell', color: '#ffe0c5', detail: 'What Muse is tracking for you' },
     ],
   },

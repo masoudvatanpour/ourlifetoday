@@ -1,18 +1,18 @@
-import { useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
+import { returnRoute } from './lib/returnRoute';
+import { useEffect, useRef } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './lib/AuthContext';
 import BackButton from './components/BackButton';
 import NavBar from './components/NavBar';
 import AllApps from './pages/AllApps';
 import Login from './pages/Login';
 import KidPicker from './pages/KidPicker';
-import PinEntry from './pages/PinEntry';
+import Rentals from './pages/Rentals';
 import Today from './pages/Today';
 import History from './pages/History';
 import Dashboard from './pages/Dashboard';
 import Report from './pages/Report';
 import Rewards from './pages/Rewards';
-import ParentLogin from './pages/ParentLogin';
 import ParentHome from './pages/ParentHome';
 import ParentKids from './pages/ParentKids';
 import ParentGoals from './pages/ParentGoals';
@@ -44,22 +44,41 @@ function Session({ family = false }) {
   return <AuthProvider loadFamily={family}><SessionContent family={family} /></AuthProvider>;
 }
 
+function ReturnFromGoogle() {
+  const navigate = useNavigate();
+  const returned = useRef(false);
+  useEffect(() => {
+    if (returned.current) return;
+    returned.current = true;
+    let target;
+    try {
+      target = sessionStorage.getItem('olt_return');
+      sessionStorage.removeItem('olt_return');
+    } catch { /* Restricted storage falls back to All apps. */ }
+    navigate(returnRoute(target), { replace: true });
+  }, [navigate]);
+  return <Spinner />;
+}
+
 function SessionContent({ family }) {
   const { supabaseUser, loading, dataReady, sessionError, dataError, retrySession, retryData } = useAuth();
   const { pathname } = useLocation();
   if (loading) return <Spinner />;
   if (sessionError) return <LoadError message="We couldn’t check your sign-in. Try again in a moment." retry={retrySession} />;
-  if (!supabaseUser) return pathname === '/login' ? <Login /> : <Navigate to="/login" replace />;
+  if (!supabaseUser) return pathname === '/login' ? <Login /> :
+    <Navigate to="/login" state={{ from: returnRoute(pathname) }} replace />;
+  if (pathname === '/') return <ReturnFromGoogle />;
+  if (!family && /^\/rentals(\/|$)/.test(pathname)) return <Rentals key={supabaseUser.id} />;
   if (!family) return pathname === '/apps/' ? <AllApps /> : <Navigate to="/apps/" replace />;
   if (dataError) return <><BackButton /><LoadError message="We couldn’t load your family’s data. Nothing was reset." retry={retryData} /></>;
   return dataReady ? <Outlet /> : <Spinner />;
 }
 
 function Workspace({ parent = false }) {
-  const { currentKid, isParent } = useAuth();
+  const { currentKid } = useAuth();
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
-  if (parent ? !isParent : !currentKid) return <Navigate to={parent ? '/parent/login' : '/goals'} replace />;
+  if (!parent && !currentKid) return <Navigate to="/goals" replace />;
   return (
     <div className="shell">
       <NavBar parent={parent} />
@@ -83,8 +102,8 @@ export default function App() {
         <Route path="/game" element={<ArcadeRedirect />} />
         <Route element={<Session family />}>
           <Route path="/goals" element={<KidPicker />} />
-          <Route path="/pin/:kidId" element={<PinEntry />} />
-          <Route path="/parent/login" element={<ParentLogin />} />
+          <Route path="/pin/:kidId" element={<Navigate to="/goals" replace />} />
+          <Route path="/parent/login" element={<Navigate to="/parent" replace />} />
           <Route element={<Workspace />}>
             <Route path="/today" element={<Today />} />
             <Route path="/history" element={<History />} />
@@ -101,6 +120,7 @@ export default function App() {
             <Route path="/parent/reminders" element={<Reminders />} />
           </Route>
         </Route>
+        <Route path="/rentals/*" element={<Session />} />
         <Route path="*" element={<Session />} />
       </Routes>
     </BrowserRouter>
