@@ -10,8 +10,8 @@
 <h1>Cloud Hopper</h1><p>Hop across the sky and reach the glowing bell.</p>
 <div class=badge><span id=level></span><span id=score></span></div>
 <div class=frame><canvas width=540 height=345 role=img aria-label="A bunny hopping between cloud platforms."></canvas><section class=overlay id=overlay hidden><h2 id=title></h2><p id=detail></p><button id=advance></button></section></div>
-<div class=controls aria-label="Game controls"><button data-control=left aria-label="Move left">←</button><button data-control=right aria-label="Move right">→</button><button data-control=jump>↑ Jump</button></div>
-<footer><small>Hold ← or → to steer. Space or ↑ to jump. Falling just restarts the stage.</small><button id=retry>Restart stage</button></footer>
+<div class=controls aria-label="Game controls"><button data-control=left aria-label="Move left"></button><button data-control=right aria-label="Move right"></button><button data-control=jump>Jump</button></div>
+<footer><small>Hold ← or → to steer. Space or ↑ to jump. Falling just restarts the stage.</small><button id=retry>Restart</button></footer>
 </main><script>
 const levels=[
  ['Peach Dawn','#704f9d','#ffac9a',[[18,306,118],[174,249,100],[307,189,96],[406,128,112]],[[222,214],[355,154],[450,93]]],
@@ -28,7 +28,7 @@ function up(c,id){held[c].delete(id)}
 function clear(){Object.values(held).forEach(s=>s.clear());document.querySelectorAll('[data-control]').forEach(b=>b.classList.remove('pressed'));buffer=0}
 function start(stage,focus=false){n=stage;x=61;y=levels[n][3][0][1];vx=vy=clock=buffer=0;face=1;standing=0;coyote=.09;stars=new Set;mode='play';$('overlay').hidden=true;$('level').textContent=(n+1)+' / '+levels.length+' · '+levels[n][0];score();if(focus)document.querySelector('[data-control=jump]').focus({preventScroll:true})}
 function score(){$('score').textContent='✦ '+stars.size+' / 3 optional'}
-function complete(){mode='win';clear();$('overlay').hidden=false;$('title').textContent=n===4?'Sky trail complete!':'Bell rung!';$('detail').textContent=stars.size===3?'All three stars found!':'You found '+stars.size+' of 3 stars.';$('advance').textContent=n===4?'Play again':'Next stage →';$('advance').focus({preventScroll:true})}
+function complete(){mode='win';clear();$('overlay').hidden=false;$('title').textContent=n===4?'Sky trail complete!':'Bell rung!';$('detail').textContent=stars.size===3?'All three stars found!':'You found '+stars.size+' of 3 stars.';$('advance').textContent=n===4?'Play again':'Next level';$('advance').focus({preventScroll:true})}
 $('advance').onclick=()=>start((n+1)%levels.length,true);$('retry').onclick=()=>start(n);
 const keys={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',Space:'jump'};
 addEventListener('keydown',e=>{let c=keys[e.code];if(!c||e.altKey||e.metaKey||e.ctrlKey||mode!=='play'||(e.code==='Space'&&e.target.closest('button:not([data-control]),a')))return;e.preventDefault();down(c,e.code)});

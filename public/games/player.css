@@ -1,5 +1,21 @@
 /* The catalog scrolls normally until a game opens. */
-html:has(#player[open]) { overflow: hidden; overscroll-behavior: none; }
+html.playing, html.playing body {
+  overflow: hidden;
+  overscroll-behavior: none;
+  width: 100%;
+  height: 100%;
+}
+html.playing body { position: fixed; left: 0; }
+html.playing, #player, #player iframe, html[data-game], html[data-game] body {
+  touch-action: none;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+html[data-game] img { -webkit-user-drag: none; }
+html[data-game] :is(input, textarea) { -webkit-user-select: text; user-select: text; }
+html[data-game] #recap-content { touch-action: pan-y; }
 html[data-game] { height: 100%; }
 html[data-game], html[data-game] body {
   overflow: clip;
@@ -13,6 +29,7 @@ html[data-game], html[data-game] body {
   padding: 0;
   width: 100%;
   height: 100%;
+  height: 100dvh;
   max-width: none;
   max-height: none;
   background: #19182e;
@@ -87,7 +104,6 @@ html[data-game] .dpad { margin-block: 8px; width: clamp(126px, 20vh, 160px); }
 [data-game="dino"] .hero-art { max-width: min(50vw, 50vh); margin: auto; }
 [data-game="dino"] .cta-row { display:grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 [data-game="dino"] .cta-row .btn { padding: .5rem; font-size: 1rem; }
-[data-game="dino"] .cta-row .btn:first-child { grid-column: 1/-1; }
 [data-game="dino"] section { margin: 0; }
 [data-game="dino"] #levels { float:right; padding: 6px 12px; margin-left: 8px; }
 [data-game="dino"] .section-head { display:block; margin-bottom: 8px; }
@@ -145,4 +161,96 @@ html[data-game] .dpad { margin-block: 8px; width: clamp(126px, 20vh, 160px); }
   [data-game="ice"] .hud { grid-area:1 / 1; }
   [data-game="ice"] .board { grid-area:2 / 1 / span 6; }
   [data-game="ice"] main > :not(.deck), [data-game="ice"] .deck > :not(.board,.hud) { grid-column:2; }
+}
+
+/* One action row per task. Hidden actions leave their space to visible ones. */
+html[data-game] .control-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(max-content, 1fr);
+  container-type: inline-size;
+  align-items: stretch;
+  justify-content: center;
+  gap: clamp(5px, 1.5vw, 10px);
+  width: min(100%, 32rem);
+  margin: 10px auto 6px;
+}
+html[data-game] .control-row:not(:has(> :not([hidden]))) { display: none; }
+html[data-game] :is(.control-row > *, #go, #advance, #retry, #reset, #next, #btn-start, #btn-again,
+    :where(button)#levels, .cta-row > a, .pad-guide button, .rounds button, .levels button, .gesture button, [data-control]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin: 0;
+  padding: 0 clamp(5px, 1.2vw, 14px);
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid #727799;
+  border-radius: 13px;
+  color: #fafaff;
+  background: linear-gradient(#41476b, #262b4c);
+  box-shadow: inset 0 1px #ffffff30, 0 3px #14172f;
+  font: 750 clamp(.86rem, 3.6vw, 1rem)/1.12 system-ui, sans-serif;
+  text-decoration: none;
+  letter-spacing: normal;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+}
+html[data-game] :is(#go, #advance, #next, #btn-start, #btn-again, #overlay-next, #spy-next,
+    #start, #again, #run, #sail, #check, .control-row > a, .control-row .game-primary,
+    .cta-row .btn-primary, .rounds [aria-current=true], .levels [aria-current=true],
+    [data-control=jump]) {
+  background: linear-gradient(#ffe695, #ffcb48);
+  color: #201933;
+  border-color: #ebaf32;
+  box-shadow: inset 0 1px #fff7c4, 0 3px #956122;
+}
+html[data-game] :is(.control-row > *, #go, #advance, #btn-start, #retry, #reset, #next,
+   .cta-row a, .pad-guide button, .rounds button, .levels button, .gesture button, [data-control]):is(:active,.pressed):not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 5px #15162e55;
+}
+html[data-game] :is(button, a, select):focus-visible { outline: 3px solid #45d9ff; outline-offset: 3px; }
+html[data-game] .control-row button:disabled { opacity: .58; cursor: default; }
+html[data-game] select { min-height:44px; border-radius: 12px; font-weight:700; }
+html[data-game] .control-row > :only-child { min-width: 9rem; justify-self: center; }
+html[data-game="dino"] .win-card { width:min(100%, 380px); }
+html[data-game="dino"] .controls .pad-guide button { padding-inline:10px; }
+html[data-game="dino"] #levels { margin: 0 0 4px 8px; }
+html[data-game="cloud"] .controls { gap: 10px; }
+html[data-game="cloud"] [data-control] { min-height: 60px; font-size:1.15rem; }
+
+html[data-game="cloud"] [data-control]::before {
+  content:""; width:22px; height:16px; background:currentColor; clip-path:polygon(50% 0,100% 100%,0 100%);
+}
+[data-control=left]::before { transform:rotate(-90deg); }
+[data-control=right]::before { transform:rotate(90deg); }
+html[data-game="robot"] .gesture button { flex-direction:column; }
+html[data-game="robot"] .gesture strong { margin:0; }
+html[data-game="robot"] .levels, html[data-game="ice"] .rounds {
+  display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:5px;
+}
+html[data-game="ice"] .rounds [data-solved=true]:not([aria-current=true]) { color:#89ffd7; border-color:#57d5bb; }
+html[data-game="ice"] .foot:has(#next:not([hidden])) :is(#undo,#hint) { display:none; }
+html[data-game="firefly"] .bar { display:grid; grid-template-columns:minmax(0,1fr); }
+[data-game="firefly"] .settings { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:4px 8px; }
+[data-game="firefly"] .settings label { grid-row:1; }
+[data-game="firefly"] .settings select { min-width:0; width:100%; }
+html[data-game="firefly"] .control-row { margin-top:0; max-width:none; }
+html:is([data-game="snake"],[data-game="orbit"],[data-game="lander"]) .actions {
+  display:grid; grid-template-columns:1fr; gap:0;
+}
+html:is([data-game="snake"],[data-game="orbit"],[data-game="lander"]) .actions label {
+  justify-content: space-between;
+}
+html[data-game="prism"] footer { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:nowrap; }
+@media (max-width:380px) {
+  html[data-game] .control-row > :is(button,a,#next) { font-size: .81rem; padding-inline:4px; }
+}
+html[data-game="cloud"] #retry { flex: none; padding-inline: 12px; }
+@container (max-width: 295px) {
+  html[data-game] .control-row > :is(button,a,#next) { font-size:.81rem; padding-inline:4px; }
 }

@@ -38,7 +38,7 @@ function draw(hint=-1){
     b.setAttribute('aria-label',`${i===at?'Rover, ':i===links.length-1?'Gold flag, ':i===0?'Landing pad, ':''}row ${Math.floor(i/size)+1}, column ${i%size+1}`);
   });
   const won=at===links.length-1;
-  $('next').hidden=!won; $('next').textContent=tier===sizes.length-1?'Play again':'Next map';
+  $('next').hidden=!won; $('next').textContent=tier===sizes.length-1?'Play again':'Next level';
   $('hint').disabled=won;
   moves.forEach((b,i)=>{b.disabled=won; b.dataset.blocked=String(links[at][i]<0);});
 }

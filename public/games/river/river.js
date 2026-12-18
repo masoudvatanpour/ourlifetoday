@@ -50,7 +50,7 @@ function draw(focusIndex){
   vessel.setAttribute('aria-label',boat?'Boat at far bank':'Boat at start bank');vessel.setAttribute('role','img');water.append(vessel);
   $('board').replaceChildren(banks[0],water,banks[1]);
   $('sail').disabled=won;$('hint').disabled=won;$('undo').disabled=!history.length;$('next').hidden=!won;
-  $('next').textContent=tier===levels.length-1?'Play again':'Next ferry';
+  $('next').textContent=tier===levels.length-1?'Play again':'Next level';
   if(focusIndex!==undefined)$('board').querySelector(`[data-guest="${focusIndex}"]`)?.focus();
 }
 function start(){

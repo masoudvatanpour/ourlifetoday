@@ -77,11 +77,12 @@ Run `npm ci && npm run dev` and open `/games/` for 24 arcade, logic, word, and f
 
 ## Little Wins Storybooks
 
-Open `/stories/` for illustrated picture books starring the kids as cartoon
-heroes: The Guinea Pig Picnic, Bricky and the Three Heroes, and Elijah the
-Firefighter. Static like the arcade — no account or backend. Each app is a
-single self-contained HTML file with artwork embedded; book text and page
-scenes are in `public/stories/index.html`.
+Open `/stories/` for six illustrated stories featuring Ava, Amy, Elijah and Mom.
+On each page, including the title page, a reader can record audio or choose an
+audio file under **Record a family voice**. Listen plays consecutive recorded
+pages. Audio stays in IndexedDB in the current browser for the current origin.
+Everyone using that browser profile can play it. Clearing site data erases it.
+Recording requires a secure context and microphone permission.
 
 Run `npm run build` to build both entry points; the static arcade is copied into `dist/games/`. See [release review](docs/release-review.md) for verified flows and current limits.
 

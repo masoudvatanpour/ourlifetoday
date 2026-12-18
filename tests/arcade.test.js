@@ -78,7 +78,7 @@ test('category shortcuts and card illustrations resolve', () => {
 });
 
 test('every movement game has one round, labelled pad per playfield', () => {
-  for (const game of ['snake', 'maze', 'orbit', 'lander', 'prism', 'heroes', 'dino']) {
+  for (const game of ['snake', 'maze', 'ice', 'orbit', 'lander', 'prism', 'heroes', 'dino']) {
     const html = read('public/games/' + game + '/index.html');
     assert.ok(html.includes('href="../dpad.css"'), game);
     const pads = [...html.matchAll(/<div class="dpad"[^>]*>([\s\S]*?)<\/div>/g)];
@@ -112,4 +112,22 @@ test('the directory groups apps by purpose', () => {
   assert.equal(category('/stories/'), 'Storybooks');
   assert.equal(category(apps.find(app => app.title === 'Security Vulnerability TLDR').href), 'Work');
   assert.equal(category('/apps/auto/'), 'Business demos');
+});
+
+test('the directory uses the same arrow for every destination', () => {
+  const directory = read('src/pages/AllApps.jsx');
+  assert.doesNotMatch(directory, /href\.startsWith/);
+  assert.doesNotMatch(read('src/lib/apps.js'), /Use sample data\. Changes stay in this browser\./);
+});
+
+test('storybook audio uses local recordings without synthetic narration', () => {
+  const shelf = read('public/stories/index.html');
+  const narration = read('public/stories/narration.js');
+  assert.doesNotMatch(shelf + narration, /speechSynthesis|SpeechSynthesisUtterance/);
+  assert.match(narration, /new MediaRecorder/);
+  assert.match(narration, /indexedDB\.open/);
+  for (const name of ['moon','bread','train']) {
+    assert.ok(shelf.includes("cover: './" + name + ".svg'"));
+    assert.match(read('public/stories/' + name + '.svg'), /<svg/);
+  }
 });

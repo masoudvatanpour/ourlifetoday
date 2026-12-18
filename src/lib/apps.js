@@ -34,7 +34,6 @@ export const sections = [
   },
   {
     title: 'Business demos',
-    note: 'Use sample data. Changes stay in this browser.',
     apps: [
       { title: 'Storekeeper', href: '/apps/storekeeper/', icon: '🛒', color: '#c7efdb', detail: 'Grocery invoices and inventory' },
       { title: 'Auto Service Copilot', href: '/apps/auto/', icon: '🚙', color: '#cce5ff', detail: 'Appointments, inspections and estimates' },

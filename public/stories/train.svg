@@ -1,0 +1,25 @@
+<svg viewBox="0 0 480 540" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#263e6c"/><stop offset="1" stop-color="#fac5a2"/></linearGradient>
+    <g id="wheel" stroke="#293454" stroke-width="7"><circle r="38" fill="#ffcd5e"/><circle r="20" fill="#ef6743"/></g>
+  </defs>
+  <rect width="480" height="540" fill="url(#dusk)"/>
+  <path fill="#ffefaf" d="M94 45Q60 120 156 119A57 57 0 0 1 94 45"/>
+  <path fill="#425279" d="M0 221Q120 301 270 245T480 204V540H0"/>
+  <g fill="#fff7e2"><circle cx="291" cy="73" r="4"/><circle cx="397" cy="143" r="5"/><circle cx="185" cy="96" r="3"/>
+  <g opacity=".68"><circle cx="342" cy="175" r="22"/><circle cx="318" cy="137" r="26"/><circle cx="273" cy="120" r="32"/></g></g>
+  <path stroke="#273552" stroke-width="17" d="M0 415H480"/>
+  <g stroke="#293454" stroke-width="7" stroke-linejoin="round">
+    <path fill="#ed6044" d="M68 179H245V359H68Z"/>
+    <rect x="96" y="196" width="120" height="111" rx="16" fill="#ffd368"/>
+    <rect x="50" y="149" width="211" height="35" rx="16" fill="#70d3bd"/>
+    <path fill="#fef0dc" d="M114 305Q102 268 134 255Q113 215 132 209Q146 203 154 251Q168 198 182 210Q196 221 174 256Q205 268 195 305Z"/>
+    <path d="M137 275v4m33-4v4" stroke-linecap="round"/>
+    <path d="M149 286h9l-5 4z" fill="#ea9e9a" stroke-width="2"/>
+    <path fill="#ffca62" d="M318 271L303 204H370L359 271Z"/>
+    <path fill="#51b7b5" d="M244 249H352Q411 249 411 304V366H244Z"/>
+    <path fill="#ea6844" d="M54 337H432V365H54Z"/>
+    <circle cx="396" cy="283" r="19" fill="#fff3a4"/>
+  </g>
+  <use href="#wheel" x="128" y="368"/><use href="#wheel" x="242" y="368"/><use href="#wheel" x="352" y="368"/>
+</svg>
