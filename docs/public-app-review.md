@@ -131,3 +131,21 @@ Reviewed all 20 checks again for the directory, Workout sign-in boundary, Shoppi
 - **Privacy, consent and minimization (1–9)** — Only Studio accounts see Ask. The direct OpenAI option visibly defaults to saving. The server writes only when explicitly flagged by the client. History stores the owner, app, time, question and answer, which may quote context. Entries remain until deletion or account removal. Everyone sharing the login shares its access. Paired workers have no new permissions. Photos are resized locally, submitted only on Draft with AI and excluded from history. The list stores selected lines. The usage table stores counts separately. Verify provider retention before wider access.
 - **Interaction (10–14)** — Native disclosure buttons, labeled grocery inputs, status messages and deletion confirmation. Mobile Chromium with synthetic responses covered saving, reloading, opting out, deleting, selecting, editing, deduplicating, checking and undoing purchases. The signed-out 59-state scan included the list and workout boundaries. Check assistive technology on physical phones.
 - **Content and remaining risks (15–20)** — No new endorsements, payments, images or public business claims. Meal suggestions are drafts, not verified ingredients or allergy guidance. Keep the operator and regional reviews open. The local database test covers cross-account isolation, revocation, anonymous denial and server-only creation. No paid inference or actual family records were used in these tests.
+
+### December 19 · Hosted client access
+
+The directory and sign-in checks still apply. The signed-out connections URL leads to login and settings require a Studio account. No changes to public games or stories. For every connected surface the following supplement applies to the existing twenty checks.
+
+- **1–4** — Privacy notice covers fingerprints, app selection, retention and revocation. Client terms and retention need separate review. No new cookies or SDK tracking. Setup keeps the token in memory for up to two minutes. User-initiated clipboard copies can last longer.
+- **5–9** — No purchase. Explicit creation with scopes off initially. No third-party embed. Account holders authorize disclosure to their own client. Server counts authenticated requests and last use. Verify host log retention. No model call by the endpoint.
+- **10–14** — Labeled checkboxes and native buttons, status announcements, text-only address, no new informative images. Mobile reflow and initial disabled state tested. Check screen readers, contrast and clipboard permissions on actual devices.
+- **15–20** — No reviews, new business claims or artwork. Existing operator and jurisdiction questions remain open. Confirm child, tenant and health data sharing rules before wider release. Downloaded copies cannot be recalled. Shared logins share control. Keep agent actions separate and require client confirmation before forwarding content.
+
+| Private surface | Individually reviewed read boundary |
+|---|---|
+| Shopping list | Titles and purchase status only. No images or draft prompts. |
+| Reminders | Active titles and dates. Excludes completed and legacy lists. |
+| Rental Brain | Unfinished reminders and maintenance. Excludes financial, address, contact and note fields. Titles may contain private details. |
+| Workouts | Personal dates, titles and plans. Imported schedules excluded. |
+| Family Goals | Profile names, active goal titles and seven-day counts. No ages or log detail. |
+| OpenAI history | Saved questions and answers may include sensitive context. Separate opt-in and bounded excerpts. |

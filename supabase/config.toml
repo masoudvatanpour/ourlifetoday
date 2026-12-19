@@ -1,0 +1,3 @@
+# This endpoint authenticates its own scoped bearer tokens. Supabase user JWTs are never accepted.
+[functions.olt-mcp]
+verify_jwt = false

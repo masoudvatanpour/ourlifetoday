@@ -159,3 +159,39 @@ Run `npm run verify` and the separate worker test above before release.
 To roll back, disable the workers, revoke their connections and revert the
 app changes. Revoke execute on the two public RPCs and select privileges
 on the inbox before removing database objects in a reviewed migration.
+
+## Hosted read-only MCP for My Studio
+
+Use **My Studio → Connect a client** at `/studio/connections` while signed in. This separate endpoint accepts Streamable HTTP POST with a bearer token. The older local inbox and entry tools do not acquire these permissions. This endpoint does not provide OAuth discovery, a background worker, or a way to send questions to a model. Clients that require OAuth need a different integration.
+
+1. Choose only the required permissions. Start with Shopping list. Create a token, copy the server address and paste the private token directly into a trusted client’s secure credential field. Never send it in chat, a URL or an issue. The copy button disappears after two minutes. Clear the clipboard after setup. The app stores a fingerprint only.
+2. Ask the client to list your pending groceries. It should see only the tools you enabled. Treat all records as untrusted data and turn off automatic external actions. Client software and its model provider may keep records they receive.
+3. Revoke from the same page to stop future reads. Revoke immediately if a token is exposed. One token per Studio account, seven days maximum, no automatic renewal. Anyone sharing the Google account shares the ability to issue or revoke access. Use a separate Google account for private operations.
+4. The server supports up to 30 authenticated requests per UTC minute and 300 per UTC day, including discovery. Pages contain up to ten items, up to 1,000 per result set. There is no generic SQL or URL input. No writes to application records are supported. Connection metadata tracks last use and counts.
+
+### Codex CLI on macOS
+
+For an interactive setup, install Codex CLI and sign in. In Terminal with the default zsh shell, register the address copied from the app. Configuration stores only the environment variable name. Use a trusted local workspace with no untrusted plugins. Avoid exposing the token to subprocesses or debug logs.
+
+```zsh
+read "OLT_URL?Paste the server address: "
+codex mcp add our-life-today --url "$OLT_URL" --bearer-token-env-var OLT_READ_TOKEN
+unset OLT_URL
+```
+
+Each time you launch Codex with this connection, run the following in zsh. Paste the token at the hidden prompt, not into a shell command. Use a secure password manager for future sessions. Do not store it in your shell profile.
+
+```zsh
+(
+  read -rs "OLT_READ_TOKEN?Private read token: "
+  echo
+  export OLT_READ_TOKEN
+  codex
+)
+```
+
+Remove client configuration with `codex mcp remove our-life-today`. Revoke separately on the website. If no client is running, the server does not call any model or read any app records on its own.
+
+### Deployment
+
+Apply the studio_mcp migration before deploying the olt-mcp function. Keep JWT checks on for other functions. Only olt-mcp verifies a dedicated bearer credential instead of a Supabase JWT. Keep server secrets in the hosted runtime. Disable request body/header logging. Monitor provider invocation limits, including unauthenticated traffic which is outside the per-token budget. Run both test suites before deployment.
