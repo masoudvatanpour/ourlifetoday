@@ -149,3 +149,7 @@ The directory and sign-in checks still apply. The signed-out connections URL lea
 | Workouts | Personal dates, titles and plans. Imported schedules excluded. |
 | Family Goals | Profile names, active goal titles and seven-day counts. No ages or log detail. |
 | OpenAI history | Saved questions and answers may include sensitive context. Separate opt-in and bounded excerpts. |
+
+### December 19 · MCP setup correction
+
+Rechecked the twenty Studio connection checks above. PostgREST includes the primary key when creating a connection. The signed-in owner can now read the owner ID of their own connection. The UI still requests only the connection ID, scopes, expiry and last use. The signed-out boundary, fingerprint restrictions, other accounts, MCP permissions and six app projections remain unchanged. Regression coverage uses the actual returning columns and verifies cross-account denial. No new public information, inputs, vendors, claims or visual changes.

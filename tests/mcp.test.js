@@ -57,15 +57,33 @@ test('studio grants enforce isolation, scopes, expiration, limits and revocation
   const role=(name,uid=a)=>db.exec(`reset role; set role ${name}; set test.uid='${uid}'`);
   const read=async (hash,op,offset)=>(await db.query('select olt_mcp_read($1,$2,$3) as result',[hash,op,offset])).rows[0].result;
   await role('authenticated');
-  const id=(await db.query("insert into studio_mcp(fingerprint,scopes) values($1,array['shopping']) returning id",[digest])).rows[0].id;
+  // Match PostgREST's implicit primary key in the returned columns.
+  const create = () => db.query(`with inserted as (
+    insert into studio_mcp(fingerprint,scopes) values($1,array['workouts'])
+    returning expires_at,id,last_used,owner_id,scopes
+  ) select id,scopes,last_used,expires_at from inserted`,[digest]);
+  await assert.rejects(create(),/permission denied/);
+  await db.exec('reset role');
+  await db.exec(readFileSync('supabase/migrations/20261219192100_mcp_creation_returning.sql','utf8'));
+  await role('authenticated');
+  const {id,scopes}=(await create()).rows[0];
+  assert.deepEqual(scopes,['workouts']);
+  await assert.rejects(db.query('update studio_mcp set owner_id=$1',[b]),/permission denied/);
   await assert.rejects(read(digest,'shopping',0),/permission denied/);
   await assert.rejects(db.query('select fingerprint from studio_mcp'),/permission denied/);
   await role('authenticated',b);
+  assert.equal((await db.query('select owner_id from studio_mcp')).rows.length,0);
   assert.equal((await db.query('delete from studio_mcp returning id')).rows.length,0);
   await role('anon');
   await assert.rejects(read(digest,'shopping',0),/permission denied/);
   await role('service_role');
-  assert.deepEqual(await read(digest,'discover',0),{scopes:['shopping']});
+  assert.deepEqual(await read(digest,'discover',0),{scopes:['workouts']});
+  assert.deepEqual(await read(digest,'shopping',0),{status:'denied'});
+  await role('authenticated');
+  assert.equal((await db.query('delete from studio_mcp where id=$1 returning id',[id])).rows.length,1);
+  const replacement=(await db.query("insert into studio_mcp(fingerprint,scopes) values($1,array['shopping']) returning id,owner_id",[digest])).rows[0];
+  assert.equal(replacement.owner_id,a);
+  await role('service_role');
   assert.deepEqual(await read(digest,'history',0),{status:'denied'});
   const result=await handle(request(call('olt_read_shopping')),read);
   assert.deepEqual(JSON.parse((await result.json()).result.content[0].text).records,[{title:'Bread',checked:false}]);
@@ -80,7 +98,7 @@ test('studio grants enforce isolation, scopes, expiration, limits and revocation
   assert.equal(await read(digest,'discover',0),null);
   await db.exec("update studio_mcp set expires_at=now()+interval '1 day',day_calls=0");
   await role('authenticated');
-  assert.equal((await db.query('delete from studio_mcp where id=$1 returning id',[id])).rows.length,1);
+  assert.equal((await db.query('delete from studio_mcp where id=$1 returning id',[replacement.id])).rows.length,1);
   await role('service_role');
   assert.equal(await read(digest,'discover',0),null);
 });
