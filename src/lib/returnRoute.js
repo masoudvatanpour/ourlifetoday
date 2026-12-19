@@ -2,6 +2,7 @@
 export function returnRoute(path) {
   if (/^\/studio\/[1-9]\d?$/.test(path)) return path;
   if (path === '/studio/connections' || path === '/studio/list' || path === '/studio/piano') return path;
+  if (path === '/family-books' || path === '/family-books/') return '/family-books';
   if (path === '/workout/') return path;
   if (/^\/rentals(\/(properties(\/[a-f0-9-]{36})?|reminders|maintenance|finances))?\/?$/.test(path)) return path;
   if (/^\/parent(\/(kids|goals|school|report|reminders))?\/?$/.test(path)) return path;
