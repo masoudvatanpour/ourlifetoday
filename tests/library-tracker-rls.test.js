@@ -15,7 +15,7 @@ test('library rows remain private; owners can add, read, update and remove', asy
       $$select nullif(current_setting('test.uid',true),'')::uuid$$;
     grant usage on schema auth to authenticated;
   `);
-  await db.exec(readFileSync('supabase/migrations/20261219200000_library_tracker.sql','utf8'));
+  await db.exec(readFileSync('supabase/migrations/20261219220950_library_tracker.sql','utf8'));
   const query=async (s,params=[]) => (await db.query(s,params)).rows;
   const session=id=>db.exec(`reset role; set role authenticated; set test.uid='${id}';`);
   await db.exec('set role anon;');

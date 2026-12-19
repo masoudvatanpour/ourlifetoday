@@ -35,7 +35,7 @@ test('private route, safe OAuth return, no client credential storage',()=>{
   assert.ok(app.indexOf('if (!supabaseUser)')<app.indexOf("if (page === 'library')"));
   assert.match(app,/<LibraryTracker key=\{supabaseUser.id\}/);
   assert.doesNotMatch(read('src/pages/LibraryTracker.jsx'),/localStorage|sessionStorage|indexedDB|dangerouslySetInnerHTML/);
-  const sql=read('supabase/migrations/20261219200000_library_tracker.sql');
+  const sql=read('supabase/migrations/20261219220950_library_tracker.sql');
   assert.match(sql,/enable row level security/);
   assert.match(sql,/revoke all .* from public, anon, authenticated/);
   assert.match(sql,/using \(\(select auth.uid\(\)\) = owner_id\) with check \(\(select auth.uid\(\)\) = owner_id\)/);
