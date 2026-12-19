@@ -141,7 +141,7 @@ function AppCard({ app, locked, attention }) {
       <ArrowUpRight className="app-arrow" size={18} aria-hidden />
       <strong>{app.title}</strong>
       <p>{app.detail}</p>
-      {attention>0&&<span className="app-lock" style={{color:'#991b1b',fontWeight:700}}>{attention} {attention===1?'item':'items'} need attention</span>
+      {attention>0&&<span className="app-lock" style={{color:'#991b1b',fontWeight:700}}>{attention} {attention===1?'item':'items'} need attention</span>}
       {locked && <span className="app-lock"><LockKeyhole size={14} aria-hidden />Sign in</span>}
     </a>
   );
