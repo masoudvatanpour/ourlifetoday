@@ -28,6 +28,7 @@ test('ready holds, overdue and due soon loans need attention; waiting holds with
 });
 test('private route, safe OAuth return, no client credential storage',()=>{
   assert.equal(returnRoute('/library'),'/library');
+  assert.match(read('src/pages/Login.jsx'), /Sign in to Library Tracker/);
   assert.equal(returnRoute('/library/'),'/library');
   assert.equal(returnRoute('/library/../other'),'/apps/');
   assert.ok(sections.find(s=>s.title==='My apps').apps.some(a=>a.href==='/library'));

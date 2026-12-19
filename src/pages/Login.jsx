@@ -39,11 +39,13 @@ export default function Login() {
             destination.startsWith('/parent/reminders') ? 'Sign in to Reminders' :
             destination.startsWith('/studio/') ? 'Sign in to continue' :
             destination === '/family-books' ? 'Sign in to Family Storybooks' :
+            destination === '/library' ? 'Sign in to Library Tracker' :
             destination === '/workout/' ? 'Sign in to Workouts' :
             destination === '/apps/' ? 'Welcome back' : 'Sign in to Family Goals'}</h1>
           <p>{destination.startsWith('/rentals') ? 'Use the Google account linked to your rental portfolio.' :
             destination === '/workout/' ? 'Use your Google account to open your training plan.' :
             destination === '/family-books' ? 'Use your family Google account to open your private bookshelf.' :
+            destination === '/library' ? 'Use your Google account to open your private library tracker.' :
             destination === '/apps/' ? 'Sign in to open your private apps.' : 'Use your family Google account to continue.'}</p>
 
           <p className="sign-in-note">Google shares your email and profile with Supabase to sign you in.
