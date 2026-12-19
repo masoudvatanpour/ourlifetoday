@@ -10,16 +10,20 @@ test('Pacific calendar dates across midnight and year boundaries',()=>{
   assert.equal(daysUntil('2027-01-01','2026-12-31'),1);
   assert.equal(dayOffset('2026-12-30',3),'2027-01-02');
 });
-test('ready holds, overdue and due soon loans need attention; waiting holds do not',()=>{
+test('ready holds, overdue and due soon loans need attention; waiting holds without imminent expiration do not',()=>{
   const today='2026-12-19';
   assert.equal(needsAttention({status:'ready',deadline:null},today),true);
   assert.equal(needsAttention({status:'loan',deadline:'2026-12-18'},today),true);
   assert.equal(needsAttention({status:'loan',deadline:'2026-12-22'},today),true);
   assert.equal(needsAttention({status:'loan',deadline:'2026-12-23'},today),false);
   assert.equal(needsAttention({status:'waiting'},today),false);
-  assert.equal(libraryDeadlineLabel({status:'ready'},today),'Check pickup deadline in KCLS');
-  assert.equal(libraryDeadlineLabel({status:'ready',deadline:'2026-12-18'},today),'Recorded pickup deadline passed');
-  assert.equal(libraryCountFilter(today),'status.eq.ready,and(status.eq.loan,deadline.lte.2026-12-22)');
+  assert.equal(needsAttention({status:'waiting',deadline:'2026-12-20'},today),true);
+  assert.equal(needsAttention({status:'paused',deadline:'2030-11-21'},today),false);
+  assert.equal(libraryDeadlineLabel({status:'waiting',deadline:'2026-12-20'},today),'Hold expires tomorrow');
+  assert.equal(libraryDeadlineLabel({status:'paused'},today),'Paused — resume in KCLS when ready');
+  assert.equal(libraryDeadlineLabel({status:'ready'},today),'Check pickup or checkout deadline in KCLS');
+  assert.equal(libraryDeadlineLabel({status:'ready',deadline:'2026-12-18'},today),'Recorded claim deadline passed');
+  assert.equal(libraryCountFilter(today),'status.eq.ready,deadline.lte.2026-12-22');
   assert.deepEqual(sortLibrary([{title:'A'},{title:'B',deadline:'2026-12-20'}]).map(i=>i.title),['B','A']);
 });
 test('private route, safe OAuth return, no client credential storage',()=>{

@@ -22,9 +22,11 @@ test('library rows remain private; owners can add, read, update and remove', asy
   await assert.rejects(query('select id from public.library_tracker_items'),/permission denied/);
   await session(alice);
   const [{id}]=await query("insert into public.library_tracker_items(title,account_label,status,deadline) values ('Example book','Family','loan','2026-12-20') returning id");
-  assert.equal((await query("select count(id)::int as n from public.library_tracker_items where status='ready' or (status='loan' and deadline<='2026-12-22')"))[0].n,1);
+  assert.equal((await query("select count(id)::int as n from public.library_tracker_items where status='ready' or deadline<='2026-12-22'"))[0].n,1);
   assert.deepEqual(await query("update public.library_tracker_items set deadline='2026-12-28' where id=$1 returning id",[id]),[{id}]);
   await assert.rejects(query("insert into public.library_tracker_items(title,account_label,status) values ('Example','Family','loan')"),/check constraint/);
+  await query("insert into public.library_tracker_items(title,account_label,status,deadline,queue_position) values ('Example hold','Family','paused','2026-12-20',7)");
+  assert.equal((await query("select count(id)::int as n from public.library_tracker_items where status='ready' or deadline<='2026-12-22'"))[0].n,1);
   await session(bob);
   assert.deepEqual(await query('select id,title from public.library_tracker_items'),[]);
   assert.deepEqual(await query("update public.library_tracker_items set title='Other' where id=$1 returning id",[id]),[]);
@@ -32,5 +34,7 @@ test('library rows remain private; owners can add, read, update and remove', asy
   await assert.rejects(query("insert into public.library_tracker_items(owner_id,title,account_label,status) values ($1,'Other','Family','ready')",[alice]),/permission denied/);
   await session(alice);
   assert.deepEqual(await query('delete from public.library_tracker_items where id=$1 returning id',[id]),[{id}]);
+  assert.equal((await query('select id from public.library_tracker_items')).length,1);
+  await query("delete from public.library_tracker_items where status='paused'");
   assert.deepEqual(await query('select id from public.library_tracker_items'),[]);
 });
