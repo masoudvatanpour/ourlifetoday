@@ -10,6 +10,7 @@ import { directory } from '../lib/agentApps';
 import { Brand } from '../components/Brand';
 import SignOut from '../components/SignOut';
 import { sections, workouts } from '../lib/apps';
+import { libraryCountFilter } from '../lib/libraryTracker';
 import { studioFile } from '../lib/studio';
 
 const icons = { Piano, Gamepad2, BookOpen, Dumbbell, ShieldCheck, CalendarDays, Target,
@@ -26,6 +27,25 @@ function Directory({ user }) {
   const search = useRef(null);
   const [query, setQuery] = useState('');
   const [error, setError] = useState('');
+  const [libraryCount,setLibraryCount] = useState(null);
+  useEffect(() => {
+    if (!user) return;
+    let controller;
+    let active = true;
+    async function loadCount() {
+      controller?.abort();
+      controller = new AbortController();
+      const {signal} = controller;
+      try {
+        const {count,error} = await supabase.from('library_tracker_items').select('id',{head:true,count:'exact'}).or(libraryCountFilter()).abortSignal(signal);
+        if (active && !signal.aborted) setLibraryCount(error ? null : count);
+      } catch { if (active && !signal.aborted) setLibraryCount(null); }
+    }
+    loadCount();
+    window.addEventListener('focus',loadCount);
+    const timer = setInterval(loadCount,60000);
+    return () => { active=false; controller?.abort(); clearInterval(timer); window.removeEventListener('focus',loadCount); };
+  },[user]);
   const [training, setTraining] = useState(null);
   useEffect(() => {
     if (!user) return;
@@ -96,7 +116,7 @@ function Directory({ user }) {
             <section key={title} aria-label={title}>
               {category !== title && title !== 'Public' && <h2>{title}</h2>}
               <div className={'app-grid' + (title === 'Public' ? ' public-apps' : '')}>
-                {apps.map(app => <AppCard key={app.href} app={app} locked={!user && title === 'My apps'} />)}
+                {apps.map(app => <AppCard key={app.href} app={app} attention={user && app.href==='/library' ? libraryCount : null} locked={!user && title === 'My apps'} />)}
               </div>
               {title === 'My apps' && training !== null && !query &&
                 <button className="olt-quiet mt-4" onClick={toggleTraining}><Dumbbell size={17} />
@@ -113,7 +133,7 @@ function Directory({ user }) {
   );
 }
 
-function AppCard({ app, locked }) {
+function AppCard({ app, locked, attention }) {
   const Icon = icons[app.icon];
   return (
     <a href={app.href} id={app.id} className="app-card panel">
@@ -121,6 +141,7 @@ function AppCard({ app, locked }) {
       <ArrowUpRight className="app-arrow" size={18} aria-hidden />
       <strong>{app.title}</strong>
       <p>{app.detail}</p>
+      {attention>0&&<span className="app-lock" style={{color:'#991b1b',fontWeight:700}}>{attention} {attention===1?'item':'items'} need attention</span>}
       {locked && <span className="app-lock"><LockKeyhole size={14} aria-hidden />Sign in</span>}
     </a>
   );

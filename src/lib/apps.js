@@ -8,6 +8,7 @@ export const sections = [
     { title: 'Family Storybooks', href: '/family-books', icon: 'BookOpen', color: '#f6d8e8', detail: 'Your private illustrated family books' },
     { title: 'Family Goals', href: '/goals', icon: 'Target', color: '#ffe99e', detail: 'Daily check-ins and weekly targets' },
     { title: 'Rental Brain', href: '/rentals', icon: 'Building2', color: '#cce5ff', detail: 'Properties, reminders and finances' },
+    { title: 'Library Tracker', href: '/library', icon: 'BookOpen', color: '#d4edda', detail: 'Track book due dates and pickup deadlines' },
     { title: 'Reminders', href: '/parent/reminders', icon: 'Bell', color: '#ffe0c5', detail: 'To-dos and upcoming deadlines' },
   ] },
 ];

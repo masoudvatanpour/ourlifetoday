@@ -24,6 +24,7 @@ import SchoolWeek from './pages/SchoolWeek';
 import Reminders from './pages/Reminders';
 
 const Piano = lazy(() => import('./pages/Piano'));
+const LibraryTracker = lazy(() => import('./pages/LibraryTracker'));
 const FamilyBooks = lazy(() => import('./pages/FamilyBooks'));
 
 function Spinner() {
@@ -88,6 +89,7 @@ function SessionContent({ page }) {
   if (sessionError) return <LoadError message="We couldn’t check your sign-in. Try again in a moment." retry={retrySession} />;
   if (page === 'login') return supabaseUser ? <Navigate to="/apps/" replace /> : <Login />;
   if (!supabaseUser) return <Navigate to="/login" state={{ from: returnRoute(pathname) }} replace />;
+  if (page === 'library') return <Suspense fallback={<Spinner />}><LibraryTracker key={supabaseUser.id} /></Suspense>;
   if (page === 'family-books') return <Suspense fallback={<Spinner />}><FamilyBooks key={supabaseUser.id} /></Suspense>;
   if (page === 'piano') return <Suspense fallback={<Spinner />}><Piano key={supabaseUser.id} /></Suspense>;
   if (page === 'connections') return <Connections key={supabaseUser.id} />;
@@ -145,6 +147,7 @@ export default function App() {
           </Route>
         </Route>
         <Route path="/parent/reminders" element={<Session page="reminders" />} />
+        <Route path="/library" element={<Session page="library" />} />
         <Route path="/family-books" element={<Session page="family-books" />} />
         <Route path="/studio/piano" element={<Session page="piano" />} />
         <Route path="/studio/list" element={<Session page="shopping" />} />
