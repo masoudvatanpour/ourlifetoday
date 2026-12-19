@@ -36,3 +36,6 @@
 .ask-box small { display:block; margin-top:10px; }
 .ask-box textarea,.ask-box input[name=fingerprint] { font-size:16px; }
 @media(max-width:375px) { .ask-box { padding:15px; } }
+.ask-box button.history-link { margin-top:8px; background:transparent; color:inherit; text-decoration:underline; padding-inline:0; }
+.ask-box button.history-delete { margin-top:12px; color:#902040; background:white; }
+.ask-box summary small { font-weight:400; margin-top:3px; }
