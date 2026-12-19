@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Bell, Building2, CalendarDays, Check, ChevronRig
   LayoutDashboard, Pencil, Plus, Trash2, Wrench } from 'lucide-react';
 import { useAuth } from '../lib/AuthContext';
 import { supabase } from '../lib/supabase';
+import { refreshInstalledNotificationBadge } from '../lib/notifications';
 import { portfolio, money, types } from '../lib/rentals';
 import { today, formatDateDisplay } from '../lib/dateUtils';
 import { Brand } from '../components/Brand';
@@ -66,10 +67,10 @@ export default function Rentals() {
       {data === 'error' && <button className="primary mt-4" onClick={() => { setData(null); setAttempt(n => n + 1); }}>Retry loading portfolio</button>}
     </main>
   );
-  return <Portfolio data={data} setData={setData} account={supabaseUser.email} />;
+  return <Portfolio data={data} setData={setData} account={supabaseUser.email} ownerId={supabaseUser.id} />;
 }
 
-function Portfolio({ data, setData, account }) {
+function Portfolio({ data, setData, account, ownerId }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const section = pathname.split('/')[2] || '';
@@ -143,6 +144,7 @@ function Portfolio({ data, setData, account }) {
         return next;
       });
       setDraft(null);
+      void refreshInstalledNotificationBadge(ownerId);
       if (!item.kind) navigate('/rentals/properties' + (remove ? '' : '/' + row.id));
     } catch {
       setError('The change could not be confirmed. Check the fields and your connection.');

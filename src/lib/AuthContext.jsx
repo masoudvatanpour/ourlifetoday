@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { supabase } from './supabase';
 import { loadFamilyData, clearLocalData } from './db';
 import { getKids } from './storage';
+import { updateAppBadge } from './appBadge';
 
 const AuthContext = createContext(null);
 
@@ -26,6 +27,7 @@ export function AuthProvider({ children, loadFamily = false }) {
       setSessionError(false);
       const next = session?.user ?? null;
       if (sessionUser.current !== next?.id) {
+        if (sessionUser.current || !next) updateAppBadge(null);
         if (sessionUser.current) clearLocalData();
         sessionUser.current = next?.id ?? null;
         setCurrentKid(null);
@@ -108,6 +110,7 @@ export function AuthProvider({ children, loadFamily = false }) {
       if (error) throw error;
     }
     clearLocalData();
+    updateAppBadge(null);
     setSupabaseUser(null);
     setCurrentKid(null);
     setReadyForUser(null);

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, Check, Plus, Plug } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { useAuth } from '../lib/AuthContext';
+import { refreshInstalledNotificationBadge } from '../lib/notifications';
 import { groupReminders, dueLabel } from '../lib/reminders';
 import { Brand } from '../components/Brand';
 import SignOut from '../components/SignOut';
@@ -47,6 +49,7 @@ function Connections() {
 }
 
 export default function Reminders() {
+  const {supabaseUser}=useAuth();
   const [studio,setStudio] = useState(false);
   useEffect(() => { supabase.from('studio_access').select('user_id').maybeSingle().then(({data})=>setStudio(Boolean(data))); },[]);
   const [items, setItems] = useState(null);
@@ -78,6 +81,7 @@ export default function Reminders() {
     else {
       if (!item) form.reset();
       refresh(n=>n+1);
+      void refreshInstalledNotificationBadge(supabaseUser?.id);
     }
     setBusy(false);
   }
