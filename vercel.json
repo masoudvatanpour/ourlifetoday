@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/privacy",
+      "destination": "/privacy/index.html"
+    },
+    {
+      "source": "/privacy/",
+      "destination": "/privacy/index.html"
+    },
+    {
       "source": "/apps",
       "destination": "/index.html"
     },
@@ -285,7 +293,7 @@
       "destination": "/games/fishing/index.html"
     },
     {
-      "source": "/((?!api/|packages/|vendor/|apps/|games/|stories/|workout/|assets/).*)",
+      "source": "/((?!api/|packages/|vendor/|apps/|games/|stories/|privacy/|workout/|assets/).*)",
       "destination": "/index.html"
     }
   ],

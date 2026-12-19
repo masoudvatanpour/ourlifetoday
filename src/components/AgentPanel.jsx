@@ -3,14 +3,14 @@ import { supabase } from '../lib/supabase';
 import { promptFor } from '../lib/agentApps';
 import styles from './AgentPanel.css?inline';
 
-const agents = { ai: 'AI', codex: 'Codex', muse: 'Muse' };
+const agents = { codex: 'Codex', muse: 'Muse', ai: 'OpenAI API' };
 const day = 86400000;
 
 export default function AgentPanel({ app }) {
   const dialog = useRef();
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState(null);
-  const [agent, setAgent] = useState('ai');
+
   useEffect(() => {
     const listener = supabase?.auth.onAuthStateChange((_, session) => setUser(session?.user?.id ?? null));
     return () => listener?.data.subscription.unsubscribe();
@@ -24,20 +24,35 @@ export default function AgentPanel({ app }) {
     </button>
     <dialog ref={dialog} className="ask-box" aria-label="Ask an agent" onClose={() => setOpen(false)}>
       <header><h2>Ask about this page</h2><button aria-label="Close" onClick={() => dialog.current.close()}>×</button></header>
-      {open && <>
-        <div className="ask-switch">{Object.entries(agents).map(([id,label]) =>
-          <button key={id} aria-pressed={agent === id} onClick={() => setAgent(id)}>{label}</button>)}</div>
-        {agent === 'ai' ? <DirectAsk key={[user,app.id].join('/')} {...{ app, user }} /> : <Inbox key={[user,agent,app.id].join('/')} {...{ app, user, agent }} />}
-      </>}
+      {open && <Composer key={[user,app.id].join('/')} app={app} user={user} />}
     </dialog>
   </>;
 }
 
-function Inbox({ app, user, agent }) {
-  const [connection, setConnection] = useState(null);
-  const [messages, setMessages] = useState([]);
+function Composer({ app, user }) {
+  const [agent, setAgent] = useState('codex');
   const [question, setQuestion] = useState('');
   const [share, setShare] = useState(true);
+  const props = { app, user, question, share, setQuestion };
+  return <>
+    <div className="ask-switch" role="group" aria-label="Destination">
+      {Object.entries(agents).map(([id,label]) =>
+        <button key={id} aria-pressed={agent === id} onClick={() => setAgent(id)}>{label}</button>)}
+    </div>
+    <label className="ask-question">Your question
+      <textarea maxLength="1000" rows="3" value={question} placeholder={app.example}
+        onChange={e => setQuestion(e.target.value)} />
+    </label>
+    <label><input type="checkbox" checked={share} onChange={e => setShare(e.target.checked)} /> Include {app.title}</label>
+    {share && <details><summary>Preview shared context</summary><p>{app.context}</p></details>}
+    {!user ? <p><a href="/login">Sign in</a> to send a question.</p> :
+      agent === 'ai' ? <DirectAsk {...props} /> : <Inbox key={agent} agent={agent} {...props} />}
+  </>;
+}
+
+function Inbox({ app, user, agent, question, share, setQuestion }) {
+  const [connection, setConnection] = useState(null);
+  const [messages, setMessages] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState('');
@@ -106,23 +121,41 @@ function Inbox({ app, user, agent }) {
   }
 
   return <>
-    <label className="ask-question">Your question
-      <textarea maxLength="1000" rows="3" value={question} placeholder={app.example}
-        onChange={e => setQuestion(e.target.value)} />
-    </label>
-    <label><input type="checkbox" checked={share} onChange={e => setShare(e.target.checked)} /> Include {app.title}</label>
-    {share && <details><summary>Preview shared context</summary><p>{app.context}</p></details>}
-    {connection?.active && <button className="ask-send" disabled={busy || !question.trim()}
-      onClick={() => change('ask', { question: question.trim(), context: share ? app.context : null }, () => setQuestion(''))}>
-      Send to {name}</button>}
+    <p role="status">{connection?.active
+      ? 'Paired. Your question goes to the ' + name + ' inbox for this app. Replies arrive when your worker checks in.'
+      : connection?.id ? 'Pairing expired. Disconnect the old worker below before pairing again.'
+      : connection ? 'Pair your ' + name + ' worker for this app to enable sending. Nothing has been sent.'
+      : error ? 'Connection unavailable.' : 'Checking connection…'}</p>
+    <button className="ask-send" disabled={!connection?.active || busy || !question.trim()}
+      onClick={() => change('ask', { question: question.trim(), context: share ? app.context : null }, () => setQuestion(current => current === question ? '' : current))}>
+      Send to {name}</button>
+    {connection?.id ? <details><summary>{name} · {connection.active ? 'Connection settings' : 'Expired'}</summary>
+      <p>{connection.actions ? 'Replies and suggestions' : 'Replies only'} · Expires {new Date(connection.expires).toLocaleDateString()}</p>
+      <button disabled={busy} onClick={() => {
+        if (confirm('Revoke this connection and erase its inbox?')) change('disconnect');
+      }}>Disconnect and erase inbox</button>
+    </details> : connection && <details className="pair-worker">
+      <summary>Set up {name}</summary>
+      <p>Only pair your own trusted worker. It can read new questions and shared context for this app for 30 days. Never paste a secret token.</p>
+      <a href="https://github.com/masoudvatanpour/ourlifetoday/blob/main/docs/agent-bridge.md" target="_blank" rel="noreferrer">Worker setup guide ↗</a>
+      <form onSubmit={e => {
+        e.preventDefault();
+        const values = new FormData(e.currentTarget);
+        change('connect',{ fingerprint:values.get('fingerprint'), actions:values.has('actions') });
+      }}>
+        <input name="fingerprint" required pattern="[a-f0-9]{64}" maxLength="64" autoComplete="off"
+          aria-label="Worker fingerprint" placeholder="64-character worker fingerprint" />
+        <label><input name="actions" type="checkbox" /> Allow navigation suggestions for review</label>
+        <button disabled={busy}>Connect {name}</button>
+      </form>
+    </details>}
     {agent === 'codex' && <div className="ask-row">
       <button disabled={!question.trim()} onClick={copy}>Copy for ChatGPT</button>
       {copied && copied === promptFor(app,question,share) &&
         <a href="https://chatgpt.com/" target="_blank" rel="noreferrer">Open ChatGPT & paste ↗</a>}
     </div>}
-    {!user && <p><a href="/login">Sign in</a> for replies in this app.</p>}
     {error && <p role="alert">{error}</p>}
-    {user && <div className="ask-row"><strong>Inbox</strong>
+    {connection?.active && <div className="ask-row"><strong>Inbox</strong>
       <button disabled={busy} onClick={() => { setError(''); refresh(); }}>Refresh</button></div>}
     {connection?.active && <div aria-live="polite">
       {!messages.length && <p>Replies appear here when {name} checks in.</p>}
@@ -142,26 +175,8 @@ function Inbox({ app, user, agent }) {
         </article>;
       })}
     </div>}
-    {connection?.id ? <details><summary>{name} · {connection.active ? 'Connection settings' : 'Expired'}</summary>
-      <p>{connection.actions ? 'Replies and suggestions' : 'Replies only'} · Expires {new Date(connection.expires).toLocaleDateString()}</p>
-      <button disabled={busy} onClick={() => {
-        if (confirm('Revoke this connection and erase its inbox?')) change('disconnect');
-      }}>Disconnect and erase inbox</button>
-    </details> : connection && <details>
-      <summary>Connect {name} for in-app replies</summary>
-      <p>Only pair your own trusted worker. It can read new questions and shared context for this app for 30 days. Never paste a secret token.</p>
-      <a href="https://github.com/masoudvatanpour/ourlifetoday/blob/main/docs/agent-bridge.md" target="_blank" rel="noreferrer">Worker setup guide ↗</a>
-      <form onSubmit={e => {
-        e.preventDefault();
-        const values = new FormData(e.currentTarget);
-        change('connect',{ fingerprint:values.get('fingerprint'), actions:values.has('actions') });
-      }}>
-        <input name="fingerprint" required pattern="[a-f0-9]{64}" maxLength="64" autoComplete="off"
-          aria-label="Worker fingerprint" placeholder="64-character worker fingerprint" />
-        <label><input name="actions" type="checkbox" /> Allow navigation suggestions for review</label>
-        <button disabled={busy}>Connect {name}</button>
-      </form>
-    </details>}
+    {!connection?.active && <button className="ask-retry" disabled={busy}
+      onClick={() => { setError(''); refresh(); }}>Check connection again</button>}
   </>;
 }
 
@@ -169,15 +184,13 @@ function pending(message) {
   return !message.answer && Date.now() - Date.parse(message.created_at) < day;
 }
 
-function DirectAsk({ app, user }) {
-  const [question, setQuestion] = useState('');
-  const [share, setShare] = useState(true);
+function DirectAsk({ app, question, share }) {
   const [busy, setBusy] = useState(false);
   const [answer, setAnswer] = useState('');
   const [error, setError] = useState('');
   async function ask(e) {
     e.preventDefault();
-    if (!user || busy || !question.trim()) return;
+    if (busy || !question.trim()) return;
     setBusy(true); setAnswer(''); setError('');
     try {
       const {data, error: invokeError} = await supabase.functions.invoke('olt-ask', {
@@ -186,7 +199,7 @@ function DirectAsk({ app, user }) {
       if (invokeError) {
         let detail;
         try { detail = await invokeError.context?.json(); } catch {}
-        throw new Error(detail?.error || 'Could not reach the AI service.');
+        throw new Error(detail?.error || 'Could not reach the OpenAI service.');
       }
       if (!data?.answer) throw new Error('No answer returned.');
       setAnswer(data.answer);
@@ -194,18 +207,12 @@ function DirectAsk({ app, user }) {
     finally { setBusy(false); }
   }
   return <form onSubmit={ask}>
-    <label className="ask-question">Your question
-      <textarea maxLength="1000" rows="3" value={question} placeholder={app.example}
-        onChange={e => setQuestion(e.target.value)} />
-    </label>
-    <label><input type="checkbox" checked={share} onChange={e => setShare(e.target.checked)} /> Include {app.title}</label>
-    {share && <details><summary>Preview shared context</summary><p>{app.context}</p></details>}
-    {!user ? <p><a href="/login">Sign in</a> to ask AI.</p> :
-      <button className="ask-send" disabled={busy || !question.trim()}>{busy ? 'Getting answer…' : 'Ask AI'}</button>}
+    <p>Send directly to OpenAI using the site’s API credits. This is separate from Codex and Muse.</p>
+    <button className="ask-send" disabled={busy || !question.trim()}>{busy ? 'Getting answer…' : 'Send to OpenAI'}</button>
     <div aria-live="polite">
       {error && <p role="alert">{error}</p>}
-      {answer && <article><strong>AI answer</strong><p style={{whiteSpace:'pre-wrap'}}>{answer}</p></article>}
+      {answer && <article><strong>OpenAI answer</strong><p style={{whiteSpace:'pre-wrap'}}>{answer}</p></article>}
     </div>
-    <small>AI uses the OpenAI API; limited to 30 requests per UTC day for authorized accounts.</small>
+    <small>Studio allows 30 API attempts per UTC day across questions and shopping drafts. Failed provider requests count too.</small>
   </form>;
 }

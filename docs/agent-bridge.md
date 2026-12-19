@@ -9,9 +9,24 @@ No question or credential goes in a link.
 For in-app replies, sign in and pair a worker. Each connection is specific to
 one Supabase account, one app and one agent. The agent label identifies the
 worker you chose. This does not verify a provider's identity. All users of a
-shared Google sign-in share that account's inbox. Kids' PINs do not isolate
+shared Google sign-in share that account's inbox. Profile selection does not isolate
 accounts. No kid data, family records, full browser URLs or page HTML are
 collected by the provided adapters.
+
+## Which route sends a question?
+
+Codex is the initial selection. Both Codex and Muse need a paired worker
+for each app. Send stays disabled until pairing succeeds and a question
+is present. Pairing alone does not mean a worker is online. Switching
+destinations preserves the draft and sends nothing.
+
+The separate **OpenAI API** tab calls the authenticated Supabase function
+`olt-ask` directly. Its project key, billing and rate limits are independent
+of personal ChatGPT subscriptions and paired workers. Studio reserves one
+of 30 daily attempts per authorized account before contacting OpenAI.
+Shopping drafts share that budget. An upstream rejection consumes an
+attempt. The function reports an upstream 429 separately from a local
+quota rejection. Do not assume an ambiguous 429 proves a billing issue.
 
 ## Set up the database once
 
@@ -53,7 +68,7 @@ worker fingerprint
 Verify the project URL independently. Use its publishable key, never a
 service-role key. The generator streams 32 random bytes encoded as a bearer
 token to the vault. The fingerprint command prints its SHA-256 digest.
-In **Ask → Connect**, enter only that 64-character digest. Verify the app,
+In **Ask → Codex or Muse → Set up**, enter only that 64-character digest. Verify the app,
 account and agent. Allow navigation suggestions only if wanted.
 Never pair a fingerprint supplied by an unknown person.
 

@@ -33,14 +33,14 @@
   .scene .motif ~ .char { height:42%; bottom:1%; max-width:35%; }
   .scene .char.bricky { height:38%; }
   .page-text { padding:20px 26px 26px; font-size:clamp(1.25rem,3.4vw,1.6rem); line-height:1.45; font-weight:700; text-align:center; min-height:130px; }
-  .page-text .the-end { display:block; margin-top:8px; color:#b07d10; font-weight:900; letter-spacing:.06em; }
+  .page-text .the-end { display:block; margin-top:8px; color:#805600; font-weight:900; letter-spacing:.06em; }
   .reader-bar { display:flex; justify-content:space-between; align-items:center; padding:14px 2px; gap:10px; }
   .nav-btn { background:#49346a; color:#fff; border:none; border-radius:999px; padding:13px 24px; font:inherit; font-weight:900; cursor:pointer; }
   .nav-btn:disabled { opacity:.35; cursor:default; }
   .nav-btn.alt { background:#fff; color:#49346a; border:3px solid #e9e2ed; }
   .dots { display:flex; gap:7px; }
   .dots span { width:11px; height:11px; border-radius:50%; background:#e2d8ee; }
-  .dots span.on { background:#f2c94c; }
+  .dots span.on { background:#49346a; transform:scale(1.3); }
   .book-title { text-align:center; font-weight:900; font-size:1.2rem; margin:2px 0 12px; }
   @media (max-width:640px){ .shelf{grid-template-columns:1fr; max-width:340px} .book-card img{height:340px} .scene{height:52vh} }
   .reader-bar { display:grid; grid-template-columns:1fr 1fr auto 1fr; gap:6px; }
@@ -51,7 +51,7 @@
   .narration p { line-height:1.45; color:#57496a; margin:.6rem 0; }
   #audio-status { text-align:center; }
   #record[aria-pressed=true] { background:#ac2851; }
-  #erase { grid-column:1/-1; color:#942149; }
+  #erase, #erase-all { grid-column:1/-1; color:#942149; }
   @media(max-width:520px) {
     .reader-bar { grid-template-columns:repeat(3,1fr); }
     .dots { grid-row:1; grid-column:1/-1; justify-content:center; margin-bottom:6px; }
@@ -59,11 +59,16 @@
     .scene { height:min(39svh, 370px); }
     .page-text { padding:14px; font-size:1.12rem; }
   }
+  .book-card:focus-visible, .nav-btn:focus-visible, summary:focus-visible {
+    outline:3px solid #352348; outline-offset:3px;
+  }
+  .page-count { display:block; margin-bottom:.5rem; color:#57496a; font-size:1rem; }
+  @media(prefers-reduced-motion:reduce) { .book-card { transition:none; } }
 </style>
 <link rel="stylesheet" href="/games/back.css">
 </head>
 <body>
-<div class="olt-back-bar"><a class="olt-back" href="/apps/">← Back to apps</a></div>
+<div class="olt-back-bar"><a class="olt-back" href="/apps/">← Back to apps</a><a class="olt-help" href="/privacy/">Privacy &amp; help</a></div>
 
 <div class="wrap">
   <header><a href="../games/">← Arcade</a><span>Little Wins <strong>Storybooks</strong></span></header>
@@ -76,15 +81,15 @@
   </section>
 
   <section id="reader">
-    <p class="book-title" id="reader-title"></p>
+    <h1 class="book-title" id="reader-title" tabindex="-1"></h1>
     <div class="page">
       <div class="scene" id="scene"></div>
-      <div class="page-text" id="page-text"></div>
+      <div class="page-text" id="page-text" aria-live="polite" aria-atomic="true"></div>
     </div>
     <div class="reader-bar">
       <button class="nav-btn alt" id="btn-shelf">Shelf</button>
       <button class="nav-btn" id="btn-prev">Back</button>
-      <div class="dots" id="dots"></div>
+      <div class="dots" id="dots" aria-hidden="true"></div>
       <button class="nav-btn" id="btn-next">Next</button>
     </div>
     <section class="narration" aria-label="Family narration">
@@ -95,13 +100,15 @@
       <p id="audio-status" role="status"></p>
       <details id="studio">
         <summary>Record a family voice</summary>
-        <p>Read one page at a time, starting with the title. Save each page, then tap Next. Listen turns the pages for you.</p>
-        <p>Recordings stay in this browser on this device. Anyone using it can listen. Clearing site data removes them.</p>
+        <p>Ask a grown-up first. Record or add audio only with permission from everyone in it. You can read without a microphone.</p>
+        <p>Choose Stop &amp; save before turning the page. Recording saves automatically at two minutes. Listen plays saved pages in order.</p>
+        <p>Recordings and imported audio stay in this browser on this site. Anyone using it can listen, even after sign-out. <a href="/privacy/#help">Manage recordings</a></p>
         <div class="voice-actions">
           <button type="button" class="nav-btn" id="record">Record page</button>
           <button type="button" class="nav-btn alt" id="import-audio">Add audio file</button>
           <input type="file" accept="audio/*" id="voice-file" hidden>
           <button type="button" class="nav-btn alt" id="erase" hidden>Delete page audio</button>
+          <button type="button" class="nav-btn alt" id="erase-all">Delete all book audio</button>
         </div>
       </details>
     </section>
@@ -214,11 +221,11 @@ for (const book of BOOKS) {
   const card = document.createElement('button');
   card.className = 'book-card';
   card.innerHTML = `<img src="${book.cover}" alt="Cover of ${book.title}"><strong>${book.title}</strong><small>${book.blurb}</small>`;
-  card.addEventListener('click', () => openBook(book));
+  card.addEventListener('click', () => openBook(book, card));
   shelf.appendChild(card);
 }
 
-let current = null, pageIdx = 0;
+let current = null, pageIdx = 0, selectedCard;
 const sceneEl = document.getElementById('scene');
 const textEl = document.getElementById('page-text');
 
@@ -244,9 +251,14 @@ function renderPage() {
   const page = current.pages[pageIdx];
   loadRecording();
   if (page.cover) {
+    sceneEl.removeAttribute('role');
+    sceneEl.removeAttribute('aria-label');
     sceneEl.innerHTML = `<img class="cover" src="${current.cover}" alt="Cover of ${current.title}">`;
   } else {
     const chars = page.chars || [];
+    const names = chars.map(name => name[0].toUpperCase() + name.slice(1));
+    sceneEl.setAttribute('role', 'img');
+    sceneEl.setAttribute('aria-label', [page.scene + ' illustration', ...names].join(', '));
     const slots = chars.length === 1 ? [50] : chars.length === 2 ? [32, 68] : chars.length === 3 ? [20, 50, 80] : [14, 38, 62, 86];
     const motif = current.cover.startsWith('./')
       ? `<img class="motif" src="${current.cover}" alt="">` : '';
@@ -254,21 +266,26 @@ function renderPage() {
       `<img class="char ${c}" src="${CHAR_ART[c]}" alt="" style="left:${slots[i]}%; transform:translateX(-50%)">`
     ).join('');
   }
-  textEl.innerHTML = page.text + (page.end ? '<span class="the-end">★ The End ★</span>' : '');
+  const focused = document.activeElement;
+  textEl.innerHTML = `<span class="page-count">Page ${pageIdx + 1} of ${current.pages.length}</span>` + page.text + (page.end ? '<span class="the-end">★ The End ★</span>' : '');
   document.getElementById('btn-prev').disabled = pageIdx === 0;
   document.getElementById('btn-next').disabled = pageIdx === current.pages.length - 1;
+  if (focused.id === 'btn-next' && focused.disabled) document.getElementById('btn-prev').focus();
+  if (focused.id === 'btn-prev' && focused.disabled) document.getElementById('btn-next').focus();
   document.getElementById('dots').innerHTML =
     current.pages.map((_, i) => `<span class="${i === pageIdx ? 'on' : ''}"></span>`).join('');
 }
 
-function openBook(book) {
+function openBook(book, card) {
   stopNarration();
+  selectedCard = card;
   current = book; pageIdx = 0;
   document.getElementById('reader-title').textContent = '📖 ' + book.title;
   document.getElementById('shelf-screen').style.display = 'none';
   document.getElementById('reader').style.display = 'block';
   renderPage();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.getElementById('reader-title').focus({preventScroll:true});
+  window.scrollTo({ top: 0, behavior: 'instant' });
 }
 document.getElementById('btn-next').addEventListener('click', () => { if (pageIdx < current.pages.length - 1) { stopNarration(); pageIdx++; renderPage(); } });
 document.getElementById('btn-prev').addEventListener('click', () => { if (pageIdx > 0) { stopNarration(); pageIdx--; renderPage(); } });
@@ -276,6 +293,8 @@ document.getElementById('btn-shelf').addEventListener('click', () => {
   stopNarration();
   document.getElementById('reader').style.display = 'none';
   document.getElementById('shelf-screen').style.display = 'block';
+  current = null;
+  selectedCard.focus();
 });
 sceneEl.addEventListener('click', e => {
   const r = sceneEl.getBoundingClientRect();
@@ -284,6 +303,8 @@ sceneEl.addEventListener('click', e => {
 });
 addEventListener('keydown', e => {
   if (!current || document.getElementById('reader').style.display === 'none') return;
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === 'Escape') document.getElementById('btn-shelf').click();
   if (e.key === 'ArrowRight') document.getElementById('btn-next').click();
   if (e.key === 'ArrowLeft') document.getElementById('btn-prev').click();
 });

@@ -28,3 +28,11 @@
 .ask-box article p { margin-top:5px; }
 .ask-box form button { margin-top:10px; background:#c7efdb; }
 .ask-box [role=alert] { color:#9a233e; }
+.ask-box .ask-switch { display:grid; grid-template-columns:1fr 1fr 1.4fr; gap:6px; }
+.ask-box .ask-switch button { padding-inline:4px; font-size:clamp(13px,3.7vw,15px); }
+.ask-box .ask-send:disabled { background:#e1dbed; color:#534568; opacity:1; }
+.ask-box .ask-retry { margin-top:12px; }
+.ask-box .pair-worker summary { padding-block:10px; }
+.ask-box small { display:block; margin-top:10px; }
+.ask-box textarea,.ask-box input[name=fingerprint] { font-size:16px; }
+@media(max-width:375px) { .ask-box { padding:15px; } }

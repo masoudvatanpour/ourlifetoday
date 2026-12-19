@@ -6,6 +6,7 @@ const record = byId('record');
 const picker = byId('voice-file');
 const addFile = byId('import-audio');
 const erase = byId('erase');
+const eraseAll = byId('erase-all');
 const statusLine = byId('audio-status');
 const player = new Audio();
 let database, session = 0, playing = false, capture = null, clipURL = '';
@@ -20,7 +21,8 @@ function storeClip(key, operation, blob) {
   return database.then(db => new Promise((resolve, reject) => {
     const tx = db.transaction('pages', operation === 'get' ? 'readonly' : 'readwrite');
     const pages = tx.objectStore('pages');
-    const request = operation === 'put' ? pages.put(blob, key) : pages[operation](key);
+    const request = operation === 'clear' ? pages.clear()
+      : operation === 'put' ? pages.put(blob, key) : pages[operation](key);
     tx.oncomplete = () => resolve(request.result);
     tx.onabort = () => reject(tx.error);
   }));
@@ -38,7 +40,7 @@ function controls() {
   record.textContent = capture ? 'Stop & save' : clipURL ? 'Record again' : 'Record page';
   record.setAttribute('aria-pressed', String(!!capture));
   erase.hidden = !clipURL || busy;
-  addFile.disabled = busy;
+  addFile.disabled = eraseAll.disabled = busy;
 }
 
 function endCapture() {
@@ -67,7 +69,11 @@ async function loadRecording() {
   const token = session;
   statusLine.textContent = '';
   try {
-    const blob = await storeClip(pageKey(), 'get');
+    // Reading alone should not create a database where enumeration is supported.
+    const hasStore = database || !indexedDB.databases ||
+      (await indexedDB.databases()).some(db => db.name === 'family-readings');
+    if (token !== session) return;
+    const blob = hasStore && await storeClip(pageKey(), 'get');
     if (token !== session) return;
     if (!blob) {
       statusLine.textContent = 'Page ' + (pageIdx + 1) + ' needs a family recording.';
@@ -182,9 +188,24 @@ erase.onclick = async () => {
   const token = session;
   try {
     await storeClip(pageKey(), 'delete');
-    if (session === token) loadRecording();
+    if (session === token) {
+      addFile.focus();
+      await loadRecording();
+    }
   } catch {
     statusLine.textContent = 'Couldn’t delete this recording.';
+  }
+};
+eraseAll.onclick = async () => {
+  if (!confirm('Delete recordings and imported audio for every book on this site in this browser? This cannot be undone.')) return;
+  const token = session;
+  try {
+    await storeClip(null, 'clear');
+    if (token !== session) return;
+    stopNarration();
+    statusLine.textContent = 'All book audio deleted from this browser for this site.';
+  } catch {
+    if (token === session) statusLine.textContent = 'Couldn’t delete book audio. Check your browser settings.';
   }
 };
 listen.onclick = playPage;

@@ -45,3 +45,26 @@ test('catalog additions have a named review entry', () => {
   assert.ok(titles.length, 'Check the story inventory format');
   for (const title of titles) assert.ok(review.includes('- '+title+'\n'), 'Review artwork and narration for '+title);
 });
+
+test('public entry points expose help and recordings remain local and removable', () => {
+  const notice = read('public/privacy/index.html');
+  assert.doesNotMatch(notice, /<script|<iframe|https?:\/\//i);
+  for (const section of ['privacy','families','storage','terms','help']) {
+    assert.ok(notice.includes('id="'+section+'"'));
+  }
+  for (const file of ['src/pages/AllApps.jsx','src/pages/Login.jsx','public/games/index.html',
+    'public/stories/index.html','public/games/player.js']) {
+    assert.ok(read(file).includes('/privacy/'), file);
+  }
+  const recordings = read('public/stories/narration.js');
+  assert.doesNotMatch(recordings,/fetch\(|XMLHttpRequest|sendBeacon/);
+  assert.match(recordings,/eraseAll\.onclick[\s\S]*?confirm\([\s\S]*?storeClip\(null, 'clear'\)/);
+});
+
+test('game entry points allow zoom and avoid externally hosted fonts', () => {
+  const arcade = read('public/games/index.html');
+  for (const [,path] of arcade.matchAll(/<a [^>]*href="\.\/(\w+\/|\w+\.html)"/g)) {
+    const html = read('public/games/'+path+(path.endsWith('/')?'index.html':''));
+    assert.doesNotMatch(html, /user-scalable\s*=\s*(?:no|0)|maximum-scale\s*=\s*1\b|fonts\.g(?:oogleapis|static)\.com/i, path);
+  }
+});

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../lib/AuthContext';
 import { supabase } from '../lib/supabase';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Building2, BookOpen, Bell, CalendarDays, Car, ChefHat,
   Dumbbell, Gamepad2, House, LayoutGrid, LockKeyhole, Search, ShieldCheck, ShoppingCart, Sparkles,
   Piano, PanelsTopLeft, Target, Wrench } from 'lucide-react';
@@ -23,6 +23,7 @@ export default function AllApps() {
 function Directory({ user }) {
   const [studio, setStudio] = useState([]);
   const [category, setCategory] = useState('All apps');
+  const search = useRef(null);
   const [query, setQuery] = useState('');
   const [error, setError] = useState('');
   const [training, setTraining] = useState(null);
@@ -84,10 +85,12 @@ function Directory({ user }) {
           <header className="page-head">
             <div><h1>{category}</h1>{user && <p className="text-sm">{user.email}</p>}</div>
             <label className="search"><Search size={18} aria-hidden />
-              <input type="search" aria-label="Search apps" placeholder="Search apps" value={query} onChange={e => setQuery(e.target.value)} />
+              <input ref={search} type="search" aria-label="Search apps" placeholder="Search apps" value={query} onChange={e => setQuery(e.target.value)} />
             </label>
           </header>
           {error && <p role="alert">{error}</p>}
+          <span className="sr-only" role="status">{query && results.length > 0
+            ? `Matching apps: ${results.reduce((count, group) => count + group.apps.length, 0)}` : ''}</span>
           {results.map(({ title, apps }) => (
             <section key={title} aria-label={title}>
               {category !== title && title !== 'Public' && <h2>{title}</h2>}
@@ -99,7 +102,10 @@ function Directory({ user }) {
                   {training ? 'Hide Workouts' : 'Add Workouts'}</button>}
             </section>
           ))}
-          {!results.length && <p role="status">No matching apps. <button className="underline" onClick={() => setQuery('')}>Clear search</button></p>}
+          {!results.length && <p role="status">No matching apps. <button className="underline" onClick={() => { setQuery(''); search.current.focus(); }}>Clear search</button></p>}
+          <footer className="site-links"><a href="/privacy/">Privacy &amp; help</a>
+            <a href="/privacy/#storage">Cookies &amp; storage</a><a href="/privacy/#terms">Using the site</a>
+          </footer>
         </main>
       </div>
     </div>

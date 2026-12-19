@@ -1,3 +1,4 @@
+import { providerFailure } from "./provider.js";
 import { createClient } from "npm:@supabase/supabase-js@2.103.3";
 
 const origins = new Set(["https://ourlifetoday.vercel.app","https://kids.ourlifetoday.com","https://ourlifetoday.com","https://www.ourlifetoday.com"]);
@@ -34,17 +35,9 @@ Deno.serve(async (req) => {
       signal:AbortSignal.timeout(25000)
     });
     if (!result.ok) {
-      // Keep the provider response private. Only report recognized failure categories.
-      const body = await result.json().catch(() => null);
-      const code = body?.error?.code || body?.error?.type;
-      const quota = code === "insufficient_quota" || code === "billing_hard_limit_reached";
-      const rate = code === "rate_limit_exceeded" || code === "requests" || code === "tokens";
-      console.warn("AI upstream status", result.status, quota ? "quota" : rate ? "rate" : "other");
-      if (quota) return respond({error:"The OpenAI API project has no available quota. Check API credits and billing at platform.openai.com. ChatGPT subscriptions do not include API credits."},502);
-      if (result.status === 429) return respond({error:rate
-        ? "OpenAI’s API rate limit was reached. Wait a minute before trying again."
-        : "OpenAI limited this request. Check the API project’s billing and rate limits."},502);
-      return respond({error:"AI provider request failed."},502);
+      const failure = providerFailure(result.status, await result.json().catch(() => null));
+      console.warn("AI upstream status", result.status, failure.reason);
+      return respond(failure, 502);
     }
     const data=await result.json();
     const answer=(data.output??[]).filter((item: any)=>item.type==="message").flatMap((item:any)=>item.content??[]).filter((item:any)=>item.type==="output_text").map((item:any)=>item.text).join("\n").trim();

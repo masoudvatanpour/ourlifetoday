@@ -344,3 +344,8 @@ body:has(dialog[open]) { overflow: hidden; }
 }
 .list-text { display: block; width: 100%; min-height: 96px; margin-top: 9px; border: 1px solid #cbd5cf; border-radius: 10px; font-weight: 400; padding: 12px; resize: vertical; }
 .primary:disabled, .olt-quiet:disabled { opacity: .55; cursor: default; }
+
+.site-links { display:flex; flex-wrap:wrap; gap:0 1.25rem; margin-top:2rem; }
+.site-links a, .sign-in-note a { color:#185541; font-weight:650; text-decoration:underline; text-underline-offset:3px; }
+.site-links a { padding:.7rem 0; font-size:.9rem; }
+.login-panel .sign-in-note { margin-top:1rem; font-size:.9rem; line-height:1.55; }

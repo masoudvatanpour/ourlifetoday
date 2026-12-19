@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy &amp; help · Our Life Today</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f5f7f4;color:#182621;font:1rem/1.6 system-ui,sans-serif}
+  header,main,footer{max-width:48rem;margin:auto;padding:1.25rem}
+  header,nav,footer{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:center}
+  header{justify-content:space-between}
+  a{color:#185541;text-underline-offset:.2em;font-weight:650;padding:.55rem 0}
+  :focus-visible{outline:3px solid #174fba;outline-offset:3px}
+  strong,h1,h2{letter-spacing:-.02em}
+  h1,h2{line-height:1.18;margin:0 0 .75rem}
+  h1{font-size:clamp(2rem,6vw,3rem)}
+  h2{font-size:1.35rem}
+  section{margin-top:1rem;border:1px solid #dbe3df;border-radius:1.25rem;background:white;padding:clamp(1rem,4vw,1.75rem);scroll-margin-top:1rem}
+  section:first-of-type{background:#e7f1e1}
+  p:last-child{margin-bottom:0}
+  small{color:#486055}
+  li+li{margin-top:.75rem}
+  ul{padding-left:1.25rem}
+</style>
+</head>
+<body>
+<header><strong>Our Life Today</strong><a href="/apps/">← All apps</a></header>
+<main>
+  <h1>Privacy &amp; help</h1>
+  <small>Updated December 19, 2026</small>
+  <nav aria-label="On this page">
+    <a href="#families">For families</a><a href="#privacy">Privacy</a>
+    <a href="#storage">Cookies &amp; storage</a><a href="#terms">Using the site</a><a href="#help">Help</a>
+  </nav>
+  <section id="families">
+    <h2>For families</h2>
+    <p>You can play <a href="/games/">Arcade</a> and read <a href="/stories/">Storybooks</a> without signing in. Leave names, addresses and other private details out of games. Story Builder uses your sentences in this browser.</p>
+    <p><strong>Ask a grown-up before recording.</strong> Get permission from everyone you record. Reading works without microphone access. Listen plays recordings you add for each page.</p>
+    <p>Storybooks saves recordings and imported audio in this browser on this site. Anyone using the same browser profile can play them, even after sign-out. Storybooks doesn’t upload them.</p>
+  </section>
+  <section id="privacy">
+    <h2>What goes where</h2>
+    <p><strong>Visiting.</strong> Search filters the app list on your device. Vercel hosts these pages and receives technical details such as IP address, requested URL and browser information to deliver and protect the site. Hosting and account providers may keep service and security logs. Retention depends on their settings.</p>
+    <p><strong>Signing in.</strong> Google shares account details such as your email and profile with Supabase for authentication. Our Life Today uses your account ID to check access and save your app data in Supabase. This can include family profiles, goals, reminders, rentals, workouts and lists. These records remain after you sign out. Anyone using the same login shares its access, including private records. Choosing a family profile doesn’t restrict access.</p>
+    <p><strong>Optional requests.</strong> If you use the OpenAI API option or request a shopping draft, Supabase sends the question and selected context or list text and photo to OpenAI for processing. The site tracks usage for limits. Review drafts before saving. A paired assistant receives questions and selected context through a separate Supabase inbox. Disconnecting and erasing the inbox cannot recall copies already delivered.</p>
+  </section>
+  <section id="storage">
+    <h2>Cookies &amp; browser storage</h2>
+    <p>These apps use browser storage for sign-in and recordings. We don’t use advertising cookies or add analytics trackers to these pages. Google handles its own cookies when you sign in.</p>
+    <ul>
+      <li>During sign-in, the tab remembers where to return. Supabase stores a session in this browser to keep you signed in across visits until sign-out, expiry or removal.</li>
+      <li>Opening a book checks a local database called <strong>family-readings</strong>. Page audio stays there until replaced, deleted or cleared by the browser. Other browsers, devices and site addresses have separate storage.</li>
+    </ul>
+  </section>
+  <section id="terms">
+    <h2>Using the site</h2>
+    <p>The public games and books are free. There’s no checkout or subscription for them. Use only accounts you’re allowed to access and audio or photos you have permission to share. Check rights before reusing artwork, music or stories elsewhere.</p>
+    <p>Automated answers can be wrong. Check important details before acting on them. Connected services have their own terms and privacy practices.</p>
+  </section>
+  <section id="help">
+    <h2>Manage your information</h2>
+    <ul>
+      <li>To delete audio, open a book and expand <strong>Record a family voice</strong>. Choose <strong>Delete page audio</strong> or <strong>Delete all book audio</strong>. To stop microphone access, change this site’s permission in your browser.</li>
+      <li>On a shared device, choose <strong>Sign out</strong> in All apps. Clearing site data in browser settings also removes local recordings and sessions for that address. It leaves account records on the server.</li>
+      <li>To leave a game, use the exit button. In the Arcade player, Escape also returns to the catalog. In a book, use the arrow keys to turn pages and Escape to return to the shelf.</li>
+    </ul>
+  </section>
+</main>
+<footer><a href="/apps/">All apps</a><a href="/games/">Arcade</a><a href="/stories/">Storybooks</a></footer>
+</body>
+</html>

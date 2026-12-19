@@ -44,6 +44,8 @@ export default function Login() {
             destination === '/workout/' ? 'Use your Google account to open your training plan.' :
             destination === '/apps/' ? 'Sign in to open your private apps.' : 'Use your family Google account to continue.'}</p>
 
+          <p className="sign-in-note">Google shares your email and profile with Supabase to sign you in.
+            Anyone using this login shares its saved apps and records. <a href="/privacy/">Privacy &amp; help</a></p>
           <button
             onClick={startSignIn}
             disabled={!authConfigured || signingIn}

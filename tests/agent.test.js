@@ -117,3 +117,20 @@ test('one scheduled run binds the reply to the claim, without passing the lease 
   assert.equal(await processOne(async () => null, assert.fail), 'idle');
   await assert.rejects(processOne(call, async () => ({answer:'hey',action:'show_today'})));
 });
+
+test('OpenAI rejections distinguish rate, quota and unknown causes without exposing provider details', async () => {
+  const { providerFailure } = await import('../supabase/functions/olt-ask/provider.js');
+  for (const [status, error, reason] of [
+    [429, { code:'unknown', type:'insufficient_quota' }, 'quota'],
+    [429, { message:'You exceeded your current quota' }, 'quota'],
+    [429, { code:'rate_limit_exceeded' }, 'rate'],
+    [429, { message:'private data' }, 'unknown_429'],
+    [429, null, 'unknown_429'],
+    [401, { message:'private data' }, 'access'],
+    [500, { message:'private data' }, 'other'],
+  ]) {
+    const failure = providerFailure(status, {error});
+    assert.equal(failure.reason,reason);
+    assert.doesNotMatch(failure.error,/private data/);
+  }
+});

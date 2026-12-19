@@ -44,3 +44,12 @@
 @media print {
   .olt-back-bar { display: none; }
 }
+
+.olt-back-bar > .olt-help {
+  order:-1; margin-right:auto; color:white; text-underline-offset:3px;
+  font:650 14px/1.4 system-ui,sans-serif; padding:12px 4px;
+}
+.olt-help:focus-visible { outline:3px solid white; }
+@media(max-width:350px) {
+  .olt-back-bar > .olt-back { font-size:15px; padding:0 12px; }
+}
