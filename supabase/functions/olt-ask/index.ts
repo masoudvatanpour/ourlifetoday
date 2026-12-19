@@ -42,6 +42,18 @@ Deno.serve(async (req) => {
     const data=await result.json();
     const answer=(data.output??[]).filter((item: any)=>item.type==="message").flatMap((item:any)=>item.content??[]).filter((item:any)=>item.type==="output_text").map((item:any)=>item.text).join("\n").trim();
     if(!answer)return respond({error:"No answer returned. Try again."},502);
-    return respond({answer});
+    // Only a request from the history-aware UI can opt in. Never retain raw page context.
+    let saved = false;
+    if (body.saveHistory === true) {
+      try {
+        const {error} = await admin.from("studio_answers").insert({
+          owner_id:user.id, app:body.app, question:body.question.trim(), answer
+        });
+        saved = !error;
+      } catch {
+        // A storage outage must not discard a paid answer or cause another API call.
+      }
+    }
+    return respond({answer,saved});
   } catch { return respond({error:"AI service unavailable. Try again."},503); }
 });

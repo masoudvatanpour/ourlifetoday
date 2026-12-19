@@ -63,6 +63,22 @@ export default function Shopping() {
     catch { setMessage('Try a smaller JPEG or PNG image.'); }
     finally { setBusy(false); }
   }
+  function review(items) {
+    const seen = new Set();
+    const rows = [];
+    for (const raw of items) {
+      const title = raw.trim();
+      const key = title.toLowerCase();
+      if (!title || seen.has(key)) continue;
+      seen.add(key);
+      rows.push({title, selected: !pending.some(item => item.title.toLowerCase() === key)});
+    }
+    setDraft(rows);
+    setMessage('');
+  }
+  function editRow(index, changes) {
+    setDraft(rows => rows.map((row,i) => i === index ? {...row,...changes} : row));
+  }
   async function generate() {
     setBusy(true); setMessage('');
     try {
@@ -71,11 +87,19 @@ export default function Shopping() {
         const result=await error.context?.json?.().catch(()=>null);
         setMessage(result?.error || 'AI is unavailable. You can still add items manually.');
       } else if (!data?.items?.length) setMessage('No items found. Try a closer photo or add text.');
-      else setDraft(data.items.join('\n'));
+      else review(data.items);
     } catch { setMessage('Couldn’t reach the list service. Please try again.'); }
     finally { setBusy(false); refresh(n=>n+1); }
   }
-  const lines=[...new Set((draft ?? '').split('\n').map(t=>t.trim()).filter(Boolean))];
+  const pending=list.filter(item=>!item.checked);
+  const existing = new Set(pending.map(item => item.title.toLowerCase()));
+  const chosen = new Map();
+  for (const row of draft || []) {
+    const title = row.title.trim();
+    const key = title.toLowerCase();
+    if (row.selected && title && !existing.has(key)) chosen.set(key,title);
+  }
+  const lines = [...chosen.values()];
   async function save() {
     if (!lines.length || lines.length>40 || lines.some(line=>line.length>160)) {
       setMessage('Use 1–40 items with up to 160 characters per line.'); return;
@@ -95,7 +119,6 @@ export default function Shopping() {
     else setList(current=>current.map(r=>r.id===item.id ? {...r,checked:!r.checked}:r));
     setBusy(false);
   }
-  const pending=list.filter(item=>!item.checked);
   const completed=list.filter(item=>item.checked);
   function row(item) {
     return <li key={item.id}><label className="flex gap-3 p-4 items-center cursor-pointer">
@@ -113,7 +136,7 @@ export default function Shopping() {
           {draft===null ? <>
             <label className="font-bold">What do you need?
               <textarea maxLength={1500} rows={3} disabled={busy} className="list-text" value={text}
-                placeholder="Type, dictate with your keyboard, or attach a photo" onChange={e=>setText(e.target.value)} />
+                placeholder="Add a list, recipe or meal photo. Try “For two, skip onions.”" onChange={e=>setText(e.target.value)} />
             </label>
             <input ref={upload} type="file" hidden accept="image/*" onChange={attach} />
             {photo && <div className="flex items-center gap-4"><img src={photo} alt="Photo for review" className="rounded-xl max-h-40 max-w-[60%]" />
@@ -122,16 +145,42 @@ export default function Shopping() {
               <button className="olt-quiet" disabled={busy} onClick={()=>upload.current.click()}><Camera size={18}/>Photo</button>
               <button className="primary" disabled={busy || (!photo && !text.trim())} onClick={generate}>
                 <Sparkles size={17}/>Draft with AI</button>
-              {!photo && text.trim() && <button className="olt-quiet" disabled={busy} onClick={()=>{setDraft(text);setMessage('');}}>
+              {!photo && text.trim() && <button className="olt-quiet" disabled={busy} onClick={()=>{review(text.split('\n'));}}>
                 <ListPlus size={18}/>Use my lines</button>}
             </div>
             <small>Draft with AI sends this text and photo to OpenAI. You review the items before saving. Use one item per line to skip AI.</small>
           </> : <>
-            <label className="font-bold">Review items · one per line
-              <textarea className="list-text" rows={Math.max(4,Math.min(10,lines.length+1))} disabled={busy}
-                value={draft} onChange={e=>setDraft(e.target.value)} /></label>
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <h2>Choose groceries</h2>
+              <button className="olt-quiet" disabled={busy} onClick={()=>{
+                const select = draft.some(row=>!row.selected && !existing.has(row.title.trim().toLowerCase()));
+                setDraft(draft.map(row=>({...row,selected:select && !existing.has(row.title.trim().toLowerCase())})));
+              }}>{draft.some(row=>!row.selected && !existing.has(row.title.trim().toLowerCase()))?'Select all':'Deselect all'}</button>
+            </div>
+            <small>Edit names and quantities before saving. Matching items already on your list are skipped.</small>
+            <ul className="grid gap-2">
+              {draft.map(({title,selected},i)=>{
+                const onList=existing.has(title.trim().toLowerCase());
+                return <li key={i}>
+                  <div className="flex gap-2 items-center">
+                    <label className="p-2 flex cursor-pointer">
+                      <input className="size-5 accent-emerald-800" type="checkbox" disabled={busy || onList}
+                        aria-label={'Include '+(title || 'item '+(i+1))} checked={!onList && selected}
+                        onChange={e=>editRow(i,{selected:e.target.checked})} />
+                    </label>
+                    <input className="min-w-0 flex-1 rounded-xl border p-3 text-base" value={title}
+                      aria-label={'Grocery item '+(i+1)} disabled={busy} maxLength={160}
+                      onChange={e=>editRow(i,{title:e.target.value})} />
+                  </div>
+                  {onList && <small className="ml-12">Already on your list</small>}
+                </li>;
+              })}
+            </ul>
+            <button className="olt-quiet justify-self-start" disabled={busy || draft.length>=40}
+              onClick={()=>setDraft([...draft,{title:'',selected:true}])}><ListPlus size={18}/>Add another item</button>
+            {lines.length>40 && <p role="alert">Select up to 40 items at a time.</p>}
             <div className="flex flex-wrap gap-2">
-              <button className="primary" disabled={busy || !lines.length} onClick={save}><Check size={18}/>Save {lines.length} {lines.length===1?'item':'items'}</button>
+              <button className="primary" disabled={busy || !lines.length || lines.length>40} onClick={save}><Check size={18}/>Save {lines.length} {lines.length===1?'item':'items'}</button>
               <button className="olt-quiet" disabled={busy} onClick={()=>{setDraft(null);setMessage('');}}>Back</button>
             </div>
           </>}

@@ -33,12 +33,16 @@ function Composer({ app, user }) {
   const [agent, setAgent] = useState('codex');
   const [question, setQuestion] = useState('');
   const [share, setShare] = useState(true);
+  const [history, setHistory] = useState(false);
+  const [saveHistory, setSaveHistory] = useState(true);
   const props = { app, user, question, share, setQuestion };
+  if (history) return <AnswerHistory onBack={() => setHistory(false)} />;
   return <>
     <div className="ask-switch" role="group" aria-label="Destination">
       {Object.entries(agents).map(([id,label]) =>
         <button key={id} aria-pressed={agent === id} onClick={() => setAgent(id)}>{label}</button>)}
     </div>
+    {user && <button className="history-link" onClick={() => setHistory(true)}>History · OpenAI</button>}
     <label className="ask-question">Your question
       <textarea maxLength="1000" rows="3" value={question} placeholder={app.example}
         onChange={e => setQuestion(e.target.value)} />
@@ -46,7 +50,7 @@ function Composer({ app, user }) {
     <label><input type="checkbox" checked={share} onChange={e => setShare(e.target.checked)} /> Include {app.title}</label>
     {share && <details><summary>Preview shared context</summary><p>{app.context}</p></details>}
     {!user ? <p><a href="/login">Sign in</a> to send a question.</p> :
-      agent === 'ai' ? <DirectAsk {...props} /> : <Inbox key={agent} agent={agent} {...props} />}
+      agent === 'ai' ? <DirectAsk {...props} saveHistory={saveHistory} setSaveHistory={setSaveHistory} /> : <Inbox key={agent} agent={agent} {...props} />}
   </>;
 }
 
@@ -184,17 +188,18 @@ function pending(message) {
   return !message.answer && Date.now() - Date.parse(message.created_at) < day;
 }
 
-function DirectAsk({ app, question, share }) {
+function DirectAsk({ app, question, share, saveHistory, setSaveHistory }) {
   const [busy, setBusy] = useState(false);
   const [answer, setAnswer] = useState('');
+  const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   async function ask(e) {
     e.preventDefault();
     if (busy || !question.trim()) return;
-    setBusy(true); setAnswer(''); setError('');
+    setBusy(true); setNotice(''); setAnswer(''); setError('');
     try {
       const {data, error: invokeError} = await supabase.functions.invoke('olt-ask', {
-        body: {app: app.id, question: question.trim(), context: share ? app.context : null}
+        body: {app: app.id, saveHistory, question: question.trim(), context: share ? app.context : null}
       });
       if (invokeError) {
         let detail;
@@ -203,16 +208,74 @@ function DirectAsk({ app, question, share }) {
       }
       if (!data?.answer) throw new Error('No answer returned.');
       setAnswer(data.answer);
+      setNotice(!saveHistory ? 'History off for this answer.' : data.saved
+        ? 'Saved to History.' : 'Couldn’t confirm the save. Copy this answer before closing.');
     } catch (e) { setError(e.message || 'Could not get an answer.'); }
     finally { setBusy(false); }
   }
   return <form onSubmit={ask}>
     <p>Send directly to OpenAI using the site’s API credits. This is separate from Codex and Muse.</p>
+    <label><input type="checkbox" checked={saveHistory} disabled={busy}
+      onChange={event => setSaveHistory(event.target.checked)} /> Save to history</label>
+    <small>Anyone using this account can see saved questions and answers.</small>
     <button className="ask-send" disabled={busy || !question.trim()}>{busy ? 'Getting answer…' : 'Send to OpenAI'}</button>
     <div aria-live="polite">
       {error && <p role="alert">{error}</p>}
-      {answer && <article><strong>OpenAI answer</strong><p style={{whiteSpace:'pre-wrap'}}>{answer}</p></article>}
+      {answer && <article><strong>OpenAI answer</strong><small>{notice}</small><p style={{whiteSpace:'pre-wrap'}}>{answer}</p></article>}
     </div>
     <small>Studio allows 30 API attempts per UTC day across questions and shopping drafts. Failed provider requests count too.</small>
   </form>;
+}
+
+function AnswerHistory({ onBack }) {
+  const [rows, setRows] = useState([]);
+  const [page, setPage] = useState(0);
+  const [revision, reload] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const size = 10;
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError('');
+    supabase.from('studio_answers').select('id,created_at,app,question,answer')
+      .order('created_at',{ascending:false}).order('id',{ascending:false})
+      .range(page*size, (page+1)*size).then(result => {
+        if (!active) return;
+        setRows(result.data || []);
+        if (result.error) setError('Couldn’t load history.');
+        else if (!result.data.length && page) setPage(page-1);
+        setLoading(false);
+      });
+    return () => { active = false; };
+  }, [page, revision]);
+
+  async function remove(id) {
+    if (!confirm('Delete this question and answer from your account history?')) return;
+    setLoading(true);
+    const result = await supabase.from('studio_answers').delete().eq('id',id).select('id').single();
+    if (result.error) {
+      setError('Couldn’t confirm deletion. Refresh history to check.');
+      setLoading(false);
+    } else reload(value => value+1);
+  }
+
+  return <>
+    <div className="ask-row"><strong>OpenAI history</strong>
+      <button autoFocus onClick={onBack}>Back to Ask</button></div>
+    <small>All apps and Workouts · Newest first</small>
+    {error && <p role="alert">{error} <button onClick={() => reload(value => value+1)}>Refresh</button></p>}
+    {loading ? <p role="status">Loading history…</p> : <>
+      {!rows.length && !error && <p>No saved answers yet.</p>}
+      {rows.slice(0,size).map(row => <details key={row.id}>
+        <summary>{row.question}<small>{row.app === 'workout' ? 'Workout' : 'All apps'} · {new Date(row.created_at).toLocaleString()}</small></summary>
+        <p>{row.answer}</p>
+        <button className="history-delete" onClick={() => remove(row.id)}>Delete entry</button>
+      </details>)}
+      <div className="ask-row">
+        {page > 0 && <button onClick={() => setPage(page-1)}>Newer</button>}
+        {rows.length > size && <button onClick={() => setPage(page+1)}>Older</button>}
+      </div>
+    </>}
+  </>;
 }

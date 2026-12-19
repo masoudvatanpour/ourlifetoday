@@ -134,3 +134,36 @@ test('OpenAI rejections distinguish rate, quota and unknown causes without expos
     assert.doesNotMatch(failure.error,/private data/);
   }
 });
+
+test('only an authorized Studio owner can read and delete their saved answers', async t => {
+  const db = new PGlite();
+  t.after(() => db.close());
+  const a = randomUUID(), b = randomUUID();
+  await db.exec(`
+    create role authenticated; create role anon; create role service_role bypassrls;
+    create schema auth;
+    create table auth.users(id uuid primary key);
+    insert into auth.users values ('${a}'), ('${b}');
+    create function auth.uid() returns uuid language sql as
+      $$select current_setting('test.uid')::uuid$$;
+    grant usage on schema auth to authenticated;
+    create table public.studio_access(user_id uuid primary key);
+    grant select on public.studio_access to authenticated;
+    insert into public.studio_access values ('${a}'), ('${b}');
+  `);
+  await db.exec(readFileSync('supabase/migrations/20261219045100_studio_answers.sql','utf8'));
+  await db.exec(`
+    set role service_role;
+    insert into studio_answers(owner_id,app,question,answer) values
+      ('${a}','workout','A','one'), ('${b}','directory','B','two');
+    reset role; set role anon;
+  `);
+  await assert.rejects(db.query('select question from studio_answers'),/permission denied/);
+  await db.exec(`reset role; set role authenticated; set test.uid='${a}'`);
+  assert.deepEqual((await db.query('select answer from studio_answers')).rows,[{answer:'one'}]);
+  await assert.rejects(db.query("update studio_answers set answer='fake'"),/permission denied/);
+  assert.equal((await db.query("delete from studio_answers where question='B'")).affectedRows,0);
+  assert.equal((await db.query('delete from studio_answers returning id')).rows.length,1);
+  await db.exec(`reset role; delete from studio_access; set role authenticated; set test.uid='${b}'`);
+  assert.equal((await db.query('select id from studio_answers')).rows.length,0);
+});
