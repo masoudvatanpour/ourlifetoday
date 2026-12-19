@@ -7,8 +7,8 @@
 <a class="exit-game" href="./" aria-label="Exit game and return to Arcade">×</a>
 
 <main><header><span>THREE HEROES CLUB</span></header><h1>Dragon Academy</h1><p class="sub">Raise a dragon through seven days of training. Balance food, energy, joy and skills to earn your flight badge.</p><div class="panel"><h2>Choose your dragon keeper</h2><div class="grid" id="heroes"></div></div><div id="stats" class="club-hud" aria-label="Game statistics"></div>
-<section class="panel"><div class="big" id="dragon">🐉</div><p class="muted" id="goal"></p></section><section class="panel"><h2>Plan your next action</h2><p>Two actions per day. Every night your dragon gets a little hungrier.</p><div class="grid" id="actions"></div><p id="msg" role="status"></p><button class="primary" id="reset">Restart</button></section></main><script>const $=id=>document.getElementById(id);let hero='Ava',day=1,turn=0,food=75,energy=75,joy=70,skill=0,finished=false;
-const heroNames=['Ava','Amy','Elijah'];const defs=[['🥕 Feed','Food +35, joy +5'],['💤 Rest','Energy +40'],['🪁 Play','Joy +25, energy −10'],['🔥 Train','Skill +25, food −15, energy −20'],['🌲 Explore','Skill +15, joy +15, food −10, energy −10']];
+<section class="panel"><div class="big" id="dragon">🐉</div><p class="muted" id="goal"></p></section><section class="panel"><h2>Plan your next action</h2><p>Two actions per day. Every night your dragon gets a little hungrier.</p><div class="grid" id="actions"></div><p id="msg" role="status"></p><button class="primary" id="reset">Restart</button></section></main><script>const $=id=>document.getElementById(id);let hero='Orbit',day=1,turn=0,food=75,energy=75,joy=70,skill=0,finished=false;
+const heroNames=['Orbit','Spark','Bolt'];const defs=[['🥕 Feed','Food +35, joy +5'],['💤 Rest','Energy +40'],['🪁 Play','Joy +25, energy −10'],['🔥 Train','Skill +25, food −15, energy −20'],['🌲 Explore','Skill +15, joy +15, food −10, energy −10']];
 function clamp(x){return Math.max(0,Math.min(100,x))}
 function draw(){
   const stats = [['Hero',hero],['Day',day+'/7'],['Acts',finished?0:2-turn],

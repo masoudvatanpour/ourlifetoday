@@ -293,7 +293,7 @@
       "destination": "/games/fishing/index.html"
     },
     {
-      "source": "/((?!api/|packages/|vendor/|apps/|games/|stories/|privacy/|workout/|assets/).*)",
+      "source": "/((?!api/|packages/|studio-assets/|vendor/|apps/|games/|stories/|privacy/|workout/|assets/).*)",
       "destination": "/index.html"
     }
   ],

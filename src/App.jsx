@@ -148,7 +148,8 @@ export default function App() {
         </Route>
         <Route path="/parent/reminders" element={<Session page="reminders" />} />
         <Route path="/library" element={<Session page="library" />} />
-        <Route path="/family-books" element={<Session page="family-books" />} />
+        <Route path="/family-books" element={<Navigate to="/studio/family-books" replace />} />
+        <Route path="/studio/family-books" element={<Session page="family-books" />} />
         <Route path="/studio/piano" element={<Session page="piano" />} />
         <Route path="/studio/list" element={<Session page="shopping" />} />
         <Route path="/studio/connections" element={<Session page="connections" />} />
