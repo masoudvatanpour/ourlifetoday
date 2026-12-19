@@ -349,3 +349,8 @@ body:has(dialog[open]) { overflow: hidden; }
 .site-links a, .sign-in-note a { color:#185541; font-weight:650; text-decoration:underline; text-underline-offset:3px; }
 .site-links a { padding:.7rem 0; font-size:.9rem; }
 .login-panel .sign-in-note { margin-top:1rem; font-size:.9rem; line-height:1.55; }
+
+.notification-count {
+  background: #9c2533; color: white; font-size: .8rem; font-weight: 700;
+  min-width: 1.4rem; padding: .1rem .3rem; text-align: center; border-radius: .75rem;
+}

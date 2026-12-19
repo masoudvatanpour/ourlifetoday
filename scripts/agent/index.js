@@ -12,6 +12,12 @@ async function main(op) {
     const { serveEntries } = await import('./entries.js');
     return serveEntries(createWorker(process.env, fetch, true));
   }
+  if (op === 'notifications' || op === 'notifications-mcp') {
+    const { serveNotifications, localDate } = await import('./notifications.js');
+    const read = createWorker(process.env, fetch, 'notifications');
+    if (op === 'notifications-mcp') return serveNotifications(read);
+    return console.log(JSON.stringify(await read('notification_snapshot', { p_today: localDate() })));
+  }
   const call = createWorker(process.env);
   if (op === 'once') {
     const { execFile } = await import('node:child_process');
@@ -35,7 +41,7 @@ async function main(op) {
     return serve(call);
   }
   if (!['claim','reply','suggest','receipt'].includes(op)) {
-    throw Error('Expected generate, fingerprint, mcp, entries, once, claim, reply, suggest or receipt');
+    throw Error('Expected generate, fingerprint, mcp, entries, notifications, notifications-mcp, once, claim, reply, suggest or receipt');
   }
   let input = '';
   if (op !== 'claim') {

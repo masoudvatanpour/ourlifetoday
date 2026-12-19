@@ -21,6 +21,7 @@ import ParentGoals from './pages/ParentGoals';
 import ParentReport from './pages/ParentReport';
 import SchoolWeek from './pages/SchoolWeek';
 import Reminders from './pages/Reminders';
+import Notifications from './pages/Notifications';
 
 const Piano = lazy(() => import('./pages/Piano'));
 
@@ -89,6 +90,7 @@ function SessionContent({ page }) {
   if (page === 'piano') return <Suspense fallback={<Spinner />}><Piano key={supabaseUser.id} /></Suspense>;
   if (page === 'shopping') return <Shopping key={supabaseUser.id} />;
   if (page === 'studio') return <Studio key={supabaseUser.id + pathname} />;
+  if (page === 'notifications') return <Notifications key={supabaseUser.id} />;
   if (page === 'reminders') return <Reminders key={supabaseUser.id} />;
   if (page === 'rentals') return <Rentals key={supabaseUser.id} />;
   if (dataError) return <><BackButton /><LoadError message="We couldn’t load your family’s data. Nothing was reset." retry={retryData} /></>;
@@ -140,6 +142,7 @@ export default function App() {
             <Route path="/parent/school" element={<SchoolWeek />} />
           </Route>
         </Route>
+        <Route path="/notifications" element={<Session page="notifications" />} />
         <Route path="/parent/reminders" element={<Session page="reminders" />} />
         <Route path="/studio/piano" element={<Session page="piano" />} />
         <Route path="/studio/list" element={<Session page="shopping" />} />

@@ -159,3 +159,55 @@ Run `npm run verify` and the separate worker test above before release.
 To roll back, disable the workers, revoke their connections and revert the
 app changes. Revoke execute on the two public RPCs and select privileges
 on the inbox before removing database objects in a reviewed migration.
+
+
+## Read the notification snapshot
+
+Notifications in All apps displays the number of open items needing attention
+(due today, overdue, or undated). Upcoming items are separate. It reads the
+current source records rather than maintaining a second copy. Completion at
+the source removes an item on refresh. The directory and Notifications refresh
+every minute while visible and on focus. No requests are made by signed-out
+visitors, and no notification data is persisted in browser storage.
+
+The snapshot starts with personal reminders and Rental Brain's reminder
+entries (not historical maintenance logs or financial entries). It includes
+a schema version, generation timestamp, local date, app availability, exact
+counts, and up to 50 ordered items with titles, dates, statuses and fixed
+internal destinations. The truncated flag indicates that there are more open
+items. Future adapters can follow the same contract. Title text is untrusted
+and may contain private text entered by the account holder. Child records,
+property addresses, tenant contacts, notes, amounts and tokens are not
+requested from those apps or included as structured fields.
+
+The notification migration is additive and must be applied before deploying
+a frontend that calls it. Do not add OAuth agents to the existing Supabase
+project without first checking that third-party access tokens cannot access
+unrelated Data API tables, storage or RPCs under the existing RLS rules.
+
+For a trusted MCP client, generate a **new** token directly into its vault
+with the same generator described above. Do not reuse an inbox or write
+token. Pair its fingerprint in **All apps → Notifications → Connect an
+assistant**. Select the intended client and explicit read scopes, then
+authorize. In the client wrapper use `worker notifications-mcp` to expose only
+`olt_notification_snapshot`, or run `worker notifications` for a single live
+JSON result. Install the worker dependencies as documented above. The
+server derives the owner and scopes from the token; clients cannot supply
+an account ID. Each labeled client has its own expiry and revocation.
+
+For ChatGPT or a hosted assistant, use a separately authenticated hosted
+MCP connection or a supported secure tunnel to this read-only server. The
+stdio command is **not** a public ChatGPT connector. Do not put a bearer
+token in a URL or make this endpoint public without authentication. Verify
+that the target host can invoke the read tool, then set up a periodic summary
+(task cadence suggested: hourly or daily, and notify only when action is
+needed). A scheduled task or always-on trusted host is needed to poll when
+a chat is idle; a tool connection alone never wakes an assistant. No model
+calls are made by the app's one-minute polling loop.
+
+Before release: run the verification and worker tests; apply the migration
+to a test project and verify signed-out, two-account, wrong-scope, expired
+and revoked-token behavior over the live gateway. Check notification
+center and badges on desktop and mobile. Verify provider retention and
+rate limits before running unattended polling. Revocation blocks future
+reads, not previously received data.

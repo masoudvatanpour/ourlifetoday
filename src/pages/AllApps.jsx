@@ -9,6 +9,7 @@ import AgentPanel from '../components/AgentPanel';
 import { directory } from '../lib/agentApps';
 import { Brand } from '../components/Brand';
 import SignOut from '../components/SignOut';
+import NotificationBadge from '../components/NotificationBadge';
 import { sections, workouts } from '../lib/apps';
 import { studioFile } from '../lib/studio';
 
@@ -78,7 +79,7 @@ function Directory({ user }) {
         <header className="entry-bar">
           <Brand />
           {user
-            ? <div className="flex items-center gap-3">{studio.length > 0 && <AgentPanel app={directory} />}<SignOut /></div>
+            ? <div className="flex items-center gap-3">{studio.length > 0 && <AgentPanel app={directory} />}<NotificationBadge userId={user.id} /><SignOut /></div>
             : <Link className="olt-quiet" to="/login">Sign in</Link>}
         </header>
         <main className="content">

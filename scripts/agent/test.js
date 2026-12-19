@@ -38,3 +38,20 @@ test('MCP worker starts over stdio with only the four add actions in entries mod
     assert.doesNotMatch(JSON.stringify(tool.inputSchema), /token|owner_id|user_id/);
   }
 });
+
+test('notification MCP worker advertises only a read-only snapshot tool', async t => {
+  const client = new Client({ name:'test', version:'1' });
+  t.after(() => client.close());
+  await client.connect(new StdioClientTransport({
+    command:process.execPath, args:['index.js','notifications-mcp'],
+    env:{
+      OLT_AGENT_TOKEN: 'olt_' + randomBytes(32).toString('hex'),
+      OLT_SUPABASE_URL: 'https://example.supabase.co',
+      OLT_PUBLISHABLE_KEY:'sb_publishable_test',
+    },
+  }));
+  const { tools } = await client.listTools();
+  assert.deepEqual(tools.map(tool => tool.name), ['olt_notification_snapshot']);
+  assert.equal(tools[0].annotations.readOnlyHint, true);
+  assert.doesNotMatch(JSON.stringify(tools[0].inputSchema), /token|owner_id|user_id/);
+});
