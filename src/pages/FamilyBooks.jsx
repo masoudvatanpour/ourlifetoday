@@ -108,7 +108,7 @@ export default function FamilyBooks() {
   const image = art?.page === page && art?.bookId === book?.id ? art : null;
   return <main className="family-books">
     <header className="fb-top">
-      <a href="/stories/"><ArrowLeft size={18} aria-hidden /> Storybooks</a>
+      <a href="/apps/"><ArrowLeft size={18} aria-hidden /> All apps</a>
       <span><LockKeyhole size={15} aria-hidden /> Private family shelf</span>
       <SignOut />
     </header>
@@ -117,6 +117,7 @@ export default function FamilyBooks() {
         <BookOpen size={30} aria-hidden />
         <h1 ref={shelfHeading} tabIndex={-1}>Our family stories</h1>
         <p>Keep the adventures that belong to your family.</p>
+        <a className="fb-quiet" href="/studio/classic-stories"><BookOpen size={19} aria-hidden /> Open classic collection</a>
       </div>
       {busy && <p role="status">Opening your bookshelf…</p>}
       {!busy && books.length === 0 && !error && <p className="fb-empty">No private books yet.</p>}

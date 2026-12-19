@@ -109,7 +109,7 @@ Run `npm ci && npm run dev` and open `/games/` for 34 arcade, logic, word, and f
 
 ## Little Wins Storybooks
 
-Open `/stories/` for six illustrated stories featuring Ava, Amy, Elijah and Mom.
+Open Family Storybooks in My Studio after signing in. The illustrated reader uses account-owned records; the classic collection is encrypted with the Studio account key. Public story URLs are retired.
 On each page, including the title page, a reader can record audio or choose an
 audio file under **Record a family voice**. Listen plays consecutive recorded
 pages. Audio stays in IndexedDB in the current browser for the current origin.
@@ -120,7 +120,7 @@ Run `npm run build` to build both entry points; the static arcade is copied into
 
 ## App directory
 
-The public directory offers games and stories. The My apps links request
+The public directory offers games. The My apps links request
 Google sign-in and restore an allowlisted path. Keep the same browser and
 origin to reuse a session. Studio membership belongs to an account and is
 shared by anyone using its login. The external sites manage their own access.

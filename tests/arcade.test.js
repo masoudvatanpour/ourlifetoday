@@ -17,7 +17,7 @@ test('the directory has one Arcade link and no individual game launches', () => 
   assert.deepEqual(links.filter(url => url.includes('/games')), ['/games/']);
   assert.ok(!links.some(url => url.startsWith('/apps/')));
   assert.ok(links.includes('/goals'));
-  assert.ok(links.includes('/stories/'));
+  assert.ok(!links.includes('/stories/'));
 });
 
 test('old directory URLs use the same session-aware entry as the home page', () => {
@@ -106,20 +106,18 @@ test('the directory uses the same arrow for every destination', () => {
 
 test('storybook audio uses local recordings without synthetic narration', () => {
   const shelf = read('public/stories/index.html');
-  const narration = read('public/stories/narration.js');
+  const narration = read('public/studio-assets/narration.js');
   assert.doesNotMatch(shelf + narration, /speechSynthesis|SpeechSynthesisUtterance/);
   assert.match(narration, /new MediaRecorder/);
   assert.match(narration, /indexedDB\.open/);
-  for (const name of ['moon','bread','train']) {
-    assert.ok(shelf.includes("cover: './" + name + ".svg'"));
-    assert.match(read('public/stories/' + name + '.svg'), /<svg/);
-  }
+  assert.doesNotMatch(shelf, /const BOOKS|CHAR_ART|data:image|<iframe/);
+  assert.ok(existsSync('public/packages/classic-stories.bin'));
 });
 
 test('public directory lists direct launches and restorable private destinations', () => {
   assert.deepEqual(sections.map(s=>s.title),['Public','My apps']);
-  assert.deepEqual(sections[0].apps.map(app=>app.href),['/games/','/stories/']);
-  assert.deepEqual(sections[1].apps.map(app=>app.href),['/family-books','/goals','/rentals','/library','/parent/reminders']);
+  assert.deepEqual(sections[0].apps.map(app=>app.href),['/games/']);
+  assert.deepEqual(sections[1].apps.map(app=>app.href),['/goals','/rentals','/library','/parent/reminders']);
   for (const app of sections[1].apps) assert.equal(returnRoute(app.href),app.href);
   assert.ok(apps.every(app=>app.href.startsWith('/')));
 });
@@ -130,4 +128,19 @@ test('Story Builder excludes the sentence from native form submission if JavaScr
   assert.ok(field, 'Expected the story sentence input');
   // The script uses the element ID. A name would send this text in a fallback GET.
   assert.doesNotMatch(field, /\sname\s*=/i);
+});
+
+test('public arcade uses only generic local mascot artwork and has no public family-story entry', () => {
+  assert.doesNotMatch(arcade, /href="[^"]*(?:stories\/|family-books|classic-stories)/);
+  const gameFiles = [...arcade.matchAll(/href="\.\/(\w+\/|\w+\.html)"/g)].map(m=>m[1]);
+  for (const path of gameFiles) {
+    const html=read('public/games/'+path+(path.endsWith('/')?'index.html':''));
+    assert.doesNotMatch(html,/data:image\/|<img[^>]+(?:https?:|blob:)/i,path);
+    for(const [,asset] of html.matchAll(/(?:\.\.\/)(mascot-[a-z-]+\.svg)/g)) {
+      const image=read('public/games/'+asset);
+      assert.match(image,/<svg/);
+      assert.doesNotMatch(image,/<image|data:image|<script/i);
+    }
+  }
+  assert.deepEqual(readdirSync(new URL('../public/stories/',import.meta.url)),['index.html']);
 });
