@@ -7,9 +7,9 @@ import { Brand } from '../components/Brand';
 import SignOut from '../components/SignOut';
 import { dueLabel } from '../lib/reminders';
 
-const labels = { reminders: 'Reminders', rentals: 'Rental Brain' };
+const labels = { reminders: 'Reminders', rentals: 'Rental Brain', workouts: 'Today’s Workout', family: 'Family Goals / School Week' };
 const clients = { chatgpt: 'ChatGPT', kylie: 'Kylie', muse: 'Muse' };
-const statuses = { overdue: 'Overdue', due_today: 'Due today', pending: 'Pending', upcoming: 'Upcoming' };
+const statuses = { overdue: 'Overdue', due_today: 'Due today', pending: 'Pending', upcoming: 'Upcoming', new: 'New workout' };
 
 function Connections() {
   const [rows, setRows] = useState(null);
@@ -46,7 +46,7 @@ function Connections() {
   const row = rows?.find(r => r.client === client);
   return <details className="panel p-4 mt-6">
     <summary className="font-bold cursor-pointer">Connect an assistant</summary>
-    <p className="mt-3 text-sm">Authorize a read-only client to see selected notification titles, due dates and app counts for 30 days. Your client must be connected separately. It cannot change records.</p>
+    <p className="mt-3 text-sm">Authorize a read-only client to see selected notifications, dates and app counts for 30 days. Workout alerts include the date, not the training plan. School alerts use generic titles and dates, not student names or school details. Your client must be connected separately. It cannot change records.</p>
     <label className="block mt-4 text-sm font-bold">Assistant
       <select className="block p-2 mt-1 w-full font-normal" value={client} onChange={e => setClient(e.target.value)} disabled={busy}>
         {Object.entries(clients).map(([key,label]) => <option key={key} value={key}>{label}</option>)}
@@ -71,36 +71,55 @@ function Connections() {
 export default function Notifications() {
   const { supabaseUser } = useAuth();
   const { snapshot, error, refresh } = useNotifications(supabaseUser?.id);
+  const [marking,setMarking] = useState(null);
+  const [markError,setMarkError] = useState(false);
+  async function markRead(item) {
+    setMarking(item.id); setMarkError(false);
+    try {
+      const { data: {session} } = await supabase.auth.getSession();
+      if (session?.user.id!==supabaseUser?.id) throw Error('Session changed');
+      const {error} = await supabase.rpc('acknowledge_workout_notification',{p_id:item.id});
+      if (error) throw error;
+      refresh();
+    } catch { setMarkError(true); }
+    finally { setMarking(null); }
+  }
   return <>
     <header className="entry-bar"><Brand /><div className="flex items-center gap-2"><a href="/apps/"><ArrowLeft aria-hidden />All apps</a><SignOut /></div></header>
     <main className="content" style={{maxWidth: 840}}>
       <header className="page-head">
-        <div><h1>Notifications</h1><p>Open items from your apps</p></div>
+        <div><h1>Notifications</h1><p>All your app notifications in one place</p></div>
         <button className="olt-quiet" onClick={refresh}><RefreshCw size={17} aria-hidden />Refresh</button>
       </header>
       {error ? <p role="alert">Notifications couldn’t load. Try refreshing.</p> : !snapshot
         ? <p role="status">Loading notifications…</p> : <>
         <section className="panel p-5 grid gap-2" aria-label="Notification summary">
-          <div className="flex gap-2 items-center"><Bell aria-hidden size={22} /><strong className="text-xl">{snapshot.attention_count} need attention</strong></div>
-          <p>{snapshot.open_count} open total · Updated {new Date(snapshot.generated_at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</p>
+          <div className="flex gap-2 items-center"><Bell aria-hidden size={22} /><strong className="text-xl">{snapshot.partial ? 'At least ' : ''}{snapshot.notification_count} {snapshot.notification_count===1 ? 'notification' : 'notifications'}</strong></div>
+          <p>{snapshot.attention_count} need attention · Updated {new Date(snapshot.generated_at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</p>
           <div className="flex flex-wrap gap-3 mt-2">
             {snapshot.apps.map(app => <div key={app.app} className="border rounded-lg p-3 grow">
               <strong>{labels[app.app]}</strong>
-              <p className="text-sm">{app.state === 'not_configured' ? 'Not configured' : `${app.attention_count} need attention · ${app.open_count} open`}</p>
+              <p className="text-sm">{app.state === 'not_configured' ? 'Not configured' : app.state === 'import_unavailable' ? `${app.open_count} known · Gym import unavailable` : `${app.open_count} ${app.open_count===1 ? 'notification' : 'notifications'} · ${app.attention_count} need attention`}</p>
             </div>)}
           </div>
         </section>
-        {snapshot.items.length === 0 && <p className="mt-5">You’re all caught up.</p>}
+        {snapshot.partial && <p className="mt-4" role="status">The gym import couldn’t load. The count may be incomplete.</p>}
+        {markError && <p role="alert">Couldn’t mark workout as read. Refresh and try again.</p>}
+        {!snapshot.partial && snapshot.items.length === 0 && <p className="mt-5">You’re all caught up.</p>}
         {[true,false].map(attention => {
           const items = snapshot.items.filter(i => i.needs_attention === attention);
           return items.length > 0 && <section key={String(attention)} className="mt-6">
             <h2>{attention ? 'Needs attention' : 'Upcoming'}</h2>
-            <ul className="panel mt-3 divide-y">{items.map(item => <li className="p-4" key={item.app + item.id}>
-              <a className="block" href={item.href}>
+            <ul className="panel mt-3 divide-y">{items.map(item => <li className="p-4 flex flex-wrap gap-3 items-center justify-between" key={item.app + item.id}>
+              <a className="block min-w-0 grow" href={item.href}>
                 <span className="text-sm text-gray-600">{labels[item.app]} · {statuses[item.status]}</span>
                 <strong className="block break-words">{item.title}</strong>
                 {item.due_date && <span className="text-sm">{dueLabel(item.due_date)}</span>}
               </a>
+              {item.app==='workouts' && <button type="button" className="olt-quiet" disabled={marking!==null}
+                aria-label={'Mark workout on '+item.due_date+' as read'} onClick={()=>markRead(item)}>
+                {marking===item.id ? 'Marking…' : 'Mark read'}
+              </button>}
             </li>)}</ul>
           </section>;
         })}

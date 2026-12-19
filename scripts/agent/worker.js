@@ -15,10 +15,16 @@ export function createWorker(env, send = fetch, mode = false) {
     const notifications = mode === 'notifications';
     if (notifications && (op !== 'notification_snapshot' || !/^\d{4}-\d{2}-\d{2}$/.test(args.p_today) ||
         Object.keys(args).some(key => key !== 'p_today'))) throw Error('Invalid notification read');
-    const rpc = notifications ? 'worker_notification_snapshot' : mode === true ? 'add_entry' : 'agent_worker';
-    const response = await send(url + '/rest/v1/rpc/' + rpc, {
+    const rpc = mode === true ? 'add_entry' : 'agent_worker';
+    // Use the app's owned HTTPS endpoint so imported and personal workouts
+    // appear in exactly the same snapshot as the browser. Never forward the
+    // paired secret to an arbitrary URL or follow a redirect.
+    const origin = env.OLT_APP_URL || 'https://ourlifetoday.vercel.app';
+    if (notifications && !['https://ourlifetoday.vercel.app','https://kids.ourlifetoday.com'].includes(origin))
+      throw Error('Untrusted notification endpoint');
+    const response = await send(notifications ? origin+'/api/notifications' : url+'/rest/v1/rpc/'+rpc, {
       method: 'POST', redirect: 'error', signal: AbortSignal.timeout(15000),
-      headers: { apikey: key, 'x-agent-token': token, 'Content-Type': 'application/json' },
+      headers: { ...(notifications ? {} : {apikey:key}), 'x-agent-token': token, 'Content-Type': 'application/json' },
       body: JSON.stringify(notifications ? args : { op, args }),
     });
     if (!response.ok) throw Error('Worker request refused (' + response.status + ')');

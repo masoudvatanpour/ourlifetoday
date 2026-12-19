@@ -10,6 +10,7 @@ import { directory } from '../lib/agentApps';
 import { Brand } from '../components/Brand';
 import SignOut from '../components/SignOut';
 import NotificationBadge from '../components/NotificationBadge';
+import { updateAppBadge } from '../lib/appBadge';
 import { sections, workouts } from '../lib/apps';
 import { studioFile } from '../lib/studio';
 
@@ -28,8 +29,9 @@ function Directory({ user }) {
   const [query, setQuery] = useState('');
   const [error, setError] = useState('');
   const [training, setTraining] = useState(null);
+  const [notificationRevision, setNotificationRevision] = useState(0);
   useEffect(() => {
-    if (!user) return;
+    if (!user) { updateAppBadge(null); return; }
     const controller = new AbortController();
     const { signal } = controller;
     studioFile('catalog', signal).then(json => {
@@ -49,7 +51,7 @@ function Directory({ user }) {
     setError('');
     const { error } = await supabase.from('workout_settings').upsert({ owner_id: user.id, enabled: !training });
     if (error) setError('Couldn’t save your workout preference.');
-    else setTraining(!training);
+    else { setTraining(!training); setNotificationRevision(n=>n+1); }
   }
   const filters = [['All apps', LayoutGrid], ['My apps', House]];
   if (studio.length) filters.push(['My Studio', PanelsTopLeft]);
@@ -79,7 +81,7 @@ function Directory({ user }) {
         <header className="entry-bar">
           <Brand />
           {user
-            ? <div className="flex items-center gap-3">{studio.length > 0 && <AgentPanel app={directory} />}<NotificationBadge userId={user.id} /><SignOut /></div>
+            ? <div className="flex items-center gap-3">{studio.length > 0 && <AgentPanel app={directory} />}<NotificationBadge key={notificationRevision} userId={user.id} /><SignOut /></div>
             : <Link className="olt-quiet" to="/login">Sign in</Link>}
         </header>
         <main className="content">

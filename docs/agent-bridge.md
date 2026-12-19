@@ -163,22 +163,45 @@ on the inbox before removing database objects in a reviewed migration.
 
 ## Read the notification snapshot
 
-Notifications in All apps displays the number of open items needing attention
-(due today, overdue, or undated). Upcoming items are separate. It reads the
-current source records rather than maintaining a second copy. Completion at
-the source removes an item on refresh. The directory and Notifications refresh
-every minute while visible and on focus. No requests are made by signed-out
-visitors, and no notification data is persisted in browser storage.
+Notifications in All apps displays the combined number of open notifications,
+including reminders due in the future. The inbox distinguishes urgent items
+(due today, overdue, undated, or a new workout) from upcoming reminders.
+Completion at the source removes an item; a workout is acknowledged by viewing
+that exact workout or choosing Mark read. A substantive update gives the workout
+a new version and can notify again. Merely changing an import timestamp or
+Today/Tomorrow label does not. Old workouts are not alerts.
 
-The snapshot starts with personal reminders and Rental Brain's reminder
-entries (not historical maintenance logs or financial entries). It includes
-a schema version, generation timestamp, local date, app availability, exact
-counts, and up to 50 ordered items with titles, dates, statuses and fixed
-internal destinations. The truncated flag indicates that there are more open
-items. Future adapters can follow the same contract. Title text is untrusted
-and may contain private text entered by the account holder. Child records,
-property addresses, tenant contacts, notes, amounts and tokens are not
-requested from those apps or included as structured fields.
+The signed-in directory and notification center call the same
+`POST /api/notifications` endpoint every minute while visible and on focus.
+The app icon also gets a numeric badge in supporting installed browsers,
+when the page can refresh; it clears on sign-out. This is **not** a closed-app
+push service. Source edits refresh a supported installed badge as well.
+No notifications are fetched by signed-out directory visitors or persisted
+in browser storage.
+
+The snapshot derives personal and rental reminders (not historical
+maintenance or finances), unread current/future personal and opted-in gym
+workouts, and unfinished one-off School Week reminders (not recurring
+classes or daily goals). It includes a schema version, generation timestamp,
+local date, app availability, exact aggregate and per-app counts, and the
+first 50 notifications with stable IDs, dates, status and fixed internal
+destinations. The `truncated` flag indicates more alerts. The `partial` flag
+means the gym import could not be read; do not report its count as complete.
+Workout and school alerts use generic titles, never plans, child names,
+school details or profile IDs. Reminder titles are untrusted user content.
+The endpoint authorizes the caller in Supabase before reading the gym
+import; personal plans override an imported workout on the same day.
+A per-account receipt identifies the workout's content version. No workout
+plan, private addresses or financial data are sent as structured fields.
+
+**Add an app adapter:** give it a stable app ID; derive notifications from
+authoritative owner-scoped records; use one stable ID per outstanding item
+or semantic version; exclude resolved items and recurring background state.
+Add an app availability row, explicit assistant read scope and source-link
+allowlist. Keep the source data in its existing system of record. Extend
+the SQL/aggregation tests to verify counts, deduplication, account isolation,
+clear behavior, and source failures. Apps with no actionable or newly
+published items do not generate artificial notifications.
 
 The notification migration is additive and must be applied before deploying
 a frontend that calls it. Do not add OAuth agents to the existing Supabase
@@ -191,7 +214,7 @@ token. Pair its fingerprint in **All apps → Notifications → Connect an
 assistant**. Select the intended client and explicit read scopes, then
 authorize. In the client wrapper use `worker notifications-mcp` to expose only
 `olt_notification_snapshot`, or run `worker notifications` for a single live
-JSON result. Install the worker dependencies as documented above. The
+JSON result. Both call the app's authenticated aggregation endpoint, including gym releases. Install the worker dependencies as documented above. The
 server derives the owner and scopes from the token; clients cannot supply
 an account ID. Each labeled client has its own expiry and revocation.
 
@@ -205,8 +228,7 @@ needed). A scheduled task or always-on trusted host is needed to poll when
 a chat is idle; a tool connection alone never wakes an assistant. No model
 calls are made by the app's one-minute polling loop.
 
-Before release: run the verification and worker tests; apply the migration
-to a test project and verify signed-out, two-account, wrong-scope, expired
+Before release: run the verification and worker tests; apply and verify the migration with synthetic test identities and verify signed-out, two-account, wrong-scope, expired
 and revoked-token behavior over the live gateway. Check notification
 center and badges on desktop and mobile. Verify provider retention and
 rate limits before running unattended polling. Revocation blocks future

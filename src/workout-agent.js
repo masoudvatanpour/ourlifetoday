@@ -25,13 +25,16 @@ async function mount() {
 
 import { supabase } from './lib/supabase';
 import { today, addDays, formatShort } from './lib/dateUtils';
+import { validDay, workoutNotificationId } from './lib/workoutNotifications';
+import { refreshInstalledNotificationBadge } from './lib/notifications';
+import { updateAppBadge } from './lib/appBadge';
 
 async function start() {
   const session = (await supabase?.auth.getSession())?.data.session;
-  if (!session) return location.replace('/login?next=/workout/');
+  if (!session) { updateAppBadge(null); return location.replace('/login?next=/workout/'); }
   const owner = session.user.id;
   supabase.auth.onAuthStateChange((_,next) => {
-    if (next?.user.id !== owner) location.replace('/apps/');
+    if (next?.user.id !== owner) { updateAppBadge(null); location.replace('/apps/'); }
   });
   const { data: settings, error } = await supabase.from('workout_settings').select('enabled').maybeSingle();
   if (error) throw error;
@@ -55,8 +58,31 @@ async function start() {
   const { data: rows, error: readError } = await supabase.from('workout_days').select('day,title,plan').order('day',{ascending:false});
   if (readError) throw readError;
   const plans = new Map(rows.map(row=>[row.day,row]));
+  const acknowledged=new Set();
+  // Acknowledge exactly the workout version displayed, not every available day.
+  // Failed acknowledgements remain visible in the notification center.
+  async function seenWorkout() {
+    const day=window.workoutView()?.day;
+    if (!day || day.date<today() || document.visibilityState==='hidden') return;
+    const personal=plans.get(day.date);
+    const original=personal || (feed?.days || []).find(d=>d.date===day.date);
+    if (!original) return;
+    let id;
+    try {
+      id=await workoutNotificationId(original,Boolean(personal));
+      if (!id || acknowledged.has(id)) return;
+      acknowledged.add(id);
+      const {data:{session:current}}=await supabase.auth.getSession();
+      if (current?.user.id!==owner) { acknowledged.delete(id); return; }
+      const {error}=await supabase.rpc('acknowledge_workout_notification',{p_id:id});
+      if (error) acknowledged.delete(id);
+      else void refreshInstalledNotificationBadge(owner);
+    } catch { if (id) acknowledged.delete(id); /* The workout remains usable. */ }
+  }
+  window.addEventListener('workout-change',seenWorkout);
+  document.addEventListener('visibilitychange',seenWorkout);
   function show(day) {
-    const dates = [...new Set([today(),addDays(today(),1),...[...plans.keys()].filter(key=>key>today())])].sort();
+    const dates = [...new Set([today(),addDays(today(),1),...[...plans.keys(),...(feed?.days || []).map(d=>d.date)].filter(key=>validDay(key)&&key>today())])].sort();
     const all = new Map([...(feed?.history || []),...(feed?.days || [])].map(d=>[d.date,d]));
     for (const [date,item] of plans) {
       all.set(date,{...item,date,personal:true,summary:item.plan.slice(0,90),parts:[{name:item.title}]});
@@ -87,6 +113,9 @@ async function start() {
     if (!error) { plans.set(item.day,item); panel.open=false; show(item.day); }
   };
   panel.hidden=false;
-  show(today());
+  const requested = new URLSearchParams(location.search).get('day');
+  const available = validDay(requested) && requested>=today()
+    && (plans.has(requested) || (feed?.days || []).some(d=>d.date===requested));
+  show(available?requested:today());
 }
 start().catch(()=>{ document.getElementById('app').textContent='Couldn’t load workouts. Refresh to try again.'; });
