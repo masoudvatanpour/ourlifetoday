@@ -6,6 +6,7 @@ export function returnRoute(path) {
   if (['/family-books','/family-books/','/studio/family-books','/studio/family-books/'].includes(path)) return '/studio/family-books';
   if (path === '/studio/classic-stories' || path === '/studio/classic-stories/') return '/studio/classic-stories';
   if (path === '/workout/') return path;
+  if (path === '/admin/token-generator') return path;
   if (/^\/rentals(\/(properties(\/[a-f0-9-]{36})?|reminders|maintenance|finances))?\/?$/.test(path)) return path;
   if (/^\/parent(\/(kids|goals|school|report|reminders))?\/?$/.test(path)) return path;
   if (/^\/(goals|today|dashboard|report|history|rewards)\/?$/.test(path)) return '/goals';

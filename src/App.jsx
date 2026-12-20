@@ -7,6 +7,7 @@ import NavBar from './components/NavBar';
 import AllApps from './pages/AllApps';
 import Shopping from './pages/Shopping';
 import Connections from './pages/Connections';
+import TokenGenerator from './pages/TokenGenerator';
 import Studio from './pages/Studio';
 import Login from './pages/Login';
 import KidPicker from './pages/KidPicker';
@@ -93,6 +94,7 @@ function SessionContent({ page }) {
   if (page === 'family-books') return <Suspense fallback={<Spinner />}><FamilyBooks key={supabaseUser.id} /></Suspense>;
   if (page === 'piano') return <Suspense fallback={<Spinner />}><Piano key={supabaseUser.id} /></Suspense>;
   if (page === 'connections') return <Connections key={supabaseUser.id} />;
+  if (page === 'token-generator') return <TokenGenerator key={supabaseUser.id} />;
   if (page === 'shopping') return <Shopping key={supabaseUser.id} />;
   if (page === 'studio') return <Studio key={supabaseUser.id + pathname} />;
   if (page === 'reminders') return <Reminders key={supabaseUser.id} />;
@@ -153,6 +155,7 @@ export default function App() {
         <Route path="/studio/piano" element={<Session page="piano" />} />
         <Route path="/studio/list" element={<Session page="shopping" />} />
         <Route path="/studio/connections" element={<Session page="connections" />} />
+        <Route path="/admin/token-generator" element={<Session page="token-generator" />} />
         <Route path="/studio/:id" element={<Session page="studio" />} />
         <Route path="/rentals/*" element={<Session page="rentals" />} />
         <Route path="/login" element={<Session page="login" />} />
