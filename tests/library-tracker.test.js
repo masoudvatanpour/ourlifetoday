@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {libraryToday,dayOffset,daysUntil,needsAttention,libraryDeadlineLabel,libraryCountFilter,sortLibrary} from '../src/lib/libraryTracker.js';
-import {returnRoute} from '../src/lib/returnRoute.js';
+import {appName, returnRoute} from '../src/lib/returnRoute.js';
 import {sections} from '../src/lib/apps.js';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('Pacific calendar dates across midnight and year boundaries',()=>{
@@ -28,7 +28,7 @@ test('ready holds, overdue and due soon loans need attention; waiting holds with
 });
 test('private route, safe OAuth return, no client credential storage',()=>{
   assert.equal(returnRoute('/library'),'/library');
-  assert.match(read('src/pages/Login.jsx'), /Sign in to Library Tracker/);
+  assert.equal(appName('/library'), 'Library Tracker');
   assert.equal(returnRoute('/library/'),'/library');
   assert.equal(returnRoute('/library/../other'),'/apps/');
   assert.ok(sections.find(s=>s.title==='My apps').apps.some(a=>a.href==='/library'));

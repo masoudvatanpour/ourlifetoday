@@ -24,11 +24,15 @@ async function mount() {
 }
 
 import { supabase } from './lib/supabase';
+import { loginPath } from './lib/returnRoute';
 import { today, addDays, formatShort } from './lib/dateUtils';
 
 async function start() {
-  const session = (await supabase?.auth.getSession())?.data.session;
-  if (!session) return location.replace('/login?next=/workout/');
+  if (!supabase) throw new Error('Sign-in not configured');
+  const {data, error: sessionError} = await supabase.auth.getSession();
+  if (sessionError) throw sessionError;
+  const session = data.session;
+  if (!session) return location.replace(loginPath('/workout/'));
   const owner = session.user.id;
   supabase.auth.onAuthStateChange((_,next) => {
     if (next?.user.id !== owner) location.replace('/apps/');

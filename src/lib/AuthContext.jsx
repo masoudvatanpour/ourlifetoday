@@ -2,11 +2,13 @@ import { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { supabase } from './supabase';
 import { loadFamilyData, clearLocalData } from './db';
 import { getKids } from './storage';
+import { clearReturn, tabStorage } from './returnRoute';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children, loadFamily = false }) {
   const sessionUser = useRef(null);
+  const familyRequest = useRef(null);
   const [supabaseUser, setSupabaseUser] = useState(null);
   const [currentKid, setCurrentKid] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -21,16 +23,23 @@ export function AuthProvider({ children, loadFamily = false }) {
 
     let active = true;
     let authEventReceived = false;
+    const timeout = setTimeout(() => {
+      if (active && !authEventReceived) { setSessionError(true); setLoading(false); }
+    }, 15_000);
     const applySession = (session) => {
       if (!active) return;
+      clearTimeout(timeout);
       setSessionError(false);
       const next = session?.user ?? null;
       if (sessionUser.current !== next?.id) {
-        if (sessionUser.current) clearLocalData();
+        familyRequest.current?.abort();
+        clearLocalData();
+        setReadyForUser(null);
+        setDataError(false);
         sessionUser.current = next?.id ?? null;
         setCurrentKid(null);
       }
-      setSupabaseUser((previous) => previous?.id === next?.id ? previous : next);
+      setSupabaseUser((previous) => previous?.id === next?.id && previous?.email === next?.email ? previous : next);
       setLoading(false);
     };
 
@@ -38,7 +47,11 @@ export function AuthProvider({ children, loadFamily = false }) {
     // while emitting events. Data requests run in the separate effect below.
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       authEventReceived = true;
-      if (event === 'SIGNED_OUT') clearLocalData();
+      if (event === 'SIGNED_OUT') {
+        familyRequest.current?.abort();
+        clearLocalData();
+        clearReturn(tabStorage());
+      }
       applySession(session);
     });
     supabase.auth.getSession().then(({ data, error }) => {
@@ -47,6 +60,7 @@ export function AuthProvider({ children, loadFamily = false }) {
       applySession(data?.session);
     }).catch(() => {
       if (!active || authEventReceived) return;
+      clearTimeout(timeout);
       setSessionError(true);
       setLoading(false);
     });
@@ -55,12 +69,16 @@ export function AuthProvider({ children, loadFamily = false }) {
     // signed out. Reconcile the current SDK session on a history restore.
     const resume = async event => {
       if (!event.persisted) return;
-      const { data, error } = await supabase.auth.getSession();
-      if (active && !error) applySession(data.session);
+      try {
+        const { data, error } = await supabase.auth.getSession();
+        if (active && !error) applySession(data.session);
+        else if (active) setSessionError(true);
+      } catch { if (active) setSessionError(true); }
     };
     window.addEventListener('pageshow', resume);
     return () => {
       active = false;
+      clearTimeout(timeout);
       window.removeEventListener('pageshow', resume);
       subscription.unsubscribe();
     };
@@ -71,8 +89,9 @@ export function AuthProvider({ children, loadFamily = false }) {
     setCurrentKid(null);
     setReadyForUser(null);
     setDataError(false);
-    if (!loadFamily || !userId) return;
+    if (!loadFamily || !userId) { clearLocalData(); return; }
     const controller = new AbortController();
+    familyRequest.current = controller;
     const timeout = setTimeout(() => {
       controller.abort();
       setDataError(true);
@@ -107,6 +126,8 @@ export function AuthProvider({ children, loadFamily = false }) {
       const { error } = await supabase.auth.signOut({ scope: 'local' });
       if (error) throw error;
     }
+    familyRequest.current?.abort();
+    clearReturn(tabStorage());
     clearLocalData();
     setSupabaseUser(null);
     setCurrentKid(null);
@@ -121,7 +142,7 @@ export function AuthProvider({ children, loadFamily = false }) {
 
   return (
     <AuthContext.Provider value={{
-      supabaseUser, currentKid, loading, dataReady: Boolean(userId && readyForUser === userId), sessionError, dataError,
+      supabaseUser, currentKid, loading, dataReady: Boolean(loadFamily && userId && readyForUser === userId), sessionError, dataError,
       retrySession, retryData, authConfigured: Boolean(supabase),
       signInWithGoogle, signOut, chooseProfile, logout,
     }}>

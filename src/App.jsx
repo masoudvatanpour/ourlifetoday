@@ -1,6 +1,6 @@
-import { returnRoute } from './lib/returnRoute';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, Outlet, useNavigate, useLocation } from 'react-router-dom';
+import { canonicalPath, tabStorage, clearReturn, isFamilyRoute, loginDestination, loginPath, pendingReturn } from './lib/returnRoute';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './lib/AuthContext';
 import BackButton from './components/BackButton';
 import NavBar from './components/NavBar';
@@ -30,8 +30,8 @@ const FamilyBooks = lazy(() => import('./pages/FamilyBooks'));
 function Spinner() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center">
-      <div className="size-9 rounded-full border-4 border-green-200 border-t-green-800 animate-spin"></div>
-      <p className="mt-4 text-lg font-semibold text-emerald-800">Loading...</p>
+      <div aria-hidden="true" className="size-9 rounded-full border-4 border-green-200 border-t-green-800 animate-spin"></div>
+      <p role="status" className="mt-4 text-lg font-semibold text-emerald-800">Loading...</p>
     </div>
   );
 }
@@ -47,48 +47,39 @@ function LoadError({ message, retry }) {
   );
 }
 
-function Session({ page }) {
-  return <AuthProvider loadFamily={page === 'family'}><SessionContent page={page} /></AuthProvider>;
+// The browser has one session provider. Only Family Goals loads family data.
+function SessionRouter() {
+  const { pathname } = useLocation();
+  return <AuthProvider loadFamily={isFamilyRoute(pathname)}><AppRoutes /></AuthProvider>;
 }
 
-// Only a pending OAuth return needs to wait for Supabase. Ordinary visitors
-// can browse even if the session service is unavailable.
+function ReturnTo({ path }) {
+  useEffect(() => {
+    if (path === '/workout/') window.location.replace(path);
+  }, [path]);
+  return path === '/workout/' ? <Spinner /> : <Navigate to={path} replace />;
+}
+
 function Home() {
-  const { loading, supabaseUser } = useAuth();
-  const [pending] = useState(() => {
-    try { return Boolean(sessionStorage.getItem('olt_return')); }
-    catch { return false; }
-  });
-  if (pending && loading) return <Spinner />;
-  if (pending && supabaseUser) return <ReturnFromGoogle />;
+  const { loading, supabaseUser, sessionError } = useAuth();
+  const [target] = useState(() => pendingReturn(tabStorage()));
+  useEffect(() => {
+    if (!target || !loading) clearReturn(tabStorage());
+  }, [target, loading]);
+  if (target && loading) return <Spinner />;
+  if (target && sessionError) return <Navigate to={loginPath(target)} replace />;
+  if (target) return supabaseUser ? <ReturnTo path={target} /> : <Navigate to={loginPath(target)} replace />;
   return <Navigate to="/apps/" replace />;
 }
 
-function ReturnFromGoogle() {
-  const navigate = useNavigate();
-  const returned = useRef(false);
-  useEffect(() => {
-    if (returned.current) return;
-    returned.current = true;
-    let target;
-    try {
-      target = sessionStorage.getItem('olt_return');
-      sessionStorage.removeItem('olt_return');
-    } catch { /* Restricted storage falls back to All apps. */ }
-    const path = returnRoute(target);
-    if (path === '/workout/') window.location.replace(path);
-    else navigate(path, { replace: true });
-  }, [navigate]);
-  return <Spinner />;
-}
-
-function SessionContent({ page }) {
+function Session({ page }) {
   const { supabaseUser, loading, dataReady, sessionError, dataError, retrySession, retryData } = useAuth();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   if (loading) return <Spinner />;
   if (sessionError) return <LoadError message="We couldn’t check your sign-in. Try again in a moment." retry={retrySession} />;
-  if (page === 'login') return supabaseUser ? <Navigate to="/apps/" replace /> : <Login />;
-  if (!supabaseUser) return <Navigate to="/login" state={{ from: returnRoute(pathname) }} replace />;
+  if (page !== 'login' && !canonicalPath(pathname)) return <Navigate to="/apps/" replace />;
+  if (page === 'login') return supabaseUser ? <ReturnTo path={loginDestination(search)} /> : <Login />;
+  if (!supabaseUser) return <Navigate to={loginPath(pathname)} replace />;
   if (page === 'library') return <Suspense fallback={<Spinner />}><LibraryTracker key={supabaseUser.id} /></Suspense>;
   if (page === 'family-books') return <Suspense fallback={<Spinner />}><FamilyBooks key={supabaseUser.id} /></Suspense>;
   if (page === 'piano') return <Suspense fallback={<Spinner />}><Piano key={supabaseUser.id} /></Suspense>;
@@ -98,14 +89,14 @@ function SessionContent({ page }) {
   if (page === 'reminders') return <Reminders key={supabaseUser.id} />;
   if (page === 'rentals') return <Rentals key={supabaseUser.id} />;
   if (dataError) return <><BackButton /><LoadError message="We couldn’t load your family’s data. Nothing was reset." retry={retryData} /></>;
-  return dataReady ? <Outlet /> : <Spinner />;
+  return dataReady ? <Outlet key={supabaseUser.id} /> : <Spinner />;
 }
 
 function Workspace({ parent = false }) {
   const { currentKid } = useAuth();
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
-  if (!parent && !currentKid) return <Navigate to="/goals" replace />;
+  if (!parent && !currentKid) return <Navigate to="/goals" state={{ profileNext: pathname }} replace />;
   return (
     <div className="shell">
       <NavBar parent={parent} />
@@ -122,44 +113,46 @@ function ArcadeRedirect() {
   return <main className="content"><a className="primary" href="/games/">Open the Arcade</a></main>;
 }
 
-export default function App() {
+function AppRoutes() {
   return (
-    <BrowserRouter>
       <Routes>
-        <Route path="/game" element={<ArcadeRedirect />} />
+        <Route caseSensitive path="/game" element={<ArcadeRedirect />} />
         <Route element={<Session page="family" />}>
-          <Route path="/goals" element={<KidPicker />} />
-          <Route path="/pin/:kidId" element={<Navigate to="/goals" replace />} />
-          <Route path="/parent/login" element={<Navigate to="/parent" replace />} />
+          <Route caseSensitive path="/goals" element={<KidPicker />} />
           <Route element={<Workspace />}>
-            <Route path="/today" element={<Today />} />
-            <Route path="/history" element={<History />} />
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/report" element={<Report />} />
-            <Route path="/rewards" element={<Rewards />} />
+            <Route caseSensitive path="/today" element={<Today />} />
+            <Route caseSensitive path="/history" element={<History />} />
+            <Route caseSensitive path="/dashboard" element={<Dashboard />} />
+            <Route caseSensitive path="/report" element={<Report />} />
+            <Route caseSensitive path="/rewards" element={<Rewards />} />
           </Route>
           <Route element={<Workspace parent />}>
-            <Route path="/parent" element={<ParentHome />} />
-            <Route path="/parent/kids" element={<ParentKids />} />
-            <Route path="/parent/goals" element={<ParentGoals />} />
-            <Route path="/parent/report" element={<ParentReport />} />
-            <Route path="/parent/school" element={<SchoolWeek />} />
+            <Route caseSensitive path="/parent" element={<ParentHome />} />
+            <Route caseSensitive path="/parent/kids" element={<ParentKids />} />
+            <Route caseSensitive path="/parent/goals" element={<ParentGoals />} />
+            <Route caseSensitive path="/parent/report" element={<ParentReport />} />
+            <Route caseSensitive path="/parent/school" element={<SchoolWeek />} />
           </Route>
         </Route>
-        <Route path="/parent/reminders" element={<Session page="reminders" />} />
-        <Route path="/library" element={<Session page="library" />} />
-        <Route path="/family-books" element={<Navigate to="/studio/family-books" replace />} />
-        <Route path="/studio/family-books" element={<Session page="family-books" />} />
-        <Route path="/studio/piano" element={<Session page="piano" />} />
-        <Route path="/studio/list" element={<Session page="shopping" />} />
-        <Route path="/studio/connections" element={<Session page="connections" />} />
-        <Route path="/studio/:id" element={<Session page="studio" />} />
-        <Route path="/rentals/*" element={<Session page="rentals" />} />
-        <Route path="/login" element={<Session page="login" />} />
-        <Route path="/" element={<AuthProvider><Home /></AuthProvider>} />
-        <Route path="/apps" element={<AuthProvider><AllApps /></AuthProvider>} />
-        <Route path="*" element={<Navigate to="/apps/" replace />} />
+        <Route caseSensitive path="/pin/:kidId" element={<Navigate to="/goals" replace />} />
+        <Route caseSensitive path="/parent/login" element={<Navigate to="/parent" replace />} />
+        <Route caseSensitive path="/parent/reminders" element={<Session page="reminders" />} />
+        <Route caseSensitive path="/library" element={<Session page="library" />} />
+        <Route caseSensitive path="/family-books" element={<Navigate to="/studio/family-books" replace />} />
+        <Route path="/studio/family-books" element={<Session page="family-books" />} caseSensitive />
+        <Route caseSensitive path="/studio/piano" element={<Session page="piano" />} />
+        <Route caseSensitive path="/studio/list" element={<Session page="shopping" />} />
+        <Route caseSensitive path="/studio/connections" element={<Session page="connections" />} />
+        <Route caseSensitive path="/studio/:id" element={<Session page="studio" />} />
+        <Route caseSensitive path="/rentals/*" element={<Session page="rentals" />} />
+        <Route caseSensitive path="/login" element={<Session page="login" />} />
+        <Route caseSensitive path="/" element={<Home />} />
+        <Route caseSensitive path="/apps" element={<AllApps />} />
+        <Route caseSensitive path="*" element={<Navigate to="/apps/" replace />} />
       </Routes>
-    </BrowserRouter>
   );
+}
+
+export default function App() {
+  return <BrowserRouter><SessionRouter /></BrowserRouter>;
 }

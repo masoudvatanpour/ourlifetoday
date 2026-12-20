@@ -11,17 +11,18 @@ import { Brand } from '../components/Brand';
 import SignOut from '../components/SignOut';
 import { sections, workouts } from '../lib/apps';
 import { libraryCountFilter } from '../lib/libraryTracker';
+import { canonicalPath } from '../lib/returnRoute';
 import { studioFile } from '../lib/studio';
 
 const icons = { Piano, Gamepad2, BookOpen, Dumbbell, ShieldCheck, CalendarDays, Target,
   ChefHat, Building2, Bell, ShoppingCart, Car, Sparkles, Wrench };
 
 export default function AllApps() {
-  const { supabaseUser } = useAuth();
-  return <Directory key={supabaseUser?.id ?? 'guest'} user={supabaseUser} />;
+  const { supabaseUser, loading, sessionError, retrySession } = useAuth();
+  return <Directory key={(!sessionError && supabaseUser?.id) || 'guest'} user={sessionError ? null : supabaseUser} loading={loading} sessionError={sessionError} retrySession={retrySession} />;
 }
 
-function Directory({ user }) {
+function Directory({ user, loading, sessionError, retrySession }) {
   const [studio, setStudio] = useState([]);
   const [category, setCategory] = useState('All apps');
   const search = useRef(null);
@@ -57,7 +58,7 @@ function Directory({ user }) {
         { title:'Piano Coach', href:'/studio/piano', icon:'Piano', color:'#e2dafa', detail:'Practice a melody with live note feedback' },
         { title:'Shopping list', href:'/studio/list', icon:'ShoppingCart', color:'#d4f1dd', detail:'Start from a photo, voice dictation or text' },
         { title:'Connect a client', href:'/studio/connections', icon:'ShieldCheck', color:'#d6ed9c', detail:'Manage read-only MCP access' },
-        ...JSON.parse(json),
+        ...JSON.parse(json).filter(app => typeof app?.href === 'string' && canonicalPath(app.href)?.startsWith('/studio/')),
       ]);
     }).catch(() => { if (!signal.aborted) setError('Some apps couldn’t load. Refresh to try again.'); });
     supabase.from('workout_settings').select('enabled').abortSignal(signal).maybeSingle().then(({ data, error }) => {
@@ -101,7 +102,7 @@ function Directory({ user }) {
           <Brand />
           {user
             ? <div className="flex items-center gap-3">{studio.length > 0 && <AgentPanel app={directory} />}<SignOut /></div>
-            : <Link className="olt-quiet" to="/login">Sign in</Link>}
+            : loading ? <span role="status">Checking sign-in…</span> : <Link className="olt-quiet" to="/login">Sign in</Link>}
         </header>
         <main className="content">
           <header className="page-head">
@@ -110,6 +111,7 @@ function Directory({ user }) {
               <input ref={search} type="search" aria-label="Search apps" placeholder="Search apps" value={query} onChange={e => setQuery(e.target.value)} />
             </label>
           </header>
+          {sessionError && <p role="alert">Couldn’t check sign-in. <button onClick={retrySession} className="underline">Try again</button></p>}
           {error && <p role="alert">{error}</p>}
           <span className="sr-only" role="status">{query && results.length > 0
             ? `Matching apps: ${results.reduce((count, group) => count + group.apps.length, 0)}` : ''}</span>
@@ -135,15 +137,17 @@ function Directory({ user }) {
 }
 
 function AppCard({ app, locked, attention }) {
-  const Icon = icons[app.icon];
+  const Icon = icons[app.icon] ?? PanelsTopLeft;
+  const CardLink = ['/games/', '/workout/'].includes(app.href) ? 'a' : Link;
+  const destination = CardLink === 'a' ? {href: app.href} : {to: app.href};
   return (
-    <a href={app.href} id={app.id} className="app-card panel">
+    <CardLink {...destination} id={app.id} className="app-card panel">
       <span className="app-icon" style={{ background: app.color }}><Icon aria-hidden /></span>
       <ArrowUpRight className="app-arrow" size={18} aria-hidden />
       <strong>{app.title}</strong>
       <p>{app.detail}</p>
       {attention>0&&<span className="app-lock" style={{color:'#991b1b',fontWeight:700}}>{attention} {attention===1?'item':'items'} need attention</span>}
       {locked && <span className="app-lock"><LockKeyhole size={14} aria-hidden />Sign in</span>}
-    </a>
+    </CardLink>
   );
 }
