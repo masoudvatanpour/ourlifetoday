@@ -34,11 +34,11 @@ Vercel currently declares explicit static rewrites and a final SPA fallback. Kee
 
 ## Domain inventory and recommended rollout
 
-The prior review recorded these domains; this run did not independently verify live DNS, redirects, Google provider settings, or the separate deployments.
+The prior review recorded these domains. The Vercel dashboard subsequently confirmed separate landing and app projects, external DNS, and the apex redirect to www. The Supabase redirect allowlist now also includes the apex, current kids host and exact refactor preview host. The production site URL remains unchanged.
 
 | Host | Recorded role | Recommended action |
 |---|---|---|
-| ourlifetoday.com | Redirects to www in prior review | Choose one canonical public host with operator; route directly to directory after homepage migration |
+| ourlifetoday.com | Redirects to www in prior review | Use ourlifetoday.com as the canonical public host after verifying the migration |
 | www.ourlifetoday.com | Separate homepage outside this repository | Audit/migrate independently; keep links to active paths |
 | kids.ourlifetoday.com | Current main app deployment | Retain as supported address until canonical migration is verified |
 | ourlifetoday.vercel.app | Deployment alias | Retain for preview/support, eventually redirect public traffic to approved canonical host |
@@ -49,7 +49,7 @@ Supabase Edge Functions have differing origin lists (olt-ask includes root and w
 
 ## Prioritized remaining review
 
-- High: test actual signed-in OAuth return, expired/denied login, second account, sign-out and browser restoration on Vercel preview. Run with two synthetic identities, not household records. The repository's CI auto-merges non-draft PRs after a successful preview, so leave this PR draft until the manual gate passes.
+- High: test expired/denied login, second account, sign-out and browser restoration on Vercel preview. The initial Google OAuth return and navigation between Library Tracker, All Apps and Family Goals worked. Run with two synthetic identities, not household records. The repository's CI auto-merges non-draft PRs after a successful preview, so leave this PR draft until the manual gate passes.
 - High: historical public Git revisions and old deployments may still expose previously published assets or workout source; build output exclusion is not Git-history privacy. Confirm what can be archived or removed with the owner; do not destroy content or rewrite history here.
 - High: independently inspect production database RLS and Edge Function settings, especially tenant/child data, owner-only Studio, agent scopes and revocation. Existing schema tests pass but are not production authorization verification.
 - Medium: choose canonical host, establish redirect map, align OAuth and Edge Function allowlists, and verify all legacy domain destinations.
@@ -60,4 +60,4 @@ Supabase Edge Functions have differing origin lists (olt-ask includes root and w
 
 ## Verification
 
-`npm run verify`: 53 tests passed, Vite production build passed, 36 rewrite targets and 3 app assets validated. Existing schema isolation tests use local test data. Browser smoke test was attempted but the runtime had no executable Chromium; signed-out rendered state and real Google flow remain unverified. No production records, passwords, live DNS, provider settings, deployments, database migrations or historical content changed.
+`npm run verify`: 56 tests passed, Vite production build passed, 36 rewrite targets and 3 app assets validated. Existing schema isolation tests use local test data. Google OAuth and authenticated navigation were verified on the original Vercel preview; the updated branch integrates the workout-feed and token-generator changes from main and still requires preview verification. No production records, passwords, DNS, database migrations or historical content were changed; exact redirect URLs were added in Supabase without removing existing entries.

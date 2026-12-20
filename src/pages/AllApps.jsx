@@ -3,7 +3,7 @@ import { useAuth } from '../lib/AuthContext';
 import { supabase } from '../lib/supabase';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Building2, BookOpen, Bell, CalendarDays, Car, ChefHat,
-  Dumbbell, Gamepad2, House, LayoutGrid, LockKeyhole, Search, ShieldCheck, ShoppingCart, Sparkles,
+  Dumbbell, Gamepad2, House, KeyRound, LayoutGrid, LockKeyhole, Search, ShieldCheck, ShoppingCart, Sparkles,
   Piano, PanelsTopLeft, Target, Wrench } from 'lucide-react';
 import AgentPanel from '../components/AgentPanel';
 import { directory } from '../lib/agentApps';
@@ -15,7 +15,7 @@ import { canonicalPath } from '../lib/returnRoute';
 import { studioFile } from '../lib/studio';
 
 const icons = { Piano, Gamepad2, BookOpen, Dumbbell, ShieldCheck, CalendarDays, Target,
-  ChefHat, Building2, Bell, ShoppingCart, Car, Sparkles, Wrench };
+  ChefHat, Building2, Bell, ShoppingCart, Car, Sparkles, Wrench, KeyRound };
 
 export default function AllApps() {
   const { supabaseUser, loading, sessionError, retrySession } = useAuth();
@@ -79,6 +79,9 @@ function Directory({ user, loading, sessionError, retrySession }) {
     sections[0],
     { title: 'My apps', apps: training ? [...sections[1].apps,workouts] : sections[1].apps },
     { title: 'My Studio', apps: studio },
+    ...(user ? [{ title: 'Admin / Advanced', apps: [
+      { title:'Pairing token generator', href:'/admin/token-generator', icon:'KeyRound', color:'#e8e3f5', detail:'Connect Muse or Codex to an app Ask panel' },
+    ] }] : []),
   ];
   const results = groups.filter(s => category === 'All apps' || category === s.title)
     .map(s => ({ ...s, apps: s.apps.filter(app =>

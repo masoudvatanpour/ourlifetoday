@@ -47,8 +47,18 @@ async function start() {
   if (accessError) throw accessError;
   let feed;
   if (studio) {
-    const response = await fetch('/api/workout', { headers: { Authorization: 'Bearer '+session.access_token }, cache:'no-store' });
-    if (response.ok) feed = await response.json();
+    // Supabase is the publishing path for the twice-daily gym pull (no Git
+    // push, no approval card). Fall back to the bundled data.json feed
+    // until the migration has run and the first sync has landed, so the
+    // page never blanks during the transition.
+    try {
+      const { data: row } = await supabase.from('workout_feed').select('payload').eq('id', 1).maybeSingle();
+      if (row?.payload?.days) feed = row.payload;
+    } catch { /* table not migrated yet; use the bundled feed below */ }
+    if (!feed) {
+      const response = await fetch('/api/workout', { headers: { Authorization: 'Bearer '+session.access_token }, cache:'no-store' });
+      if (response.ok) feed = await response.json();
+    }
     await mount();
   }
   document.getElementById('source').textContent = feed ? feed.gym+' · Scheduled import' :

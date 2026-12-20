@@ -126,9 +126,15 @@ origin to reuse a session. Studio membership belongs to an account and is
 shared by anyone using its login. The external sites manage their own access.
 
 Turn on Workouts in My apps to enter a daily plan. Personal entries live
-in Supabase. The legacy scheduled gym feed still lives in Git, which is
-public. Never add personal entries there. Builds omit the static feed and
-serve it through a Studio-authorized function on Vercel.
+in Supabase. The scheduled gym feed also lives in Supabase
+(`public.workout_feed`, one jsonb document mirroring the old `data.json`
+shape): the twice-daily pull publishes it through the `workout_sync` RPC
+with the paired Muse worker token (app `workout`), so routine updates
+need no Git push and no manual approval. Reads stay Studio-gated by RLS.
+`public/workout/data.json` remains only as a bundled fallback until the
+`20261219233000_workout_feed.sql` migration has run and the first sync
+lands; never add personal entries to it. Builds omit the static feed and
+serve the fallback through a Studio-authorized function on Vercel.
 
 Only an authorized Studio account can read the package key through RLS.
 Source files and the 32-byte key must stay outside this public checkout.
@@ -139,7 +145,9 @@ Never store sensitive data in a demo. Treat older Git revisions as public.
 ## Ask Codex or Muse
 
 All apps and Today’s Workout share a context preview, an inbox and optional
-navigation suggestions. Git still publishes the workout. See the
+navigation suggestions. The paired workout token also publishes the gym
+feed to Supabase (see above); Git is only for app code and illustrations.
+See the
 [agent setup guide](docs/agent-bridge.md) for the separate Supabase migration,
 vault-backed worker, MCP tools, usage limits and adding another app.
 

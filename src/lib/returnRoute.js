@@ -4,7 +4,7 @@ export const kidPaths = ['/today', '/history', '/dashboard', '/report', '/reward
 export const parentPaths = ['/parent', '/parent/kids', '/parent/goals', '/parent/report', '/parent/school'];
 export const familyPaths = ['/goals', ...kidPaths, ...parentPaths];
 export const studioPaths = ['/studio/connections', '/studio/list', '/studio/piano', '/studio/family-books', '/studio/classic-stories'];
-const privatePaths = [...familyPaths, ...studioPaths, '/library', '/parent/reminders'];
+const privatePaths = [...familyPaths, ...studioPaths, '/library', '/parent/reminders', '/admin/token-generator'];
 const rentalPath = /^\/rentals(?:\/(?:properties(?:\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})?|reminders|maintenance|finances))?$/;
 const studioPath = /^\/studio\/[1-9]\d?$/;
 
@@ -40,6 +40,7 @@ export function appName(path) {
   const target = returnRoute(path);
   if (target.startsWith('/rentals')) return 'Rental Brain';
   if (target === '/parent/reminders') return 'Reminders';
+  if (target === '/admin/token-generator') return 'Token Generator';
   if (target === '/library') return 'Library Tracker';
   if (target === '/workout/') return 'Workouts';
   if (['/studio/family-books', '/studio/classic-stories'].includes(target)) return 'Family Storybooks';

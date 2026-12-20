@@ -5,7 +5,7 @@ import { sections, workouts } from '../src/lib/apps.js';
 
 test('every known private destination survives a login URL reload', () => {
   const paths = [...familyPaths, ...studioPaths, ...sections[1].apps.map(a => a.href), workouts.href,
-    '/rentals/properties', '/rentals/properties/01234567-89ab-cdef-0123-456789abcdef', '/rentals/maintenance', '/studio/12'];
+    '/admin/token-generator', '/rentals/properties', '/rentals/properties/01234567-89ab-cdef-0123-456789abcdef', '/rentals/maintenance', '/studio/12'];
   for (const path of paths) {
     assert.equal(loginDestination(new URL(loginPath(path), 'https://example.test').search), path, path);
     assert.ok(appName(path), path);
