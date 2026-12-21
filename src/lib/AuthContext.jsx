@@ -67,8 +67,19 @@ export function AuthProvider({ children, loadFamily = false }) {
   }, [sessionAttempt]);
 
   const userId = supabaseUser?.id;
+  useEffect(() => { setCurrentKid(null); }, [loadFamily, userId]);
+
   useEffect(() => {
-    setCurrentKid(null);
+    if (!loadFamily || !userId) return;
+    function refresh(event) {
+      event.preventDefault();
+      setDataAttempt(n => n + 1);
+    }
+    window.addEventListener('olt-pull-refresh', refresh);
+    return () => window.removeEventListener('olt-pull-refresh', refresh);
+  }, [loadFamily, userId]);
+
+  useEffect(() => {
     setReadyForUser(null);
     setDataError(false);
     if (!loadFamily || !userId) return;
@@ -78,7 +89,11 @@ export function AuthProvider({ children, loadFamily = false }) {
       setDataError(true);
     }, 15_000);
     loadFamilyData(userId, controller.signal).then(() => {
-      if (!controller.signal.aborted) setReadyForUser(userId);
+      if (!controller.signal.aborted) {
+        // Keep the selected child on an explicit refresh, but use fresh profile data.
+        setCurrentKid(previous => previous ? getKids().find(kid => kid.id === previous.id) ?? null : null);
+        setReadyForUser(userId);
+      }
     }).catch(() => {
       if (!controller.signal.aborted) setDataError(true);
     }).finally(() => clearTimeout(timeout));
