@@ -1,0 +1,97 @@
+// Our Life Today • iPhone Home Screen widgets. No secrets inside the script.
+const BASE="https://kids.ourlifetoday.com",KEY="our-life-today-widget-token-v1";
+const OPTIONS={
+  workout:{title:"TODAY’S WORKOUT",icon:"figure.strengthtraining.traditional",color:"#CDEE9B",route:"/workout/"},
+  reminders:{title:"REMINDERS",icon:"checklist",color:"#F8D78C",route:"/parent/reminders"},
+  library:{title:"LIBRARY",icon:"books.vertical.fill",color:"#B8D8FF",route:"/library"}
+};
+const parameter=String(args.widgetParameter||"workout").trim().toLowerCase();
+let kind=Object.prototype.hasOwnProperty.call(OPTIONS,parameter)?parameter:"workout";
+const small=config.widgetFamily==="small";
+const color=x=>new Color(x),white=color("#F5F7F2"),muted=color("#B5C8C0");
+const valid=t=>/^olt_widget_[a-f0-9]{64}$/.test(t||"");
+function label(stack,text,size,weight="regular",tint=white,lines=1){
+  const item=stack.addText(String(text));
+  item.font=weight==="bold"?Font.boldSystemFont(size):weight==="semibold"?Font.semiboldSystemFont(size):Font.systemFont(size);
+  item.textColor=tint;item.lineLimit=lines;item.minimumScaleFactor=.73;return item;
+}
+function makeWidget(){
+  const opts=OPTIONS[kind],w=new ListWidget();
+  const bg=new LinearGradient();bg.colors=[color("#152E29"),color("#243D35")];bg.locations=[0,1];
+  w.backgroundGradient=bg;w.setPadding(14,14,12,14);w.url=BASE+opts.route;
+  w.refreshAfterDate=new Date(Date.now()+30*60000);
+  const row=w.addStack();row.centerAlignContent();
+  try{const s=SFSymbol.named(opts.icon);if(s){const im=row.addImage(s.image);im.imageSize=new Size(16,16);im.tintColor=color(opts.color);row.addSpacer(5);}}catch{}
+  label(row,opts.title,10,"bold",color(opts.color));row.addSpacer();w.addSpacer(9);
+  return w;
+}
+function finish(w,r){
+  w.addSpacer();const row=w.addStack();row.centerAlignContent();
+  const when=new Date(r.checkedAt);
+  if(!Number.isNaN(when.getTime())){const df=new DateFormatter();df.dateFormat="h:mm a";label(row,"Updated "+df.string(when),9,"regular",muted);}
+  row.addSpacer();label(row,"OLT",9,"bold",color(OPTIONS[kind].color));
+}
+function empty(w,title,detail){label(w,title,19,"bold",white,2);w.addSpacer(4);label(w,detail,11,"regular",muted,3);w.addSpacer();}
+const n=v=>Number.isSafeInteger(v)&&v>=0?v:0;
+function render(r){
+  const w=makeWidget();
+  if(kind==="workout"){
+    if(r.state==="disabled"){empty(w,"Workouts off","Enable Workouts in Our Life Today.");return w;}
+    if(r.state!=="planned"){empty(w,"No workout posted","Check the app again later.");finish(w,r);return w;}
+    const df=new DateFormatter();df.dateFormat="EEE, MMM d";
+    label(w,df.string(new Date(r.date+"T12:00:00")),10,"semibold",muted);w.addSpacer(4);
+    label(w,r.title||"Today’s plan",small?18:21,"bold",white,2);
+    if(r.summary){w.addSpacer(4);label(w,r.summary,small?11:12,"regular",white,small?3:2);}
+    if(!small&&Array.isArray(r.parts)&&r.parts.length>1){w.addSpacer(5);label(w,r.parts.slice(1,3).map(p=>p.name).filter(Boolean).join(" • "),11,"semibold",color(OPTIONS.workout.color),2);}
+  }else if(kind==="reminders"){
+    label(w,String(n(r.today)+n(r.overdue)),42,"bold",color(OPTIONS.reminders.color));label(w,"due or overdue",12,"semibold");
+    w.addSpacer(5);label(w,n(r.overdue)+" overdue · "+n(r.active)+" open",11,"regular",muted,2);
+  }else{
+    label(w,String(n(r.attention)),42,"bold",color(OPTIONS.library.color));label(w,"need attention",12,"semibold");
+    w.addSpacer(5);label(w,n(r.ready)+" ready · "+n(r.overdue)+" overdue",11,"regular",muted,2);
+    if(!small){w.addSpacer(3);label(w,n(r.soon)+" due in the next 3 days",11,"regular",muted);}
+  }
+  finish(w,r);return w;
+}
+async function snapshot(token){
+  const req=new Request(BASE+"/api/widgets?kind="+kind);
+  req.headers={Authorization:"Bearer "+token};req.timeoutInterval=8;req.onRedirect=()=>null;
+  const data=await req.loadJSON(),status=req.response?.statusCode;
+  if(status===401)throw {code:"UNAUTHORIZED"};
+  if(status!==200||data.kind!==kind)throw {code:"UNAVAILABLE"};
+  return data;
+}
+async function pair(){
+  const a=new Alert();a.title="Connect Our Life Today";a.message="Paste the private widget token from My Studio → iPhone widgets.";
+  a.addSecureTextField("Private widget token","");a.addAction("Connect");a.addCancelAction("Cancel");
+  if(await a.presentAlert()!==0)return false;
+  const token=a.textFieldValue(0).trim();
+  if(!valid(token)){const e=new Alert();e.title="Invalid widget token";e.addAction("OK");await e.presentAlert();return false;}
+  Keychain.set(KEY,token);return true;
+}
+async function run(){
+  if(!config.runsInWidget){
+    if(Keychain.contains(KEY)){
+      const a=new Alert();a.title="Our Life Today widgets";a.message="Preview a widget or manage this device’s connection.";
+      ["Workout","Reminders","Library","Replace token"].forEach(t=>a.addAction(t));a.addDestructiveAction("Forget token");a.addCancelAction("Cancel");
+      const selection=await a.presentSheet();
+      if(selection===-1)return;
+      if(selection===3){if(!await pair())return;}
+      else if(selection===4){Keychain.remove(KEY);return;}
+      else kind=["workout","reminders","library"][selection]||"workout";
+    }else if(!await pair())return;
+  }
+  let w;
+  try{
+    const token=Keychain.contains(KEY)?Keychain.get(KEY):"";
+    if(!valid(token)){w=makeWidget();empty(w,"Connect widget","Run this script in Scriptable to pair.");w.url=BASE+"/studio/widgets";}
+    else w=render(await snapshot(token));
+  }catch(e){
+    w=makeWidget();
+    if(e?.code==="UNAUTHORIZED"){empty(w,"Reconnect widget","Access expired, revoked or not enabled.");w.url=BASE+"/studio/widgets";}
+    else empty(w,"Unable to refresh","Tap to check the app.");
+  }
+  if(config.runsInWidget)Script.setWidget(w);else await w.presentMedium();
+}
+await run();
+Script.complete();
