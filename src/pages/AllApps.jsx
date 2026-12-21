@@ -3,7 +3,7 @@ import { useAuth } from '../lib/AuthContext';
 import { supabase } from '../lib/supabase';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Building2, BookOpen, Bell, CalendarDays, Car, ChefHat,
-  Dumbbell, Gamepad2, House, KeyRound, LayoutGrid, LockKeyhole, Search, ShieldCheck, ShoppingCart, Sparkles,
+  Dumbbell, Gamepad2, Hash, House, KeyRound, LayoutGrid, LockKeyhole, Search, ShieldCheck, ShoppingCart, Sparkles,
   Piano, PanelsTopLeft, Target, Wrench } from 'lucide-react';
 import AgentPanel from '../components/AgentPanel';
 import { directory } from '../lib/agentApps';
@@ -13,7 +13,7 @@ import { sections, workouts } from '../lib/apps';
 import { libraryCountFilter } from '../lib/libraryTracker';
 import { studioFile } from '../lib/studio';
 
-const icons = { Piano, PanelsTopLeft, Gamepad2, BookOpen, Dumbbell, ShieldCheck, CalendarDays, Target,
+const icons = { Hash, Piano, PanelsTopLeft, Gamepad2, BookOpen, Dumbbell, ShieldCheck, CalendarDays, Target,
   ChefHat, Building2, Bell, ShoppingCart, Car, Sparkles, Wrench, KeyRound };
 
 export default function AllApps() {
