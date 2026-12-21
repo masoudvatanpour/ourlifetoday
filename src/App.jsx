@@ -1,3 +1,4 @@
+import { installPullToRefresh } from './lib/pullToRefresh';
 import { returnRoute } from './lib/returnRoute';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Outlet, useNavigate, useLocation } from 'react-router-dom';
@@ -125,6 +126,14 @@ function ArcadeRedirect() {
 }
 
 export default function App() {
+  useEffect(() => installPullToRefresh({
+    // A practice session and generated credentials must not be interrupted.
+    enabled: () => !/^\/(studio\/piano|admin\/token-generator)\/?$/.test(window.location.pathname),
+    refresh: () => {
+      const refresh = new Event('olt-pull-refresh', { cancelable: true });
+      if (window.dispatchEvent(refresh)) window.location.reload();
+    },
+  }), []);
   return (
     <BrowserRouter>
       <Routes>
