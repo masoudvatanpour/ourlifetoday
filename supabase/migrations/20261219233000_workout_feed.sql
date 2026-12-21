@@ -18,7 +18,7 @@ create table if not exists public.workout_feed (
 );
 alter table public.workout_feed enable row level security;
 revoke all on public.workout_feed from public, anon, authenticated;
-grant select (payload, updated_at) on public.workout_feed to authenticated;
+grant select (id, payload, updated_at) on public.workout_feed to authenticated;
 drop policy if exists studio_workout_feed on public.workout_feed;
 create policy studio_workout_feed on public.workout_feed for select to authenticated
   using (exists (select 1 from public.studio_access s

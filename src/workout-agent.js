@@ -49,9 +49,13 @@ async function start() {
     // until the migration has run and the first sync has landed, so the
     // page never blanks during the transition.
     try {
-      const { data: row } = await supabase.from('workout_feed').select('payload').eq('id', 1).maybeSingle();
+      // Single-row table (check id = 1); no id filter, so the read does
+      // not depend on a column grant for id. Surface errors instead of
+      // silently falling back to the stale bundled feed.
+      const { data: row, error: feedError } = await supabase.from('workout_feed').select('payload').maybeSingle();
+      if (feedError) console.error('workout_feed read failed; using bundled feed', feedError);
       if (row?.payload?.days) feed = row.payload;
-    } catch { /* table not migrated yet; use the bundled feed below */ }
+    } catch (feedError) { console.error('workout_feed read failed; using bundled feed', feedError); }
     if (!feed) {
       const response = await fetch('/api/workout', { headers: { Authorization: 'Bearer '+session.access_token }, cache:'no-store' });
       if (response.ok) feed = await response.json();
