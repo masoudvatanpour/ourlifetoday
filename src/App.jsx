@@ -25,6 +25,7 @@ import ParentReport from './pages/ParentReport';
 import SchoolWeek from './pages/SchoolWeek';
 import Reminders from './pages/Reminders';
 
+const Widgets = lazy(() => import('./pages/Widgets'));
 const Piano = lazy(() => import('./pages/Piano'));
 const LibraryTracker = lazy(() => import('./pages/LibraryTracker'));
 const FamilyBooks = lazy(() => import('./pages/FamilyBooks'));
@@ -94,6 +95,7 @@ function SessionContent({ page }) {
   if (page === 'library') return <Suspense fallback={<Spinner />}><LibraryTracker key={supabaseUser.id} /></Suspense>;
   if (page === 'family-books') return <Suspense fallback={<Spinner />}><FamilyBooks key={supabaseUser.id} /></Suspense>;
   if (page === 'piano') return <Suspense fallback={<Spinner />}><Piano key={supabaseUser.id} /></Suspense>;
+  if (page === 'widgets') return <Suspense fallback={<Spinner />}><Widgets key={supabaseUser.id} /></Suspense>;
   if (page === 'connections') return <Connections key={supabaseUser.id} />;
   if (page === 'token-generator') return <TokenGenerator key={supabaseUser.id} />;
   if (page === 'shopping') return <Shopping key={supabaseUser.id} />;
@@ -128,7 +130,7 @@ function ArcadeRedirect() {
 export default function App() {
   useEffect(() => installPullToRefresh({
     // A practice session and generated credentials must not be interrupted.
-    enabled: () => !/^\/(studio\/piano|admin\/token-generator)\/?$/.test(window.location.pathname),
+    enabled: () => !/^\/(studio\/(piano|widgets)|admin\/token-generator)\/?$/.test(window.location.pathname),
     refresh: () => {
       const refresh = new Event('olt-pull-refresh', { cancelable: true });
       if (window.dispatchEvent(refresh)) window.location.reload();
@@ -163,6 +165,7 @@ export default function App() {
         <Route path="/studio/family-books" element={<Session page="family-books" />} />
         <Route path="/studio/piano" element={<Session page="piano" />} />
         <Route path="/studio/list" element={<Session page="shopping" />} />
+        <Route path="/studio/widgets" element={<Session page="widgets" />} />
         <Route path="/studio/connections" element={<Session page="connections" />} />
         <Route path="/admin/token-generator" element={<Session page="token-generator" />} />
         <Route path="/studio/:id" element={<Session page="studio" />} />

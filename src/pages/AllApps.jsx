@@ -13,7 +13,7 @@ import { sections, workouts } from '../lib/apps';
 import { libraryCountFilter } from '../lib/libraryTracker';
 import { studioFile } from '../lib/studio';
 
-const icons = { Piano, Gamepad2, BookOpen, Dumbbell, ShieldCheck, CalendarDays, Target,
+const icons = { Piano, PanelsTopLeft, Gamepad2, BookOpen, Dumbbell, ShieldCheck, CalendarDays, Target,
   ChefHat, Building2, Bell, ShoppingCart, Car, Sparkles, Wrench, KeyRound };
 
 export default function AllApps() {
@@ -56,6 +56,7 @@ function Directory({ user }) {
         { title:'Family Storybooks', href:'/studio/family-books', icon:'BookOpen', color:'#f6d8e8', detail:'Your private illustrated family books and classic stories' },
         { title:'Piano Coach', href:'/studio/piano', icon:'Piano', color:'#e2dafa', detail:'Practice a melody with live note feedback' },
         { title:'Shopping list', href:'/studio/list', icon:'ShoppingCart', color:'#d4f1dd', detail:'Start from a photo, voice dictation or text' },
+        { title:'iPhone widgets', href:'/studio/widgets', icon:'PanelsTopLeft', color:'#dfd2ff', detail:'Set up Home Screen widgets for personal apps' },
         { title:'Connect a client', href:'/studio/connections', icon:'ShieldCheck', color:'#d6ed9c', detail:'Manage read-only MCP access' },
         ...JSON.parse(json),
       ]);
