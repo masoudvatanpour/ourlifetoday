@@ -1,6 +1,7 @@
 // The OAuth callback always goes to this origin. Only restore known app paths.
 export function returnRoute(path) {
   if (/^\/studio\/[1-9]\d?$/.test(path)) return path;
+  if (path === '/studio/widgets' || path === '/studio/widgets/') return '/studio/widgets';
   if (path === '/studio/connections' || path === '/studio/list' || path === '/studio/piano') return path;
   if (path === '/library' || path === '/library/') return '/library';
   if (['/family-books','/family-books/','/studio/family-books','/studio/family-books/'].includes(path)) return '/studio/family-books';
