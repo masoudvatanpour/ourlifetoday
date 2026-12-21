@@ -8,7 +8,7 @@ const agent = readFileSync(new URL('../src/workout-agent.js', import.meta.url), 
 test('workout feed is Studio-gated read, paired-worker write only', () => {
   assert.match(migration, /enable row level security/);
   assert.match(migration, /revoke all on public\.workout_feed from public, anon, authenticated/);
-  assert.match(migration, /grant select \(payload, updated_at\) on public\.workout_feed to authenticated/);
+  assert.match(migration, /grant select \(id, payload, updated_at\) on public\.workout_feed to authenticated/);
   assert.doesNotMatch(migration, /grant (insert|update|delete)[^;]*workout_feed/);
   assert.match(migration, /app = 'workout' and expires_at > now\(\)/);
   assert.match(migration, /raise exception 'unauthorized'/);
