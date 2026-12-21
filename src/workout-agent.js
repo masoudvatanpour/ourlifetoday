@@ -1,3 +1,4 @@
+import { installPullToRefresh } from './lib/pullToRefresh.js';
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { workout } from './lib/agentApps.js';
@@ -99,4 +100,5 @@ async function start() {
   panel.hidden=false;
   show(today());
 }
+installPullToRefresh();
 start().catch(()=>{ document.getElementById('app').textContent='Couldn’t load workouts. Refresh to try again.'; });
