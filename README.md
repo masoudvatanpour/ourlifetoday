@@ -184,3 +184,7 @@ other client code in this repository, the algorithm and exercises are public.
 ## iPhone Home Screen widgets
 
 Open My Studio → iPhone widgets to pair a read-only Scriptable client. Choose Workout, Reminders and/or Library, copy the same script once, and configure the widget parameter (workout, reminders, library). The widget token is separate from Google or MCP credentials and expires after 90 days. Disconnect in settings to revoke. The script requests a refresh after 30 minutes; iOS determines actual scheduling. Widget displays can be visible to others. The server reports Pacific dates and honors the workout setting. With no live feed, the protected bundled workout fallback is used only for the matching date; missing plans show empty. Deploy the iphone_widget_connections migration and olt-widgets edge function with its own scoped token verification before publishing the Vercel app.
+
+## Counters
+
+Open My apps → Counters to create daily counters with a label and optional person nickname. Each day is independent (Pacific calendar date). Plus/minus taps use an account-scoped atomic update; totals cannot go below zero. Copy yesterday’s missing labels at zero or navigate to prior dates. Remove a row to delete that day’s count. The daily_counters migration must be applied before release. No counter data is included in Ask, widgets or public assets.
