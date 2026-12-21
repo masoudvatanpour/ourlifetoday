@@ -117,7 +117,7 @@ test('storybook audio uses local recordings without synthetic narration', () => 
 test('public directory lists direct launches and restorable private destinations', () => {
   assert.deepEqual(sections.map(s=>s.title),['Public','My apps']);
   assert.deepEqual(sections[0].apps.map(app=>app.href),['/games/']);
-  assert.deepEqual(sections[1].apps.map(app=>app.href),['/goals','/rentals','/library','/parent/reminders']);
+  assert.deepEqual(sections[1].apps.map(app=>app.href),['/goals','/rentals','/library','/counters','/parent/reminders']);
   for (const app of sections[1].apps) assert.equal(returnRoute(app.href),app.href);
   assert.ok(apps.every(app=>app.href.startsWith('/')));
 });
