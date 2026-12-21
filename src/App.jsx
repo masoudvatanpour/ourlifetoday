@@ -27,6 +27,7 @@ import Reminders from './pages/Reminders';
 
 const Widgets = lazy(() => import('./pages/Widgets'));
 const Piano = lazy(() => import('./pages/Piano'));
+const Benefits = lazy(() => import('./pages/Benefits'));
 const Counters = lazy(() => import('./pages/Counters'));
 const LibraryTracker = lazy(() => import('./pages/LibraryTracker'));
 const FamilyBooks = lazy(() => import('./pages/FamilyBooks'));
@@ -93,6 +94,7 @@ function SessionContent({ page }) {
   if (sessionError) return <LoadError message="We couldn’t check your sign-in. Try again in a moment." retry={retrySession} />;
   if (page === 'login') return supabaseUser ? <Navigate to="/apps/" replace /> : <Login />;
   if (!supabaseUser) return <Navigate to="/login" state={{ from: returnRoute(pathname) }} replace />;
+  if (page === 'benefits') return <Suspense fallback={<Spinner />}><Benefits key={supabaseUser.id} /></Suspense>;
   if (page === 'counters') return <Suspense fallback={<Spinner />}><Counters key={supabaseUser.id} /></Suspense>;
   if (page === 'library') return <Suspense fallback={<Spinner />}><LibraryTracker key={supabaseUser.id} /></Suspense>;
   if (page === 'family-books') return <Suspense fallback={<Spinner />}><FamilyBooks key={supabaseUser.id} /></Suspense>;
@@ -162,6 +164,7 @@ export default function App() {
           </Route>
         </Route>
         <Route path="/parent/reminders" element={<Session page="reminders" />} />
+        <Route path="/benefits" element={<Session page="benefits" />} />
         <Route path="/counters" element={<Session page="counters" />} />
         <Route path="/library" element={<Session page="library" />} />
         <Route path="/family-books" element={<Navigate to="/studio/family-books" replace />} />

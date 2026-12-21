@@ -4,16 +4,17 @@ import { supabase } from '../lib/supabase';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Building2, BookOpen, Bell, CalendarDays, Car, ChefHat,
   Dumbbell, Gamepad2, Hash, House, KeyRound, LayoutGrid, LockKeyhole, Search, ShieldCheck, ShoppingCart, Sparkles,
-  Piano, PanelsTopLeft, Target, Wrench } from 'lucide-react';
+  Piano, PanelsTopLeft, Target, Wallet, Wrench } from 'lucide-react';
 import AgentPanel from '../components/AgentPanel';
 import { directory } from '../lib/agentApps';
 import { Brand } from '../components/Brand';
 import SignOut from '../components/SignOut';
 import { sections, workouts } from '../lib/apps';
 import { libraryCountFilter } from '../lib/libraryTracker';
+import { counterToday } from '../lib/counters';
 import { studioFile } from '../lib/studio';
 
-const icons = { Hash, Piano, PanelsTopLeft, Gamepad2, BookOpen, Dumbbell, ShieldCheck, CalendarDays, Target,
+const icons = { Wallet, Hash, Piano, PanelsTopLeft, Gamepad2, BookOpen, Dumbbell, ShieldCheck, CalendarDays, Target,
   ChefHat, Building2, Bell, ShoppingCart, Car, Sparkles, Wrench, KeyRound };
 
 export default function AllApps() {
@@ -46,6 +47,24 @@ function Directory({ user }) {
     const timer = setInterval(loadCount,60000);
     return () => { active=false; controller?.abort(); clearInterval(timer); window.removeEventListener('focus',loadCount); };
   },[user]);
+  const [benefitCount, setBenefitCount] = useState(null);
+  useEffect(() => {
+    if (!user) return;
+    let controller, active=true;
+    async function load() {
+      controller?.abort();
+      controller=new AbortController();
+      const {signal}=controller;
+      try {
+        const {count,error}=await supabase.from('benefit_tasks').select('id',{head:true,count:'exact'})
+          .eq('done',false).or('priority.eq.urgent,due_date.lte.'+counterToday()).abortSignal(signal);
+        if(active&&!signal.aborted)setBenefitCount(error?null:count);
+      } catch { if(active&&!signal.aborted)setBenefitCount(null); }
+    }
+    load();window.addEventListener('focus',load);
+    const timer=setInterval(load,60000);
+    return()=>{active=false;controller?.abort();clearInterval(timer);window.removeEventListener('focus',load);};
+  },[user]);
   const [training, setTraining] = useState(null);
   useEffect(() => {
     if (!user) return;
@@ -77,7 +96,7 @@ function Directory({ user }) {
   if (studio.length) filters.push(['My Studio', PanelsTopLeft]);
   const groups = [
     sections[0],
-    { title: 'My apps', apps: training ? [...sections[1].apps,workouts] : sections[1].apps },
+    { title: 'My apps', apps: (training ? [...sections[1].apps,workouts] : sections[1].apps).filter(app => user || !app.privateOnly) },
     { title: 'My Studio', apps: studio },
     ...(user ? [{ title: 'Admin / Advanced', apps: [
       { title:'Pairing token generator', href:'/admin/token-generator', icon:'KeyRound', color:'#e8e3f5', detail:'Connect Muse or Codex to an app Ask panel' },
@@ -121,7 +140,7 @@ function Directory({ user }) {
             <section key={title} aria-label={title}>
               {category !== title && title !== 'Public' && <h2>{title}</h2>}
               <div className={'app-grid' + (title === 'Public' ? ' public-apps' : '')}>
-                {apps.map(app => <AppCard key={app.href} app={app} attention={user && app.href==='/library' ? libraryCount : null} locked={!user && title === 'My apps'} />)}
+                {apps.map(app => <AppCard key={app.href} app={app} attention={user && app.href==='/library' ? libraryCount : user && app.href==='/benefits' ? benefitCount : null} locked={!user && title === 'My apps'} />)}
               </div>
               {title === 'My apps' && training !== null && !query &&
                 <button className="olt-quiet mt-4" onClick={toggleTraining}><Dumbbell size={17} />
