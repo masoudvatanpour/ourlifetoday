@@ -38,7 +38,7 @@ test('directory preserves account boundary and handles retry and pull without na
   assert.match(page,/if \(!user \|\| !supabase\) return/);
   assert.match(page,/resources\.studio\.phase !== 'error' && online/);
   assert.match(page,/filter\(app => user \|\| !app\.privateOnly\)/);
-  assert.match(page,/controllers\.forEach\(controller=>controller\.abort\(\)\)/);
-  assert.match(page,/event\.preventDefault\(\); all\(\)/);
+  assert.match(page,/Object\.values\(pollers\)\.forEach\(p=>p\.stop\(\)\)/);
+  assert.match(page,/event\.preventDefault\(\); refresh\(\)/);
   assert.match(page,/Refresh apps/);
 });

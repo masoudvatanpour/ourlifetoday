@@ -14,6 +14,7 @@ import { libraryCountFilter } from '../lib/libraryTracker';
 import { counterToday } from '../lib/counters';
 import { studioFile } from '../lib/studio';
 import { emptyResource, resourceTransition, directoryStatus, countStatus } from '../lib/directoryStatus';
+import { startBoundedPoll, pollPolicies } from '../lib/boundedPolling';
 import { RefreshCw } from 'lucide-react';
 
 const icons = { Wallet, Hash, Piano, PanelsTopLeft, Gamepad2, BookOpen, Dumbbell, ShieldCheck, CalendarDays, Target,
@@ -50,35 +51,30 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
 
   useEffect(() => {
     if (!user || !supabase) return;
-    const controllers = new Map();
     let active = true;
-    async function fetchResource(key, reader) {
-      controllers.get(key)?.abort();
-      const controller = new AbortController();
-      controllers.set(key,controller);
-      const {signal} = controller;
+    async function fetchResource(key, reader, signal) {
       function commit(phase,value) {
-        if (active && controllers.get(key) === controller) {
-          setResources(previous => ({...previous,[key]:resourceTransition(previous[key],phase,value)}));
-        }
+        if (active) setResources(previous => ({...previous,[key]:resourceTransition(previous[key],phase,value)}));
       }
       commit('loading');
-      const timer = setTimeout(() => { controller.abort(); commit('error'); },10000);
       try {
         const value = await reader(signal);
-        if (!signal.aborted) commit('ready',value);
-      } catch { if (!signal.aborted) commit('error'); }
-      finally { clearTimeout(timer); }
+        if (signal.aborted) throw signal.reason;
+        commit('ready',value);
+        return {empty: Array.isArray(value) ? value.length===0 : value===0 || value===false};
+      } catch (error) { commit('error'); throw error; }
     }
     async function loadLibrary(signal) {
       const {count,error} = await supabase.from('library_tracker_items').select('id',{head:true,count:'exact'}).or(libraryCountFilter()).abortSignal(signal);
-      if (error || !Number.isInteger(count)) throw new Error('Count unavailable');
+      if (error) throw error;
+      if (!Number.isInteger(count)) throw new Error('Count unavailable');
       return count;
     }
     async function loadBenefits(signal) {
       const {count,error} = await supabase.from('benefit_tasks').select('id',{head:true,count:'exact'})
         .eq('done',false).or('priority.eq.urgent,due_date.lte.'+counterToday()).abortSignal(signal);
-      if (error || !Number.isInteger(count)) throw new Error('Count unavailable');
+      if (error) throw error;
+      if (!Number.isInteger(count)) throw new Error('Count unavailable');
       return count;
     }
     async function loadStudio(signal) {
@@ -98,24 +94,19 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
       return data?.enabled ?? false;
     }
     const readers = {library:loadLibrary,benefits:loadBenefits,studio:loadStudio,workout:loadWorkout};
-    function refresh(keys=Object.keys(readers)) {
-      if (!navigator.onLine) return Promise.resolve();
-      return Promise.all(keys.filter(key=>key!=='workout'||!changeInProgress.current)
-        .map(key=>fetchResource(key,readers[key])));
-    }
+    const pollers = Object.fromEntries(Object.entries(readers).map(([key,reader]) => [key,startBoundedPoll({
+      key:'directory-'+key,authKey:'directory-'+key+':'+user.id,
+      policy: ['library','benefits'].includes(key)?pollPolicies.directoryCount:pollPolicies.directoryCatalog,
+      read:signal=>key==='workout'&&changeInProgress.current?{continue:false}:fetchResource(key,reader,signal),
+      onError:()=>{if(active)setResources(previous=>({...previous,[key]:resourceTransition(previous[key],'error')}));},
+      onPause:()=>{if(active)setResources(previous=>({...previous,[key]:resourceTransition(previous[key],'error')}));},
+    })]));
+    const refresh = (keys=Object.keys(readers)) => Promise.all(keys.map(key=>pollers[key].refresh()));
     refreshRef.current = refresh;
-    const all = () => refresh();
-    const counts = () => { if (!document.hidden) refresh(['library','benefits']); };
-    const pull = event => { event.preventDefault(); all(); };
-    all();
-    window.addEventListener('online',all);
-    window.addEventListener('focus',all);
+    const pull = event => { event.preventDefault(); refresh(); };
     window.addEventListener('olt-pull-refresh',pull);
-    const timer = setInterval(counts,60000);
-    const catalogTimer = setInterval(() => { if (!document.hidden) refresh(['studio','workout']); }, 5*60000);
     return () => {
-      active=false; refreshRef.current=null; controllers.forEach(controller=>controller.abort());
-      clearInterval(timer); clearInterval(catalogTimer); window.removeEventListener('online',all); window.removeEventListener('focus',all);
+      active=false; refreshRef.current=null; Object.values(pollers).forEach(p=>p.stop());
       window.removeEventListener('olt-pull-refresh',pull);
     };
   },[user]);
@@ -134,6 +125,7 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
     try {
       const { error } = await supabase.from('workout_settings').upsert({ owner_id: user.id, enabled: !training });
       if (error) throw error;
+      setResources(previous=>({...previous,workout:resourceTransition(previous.workout,'ready',!training)}));
     } catch { setError('Couldn’t confirm your workout preference. Check the refreshed setting before retrying.'); }
     finally {
       changeInProgress.current=false;

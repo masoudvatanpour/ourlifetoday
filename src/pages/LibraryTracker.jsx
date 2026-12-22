@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, BookOpen, CalendarDays, Clock, Library, Plus, RefreshCw, ExternalLink } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { libraryStatuses, libraryToday, daysUntil, needsAttention, libraryDeadlineLabel, sortLibrary } from '../lib/libraryTracker';
 import { Brand } from '../components/Brand';
 import SignOut from '../components/SignOut';
+import { useAuth } from '../lib/AuthContext';
+import { startBoundedPoll, pollPolicies } from '../lib/boundedPolling';
 
 const empty = {title:'', account_label:'Family', status:'loan', deadline:'', pickup_branch:'',queue_position:''};
 const catalog = 'https://kcls.bibliocommons.com/v2/checkedout';
@@ -12,6 +14,7 @@ const fields = 'id,title,account_label,status,deadline,pickup_branch,queue_posit
 const fmt = date => new Date(date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
 
 export default function LibraryTracker() {
+  const {supabaseUser}=useAuth();
   const [items,setItems]=useState(null);
   const [draft,setDraft]=useState(empty);
   const [editing,setEditing]=useState(null);
@@ -21,27 +24,28 @@ export default function LibraryTracker() {
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
   const [feedback,setFeedback]=useState('');
-  const [revision,refresh]=useState(0);
   const [today,setToday]=useState(libraryToday);
+  const [checkedAt,setCheckedAt]=useState(null);
+  const poll=useRef(null);
+  const refresh=()=>poll.current?.refresh();
   useEffect(()=>{
-    let active=true, controller;
-    async function load(){
-      controller?.abort();
-      controller=new AbortController();
-      const {signal}=controller;
-      setToday(libraryToday());
-      try {
+    let active=true;
+    poll.current=startBoundedPoll({
+      key:'library',authKey:'library:'+supabaseUser?.id,policy:pollPolicies.library,
+      read:async signal=>{
+        setToday(libraryToday());
         const {data,error}=await supabase.from('library_tracker_items').select(fields).abortSignal(signal);
-        if(!active||signal.aborted)return;
         if(error)throw error;
-        setItems(data);setError('');
-      } catch { if(active&&!signal.aborted)setError('Could not load your library list. Refresh to try again.'); }
-    }
-    load();
-    window.addEventListener('focus',load);
-    const timer=setInterval(load,60000);
-    return ()=>{active=false;controller?.abort();clearInterval(timer);window.removeEventListener('focus',load);};
-  },[revision]);
+        if(active&&!signal.aborted){setItems(data);setError('');setCheckedAt(Date.now());}
+        return {empty:!data.length};
+      },
+      onError:()=>{if(active)setError('Could not refresh your library list. Showing last loaded data, if available.');},
+      onPause:()=>{if(active)setError('Refresh paused. Your tracker may be out of date.');},
+    });
+    const pull=event=>{event.preventDefault();refresh();};
+    window.addEventListener('olt-pull-refresh',pull);
+    return ()=>{active=false;poll.current.stop();window.removeEventListener('olt-pull-refresh',pull);};
+  },[]);
   const change=(name,value)=>setDraft(d=>({...d,[name]:value}));
   function start(item){
     setDraft(item ? {...item,deadline:item.deadline||'',pickup_branch:item.pickup_branch||'',queue_position:item.queue_position??''} : empty);
@@ -64,7 +68,7 @@ export default function LibraryTracker() {
       if(error)throw error;
       setItems(old=>[...(old||[]).filter(x=>x.id!==data.id),data]);
       setShowForm(false);setEditing(null);setFeedback(editing?'Item updated.':'Item added.');
-      refresh(n=>n+1);
+      refresh();
     }catch{setError('Could not save the item. Your draft is still here.');}
     finally{setBusy(false);}
   }
@@ -76,7 +80,7 @@ export default function LibraryTracker() {
       if(error)throw error;
       setItems(old=>old.filter(x=>x.id!==item.id));setFeedback('Item removed from tracker.');
       if(editing===item.id){setShowForm(false);setEditing(null);}
-      refresh(n=>n+1);
+      refresh();
     }catch{setError('Could not remove the item. Please try again.');}
     finally{setBusy(false);}
   }
@@ -96,7 +100,7 @@ export default function LibraryTracker() {
       </header>
       <div className="panel p-4 flex flex-wrap items-center justify-between gap-3">
         <div><strong>Record-based tracking · No automatic KCLS sync</strong><p className="text-sm text-gray-700">Enter dates from your account or notices. Confirm changes, renewals and pickup deadlines at KCLS.</p></div>
-        <button className="olt-quiet" onClick={()=>refresh(n=>n+1)} disabled={busy}><RefreshCw size={16} aria-hidden/>Refresh tracker</button>
+        <button className="olt-quiet" onClick={()=>refresh()} disabled={busy}><RefreshCw size={16} aria-hidden/>Refresh tracker</button>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5">
         {[['Ready to collect or borrow',counts.ready,Library,'ready'],['Due within 3 days or overdue',counts.due,CalendarDays,'due'],['Pending / paused holds',counts.waiting,Clock,'pending']].map(([label,count,Icon,key])=>
@@ -127,6 +131,7 @@ export default function LibraryTracker() {
         {draft.status!=='loan'&&<label className="font-semibold text-sm">Pickup branch (optional)<input className="block w-full mt-1 p-3" maxLength={100} placeholder="Bothell" value={draft.pickup_branch} onChange={e=>change('pickup_branch',e.target.value)}/></label>}
         <div className="flex flex-wrap gap-2"><button className="primary" disabled={busy}>{busy?'Saving…':'Save item'}</button><button type="button" className="olt-quiet" disabled={busy} onClick={()=>{setShowForm(false);setEditing(null);setError('');}}>Cancel</button></div>
       </form>}
+      {checkedAt && <p className="text-sm text-gray-500 mt-3">Last checked: {new Date(checkedAt).toLocaleString()}</p>}
       {!items&&!error&&<p className="mt-8" role="status">Loading library items…</p>}
       {items&&visible.length===0&&<div className="panel mt-5 p-8 text-center"><BookOpen className="mx-auto text-emerald-800" size={36} aria-hidden/><h2 className="mt-3">{items.length?'No matching items':'Your library list is empty'}</h2><p className="text-gray-700 mt-2">{items.length?'Try a different filter.':'Add your first checkout or hold to start tracking.'}</p></div>}
       {!!visible.length&&<ul className="panel divide-y mt-5">{visible.map(item=>{

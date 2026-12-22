@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { startBoundedPoll, pollPolicies } from '../lib/boundedPolling';
 import { promptFor } from '../lib/agentApps';
 import styles from './AgentPanel.css?inline';
 
@@ -60,9 +61,10 @@ function Inbox({ app, user, agent, question, share, setQuestion }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState('');
-  const [revision, setRevision] = useState(0);
+  const poll = useRef(null);
+  const [checkedAt,setCheckedAt]=useState(null);
   const name = agents[agent];
-  const refresh = () => setRevision(n => n + 1);
+  const refresh = () => poll.current?.refresh();
 
   async function account(op, args = {}) {
     const { data, error } = await supabase.rpc('agent_account', {
@@ -74,30 +76,30 @@ function Inbox({ app, user, agent, question, share, setQuestion }) {
 
   useEffect(() => {
     if (!user) return;
-    let stopped = false, timer, count = 0;
-    async function read() {
-      try {
-        const status = await account('status');
-        if (stopped) return;
+    let active=true;
+    poll.current=startBoundedPoll({
+      key:'inbox',authKey:'inbox:'+user+':'+agent+':'+app.id,policy:pollPolicies.inbox,
+      read:async signal=>{
+        const {data:status,error}=await supabase.rpc('agent_account',{
+          op:'status',target:app.id,assistant:agent,args:{account:user},
+        }).abortSignal(signal);
+        if(error)throw error;
+        if(!active||signal.aborted)return {continue:false};
         setConnection(status);
-        if (!status.active) return setMessages([]);
-        const result = await supabase.from('agent_requests')
+        if(!status.active){setMessages([]);setCheckedAt(Date.now());setError('');return {continue:false};}
+        const result=await supabase.from('agent_requests')
           .select('id,question,answer,action,decision,created_at')
-          .eq('app',app.id).eq('agent',agent).order('created_at',{ ascending:false }).limit(10);
-        if (result.error) throw result.error;
-        if (stopped) return;
-        setMessages(result.data);
-        // Only poll while waiting, for at most a few minutes per open panel.
-        if (count++ < 12 && result.data.some(pending)) {
-          timer = setTimeout(() => { if (!document.hidden) read(); }, Math.min(30000, 3000 * count));
-        }
-      } catch {
-        if (!stopped) setError('Couldn’t load the inbox. Check the connection or try again.');
-      }
-    }
-    read();
-    return () => { stopped = true; clearTimeout(timer); };
-  }, [revision, user, agent, app.id]);
+          .eq('app',app.id).eq('agent',agent).order('created_at',{ascending:false}).limit(10).abortSignal(signal);
+        if(result.error)throw result.error;
+        if(!active||signal.aborted)return {continue:false};
+        setMessages(result.data);setCheckedAt(Date.now());setError('');
+        return {continue:result.data.some(pending),empty:!result.data.some(m=>m.answer)};
+      },
+      onError:(_,reason)=>{if(active)setError(reason==='auth'?'Access expired. Sign in again to check the inbox.':'Couldn’t load the inbox. Displayed messages may be out of date.');},
+      onPause:()=>{if(active)setError('Inbox refresh paused. Messages may be out of date.');},
+    });
+    return ()=>{active=false;poll.current.stop();};
+  },[user,agent,app.id]);
 
   async function change(op, args, done) {
     setBusy(true);
@@ -141,6 +143,7 @@ function Inbox({ app, user, agent, question, share, setQuestion }) {
         <a href="https://chatgpt.com/" target="_blank" rel="noreferrer">Open ChatGPT & paste ↗</a>}
     </div>}
     {error && <p role="alert">{error}</p>}
+    {checkedAt && <p>Last checked: {new Date(checkedAt).toLocaleString()}</p>}
     {connection?.active && <div className="ask-row"><strong>Inbox</strong>
       <button disabled={busy} onClick={() => { setError(''); refresh(); }}>Refresh</button></div>}
     {connection?.active && <div aria-live="polite">
