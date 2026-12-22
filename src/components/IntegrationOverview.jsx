@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { RefreshCw, Plus, ShieldCheck } from 'lucide-react';
+import { RefreshCw, Plus, ShieldCheck, ChevronDown, Bot, Smartphone, PencilLine, Database, AlertTriangle, KeyRound, Copy } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { PAIRING_APPS } from '../lib/pairingToken';
-import { connectionFields, expiryStatus, scopeLabels, activityStatus, quotaStatus } from '../lib/connectionStatus';
+import { connectionFields, expiryStatus, scopeLabels, activityStatus, quotaStatus, connectionDate, expiryCountdown, needsConnectionReview } from '../lib/connectionStatus';
 import { generateCredential, workerConnectionName, workerPermissions } from '../lib/connectionManagement';
 
 const agents = ['muse','codex'];
-const format = value => value && Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleString() : 'Not recorded';
+const format = connectionDate;
 const readURL = import.meta.env.VITE_SUPABASE_URL + '/functions/v1/olt-mcp';
 const entryChoices = {reminders:'Add reminders',goals:'Add daily goals',rentals:'Add rental reminders and expenses'};
 const mcpChoices = {shopping:'Item names and purchase status',reminders:'Active reminders and due dates',rentals:'Open maintenance and reminders',workouts:'Personal workout plans, not gym feed',goals:'Profile names, active goals and completion counts',history:'Saved questions and answers, including personal details'};
@@ -27,29 +27,49 @@ function ScopePicker({choices,initial=[],disabled,onChange}) {
     </label>)}
   </fieldset>;
 }
-function Row({name, expires, scopes, activity, meter, lastUsed, now, disabled, onDisconnect, onRename, children}) {
+export function ConnectionRow({name, expires, scopes, permission, activity, meter, lastUsed, now, disabled, onDisconnect, onRename, children}) {
   const [renaming,setRenaming]=useState(false);
-  const presence=activityStatus(meter?.last_used??lastUsed,now),quota=quotaStatus(meter);
-  const remaining=Date.parse(expires)-now;
-  const countdown=remaining>0?(remaining>=86400000?Math.ceil(remaining/86400000)+' days remaining':Math.ceil(remaining/3600000)+' hours remaining'):null;
+  const lastActive=meter?.last_used??lastUsed;
+  const presence=activityStatus(lastActive,now),quota=quotaStatus(meter);
+  const countdown=expiryCountdown(expires,now);
+  const dayRemaining=quota?Math.max(0,meter.day_cap-meter.day_calls):null;
   return <li className="connection-row">
-    <div className="min-w-0">
-      <div className="flex flex-wrap gap-2 items-center"><strong className="break-words">{name}</strong><ConnectionExpiry expiresAt={expires} now={now}/></div>
-      <p>{scopes}</p><p className="text-sm text-gray-500">Expiry: {format(expires)}{countdown?' · '+countdown:''}</p>
-      <p className="text-sm text-gray-500">{activity}</p>
-      <p className="text-sm">Last active: {format(meter?.last_used??lastUsed)} · <span className="connection-tag" data-tone={presence.tone}>{presence.text}</span></p>
-      {quota&&<div className="mt-2 text-sm"><p>Today (UTC): {meter.day_calls}/{meter.day_cap} · This minute: {meter.minute_calls}/{meter.minute_cap}</p>
-        <p>{Math.max(0,meter.day_cap-meter.day_calls)} daily requests remaining {quota.level&&<span className="connection-tag" data-tone="warning">{quota.level}</span>}</p></div>}
+    <div className="connection-card-heading">
+      <h3>{name}</h3><ConnectionExpiry expiresAt={expires} now={now}/>
     </div>
-    <div className="flex flex-wrap gap-2">
-      {onRename && <button type="button" className="olt-quiet" disabled={disabled} aria-label={'Rename '+name} onClick={()=>setRenaming(v=>!v)}>Rename</button>}
-      <button type="button" className="olt-quiet text-red-800" disabled={disabled} aria-label={'Revoke '+name} onClick={onDisconnect}>Revoke</button>
+    <div className="connection-permissions">
+      <span className="connection-label">{permission}</span>
+      <ul className="connection-scopes" aria-label={permission}>{scopes.map(scope=><li key={scope}>{scope}</li>)}</ul>
     </div>
-    {renaming && <form className="w-full grid gap-2" onSubmit={async e=>{e.preventDefault();if(await onRename(new FormData(e.currentTarget).get('label').trim()))setRenaming(false);}}>
-      <label>Connection label<input className="block w-full p-3 mt-1" name="label" required maxLength={80} defaultValue={name}/></label>
-      <div className="flex gap-2"><button className="primary" disabled={disabled}>Save label</button><button type="button" className="olt-quiet" onClick={()=>setRenaming(false)}>Cancel</button></div>
-    </form>}
-    {children && <div className="w-full">{children}</div>}
+    <dl className="connection-facts">
+      <div><dt>Expires</dt><dd title={format(expires,true)}>{format(expires)}{countdown&&<small>{countdown}</small>}</dd></div>
+      <div><dt>Last request</dt><dd title={format(lastActive,true)}>{format(lastActive)}</dd></div>
+    </dl>
+    {presence.tone==='warning'&&<p className="connection-warning"><AlertTriangle size={16} aria-hidden/>{presence.text}</p>}
+    <div className="connection-usage">
+      <div className="connection-usage-heading"><span className="connection-label">Requests today <span className="connection-utc">(UTC)</span></span>{quota&&<strong>{meter.day_calls.toLocaleString()} / {meter.day_cap.toLocaleString()}</strong>}</div>
+      {quota?<><progress className="connection-progress" data-tone={quota.warning?'warning':'ok'} value={Math.min(meter.day_calls,meter.day_cap)} max={meter.day_cap} aria-label={'Daily requests for '+name}/>
+        <div className="connection-usage-foot"><span>{dayRemaining.toLocaleString()} left today</span>{quota.warning&&<span className="connection-tag" data-tone="warning">{quota.level}</span>}</div>
+      </>:<p className="connection-muted">Usage unavailable</p>}
+    </div>
+    <details className="connection-manage">
+      <summary aria-label={'Manage '+name}>Manage connection <ChevronDown size={18} aria-hidden/></summary>
+      <div className="connection-manage-body">
+        <dl className="connection-detail-list">
+          <div><dt>Expiry (local time)</dt><dd>{format(expires,true)}</dd></div>
+          <div><dt>Requests this minute (UTC)</dt><dd>{quota?meter.minute_calls+' / '+meter.minute_cap:'Unavailable'}</dd></div>
+          {activity&&<div><dt>Last inbox event</dt><dd>{activity}</dd></div>}
+        </dl>
+        {onRename && (renaming?<form className="grid gap-2" onSubmit={async e=>{e.preventDefault();if(await onRename(new FormData(e.currentTarget).get('label').trim()))setRenaming(false);}}>
+          <label>Connection label<input className="block w-full p-3 mt-1" name="label" required maxLength={80} defaultValue={name}/></label>
+          <div className="flex flex-wrap gap-2"><button className="primary" disabled={disabled}>Save label</button><button type="button" className="olt-quiet" onClick={()=>setRenaming(false)}>Cancel</button></div>
+        </form>:<button type="button" className="olt-quiet justify-self-start" disabled={disabled} aria-label={'Rename '+name} onClick={()=>setRenaming(true)}>Rename connection</button>)}
+        {children}
+        <div className="connection-danger">
+          <button type="button" className="olt-quiet text-red-800" disabled={disabled} aria-label={'Revoke '+name} onClick={onDisconnect}>Revoke access</button>
+        </div>
+      </div>
+    </details>
   </li>;
 }
 function PairForm({kind,rows,disabled,onCreate}) {
@@ -60,9 +80,9 @@ function PairForm({kind,rows,disabled,onCreate}) {
   const isWorker=kind==='worker', isEntry=kind==='entries', isMcp=kind==='mcp';
   const external=(isWorker||isEntry)&&mode==='external';
   const taken=isWorker&&rows.some(row=>row.app.id===app&&row.agent===agent);
-  const title=isWorker?'Pair Ask / sync worker':isEntry?'Add another connection':isMcp?'Create read-only MCP token':'Create widget token';
-  if (!open) return <button type="button" className="olt-quiet justify-self-start" disabled={disabled} onClick={()=>setOpen(true)}><Plus size={16} aria-hidden/>{isEntry&&!rows.length?'Add a connection':title}</button>;
-  return <form className="border-t pt-4 grid gap-3" onSubmit={async e=>{
+  const title=isWorker?'Pair worker':isEntry?'Add connection':isMcp?'Connect MCP':'Connect widget';
+  if (!open) return <button type="button" className="olt-quiet connection-add" disabled={disabled} onClick={()=>setOpen(true)}><Plus size={18} aria-hidden/>{title}</button>;
+  return <form className="connection-pair-form grid gap-3" onSubmit={async e=>{
     e.preventDefault();const form=e.currentTarget;const data=new FormData(form);
     const success=await onCreate(kind,{label:String(data.get('label')||'').trim(),scopes:data.getAll('scope'),app,agent,actions:data.has('actions'),fingerprint:external?String(data.get('fingerprint')||'').trim():null});
     if(success){form.reset();setOpen(false);}
@@ -83,8 +103,8 @@ function PairForm({kind,rows,disabled,onCreate}) {
 }
 function WidgetPermissions({connection,disabled,onSave}) {
   const [scopes,setScopes]=useState(connection.scopes);
-  return expiryStatus(connection.expires_at).text!=='Expired'&&<details>
-    <summary className="font-bold cursor-pointer">Edit widget app permissions</summary>
+  return expiryStatus(connection.expires_at).text!=='Expired'&&<details className="connection-settings">
+    <summary>Edit widget permissions</summary>
     <div className="grid gap-3 mt-3">
       <ScopePicker key={connection.scopes.join(',')} choices={widgetChoices} initial={connection.scopes} disabled={disabled} onChange={setScopes}/>
       <button type="button" className="primary justify-self-start" disabled={disabled||!scopes.length||scopes.length===connection.scopes.length&&scopes.every(s=>connection.scopes.includes(s))}
@@ -185,40 +205,53 @@ export default function IntegrationOverview({ accountId }) {
     try{await navigator.clipboard.writeText(value);setMessage(value===readURL?'Server address copied.':'Private token copied. Clear the clipboard after setup.');}
     catch{setMessage('Clipboard unavailable. Use a supported secure browser.');}
   }
-  const list=(kind,title,description,render,extra)=>{const items=groups?.[kind];return <section id={kind} className="panel p-5 grid gap-3 scroll-mt-4">
-    <div><h2>{title}</h2><p className="text-sm text-gray-500 mt-1">{description}</p></div>
-    {items==null?<p role="status">{loading?'Checking connections…':'Couldn’t check this connection type. Refresh to retry.'}</p>:<>
-      {items.length?<ul className="divide-y">{items.map(render)}</ul>:<p>No connections.</p>}
-      {(kind==='entries'||kind==='worker'||!items.length)&&<PairForm kind={kind} rows={items} disabled={disabled||!!secret} onCreate={create}/>}
-      {extra}
+  const list=(kind,title,description,Icon,render,extra)=>{const items=groups?.[kind];return <section id={kind} className="connection-group" aria-labelledby={kind+'-heading'}>
+    <header className="connection-group-heading"><div className="connection-group-icon"><Icon size={22} aria-hidden/></div><div><h2 id={kind+'-heading'}>{title}</h2><p>{description}</p></div><span className="connection-group-count" aria-label={items==null?'Count unavailable':items.length+' connections'}>{items?.length??'—'}</span></header>
+    {items==null?<div className="panel connection-empty" role="status">{loading?'Checking connections…':'Couldn’t check these connections. Refresh to retry.'}</div>:<>
+      {items.length?<ul className="connection-cards">{items.map(render)}</ul>:<div className="panel connection-empty"><strong>No connections yet</strong><p>Connect a trusted client to get started.</p></div>}
+      <div className="connection-group-actions">
+        {(kind==='entries'||kind==='worker'||!items.length)&&<PairForm kind={kind} rows={items} disabled={disabled||!!secret} onCreate={create}/>}
+        {extra}
+      </div>
     </>}
   </section>};
   const meter=(kind,id)=>meters?.find(row=>row.kind===kind&&row.id===id);
-  const names=scopes=>scopes.map(s=>scopeLabels[s]||s).join(', ');
+  const names=scopes=>scopes.map(s=>scopeLabels[s]||s);
   const count=groups?Object.values(groups).reduce((n,items)=>n+(items?.length||0),0):0;
   const incomplete=!groups||access==='error'||groups.worker===null||access==='granted'&&Object.values(groups).some(v=>v===null);
-  return <section className="grid gap-4 mb-6" aria-label="Connection management">
-    <div className="flex flex-wrap justify-between items-center gap-3">
-      <div className="flex gap-2 items-center"><ShieldCheck size={22} aria-hidden/><strong>{groups?count+(incomplete?' confirmed connections':' connections'):'Connection inventory'}</strong></div>
-      <button className="olt-quiet" onClick={refresh} disabled={disabled}><RefreshCw size={16} aria-hidden/>Refresh</button>
+  const connections=Object.entries(groups??{}).flatMap(([kind,items])=>(items??[]).map(connection=>({connection,meter:meter(kind,kind==='widget'?connection.owner_id:connection.id)})));
+  const review=connections.filter(({connection,meter})=>needsConnectionReview(connection.expires_at??connection.expires,connection.last_used??connection.lastUsed,meter,now)).length;
+  const partial=incomplete||meters===null||connections.some(row=>!quotaStatus(row.meter));
+  const copyServer=<button type="button" className="olt-quiet justify-self-start" onClick={()=>copy(readURL)}><Copy size={16} aria-hidden/>Copy MCP server address</button>;
+  return <section className="connection-overview" aria-label="Connection management" aria-busy={loading}>
+    <div className="panel connection-summary">
+      <div className="connection-summary-top">
+        <div className="connection-summary-stat"><ShieldCheck size={25} aria-hidden/><div><strong>{groups?count:'—'}</strong><span>{incomplete?'Confirmed connections':'Connections'}</span></div></div>
+        <div className="connection-summary-stat" data-tone={review?'warning':'neutral'}><AlertTriangle size={22} aria-hidden/><div><strong>{groups&&!loading?review:'—'}</strong><span>{partial?'Known issues':'Need review'}</span></div></div>
+        <button type="button" className="olt-quiet" onClick={refresh} disabled={disabled}><RefreshCw size={17} aria-hidden/>Refresh</button>
+      </div>
+      <div className="connection-summary-status" role="status">
+        <span>{!online?'Offline — connection status unavailable.':loading?(checkedAt&&groups?'Refreshing · previous metadata from '+format(checkedAt):'Checking connection status…'):incomplete?'Some checks failed. Refresh to retry.':'Updated '+format(checkedAt)}</span>
+        <p>Review expiry, permissions and usage. Pairing validity does not mean the agent is online.</p>
+      </div>
     </div>
-    <p role="status" className="text-sm">{!online?'Offline — connection status unavailable.':loading?'Checking connection status…':incomplete?'Some checks failed. Refresh to retry.':'Metadata checked '+format(checkedAt)}. A valid pairing is not a live worker heartbeat.</p>
-    {!loading&&online&&groups&&meters===null&&<p role="status" className="panel p-3 text-sm">Quota and worker activity reporting unavailable. Apply the platform rate-limit migration or refresh to retry. Existing connection management still works.</p>}
-    {message&&<p role="status" className="panel p-3">{message}</p>}
-    {secret&&<section className="panel p-4 grid gap-3" role="status"><h2>Copy your new private token</h2><p>{secret.label} · Copy it to the trusted client’s secure credential field. This page forgets it after two minutes or when you leave. Never paste it in a chat, URL or project file.</p><p className="text-sm">{secret.kind==='widget'?'Run the Our Life Today script in Scriptable and paste it in the secure prompt.':secret.kind==='mcp'?'Use the Streamable HTTP server address below and the secure bearer token field.':'Paste it only into the worker’s secure vault.'}</p><button className="primary" onClick={()=>copy(secret.token)}>Copy private token</button><button className="olt-quiet" onClick={()=>setSecret(null)}>Done copying</button></section>}
-    {online&&<>
+    {!loading&&online&&groups&&meters===null&&<p role="status" className="panel connection-notice">Quota and worker activity reporting unavailable. Refresh to retry; connection management still works.</p>}
+    {message&&<p role="status" className="panel connection-notice">{message}</p>}
+    {secret&&<section className="panel connection-token" aria-labelledby="new-token-heading"><div className="flex items-center gap-2"><KeyRound size={24} aria-hidden/><h2 id="new-token-heading">New private token</h2></div><strong>{secret.label}</strong><p>Copy into your trusted client’s secure credential field. Available for two minutes; never share it in chat, URLs or project files.</p><p>{secret.kind==='widget'?'Use the secure prompt in Scriptable.':secret.kind==='mcp'?'Use Streamable HTTP and a secure bearer token field.':'Use the worker’s secure vault.'}</p><div className="flex flex-wrap gap-2"><button className="primary" onClick={()=>copy(secret.token)}><Copy size={16} aria-hidden/>Copy private token</button>{secret.kind==='mcp'&&copyServer}<button className="olt-quiet" onClick={()=>setSecret(null)}>Done copying</button></div></section>}
+    {online&&loading&&!groups&&<div className="connection-grid" aria-hidden="true">{[0,1,2,3].map(n=><div key={n} className="panel route-skeleton"><i/><i/><i/></div>)}</div>}
+    {online&&(!loading||groups)&&<div className="connection-grid">
       {access==='granted'&&<>
-        {list('entries','Add-only AI clients','Reminders, goals and rental entries · 30 days · no read, edit or delete access.',connection=><Row key={connection.id} name={connection.label} expires={connection.expires_at} scopes={'May add: '+names(connection.scopes)} meter={meter('entries',connection.id)} now={now} disabled={disabled} onRename={label=>rename('entry_connections',connection.id,label)} onDisconnect={()=>disconnect(connection.label,()=>confirmed(supabase.from('entry_connections').delete().eq('id',connection.id).select('id')),'Existing items will remain.')}/>)}
-        {list('mcp','Read-only MCP','One client per account · seven days · only explicitly selected app data.',connection=><Row key={connection.id} name={connection.label} expires={connection.expires_at} scopes={'May read: '+names(connection.scopes)} meter={meter('mcp',connection.id)} lastUsed={connection.last_used} now={now} disabled={disabled} onRename={label=>rename('studio_mcp',connection.id,label)} onDisconnect={()=>disconnect(connection.label,()=>confirmed(supabase.from('studio_mcp').delete().eq('id',connection.id).select('id')),'Future reads stop; copies already delivered may remain.')}/>,<><p className="text-sm">Streamable HTTP · bearer token</p><code className="break-all">{readURL}</code><button className="olt-quiet justify-self-start" onClick={()=>copy(readURL)}>Copy server address</button></>)}
-        {list('widget','iPhone / Scriptable widgets','One device credential per account · 90 days · read-only summaries.',connection=><Row key={connection.owner_id+connection.expires_at} name="Scriptable widgets" expires={connection.expires_at} scopes={'May read: '+names(connection.scopes)} meter={meter('widget',connection.owner_id)} lastUsed={connection.last_used} now={now} disabled={disabled} onDisconnect={()=>disconnect('Scriptable widgets',()=>confirmed(supabase.from('widget_connections').delete().eq('owner_id',connection.owner_id).eq('expires_at',connection.expires_at).select('owner_id')),'Future widget reads stop; previous Home Screen snapshots may remain.')}>
+        {list('entries','Add-only clients','Write new entries · 30-day pairing',PencilLine,connection=><ConnectionRow key={connection.id} name={connection.label} expires={connection.expires_at} permission="May add only" scopes={names(connection.scopes)} meter={meter('entries',connection.id)} now={now} disabled={disabled} onRename={label=>rename('entry_connections',connection.id,label)} onDisconnect={()=>disconnect(connection.label,()=>confirmed(supabase.from('entry_connections').delete().eq('id',connection.id).select('id')),'Existing items will remain.')}/>)}
+        {list('mcp','Read-only MCP','Read selected app data · 7-day pairing',Database,connection=><ConnectionRow key={connection.id} name={connection.label} expires={connection.expires_at} permission="May read only" scopes={names(connection.scopes)} meter={meter('mcp',connection.id)} lastUsed={connection.last_used} now={now} disabled={disabled} onRename={label=>rename('studio_mcp',connection.id,label)} onDisconnect={()=>disconnect(connection.label,()=>confirmed(supabase.from('studio_mcp').delete().eq('id',connection.id).select('id')),'Future reads stop; copies already delivered may remain.')}><div className="grid gap-2"><p className="connection-muted">Streamable HTTP · bearer token</p>{copyServer}</div></ConnectionRow>,groups?.mcp?.length===0?copyServer:null)}
+        {list('widget','iPhone widgets','Read phone summaries · 90-day pairing',Smartphone,connection=><ConnectionRow key={connection.owner_id+connection.expires_at} name="Scriptable widgets" expires={connection.expires_at} permission="May read summaries" scopes={names(connection.scopes)} meter={meter('widget',connection.owner_id)} lastUsed={connection.last_used} now={now} disabled={disabled} onDisconnect={()=>disconnect('Scriptable widgets',()=>confirmed(supabase.from('widget_connections').delete().eq('owner_id',connection.owner_id).eq('expires_at',connection.expires_at).select('owner_id')),'Future widget reads stop; previous Home Screen snapshots may remain.')}>
           <WidgetPermissions key={connection.scopes.join(',')} connection={connection} disabled={disabled} onSave={scopes=>{if(confirm('Update the apps the existing widget token may read?'))mutate(()=>confirmed(supabase.from('widget_connections').update({scopes}).eq('owner_id',connection.owner_id).eq('expires_at',connection.expires_at).select('owner_id')),'Widget permissions saved. Existing token unchanged.');}}/>
-        </Row>,<a className="olt-quiet justify-self-start" href="/studio/widgets">Widget installation &amp; layout</a>)}
+        </ConnectionRow>,<a className="olt-quiet connection-add" href="/studio/widgets">Widget setup &amp; layout</a>)}
       </>}
-      {access==='denied'&&<p className="text-sm panel p-4">Add-only clients, read-only MCP and widgets require Studio access. Your Ask workers are listed below.</p>}
-      {access==='error'&&<p role="alert">Couldn’t verify Studio access. Refresh to check those connections.</p>}
-      {list('worker','Ask & sync workers','One connection per app and agent · 30 days. Replies and sync use separate credentials from add-only clients.',connection=><Row key={connection.id} name={workerConnectionName(connection)} expires={connection.expires} scopes={workerPermissions(connection)} activity={'Last inbox event: '+(connection.lastEvent===undefined?'Unavailable':format(connection.lastEvent))} meter={meter('worker',connection.id)} lastUsed={connection.lastUsed} now={now} disabled={disabled} onDisconnect={()=>disconnect(workerConnectionName(connection),async()=>{
+      {access==='denied'&&<p className="panel connection-notice connection-full-width">Studio access is required for add-only clients, MCP and widgets. Your Ask workers are listed below.</p>}
+      {access==='error'&&<p role="alert" className="panel connection-notice connection-full-width">Couldn’t verify Studio access. Refresh to retry.</p>}
+      {list('worker','Ask & sync workers','Answer questions and sync · 30-day pairing',Bot,connection=><ConnectionRow key={connection.id} name={workerConnectionName(connection)} expires={connection.expires} permission="Allowed operations" scopes={workerPermissions(connection).split(' · ')} activity={connection.lastEvent===undefined?'Unavailable':format(connection.lastEvent)} meter={meter('worker',connection.id)} lastUsed={connection.lastUsed} now={now} disabled={disabled} onDisconnect={()=>disconnect(workerConnectionName(connection),async()=>{
         const {data,error}=await supabase.rpc('agent_account',{op:'disconnect',target:connection.app.id,assistant:connection.agent,args:{account:accountId,connection:connection.id}});if(error||data!==true)throw Error();
       },'The pairing’s inbox requests will also be removed.')}/>)}
-    </>}
+    </div>}
   </section>;
 }
