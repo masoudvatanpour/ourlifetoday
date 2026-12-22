@@ -7,11 +7,10 @@ export default function Connections() {
   const {supabaseUser} = useAuth();
   return <>
     <header className="entry-bar"><Brand/><div className="flex gap-2 items-center"><a href="/apps/">← All apps</a><SignOut/></div></header>
-    <main className="content connection-center" style={{maxWidth:800}}>
-      <header className="page-head"><div><h1>Connection center</h1><p>Manage the agents and devices connected to your account.</p></div></header>
+    <main className="content connection-center">
+      <header className="page-head"><div><h1>Connection center</h1><p>Access, usage and expiry for your agents and devices.</p></div></header>
       <IntegrationOverview accountId={supabaseUser.id}/>
-      <p className="text-sm text-gray-500">Signing out does not revoke connections. The site’s server-managed OpenAI API key is not a personal pairing token and is never exposed here.</p>
-      <a className="underline text-sm" href="/privacy/">Privacy &amp; help</a>
+      <footer className="connection-footer"><p>Signing out keeps pairings active. Server-managed OpenAI keys are never shown here.</p><a href="/privacy/">Privacy &amp; help</a></footer>
     </main>
   </>;
 }

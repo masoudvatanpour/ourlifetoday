@@ -134,3 +134,7 @@ restore the old RPC bodies and grants if needed, with no credential rotation.
 - **Synthetic connection diagnostics:** an opt-in, bounded test request for each connection that confirms its scope and latency without reading or writing real family records.
 
 Both are proposals only. Neither is implemented or scheduled without operator approval.
+
+### 2026-12-22 — Connection Center status/readability follow-up
+
+Grouped the four credential types into individual review cards, added connection and known-warning counts, shortened permission descriptions into scoped app chips, presented daily quota/headroom and last request prominently, and moved minute details, renaming, settings, MCP setup and revoke behind per-connection Manage disclosures. Fixed the refresh timestamp to handle epoch milliseconds. Preserved existing pairing/auth/revoke behavior, routes, and credential scopes; no migration. The widget implements the requested last-success cache already (30-minute TTL, explicit stale timestamp, maximum 24-hour stale age, cleared on credential denial). No new background calls or usage-cap changes. Synthetic rendering and pure status tests cover card hierarchy, collapsed management, unknown data and warnings; real iPhone/AT layout testing remains pending.
