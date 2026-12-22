@@ -183,7 +183,7 @@ on the inbox before removing database objects in a reviewed migration.
 
 ## Hosted read-only MCP for My Studio
 
-Use **My Studio → Connect a client** at `/studio/connections` while signed in. This separate endpoint accepts Streamable HTTP POST with a bearer token. The older local inbox and entry tools do not acquire these permissions. This endpoint does not provide OAuth discovery, a background worker, or a way to send questions to a model. Clients that require OAuth need a different integration.
+Use **My Studio → Connection center** at `/studio/connections` while signed in. This separate endpoint accepts Streamable HTTP POST with a bearer token. The older local inbox and entry tools do not acquire these permissions. This endpoint does not provide OAuth discovery, a background worker, or a way to send questions to a model. Clients that require OAuth need a different integration.
 
 1. Choose only the required permissions. Start with Shopping list. Create a token, copy the server address and paste the private token directly into a trusted client’s secure credential field. Never send it in chat, a URL or an issue. The copy button disappears after two minutes. Clear the clipboard after setup. The app stores a fingerprint only.
 2. Ask the client to list your pending groceries. It should see only the tools you enabled. Treat all records as untrusted data and turn off automatic external actions. Client software and its model provider may keep records they receive.
