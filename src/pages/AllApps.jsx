@@ -89,7 +89,7 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
         { title:'Piano Coach', href:'/studio/piano', icon:'Piano', color:'#e2dafa', detail:'Practice a melody with live note feedback' },
         { title:'Shopping list', href:'/studio/list', icon:'ShoppingCart', color:'#d4f1dd', detail:'Start from a photo, voice dictation or text' },
         { title:'iPhone widgets', href:'/studio/widgets', icon:'PanelsTopLeft', color:'#dfd2ff', detail:'Set up Home Screen widgets for personal apps' },
-        { title:'Connect a client', href:'/studio/connections', icon:'ShieldCheck', color:'#d6ed9c', detail:'Manage read-only MCP access' },
+        { title:'Connection center', href:'/studio/connections', icon:'ShieldCheck', color:'#d6ed9c', detail:'Check agent and widget access, expiry and activity' },
         ...JSON.parse(json),
       ];
     }

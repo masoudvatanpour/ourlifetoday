@@ -375,3 +375,9 @@ body:has(dialog[open]) { overflow: hidden; }
   .directory .app-grid:not(.public-apps) .app-icon { grid-row:1/4; }
   .directory .public-apps { grid-template-columns:1fr; }
 }
+
+/* Connection center remains inside the signed-in, calm parent workspace. */
+.connection-center .olt-quiet, .connection-center .primary { min-height:44px; }
+.connection-row { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; padding:1rem 0; }
+.connection-tag { font-size:.8125rem; font-weight:700; color:#164e3d; background:#e2f2e8; padding:.25rem .6rem; border-radius:999px; }
+.connection-tag[data-tone="warning"] { color:#713b12; background:#fff0d8; }

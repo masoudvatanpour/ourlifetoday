@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Brand } from '../components/Brand';
 import { supabase } from '../lib/supabase';
+import { useAuth } from '../lib/AuthContext';
+import IntegrationOverview, { ConnectionExpiry } from '../components/IntegrationOverview';
+import { connectionFields } from '../lib/connectionStatus';
 
 const choices = {
   shopping: ['Shopping list','Item names and purchase status'],
@@ -11,10 +14,13 @@ const choices = {
   history: ['OpenAI history','Saved questions and answers, including any personal details'],
 };
 const url = import.meta.env.VITE_SUPABASE_URL + '/functions/v1/olt-mcp';
-const fields = 'id,scopes,last_used,expires_at';
+const fields = connectionFields.mcp;
 const hex = bytes => Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
 
 export default function Connections() {
+  const {supabaseUser} = useAuth();
+  const [accessGranted,setAccessGranted]=useState(false);
+  const [revision,setRevision]=useState(0);
   const [row,setRow]=useState(null);
   const [ready,setReady]=useState(false);
   const [busy,setBusy]=useState(false);
@@ -23,19 +29,21 @@ export default function Connections() {
   const [message,setMessage]=useState('');
   useEffect(()=>{
     let active=true;
+    setReady(false);setMessage('');
     async function load() {
       const access=await supabase.from('studio_access').select('user_id').maybeSingle();
       if (!active) return;
-      if (access.error || !access.data) return setMessage('Studio access unavailable.');
+      if (access.error || !access.data) { setAccessGranted(false);return setMessage('Studio access unavailable.'); }
+      setAccessGranted(true);
       const result=await supabase.from('studio_mcp').select(fields).maybeSingle();
       if (!active) return;
       if (result.error) return setMessage('Couldn’t open connections. Reload to retry.');
       setRow(result.data);
       setReady(true);
     }
-    load();
+    load().catch(()=>{if(active)setMessage('Couldn’t check connections. Try again.');});
     return ()=>{ active=false; };
-  },[]);
+  },[revision]);
   useEffect(()=>{
     if (!secret) return;
     const forget=()=>setSecret('');
@@ -71,14 +79,17 @@ export default function Connections() {
   }
   return <>
     <header className="entry-bar"><Brand/><a href="/apps/">← All apps</a></header>
-    <main className="content" style={{maxWidth:720}}>
-      <header className="page-head"><h1>Connect a client</h1></header>
+    <main className="content connection-center" style={{maxWidth:720}}>
+      <header className="page-head"><h1>Connection center</h1></header>
+      {accessGranted && <IntegrationOverview accountId={supabaseUser.id}/> }
       {ready && <section className="panel p-5 grid gap-4">
-        <h2>Read-only MCP access</h2>
+        <div className="flex flex-wrap justify-between gap-3 items-center"><h2>Read-only MCP access</h2>
+          <button className="olt-quiet" disabled={busy||Boolean(secret)} onClick={()=>setRevision(n=>n+1)}>Refresh MCP status</button></div>
         <p>One connection per account. Anyone with the token can read the selected data for seven days.
           Use a trusted client. It may keep copies after you revoke access.</p>
         {row ? <>
-          <h3 className="font-bold">{new Date(row.expires_at)>new Date()?'Access expires':'Expired'} · {new Date(row.expires_at).toLocaleString()}</h3>
+          <h3 className="font-bold flex flex-wrap gap-2 items-center">MCP client <ConnectionExpiry expiresAt={row.expires_at}/></h3>
+          <p>Expiry: {new Date(row.expires_at).toLocaleString()}</p>
           <ul className="list-disc pl-5">{row.scopes.map(k=><li key={k}>{choices[k][0]}</li>)}</ul>
           <p>Last request · {row.last_used ? new Date(row.last_used).toLocaleString() : 'None recorded'}</p>
           <p>Choose Streamable HTTP in your client. Paste the token into its secure bearer token field. Never put it in a URL, chat or project file.</p>
@@ -104,6 +115,7 @@ export default function Connections() {
         </>}
       </section>}
       <p role="status" className="mt-4">{message || (!ready && 'Checking access…')}</p>
+      {!ready && message && <button className="olt-quiet mt-3" onClick={()=>setRevision(n=>n+1)}>Retry MCP access</button>}
     </main>
   </>;
 }
