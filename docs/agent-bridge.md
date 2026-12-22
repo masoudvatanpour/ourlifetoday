@@ -77,6 +77,27 @@ erase inbox** revokes access and deletes associated messages. Clear the old
 vault entry and pair a fresh token to rotate. Revocation cannot retract data
 already delivered to the responder.
 
+## Pair add-only entry clients
+
+This is separate from Ask workers and hosted read-only MCP. Apply
+[the multi-entry migration](../supabase/migrations/20261222034511_multi_entry_connections.sql)
+after the original Studio entries migration. Existing connections are labeled
+AI client; their fingerprint, permissions, expiry, counters and receipts are retained.
+
+1. Generate a fresh token in a separate secure vault slot for each client, using the
+   fingerprint workflow above. Never reuse another client's credential.
+2. Open **Reminders → Connect an AI client → Add another connection** (or
+   **Add a connection** if empty). Enter a recognizable label, the fingerprint
+   only, and the minimum permissions required. The label is user-assigned,
+   not a verified provider identity.
+3. Start the client using the vault wrapper with the `entries` command. The
+   client can append only the allowed record types; it cannot read, edit or
+   delete. Each connection has its own 30-day expiry, 60 additions per UTC day
+   and five-minute deduplication window.
+4. Disconnect only the named connection to revoke it, or add a fresh connection
+   before disconnecting an expiring one. Previously added items remain, and other
+   connections are unaffected. Signing out does not revoke a paired client.
+
 ## Connect Codex or Muse
 
 Choose one method per worker. No OpenAI API key, public listener, webhook,

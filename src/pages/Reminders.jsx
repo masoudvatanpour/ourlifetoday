@@ -5,44 +5,97 @@ import { groupReminders, dueLabel } from '../lib/reminders';
 import { Brand } from '../components/Brand';
 import SignOut from '../components/SignOut';
 
+const connectionFields = 'id,label,expires_at,scopes';
+
 function Connections() {
-  const [connection, setConnection] = useState(null);
+  const [connections, setConnections] = useState(null);
+  const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState('');
+  const [revision, refresh] = useState(0);
   useEffect(() => {
-    supabase.from('entry_connections').select('expires_at,scopes').maybeSingle().then(({data,error}) => {
-      if (error) setError('Couldn’t load your connection.');
-      setConnection(data);
+    let active = true;
+    setBusy(true);
+    supabase.from('entry_connections').select(connectionFields).order('expires_at').then(({data,error}) => {
+      if (!active) return;
+      if (error) setError('Couldn’t load your connections. Please reload.');
+      else { setConnections(data); setError(''); }
       setBusy(false);
     });
-  }, []);
+    return () => { active = false; };
+  }, [revision]);
+
   async function save(event) {
     event.preventDefault();
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    const label = values.get('label').trim();
+    const scopes = values.getAll('scope');
+    if (!label || !scopes.length) {
+      setError('Enter a client label and choose at least one permission.');
+      return;
+    }
     setBusy(true);
-    const values = new FormData(event.currentTarget);
-    const table = supabase.from('entry_connections');
-    const result = connection
-      ? await table.delete().eq('expires_at',connection.expires_at)
-      : await table.insert({ fingerprint: values.get('fingerprint').trim(), scopes: values.getAll('scope') })
-          .select('expires_at,scopes').single();
-    if (result.error) setError('Couldn’t change access. Check the fingerprint and open Rental Brain before connecting rentals.');
-    else { setConnection(result.data); setError(''); }
+    setError('');
+    const { data, error } = await supabase.from('entry_connections').insert({
+      label, fingerprint: values.get('fingerprint').trim(), scopes,
+    }).select(connectionFields).single();
+    if (error) setError('Couldn’t connect this client. Check that its fingerprint is new and that Rental Brain is set up if you selected rentals.');
+    else {
+      setConnections(previous => [...previous, data]);
+      form.reset();
+      setAdding(false);
+    }
     setBusy(false);
   }
+
+  async function disconnect(connection) {
+    if (!window.confirm('Disconnect ' + connection.label + '? Items it already added will remain.')) return;
+    setBusy(true);
+    setError('');
+    const { error } = await supabase.from('entry_connections').delete().eq('id', connection.id);
+    if (error) setError('Couldn’t disconnect this client. Please try again.');
+    else setConnections(previous => previous.filter(item => item.id !== connection.id));
+    setBusy(false);
+  }
+
   return <details className="panel p-4 mt-7">
-    <summary className="font-bold cursor-pointer"><Plug className="inline mr-2" size={18} />Connect an AI client</summary>
-    <form className="grid gap-3 mt-4 text-sm" onSubmit={save}>
-      {connection ? <p>{new Date(connection.expires_at) > new Date() ? 'Connected until' : 'Expired'} {new Date(connection.expires_at).toLocaleDateString()} · {connection.scopes.join(', ')}</p> : <>
-        <p>Let your own MCP client add items for 30 days. It can’t list, edit or delete records. Only use a fingerprint you generated yourself.</p>
-        <label>Client fingerprint<input required className="block w-full p-3 mt-1" name="fingerprint" pattern="[0-9a-f]{64}" placeholder="64 characters · never paste a token" /></label>
-        {['reminders','goals','rentals'].map(scope => <label key={scope} className="flex gap-2 items-center">
-          <input name="scope" type="checkbox" value={scope} defaultChecked={scope==='reminders'} />
-          {scope==='rentals' ? 'Add rental reminders and expenses' : 'Add '+scope}
-        </label>)}
-      </>}
+    <summary className="font-bold cursor-pointer"><Plug className="inline mr-2" size={18} aria-hidden="true" />Connect an AI client</summary>
+    <div className="grid gap-3 mt-4 text-sm">
+      <p>Each client can add items for 30 days with its own permissions. It can’t list, edit or delete records. Disconnect clients independently.</p>
+      {connections === null ? <p role="status">{busy ? 'Loading connections…' : 'Connections unavailable.'}</p> :
+        connections.length ? <ul aria-label="Connected AI clients" className="divide-y">
+          {connections.map(connection => <li key={connection.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <div className="min-w-0 break-words">
+              <strong>{connection.label}</strong>
+              <p>{connection.scopes.join(', ')}</p>
+              <p>{new Date(connection.expires_at) > new Date() ? 'Connected until' : 'Expired'} {new Date(connection.expires_at).toLocaleDateString()}</p>
+            </div>
+            <button type="button" className="olt-quiet" aria-label={'Disconnect ' + connection.label} disabled={busy} onClick={() => disconnect(connection)}>Disconnect</button>
+          </li>)}
+        </ul> : <p>No clients connected.</p>}
       {error && <p role="alert">{error}</p>}
-      <button className="olt-quiet justify-self-start" disabled={busy}>{connection ? 'Disconnect' : 'Connect client'}</button>
-    </form>
+      {connections === null && !busy && <button type="button" className="olt-quiet justify-self-start" onClick={() => refresh(n => n + 1)}>Reload connections</button>}
+      {connections !== null && !adding && <button type="button" className="olt-quiet justify-self-start" disabled={busy} onClick={() => { setAdding(true); setError(''); }}>
+        {connections.length ? 'Add another connection' : 'Add a connection'}
+      </button>}
+      {adding && <form className="grid gap-3" onSubmit={save}>
+        <label>Client label<input required maxLength={80} name="label" className="block w-full p-3 mt-1" placeholder="e.g. ChatGPT or Muse" autoComplete="off" /></label>
+        <label>Client fingerprint<input required className="block w-full p-3 mt-1" name="fingerprint" pattern="[0-9a-f]{64}" autoComplete="off" spellCheck={false} placeholder="64 characters · never paste a token" /></label>
+        <p>Only use a fingerprint you generated yourself. Adding a client won’t disconnect existing clients.</p>
+        <fieldset className="grid gap-2">
+          <legend className="font-bold mb-2">Permissions</legend>
+          {['reminders','goals','rentals'].map(scope => <label key={scope} className="flex gap-2 items-center">
+            <input name="scope" type="checkbox" value={scope} defaultChecked={scope==='reminders'} />
+            {scope==='rentals' ? 'Add rental reminders and expenses' : 'Add '+scope}
+          </label>)}
+        </fieldset>
+        <div className="flex flex-wrap gap-2">
+          <button className="olt-quiet" disabled={busy}>Connect client</button>
+          <button type="button" className="olt-quiet" disabled={busy} onClick={() => { setAdding(false); setError(''); }}>Cancel</button>
+        </div>
+      </form>}
+    </div>
   </details>;
 }
 
