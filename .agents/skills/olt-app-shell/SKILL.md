@@ -13,7 +13,7 @@ Read the repository's [AGENTS.md](../../../AGENTS.md) and use the existing [publ
 
 - Keep the landing experience public; `/apps/` is usable with no session. Generic sign-in links may be public, but `privateOnly` cards, Studio names, personal counts and private content must not leak in signed-out renders or shipped bundles. Load Studio's catalog only on authorized access. A session gate is UX, not a substitute for RLS.
 
-- For each new internal destination synchronize catalog, route, return-path allowlist, navigation/back links, hosting rewrites and public review inventory. Keep OAuth return targets exact and same-origin; reject absolute URLs, arbitrary redirect parameters and unknown paths. Static `/games/` and `/workout/` have distinct entry points.
+- For each new internal destination synchronize catalog, route, return-path allowlist, navigation/back links, hosting rewrites and public review inventory. Connection center lives at `/admin/connections` with legacy redirects and no signed-out card. Keep OAuth return targets exact and same-origin; reject absolute URLs, arbitrary redirect parameters and unknown paths. Static `/games/` and `/workout/` have distinct entry points.
 
 - Separate session failure from data failure; preserve retry rather than resetting data. Key account-specific components by user ID, abort stale requests and clear family snapshots on account changes/logout. Don't read private counters/badges for an anonymous visitor; use null/unknown on fetch failure rather than reporting zero.
 

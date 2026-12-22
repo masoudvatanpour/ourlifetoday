@@ -25,3 +25,39 @@ test('connection center requests only allowed metadata and exact revocation targ
   assert.match(body,/Last activity: not recorded/);
   assert.match(body,/Worker heartbeat not tracked/);
 });
+
+import { createHash } from 'node:crypto';
+import { generateCredential,workerConnectionName,workerPermissions } from '../src/lib/connectionManagement.js';
+import { returnRoute } from '../src/lib/returnRoute.js';
+test('all four connection types have appropriate independent credentials and accurate display metadata',async()=>{
+  for (const [kind,prefix] of [['entries','olt_'],['worker','olt_'],['widget','olt_widget_'],['mcp','olt_read_']]){
+    const p=await generateCredential(kind);
+    assert.match(p.token,new RegExp('^'+prefix+'[0-9a-f]{64}$'));
+    assert.equal(p.fingerprint,createHash('sha256').update(p.token).digest('hex'));
+  }
+  const row={agent:'muse',app:{id:'reminders',title:'Reminders'}};
+  assert.equal(workerConnectionName(row),'Muse · Reminders');
+  assert.match(workerPermissions(row),/Legacy full-list/);
+  assert.match(workerPermissions({...row,app:{id:'workout'},actions:true}),/propose actions/);
+});
+test('central admin route keeps legacy links and removes duplicate setup mutations',()=>{
+  for(const path of ['/admin/connections','/admin/token-generator','/studio/connections'])assert.equal(returnRoute(path),'/admin/connections');
+  const app=readFileSync('src/App.jsx','utf8');
+  assert.match(app,/path="\/admin\/connections" element=\{<Session page="connections"/);
+  for(const path of ['src/pages/Widgets.jsx','src/pages/Reminders.jsx','src/components/AgentPanel.jsx']){
+    const source=readFileSync(path,'utf8');
+    assert.match(source,/\/admin\/connections#/);
+    assert.doesNotMatch(source,/from\('(entry_connections|widget_connections|studio_mcp)'\)|change\('connect'|change\('disconnect'/);
+  }
+  const source=readFileSync('src/components/IntegrationOverview.jsx','utf8');
+  assert.match(source,/\.insert\(payload\)/);
+  assert.match(source,/generateCredential\(kind\)/);
+  assert.match(source,/\.update\(\{label\}\)\.eq\('id',id\)/);
+  assert.doesNotMatch(source,/\.upsert\(/);
+});
+test('reminder form separates date input and submit on narrow screens',()=>{
+  const css=readFileSync('src/index.css','utf8');
+  const source=readFileSync('src/pages/Reminders.jsx','utf8');
+  assert.match(source,/reminder-add-form/);
+  assert.match(css,/@media\(max-width:480px\)[\s\S]*?\.reminder-add-form \{ grid-template-columns:minmax\(0,1fr\); \}/);
+});

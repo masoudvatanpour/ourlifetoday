@@ -68,11 +68,19 @@ test('studio grants enforce isolation, scopes, expiration, limits and revocation
   await role('authenticated');
   const {id,scopes}=(await create()).rows[0];
   assert.deepEqual(scopes,['workouts']);
+  // This fixture has no entry table; create the unrelated table needed by the labels migration.
+  await db.exec('reset role; create table entry_connections(label text);');
+  await db.exec(readFileSync('supabase/migrations/20261222050325_connection_labels.sql','utf8'));
+  await role('authenticated');
+  assert.equal((await db.query('select label from studio_mcp')).rows[0].label,'MCP client');
+  assert.equal((await db.query("update studio_mcp set label='Test client' where id=$1 returning label",[id])).rows[0].label,'Test client');
+  await assert.rejects(db.query("update studio_mcp set scopes=array['history']"),/permission denied/);
   await assert.rejects(db.query('update studio_mcp set owner_id=$1',[b]),/permission denied/);
   await assert.rejects(read(digest,'shopping',0),/permission denied/);
   await assert.rejects(db.query('select fingerprint from studio_mcp'),/permission denied/);
   await role('authenticated',b);
   assert.equal((await db.query('select owner_id from studio_mcp')).rows.length,0);
+  assert.equal((await db.query("update studio_mcp set label='Other' where id=$1 returning id",[id])).rows.length,0);
   assert.equal((await db.query('delete from studio_mcp returning id')).rows.length,0);
   await role('anon');
   await assert.rejects(read(digest,'shopping',0),/permission denied/);

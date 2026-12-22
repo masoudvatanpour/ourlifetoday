@@ -74,7 +74,7 @@ async function snapshot(token){
   return data;
 }
 async function pair(){
-  const a=new Alert();a.title="Connect Our Life Today";a.message="Paste the private widget token from My Studio → iPhone widgets.";
+  const a=new Alert();a.title="Connect Our Life Today";a.message="Paste the private widget token from Admin → Connection center → iPhone / Scriptable widgets.";
   a.addSecureTextField("Private widget token","");a.addAction("Connect");a.addCancelAction("Cancel");
   if(await a.presentAlert()!==0)return false;
   const token=a.textFieldValue(0).trim();

@@ -7,7 +7,7 @@ test('standalone private pages load as split routes only after account auth',()=
   for(const [page,component] of [
     ['benefits','Benefits'],['counters','Counters'],['library','LibraryTracker'],
     ['family-books','FamilyBooks'],['piano','Piano'],['widgets','Widgets'],
-    ['connections','Connections'],['token-generator','TokenGenerator'],
+    ['connections','Connections'],
     ['shopping','Shopping'],['studio','Studio'],['reminders','Reminders'],['rentals','Rentals']
   ]){
     assert.ok(app.includes("const "+component+" = lazy(() => import('./pages/"+component+"'));"),component);
