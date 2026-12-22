@@ -234,6 +234,6 @@ until that duration elapses. A 401/403 stops the client until the credential or
 scope is corrected. The included long-lived worker transport suppresses further
 calls for these cases; external host scheduling, including Muse's listener,
 must also persist those stops and respect its own local budget. The migration
-does not install or modify an external assistant listener. Deploy updated
-`olt-widgets` and `olt-mcp` Edge Functions to forward the precise Retry-After
-header; the web deploy alone cannot update Edge Functions.
+does not install or modify an external assistant listener. The updated `olt-widgets` (v3) and `olt-mcp` (v2) Edge Functions were deployed
+with batch 2; apply the migration to activate the precise Retry-After and new
+limits. A web deploy alone cannot update Edge Functions.
