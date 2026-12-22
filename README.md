@@ -190,3 +190,7 @@ Open Admin → Connection center → iPhone / Scriptable widgets to pair and man
 ## Counters
 
 Open My apps → Counters to create daily counters with a label and optional person nickname. Each day is independent (Pacific calendar date). Plus/minus taps use an account-scoped atomic update; totals cannot go below zero. Copy yesterday’s missing labels at zero or navigate to prior dates. Remove a row to delete that day’s count. The daily_counters migration must be applied before release. No counter data is included in Ask, widgets or public assets.
+
+### Finglish (private Studio)
+
+Open My Studio → Finglish. Record up to 45 seconds, or type Persian/mixed text, then convert and copy the editable result. The end-user JWT, Studio membership and existing AI quota gate the `olt-finglish` function. Deploy with JWT verification enabled and the existing server-side OpenAI key. The optional `OPENAI_FINGLISH_TRANSCRIBE_MODEL` environment setting can select a supported transcription model; the default is `gpt-transcribe`. No new migration is needed. Only explicitly saved spelling pairs are stored locally per account (not synced); messages and recordings are not stored by the app. Conversion sends content to OpenAI; verify actual Persian speech recognition, browser audio permissions and copy on iOS with consented samples before relying on results.

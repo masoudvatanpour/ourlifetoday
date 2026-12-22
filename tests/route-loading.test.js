@@ -6,7 +6,7 @@ const app=readFileSync('src/App.jsx','utf8');
 test('standalone private pages load as split routes only after account auth',()=>{
   for(const [page,component] of [
     ['benefits','Benefits'],['counters','Counters'],['library','LibraryTracker'],
-    ['family-books','FamilyBooks'],['piano','Piano'],['widgets','Widgets'],
+    ['family-books','FamilyBooks'],['finglish','Finglish'],['piano','Piano'],['widgets','Widgets'],
     ['connections','Connections'],
     ['shopping','Shopping'],['studio','Studio'],['reminders','Reminders'],['rentals','Rentals']
   ]){
