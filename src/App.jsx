@@ -19,6 +19,7 @@ import ParentGoals from './pages/ParentGoals';
 import ParentReport from './pages/ParentReport';
 import SchoolWeek from './pages/SchoolWeek';
 
+const Finglish = lazy(() => import('./pages/Finglish'));
 const Shopping = lazy(() => import('./pages/Shopping'));
 const Connections = lazy(() => import('./pages/Connections'));
 const Studio = lazy(() => import('./pages/Studio'));
@@ -116,6 +117,7 @@ function SessionContent({ page }) {
   if (sessionError) return <LoadError message="We couldn’t check your sign-in. Try again in a moment." retry={retrySession} />;
   if (page === 'login') return supabaseUser ? <Navigate to="/apps/" replace /> : <Login />;
   if (!supabaseUser) return <Navigate to="/login" state={{ from: returnRoute(pathname) }} replace />;
+  if (page === 'finglish') return <DeferredPage key={supabaseUser.id + page}><Finglish key={supabaseUser.id} /></DeferredPage>;
   if (page === 'benefits') return <DeferredPage key={supabaseUser.id + page}><Benefits key={supabaseUser.id} /></DeferredPage>;
   if (page === 'counters') return <DeferredPage key={supabaseUser.id + page}><Counters key={supabaseUser.id} /></DeferredPage>;
   if (page === 'library') return <DeferredPage key={supabaseUser.id + page}><LibraryTracker key={supabaseUser.id} /></DeferredPage>;
@@ -186,6 +188,7 @@ export default function App() {
           </Route>
         </Route>
         <Route path="/parent/reminders" element={<Session page="reminders" />} />
+        <Route path="/finglish" element={<Session page="finglish" />} />
         <Route path="/benefits" element={<Session page="benefits" />} />
         <Route path="/counters" element={<Session page="counters" />} />
         <Route path="/library" element={<Session page="library" />} />

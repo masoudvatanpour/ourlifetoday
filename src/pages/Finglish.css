@@ -1,0 +1,18 @@
+.finglish{max-width:760px;margin:auto}
+.finglish .page-head{margin-bottom:1rem}
+.finglish-main,.finglish-dictionary{display:grid;gap:12px;padding:clamp(16px,4vw,28px)}
+.finglish-main small,.finglish-dictionary p{color:#42564e;line-height:1.5}
+.finglish-main label,.finglish-dictionary label{font-weight:700}
+.finglish textarea,.finglish input{width:100%;border:1px solid #839a90;border-radius:12px;padding:12px;font-size:16px;line-height:1.5;background:white;color:#182621}
+.finglish textarea{resize:vertical}
+.finglish textarea:focus-visible,.finglish input:focus-visible,.finglish summary:focus-visible{outline:3px solid #174fba;outline-offset:3px}
+.finglish .primary,.finglish .olt-quiet{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.finglish-actions,.finglish-result-head,.finglish-dictionary-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.finglish-result-head,.finglish-dictionary-row{justify-content:space-between}
+.finglish-mic{flex:1;min-height:64px!important;font-size:18px}
+.finglish-dictionary{margin-top:16px}
+.finglish-dictionary summary{font-weight:700;cursor:pointer;min-height:44px;align-content:center}
+.finglish-dictionary form{display:grid;gap:8px;margin:12px 0}
+.finglish-dictionary-row{border-top:1px solid #cfdcd5;padding:6px 0}
+.finglish footer{margin-top:16px;font-size:14px}
+.finglish-result-head p{flex:1;margin:0;min-width:100px}

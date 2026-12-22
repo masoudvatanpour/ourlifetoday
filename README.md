@@ -190,3 +190,8 @@ Open Admin → Connection center → iPhone / Scriptable widgets to pair and man
 ## Counters
 
 Open My apps → Counters to create daily counters with a label and optional person nickname. Each day is independent (Pacific calendar date). Plus/minus taps use an account-scoped atomic update; totals cannot go below zero. Copy yesterday’s missing labels at zero or navigate to prior dates. Remove a row to delete that day’s count. The daily_counters migration must be applied before release. No counter data is included in Ask, widgets or public assets.
+
+
+### Finglish
+
+The signed-in `/finglish` tool records short voice messages or accepts Persian/mixed text, then produces an editable English-letter Persian draft. The `olt-finglish` Edge Function uses the existing server-side `OPENAI_API_KEY` and administrator-granted `olt_ai_reserve` quota (one call for text; two for audio). Deploy the function separately with `supabase functions deploy olt-finglish` after reviewing the web preview. The default audio model is `gpt-transcribe`; `OPENAI_TRANSCRIBE_MODEL` may override it only with a compatible, tested transcription model. Test the project’s model access and actual iOS Safari microphone/copy behavior with synthetic speech. No phone-message access, API key in the browser or persisted draft history is required. Optional spelling pairs are device-local.
