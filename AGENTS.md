@@ -28,6 +28,7 @@ Use the applicable skill(s) below **in addition to** the public-app-review skill
 | iPhone/Scriptable widgets and scope updates | [olt-iphone-widgets](.agents/skills/olt-iphone-widgets/SKILL.md) |
 | Muse/Codex, Ask, MCP, pairing, AI provider, agent polling | [olt-agent-integrations](.agents/skills/olt-agent-integrations/SKILL.md) |
 | Shopping list | [olt-shopping-list](.agents/skills/olt-shopping-list/SKILL.md) |
+| Finglish | [olt-finglish](.agents/skills/olt-finglish/SKILL.md) |
 | Piano Coach | [olt-piano-coach](.agents/skills/olt-piano-coach/SKILL.md) |
 
 When adding an app or materially changing its contracts, create or update its focused skill under `.agents/skills/`, keep this routing table aligned, and extend the existing review record as required. Do not duplicate the 20-point review, store private data in skills, or overwrite unrelated guides. Keep agent guidance in version control with the code it describes.

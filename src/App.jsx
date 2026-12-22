@@ -25,6 +25,7 @@ const Studio = lazy(() => import('./pages/Studio'));
 const Rentals = lazy(() => import('./pages/Rentals'));
 const Reminders = lazy(() => import('./pages/Reminders'));
 const Widgets = lazy(() => import('./pages/Widgets'));
+const Finglish = lazy(() => import('./pages/Finglish'));
 const Piano = lazy(() => import('./pages/Piano'));
 const Benefits = lazy(() => import('./pages/Benefits'));
 const Counters = lazy(() => import('./pages/Counters'));
@@ -120,6 +121,7 @@ function SessionContent({ page }) {
   if (page === 'counters') return <DeferredPage key={supabaseUser.id + page}><Counters key={supabaseUser.id} /></DeferredPage>;
   if (page === 'library') return <DeferredPage key={supabaseUser.id + page}><LibraryTracker key={supabaseUser.id} /></DeferredPage>;
   if (page === 'family-books') return <DeferredPage key={supabaseUser.id + page}><FamilyBooks key={supabaseUser.id} /></DeferredPage>;
+  if (page === 'finglish') return <DeferredPage key={supabaseUser.id + page}><Finglish key={supabaseUser.id} /></DeferredPage>;
   if (page === 'piano') return <DeferredPage key={supabaseUser.id + page}><Piano key={supabaseUser.id} /></DeferredPage>;
   if (page === 'widgets') return <DeferredPage key={supabaseUser.id + page}><Widgets key={supabaseUser.id} /></DeferredPage>;
   if (page === 'connections') return <DeferredPage key={supabaseUser.id + page}><Connections key={supabaseUser.id} /></DeferredPage>;
@@ -156,7 +158,7 @@ export default function App() {
   useEffect(() => installPullToRefresh({
     // Visual-only feedback. A practice session and generated credentials must not be interrupted.
     feedback: { vibrate: () => false, tick() {}, dispose() {} },
-    enabled: () => !/^\/(studio\/(piano|widgets)|admin\/(token-generator|connections))\/?$/.test(window.location.pathname),
+    enabled: () => !/^\/(studio\/(piano|widgets|finglish)|admin\/(token-generator|connections))\/?$/.test(window.location.pathname),
     refresh: () => {
       const refresh = new Event('olt-pull-refresh', { cancelable: true });
       if (window.dispatchEvent(refresh)) window.location.reload();
@@ -191,6 +193,7 @@ export default function App() {
         <Route path="/library" element={<Session page="library" />} />
         <Route path="/family-books" element={<Navigate to="/studio/family-books" replace />} />
         <Route path="/studio/family-books" element={<Session page="family-books" />} />
+        <Route path="/studio/finglish" element={<Session page="finglish" />} />
         <Route path="/studio/piano" element={<Session page="piano" />} />
         <Route path="/studio/list" element={<Session page="shopping" />} />
         <Route path="/studio/widgets" element={<Session page="widgets" />} />
