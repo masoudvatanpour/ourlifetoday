@@ -127,32 +127,14 @@ function Inbox({ app, user, agent, question, share, setQuestion }) {
   return <>
     <p role="status">{connection?.active
       ? 'Paired. Your question goes to the ' + name + ' inbox for this app. Replies arrive when your worker checks in.'
-      : connection?.id ? 'Pairing expired. Disconnect the old worker below before pairing again.'
+      : connection?.id ? 'Pairing expired. Revoke the old worker in Connection center before pairing again.'
       : connection ? 'Pair your ' + name + ' worker for this app to enable sending. Nothing has been sent.'
       : error ? 'Connection unavailable.' : 'Checking connection…'}</p>
     <button className="ask-send" disabled={!connection?.active || busy || !question.trim()}
       onClick={() => change('ask', { question: question.trim(), context: share ? app.context : null }, () => setQuestion(current => current === question ? '' : current))}>
       Send to {name}</button>
-    {connection?.id ? <details><summary>{name} · {connection.active ? 'Connection settings' : 'Expired'}</summary>
-      <p>{connection.actions ? 'Replies and suggestions' : 'Replies only'} · Expires {new Date(connection.expires).toLocaleDateString()}</p>
-      <button disabled={busy} onClick={() => {
-        if (confirm('Revoke this connection and erase its inbox?')) change('disconnect');
-      }}>Disconnect and erase inbox</button>
-    </details> : connection && <details className="pair-worker">
-      <summary>Set up {name}</summary>
-      <p>Only pair your own trusted worker. It can read new questions and shared context for this app for 30 days. Never paste a secret token.</p>
-      <a href="https://github.com/masoudvatanpour/ourlifetoday/blob/main/docs/agent-bridge.md" target="_blank" rel="noreferrer">Worker setup guide ↗</a>
-      <form onSubmit={e => {
-        e.preventDefault();
-        const values = new FormData(e.currentTarget);
-        change('connect',{ fingerprint:values.get('fingerprint'), actions:values.has('actions') });
-      }}>
-        <input name="fingerprint" required pattern="[a-f0-9]{64}" maxLength="64" autoComplete="off"
-          aria-label="Worker fingerprint" placeholder="64-character worker fingerprint" />
-        <label><input name="actions" type="checkbox" /> Allow navigation suggestions for review</label>
-        <button disabled={busy}>Connect {name}</button>
-      </form>
-    </details>}
+    {connection && <p>{connection?.id && (connection.actions ? 'Replies and suggestions · ' : 'Replies only · ')}{connection?.id && 'Expires '+new Date(connection.expires).toLocaleDateString()+'. '}
+      <a href="/admin/connections#worker">{connection?.id?'Manage this connection in Admin':'Pair '+name+' in Connection center'}</a></p>}
     {agent === 'codex' && <div className="ask-row">
       <button disabled={!question.trim()} onClick={copy}>Copy for ChatGPT</button>
       {copied && copied === promptFor(app,question,share) &&

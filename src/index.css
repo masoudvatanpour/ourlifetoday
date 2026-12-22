@@ -389,3 +389,15 @@ body:has(dialog[open]) { overflow: hidden; }
 .route-skeleton i:first-child { height:1.5rem; width:55%; background:#cddacf; }
 .route-skeleton i:last-child { width:65%; }
 .route-loading :is(.primary,.olt-quiet) { min-height:44px; }
+
+/* Native date controls have a larger intrinsic width on iOS. Reserve their
+   own grid track rather than allowing the adjacent submit button to overlap. */
+.reminder-add-form { display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end; }
+.reminder-add-form .reminder-title-field { grid-column:1/-1; }
+.reminder-add-form label { min-width:0; }
+.reminder-add-form input { min-width:0;max-width:100%;box-sizing:border-box; }
+.reminder-add-form input[type=date] { appearance:none;-webkit-appearance:none;display:block;min-height:48px; }
+@media(max-width:480px) {
+  .reminder-add-form { grid-template-columns:minmax(0,1fr); }
+  .reminder-add-form .primary { width:100%; }
+}

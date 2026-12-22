@@ -8,62 +8,17 @@ const choices={
   reminders:['Reminders','Counts due today, overdue and open; no titles'],
   library:['Library Tracker','Counts of books/holds needing attention; no titles or account nicknames'],
 };
-const fields='owner_id,scopes,expires_at,last_used';
-const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
 export default function Widgets(){
-  const [ready,setReady]=useState(false),[row,setRow]=useState(null),[scopes,setScopes]=useState(['workout']),[token,setToken]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[layout,setLayout]=useState(['counters','workout','reminders']);
+  const [ready,setReady]=useState(false),[message,setMessage]=useState(''),[layout,setLayout]=useState(['counters','workout','reminders']);
   useEffect(()=>{
     let active=true;
-    (async()=>{
-      const access=await supabase.from('studio_access').select('user_id').maybeSingle();
+    supabase.from('studio_access').select('user_id').maybeSingle().then(({data,error})=>{
       if(!active)return;
-      if(access.error||!access.data){setMessage('My Studio access is required for this pilot.');return;}
-      const r=await supabase.from('widget_connections').select(fields).maybeSingle();
-      if(!active)return;
-      if(r.error){setMessage('Couldn’t load widget settings. Refresh to try again.');return;}
-      setRow(r.data);if(r.data)setScopes(r.data.scopes);setReady(true);
-    })().catch(()=>{if(active)setMessage('Widget settings unavailable.');});
-    return()=>{active=false};
+      if(error||!data)setMessage('My Studio access is required for widget setup.');
+      else setReady(true);
+    }).catch(()=>{if(active)setMessage('Widget setup unavailable. Refresh to retry.');});
+    return()=>{active=false;};
   },[]);
-  useEffect(()=>{
-    if(!token)return;
-    const clear=()=>setToken('');
-    const timer=setTimeout(clear,120000);window.addEventListener('pagehide',clear);
-    return()=>{clearTimeout(timer);window.removeEventListener('pagehide',clear)};
-  },[token]);
-  async function connect(){
-    if(busy||row||!scopes.length)return;
-    setBusy(true);
-    try{
-      const secret='olt_widget_'+hex(crypto.getRandomValues(new Uint8Array(32)));
-      const fingerprint=hex(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(secret))));
-      const r=await supabase.from('widget_connections').insert({fingerprint,scopes}).select(fields).single();
-      if(r.error)throw r.error;
-      setRow(r.data);setToken(secret);setMessage('Connection created. Copy the token into Scriptable.');
-    }catch{setMessage('Couldn’t confirm creation. Refresh before trying again.');}
-    finally{setBusy(false);}
-  }
-  async function savePermissions(){
-    if(!row||busy||!scopes.length||new Date(row.expires_at)<=new Date())return;
-    if(!confirm('Update the apps that your existing widget token may read? Counter labels, person names and values may be visible on your Home Screen.'))return;
-    setBusy(true);
-    try{
-      const r=await supabase.from('widget_connections').update({scopes}).eq('owner_id',row.owner_id).select(fields).single();
-      if(r.error)throw r.error;
-      setRow(r.data);setScopes(r.data.scopes);setMessage('Widget permissions saved. Your existing Scriptable token still works.');
-    }catch{setMessage('Couldn’t save permissions. Refresh before trying again.');}
-    finally{setBusy(false);}
-  }
-  async function revoke(){
-    if(!row||busy||!confirm('Disconnect the widgets? Future reads will stop.'))return;
-    setBusy(true);setToken('');
-    try{
-      const r=await supabase.from('widget_connections').delete().eq('owner_id',row.owner_id).select('owner_id').single();
-      if(r.error)throw r.error;
-      setRow(null);setMessage('Widgets disconnected. Remove them or reconnect.');
-    }catch{setMessage('Couldn’t confirm disconnection. Reload and check.');}
-    finally{setBusy(false);}
-  }
   async function copy(text,success){try{await navigator.clipboard.writeText(text);setMessage(success);}catch{setMessage('Clipboard unavailable. Open the page in Safari and try again.');}}
   return <>
     <header className="entry-bar"><Brand/><a href="/apps/">← All apps</a></header>
@@ -78,24 +33,8 @@ export default function Widgets(){
         </section>
         <section className="panel p-5 grid gap-4 mt-5">
           <h2>2. Connect your account</h2>
-          <p>Choose your data. The read-only token expires after 90 days. Anyone viewing your phone may see widget content. Signing out of the site does not disconnect the widgets.</p>
-          {row?<><h3 className="font-bold">{new Date(row.expires_at)>new Date()?'Connected':'Expired'} · {new Date(row.expires_at).toLocaleDateString()}</h3>
-            <ul className="list-disc pl-5">{row.scopes.map(k=><li key={k}>{choices[k]?.[0]||k}</li>)}</ul>
-            {token?<><p>Copy the token, open Scriptable, run the script and paste it in the secure prompt. The token is forgotten here after two minutes or when you leave.</p>
-              <button className="primary" onClick={()=>copy(token,'Token copied. Paste only in the Scriptable secure prompt; then clear your clipboard.')}>Copy private widget token</button>
-              <button className="olt-quiet" onClick={()=>setToken('')}>Done copying</button></>:<p>Your existing token is stored on your device. You can update permissions below without replacing it; disconnect and reconnect only if expired or compromised.</p>}
-            {new Date(row.expires_at)>new Date()&&<><fieldset disabled={busy}><legend className="font-bold">Apps this connection may read</legend>
-            {Object.entries(choices).map(([k,[title,detail]])=><label key={k} className="flex gap-3 items-center py-3 border-b">
-              <input className="size-5 accent-emerald-800 shrink-0" type="checkbox" checked={scopes.includes(k)} onChange={e=>setScopes(e.target.checked?[...scopes,k]:scopes.filter(v=>v!==k))}/>
-              <span><strong>{title}</strong><span className="block text-sm">{detail}</span></span></label>)}</fieldset>
-            <button className="primary" disabled={busy||!scopes.length||scopes.length===row.scopes.length&&scopes.every(k=>row.scopes.includes(k))} onClick={savePermissions}>Save widget permissions</button></>}
-            <p className="text-sm">Last request: {row.last_used?new Date(row.last_used).toLocaleString():'None recorded'}</p>
-            <button className="olt-quiet text-red-800" disabled={busy} onClick={revoke}>Disconnect widgets</button>
-          </>:<><fieldset disabled={busy}><legend className="font-bold">Select widget data</legend>
-            {Object.entries(choices).map(([k,[title,detail]])=><label key={k} className="flex gap-3 items-center py-3 border-b">
-              <input className="size-5 accent-emerald-800 shrink-0" type="checkbox" checked={scopes.includes(k)} onChange={e=>setScopes(e.target.checked?[...scopes,k]:scopes.filter(v=>v!==k))}/>
-              <span><strong>{title}</strong><span className="block text-sm">{detail}</span></span></label>)}</fieldset>
-            <button className="primary" disabled={busy||!scopes.length} onClick={connect}>Create widget token</button></>}
+          <p>All widget tokens and app permissions are managed in Admin. Existing Scriptable tokens remain valid.</p>
+          <a href="/admin/connections#widget" className="primary justify-self-start">Manage widget connection</a>
         </section>
         <section className="panel p-5 grid gap-4 mt-5">
           <h2>3. Add Home Screen widgets</h2>

@@ -43,6 +43,10 @@ quota rejection. Do not assume an ambiguous 429 proves a billing issue.
    The automated PostgreSQL tests use simulated Supabase roles and claims.
    Hosted Auth, gateway and vault configuration need this separate check.
 
+## Central connection management
+
+Open `/admin/connections` from All Apps → Admin. The center is account-scoped, not a global administrator console. Pair, rename supported labels, inspect scopes/expiry, and revoke each credential there. Existing `/studio/connections` and `/admin/token-generator` links redirect to this page. App-level Ask, Reminders and Widget setup link back here. The optional local generator registers only the fingerprint and shows a copy-only token for two minutes; external fingerprints can still be registered. The four credential models remain independent. Worker pairings are available to signed-in accounts as before; entry clients, MCP and widget management retain Studio membership checks. The server-side OpenAI API secret is not a browser-managed token.
+
 ## Pair one worker
 
 Run Node 24 on a trusted host. Use a separate vault entry and process per
@@ -68,12 +72,11 @@ worker fingerprint
 Verify the project URL independently. Use its publishable key, never a
 service-role key. The generator streams 32 random bytes encoded as a bearer
 token to the vault. The fingerprint command prints its SHA-256 digest.
-In **Ask → Codex or Muse → Set up**, enter only that 64-character digest. Verify the app,
+In **Admin → Connection center → Ask & sync workers**, select the app and agent, then enter only that 64-character digest. Verify the app,
 account and agent. Allow navigation suggestions only if wanted.
 Never pair a fingerprint supplied by an unknown person.
 
-The token expires after 30 days. Under connection settings, **Disconnect and
-erase inbox** revokes access and deletes associated messages. Clear the old
+The token expires after 30 days. In Connection center, **Revoke** revokes the selected worker and deletes associated inbox messages. Clear the old
 vault entry and pair a fresh token to rotate. Revocation cannot retract data
 already delivered to the responder.
 
@@ -86,7 +89,7 @@ AI client; their fingerprint, permissions, expiry, counters and receipts are ret
 
 1. Generate a fresh token in a separate secure vault slot for each client, using the
    fingerprint workflow above. Never reuse another client's credential.
-2. Open **Reminders → Connect an AI client → Add another connection** (or
+2. Open **Admin → Connection center → Add-only AI clients → Add another connection** (or
    **Add a connection** if empty). Enter a recognizable label, the fingerprint
    only, and the minimum permissions required. The label is user-assigned,
    not a verified provider identity.
@@ -183,9 +186,9 @@ on the inbox before removing database objects in a reviewed migration.
 
 ## Hosted read-only MCP for My Studio
 
-Use **My Studio → Connection center** at `/studio/connections` while signed in. This separate endpoint accepts Streamable HTTP POST with a bearer token. The older local inbox and entry tools do not acquire these permissions. This endpoint does not provide OAuth discovery, a background worker, or a way to send questions to a model. Clients that require OAuth need a different integration.
+Use **Admin → Connection center → Read-only MCP** at `/admin/connections` while signed in. This separate endpoint accepts Streamable HTTP POST with a bearer token. The older local inbox and entry tools do not acquire these permissions. This endpoint does not provide OAuth discovery, a background worker, or a way to send questions to a model. Clients that require OAuth need a different integration.
 
-1. Choose only the required permissions. Start with Shopping list. Create a token, copy the server address and paste the private token directly into a trusted client’s secure credential field. Never send it in chat, a URL or an issue. The copy button disappears after two minutes. Clear the clipboard after setup. The app stores a fingerprint only.
+1. Choose only the required permissions. Start with Shopping list. Enter a descriptive client label, create a token, copy the server address and paste the private token directly into a trusted client’s secure credential field. Never send it in chat, a URL or an issue. The copy button disappears after two minutes. Clear the clipboard after setup. The app stores a fingerprint only.
 2. Ask the client to list your pending groceries. It should see only the tools you enabled. Treat all records as untrusted data and turn off automatic external actions. Client software and its model provider may keep records they receive.
 3. Revoke from the same page to stop future reads. Revoke immediately if a token is exposed. One token per Studio account, seven days maximum, no automatic renewal. Anyone sharing the Google account shares the ability to issue or revoke access. Use a separate Google account for private operations.
 4. The server supports up to 30 authenticated requests per UTC minute and 300 per UTC day, including discovery. Pages contain up to ten items, up to 1,000 per result set. There is no generic SQL or URL input. No writes to application records are supported. Connection metadata tracks last use and counts.

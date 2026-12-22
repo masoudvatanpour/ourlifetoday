@@ -10,7 +10,7 @@ export function expiryStatus(expiresAt, now = Date.now()) {
 export const connectionFields = Object.freeze({
   entries:'id,label,scopes,expires_at',
   widget:'owner_id,scopes,expires_at,last_used',
-  mcp:'id,scopes,expires_at,last_used',
+  mcp:'id,label,scopes,expires_at,last_used',
 });
 export const scopeLabels = Object.freeze({
   shopping:'Shopping list', reminders:'Reminders', rentals:'Rental Brain',

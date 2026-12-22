@@ -21,7 +21,6 @@ import SchoolWeek from './pages/SchoolWeek';
 
 const Shopping = lazy(() => import('./pages/Shopping'));
 const Connections = lazy(() => import('./pages/Connections'));
-const TokenGenerator = lazy(() => import('./pages/TokenGenerator'));
 const Studio = lazy(() => import('./pages/Studio'));
 const Rentals = lazy(() => import('./pages/Rentals'));
 const Reminders = lazy(() => import('./pages/Reminders'));
@@ -124,7 +123,6 @@ function SessionContent({ page }) {
   if (page === 'piano') return <DeferredPage key={supabaseUser.id + page}><Piano key={supabaseUser.id} /></DeferredPage>;
   if (page === 'widgets') return <DeferredPage key={supabaseUser.id + page}><Widgets key={supabaseUser.id} /></DeferredPage>;
   if (page === 'connections') return <DeferredPage key={supabaseUser.id + page}><Connections key={supabaseUser.id} /></DeferredPage>;
-  if (page === 'token-generator') return <DeferredPage key={supabaseUser.id + page}><TokenGenerator key={supabaseUser.id} /></DeferredPage>;
   if (page === 'shopping') return <DeferredPage key={supabaseUser.id + page}><Shopping key={supabaseUser.id} /></DeferredPage>;
   if (page === 'studio') return <DeferredPage key={supabaseUser.id + page}><Studio key={supabaseUser.id + pathname} /></DeferredPage>;
   if (page === 'reminders') return <DeferredPage key={supabaseUser.id + page}><Reminders key={supabaseUser.id} /></DeferredPage>;
@@ -158,7 +156,7 @@ export default function App() {
   useEffect(() => installPullToRefresh({
     // Visual-only feedback. A practice session and generated credentials must not be interrupted.
     feedback: { vibrate: () => false, tick() {}, dispose() {} },
-    enabled: () => !/^\/(studio\/(piano|widgets)|admin\/token-generator)\/?$/.test(window.location.pathname),
+    enabled: () => !/^\/(studio\/(piano|widgets)|admin\/(token-generator|connections))\/?$/.test(window.location.pathname),
     refresh: () => {
       const refresh = new Event('olt-pull-refresh', { cancelable: true });
       if (window.dispatchEvent(refresh)) window.location.reload();
@@ -196,8 +194,9 @@ export default function App() {
         <Route path="/studio/piano" element={<Session page="piano" />} />
         <Route path="/studio/list" element={<Session page="shopping" />} />
         <Route path="/studio/widgets" element={<Session page="widgets" />} />
-        <Route path="/studio/connections" element={<Session page="connections" />} />
-        <Route path="/admin/token-generator" element={<Session page="token-generator" />} />
+        <Route path="/admin/connections" element={<Session page="connections" />} />
+        <Route path="/studio/connections" element={<Navigate to="/admin/connections" replace />} />
+        <Route path="/admin/token-generator" element={<Navigate to="/admin/connections#worker" replace />} />
         <Route path="/studio/:id" element={<Session page="studio" />} />
         <Route path="/rentals/*" element={<Session page="rentals" />} />
         <Route path="/login" element={<Session page="login" />} />

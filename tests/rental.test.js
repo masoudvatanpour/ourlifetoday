@@ -115,8 +115,13 @@ test('family upgrade preserves profiles and rental access requires the assigned 
   assert.equal(await add('rental_reminder',{title:'Check',date:expense.date,target:'Example'}),'added');
   await session(alice);
   assert.equal((await query('select title from personal_reminders')).length,2);
+  await db.exec('reset role; create table studio_mcp(label_placeholder text);');
+  await db.exec(sql('migrations/20261222050325_connection_labels.sql'));
+  await session(alice);
   const [first] = await query('select id,label,scopes,expires_at from entry_connections');
   assert.equal(first.label,'AI client');
+  assert.deepEqual(await query(`update entry_connections set label='Renamed' where id='${first.id}' returning label`),[{label:'Renamed'}]);
+  await query(`update entry_connections set label='AI client' where id='${first.id}'`);
   const pair = async (ch,label,scopes) => (await db.query(
     "insert into entry_connections(fingerprint,label,scopes) values (encode(sha256(convert_to($1,'UTF8')),'hex'),$2,$3) returning id,label",
     ['olt_'+ch.repeat(64),label,scopes])).rows[0];
@@ -127,6 +132,7 @@ test('family upgrade preserves profiles and rental access requires the assigned 
   await assert.rejects(query("update entry_connections set scopes=array['rentals']"),/permission denied/);
   await session(bob);
   assert.deepEqual(await query('select id,label from entry_connections'),[]);
+  assert.deepEqual(await query(`update entry_connections set label='Other' where id='${first.id}' returning id`),[]);
   assert.deepEqual(await query(`delete from entry_connections where id='${first.id}' returning id`),[]);
   await db.exec('reset role');
   await query(`update entry_connections set expires_at=now()-interval '1 second' where id='${expired.id}'`);

@@ -89,7 +89,6 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
         { title:'Piano Coach', href:'/studio/piano', icon:'Piano', color:'#e2dafa', detail:'Practice a melody with live note feedback' },
         { title:'Shopping list', href:'/studio/list', icon:'ShoppingCart', color:'#d4f1dd', detail:'Start from a photo, voice dictation or text' },
         { title:'iPhone widgets', href:'/studio/widgets', icon:'PanelsTopLeft', color:'#dfd2ff', detail:'Set up Home Screen widgets for personal apps' },
-        { title:'Connection center', href:'/studio/connections', icon:'ShieldCheck', color:'#d6ed9c', detail:'Check agent and widget access, expiry and activity' },
         ...JSON.parse(json),
       ];
     }
@@ -150,7 +149,7 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
     { title: 'My apps', apps: (training ? [...sections[1].apps,workouts] : sections[1].apps).filter(app => user || !app.privateOnly) },
     { title: 'My Studio', apps: studio },
     ...(user ? [{ title: 'Admin / Advanced', apps: [
-      { title:'Pairing token generator', href:'/admin/token-generator', icon:'KeyRound', color:'#e8e3f5', detail:'Connect Muse or Codex to an app Ask panel' },
+      { title:'Connection center', href:'/admin/connections', icon:'ShieldCheck', color:'#d6ed9c', detail:'Pair, inspect and revoke agents, MCP clients and widgets' },
     ] }] : []),
   ];
   const results = groups.filter(s => current === 'All apps' || current === s.title)

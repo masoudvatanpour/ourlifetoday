@@ -37,6 +37,7 @@ export default function Login() {
         <section>
           <h1>{destination.startsWith('/rentals') ? 'Sign in to Rental Brain' :
             destination.startsWith('/parent/reminders') ? 'Sign in to Reminders' :
+            destination === '/admin/connections' ? 'Sign in to Connection center' :
             ['/studio/family-books','/studio/classic-stories'].includes(destination) ? 'Sign in to Family Storybooks' :
             destination === '/studio/widgets' ? 'Sign in to iPhone widgets' :
             destination.startsWith('/studio/') ? 'Sign in to continue' :
@@ -46,7 +47,8 @@ export default function Login() {
             destination === '/workout/' ? 'Sign in to Workouts' :
             destination === '/apps/' ? 'Welcome back' : 'Sign in to Family Goals'}</h1>
           <p>{destination.startsWith('/rentals') ? 'Use the Google account linked to your rental portfolio.' :
-            destination === '/studio/widgets' ? 'Use your Google account to manage your private widget connection.' :
+            destination === '/admin/connections' ? 'Use your own Google account to manage your private connections.' :
+            destination === '/studio/widgets' ? 'Use your Google account to set up your private widgets.' :
             destination === '/workout/' ? 'Use your Google account to open your training plan.' :
             destination === '/benefits' ? 'Use your own Google account to access your private employment benefits.' :
             destination === '/counters' ? 'Use your Google account to access your private daily counters.' :
