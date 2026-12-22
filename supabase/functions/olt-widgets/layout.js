@@ -15,7 +15,7 @@ const clean=(v,n=100)=>typeof v==='string'?v.replace(/\s+/g,' ').trim().slice(0,
 const num=v=>Number.isSafeInteger(v)&&v>=0?v:0;
 export function widgetCard(kind,r,status=200){
   const meta=widgets[kind];
-  if(status!==200)return {...meta,state:'unavailable',headline:status===401?'Not connected':'Unable to refresh',detail:status===401?'Enable app in widget settings':'Tap to open app',route:status===401?'/studio/widgets':meta.route};
+  if(status!==200)return {...meta,state:'unavailable',headline:[401,403].includes(status)?'Not connected':'Unable to refresh',detail:[401,403].includes(status)?'Enable app in widget settings':'Tap to open app',route:[401,403].includes(status)?'/studio/widgets':meta.route};
   if(kind==='counters'){
     const items=(Array.isArray(r.items)?r.items:[]).slice(0,8).map(x=>({label:[clean(x.person,40),clean(x.label,60)].filter(Boolean).join(' · '),value:String(num(x.total))}));
     return {...meta,state:'ok',headline:items.length?'':'No counters today',rows:items,total:num(r.count)};

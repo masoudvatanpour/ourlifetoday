@@ -122,7 +122,7 @@ subscription does not supply an always-on API worker.
   not wake an idle agent.
 - **Scheduled local responder**. Schedule a vault wrapper running
   `worker once /absolute/path/to/trusted-responder` every five minutes
-  on your own host. Each run processes at most one question. The executable
+  only through a bounded scheduler on your own host: minimum five minutes, exponential backoff on empty/error with jitter, hard UTC-day cap, pause while offline, and persist retry timing across process launches. Exit 77 means stop until re-paired; exit 75 means wait at least the reported Retry-After seconds. Do not install an unconditional cron loop. Each run processes at most one question. The executable
   gets one JSON object on stdin with `app`, `agent`, `question`, `context`
   and `actions`. It must return only JSON like
   `{"answer":"Try three steady rounds.","action":"show_today"}` on stdout
@@ -219,3 +219,21 @@ Remove client configuration with `codex mcp remove our-life-today`. Revoke separ
 ### Deployment
 
 Apply the studio_mcp migration before deploying the olt-mcp function. Keep JWT checks on for other functions. Only olt-mcp verifies a dedicated bearer credential instead of a Supabase JWT. Keep server secrets in the hosted runtime. Disable request body/header logging. Monitor provider invocation limits, including unauthenticated traffic which is outside the per-token budget. Run both test suites before deployment.
+
+
+### Platform request quotas
+
+After applying `20261222053754_platform_connection_rate_limits.sql`, Ask workers
+share 12 authenticated requests/minute and 360/day across claim/reply/receipt,
+legacy reminder sync and workout sync for the same credential. Add-only tokens
+have 12/minute and 120/day attempted operations (the existing 60 successful
+additions/day remains). Hosted MCP: 30/minute, 300/day. Widget panel reads:
+12/minute, 240/day, plus existing 120/hour. All calendar-day limits are UTC.
+A 429 returns Retry-After (seconds to bucket reset); stop rather than retrying
+until that duration elapses. A 401/403 stops the client until the credential or
+scope is corrected. The included long-lived worker transport suppresses further
+calls for these cases; external host scheduling, including Muse's listener,
+must also persist those stops and respect its own local budget. The migration
+does not install or modify an external assistant listener. Deploy updated
+`olt-widgets` and `olt-mcp` Edge Functions to forward the precise Retry-After
+header; the web deploy alone cannot update Edge Functions.

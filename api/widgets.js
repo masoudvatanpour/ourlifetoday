@@ -15,7 +15,7 @@ export default async function widgets(req,res){
   try{
     const url=process.env.VITE_SUPABASE_URL+'/functions/v1/olt-widgets?kind='+kind;
     const response=await fetch(url,{headers:{Authorization:token},redirect:'error',signal:AbortSignal.timeout(8500)});
-    if(!response.ok)return {status:[401,429].includes(response.status)?response.status:503};
+    if(!response.ok)return {status:[401,403,429].includes(response.status)?response.status:503,retryAfter:response.status===429?Number(response.headers.get('Retry-After'))||60:0};
     let record=await response.json();
     if(record.kind!==kind)return {status:503};
     if(kind==='workout'&&record.state==='fallback'){
@@ -27,9 +27,16 @@ export default async function widgets(req,res){
   }
   if(kind==='layout'){
     if(!parseView(req.query?.view))return reply(400,{error:'widget'});
-    const layout=await widgetLayout(req.query?.view,read);
+    const results=[];
+    const layout=await widgetLayout(req.query?.view,async kind=>{const result=await read(kind);results.push(result);return result;});
+    const delay=Math.max(0,...results.map(result=>result.retryAfter||0));
+    if(delay)res.setHeader('Retry-After',String(delay));
+    // A mixed layout still displays independently authorized panels.
+    if(results.length&&results.every(result=>result.status===429))return reply(429,{error:'rate_limited'});
+    if(results.length&&results.every(result=>[401,403].includes(result.status)))return reply(401,{error:'unauthorized'});
     return reply(200,layout);
   }
   const result=await read(kind);
+  if(result.retryAfter)res.setHeader('Retry-After',String(result.retryAfter));
   return reply(result.status,result.record||{error:result.status===401?'unauthorized':'unavailable'});
 }

@@ -66,7 +66,7 @@ export async function handle(req, read) {
     data=await read(hex,operation,offset);
   } catch { return response(503); }
   if (!data) return unauthorized();
-  if (data.status==='limited') return response(429);
+  if (data.status==='limited') return response(429,null,{'Retry-After':String(Number.isInteger(data.retry_after)&&data.retry_after>0?data.retry_after:60)});
   if (data.status==='denied') return fail(-32602,'Invalid tool or arguments');
   if (notify) return response(202);
   if (method==='initialize') return ok({

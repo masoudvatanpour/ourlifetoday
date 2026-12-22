@@ -6,9 +6,9 @@ has been installed. Never include account IDs, titles, tokens or payloads here.
 
 | Requirement | Status | Remaining acceptance work |
 |---|---|---|
-| 1 · Bounded API usage | In progress — batch 1 web polling and replacement widget script | Server-wide per-token minute/day caps and Retry-After; external worker scheduling; multi-tab/device concurrency; actual signed-in offline/revoke test |
-| 2 · Reporting | Not started | Daily/7d/30d counters, errors, quota alerts, metadata-only write audit, row counts and deployment status |
-| 3 · Lifecycle | Partial (existing Connection center) | Existing expiry metadata is not a heartbeat; 24h warning, 7d expiry alert, renewal preserving identity/scopes, real calls |
+| 1 · Bounded API usage | In progress — batch 1 web/widget; batch 2 server guard migration pending | Apply migration + deploy two Edge Functions; verify live HTTP status/caps; external worker scheduling; multi-tab/device concurrency; signed-in offline/revoke test |
+| 2 · Reporting | Partial — current minute/day headroom and 50/80/100% status in Connection center after migration | Per-app and 7d/30d history, denied/error metrics, persistent alerts, metadata-only write audit, row counts, deployment status |
+| 3 · Lifecycle | Partial — 24h last-active warning and seven-day expiry/countdown; agent heartbeat requires batch 2 migration | Renewal preserving identity/scopes, real authenticated calls and proactive alerts |
 | 4 · Two-way sync | Not started | Explicit read/update/complete scopes, deltas, bounded pages, audit and wrong-scope regression tests; retain add-only defaults |
 | 5 · Ask responsiveness | Partial | Bounded open-inbox watcher; existing SQL claim lease and 24h question limit; distinct claimed/expired UI, notification and concurrent SQL verification pending |
 | 6 · iOS performance | Partial (previous route code splitting) | Measure route image/JS and TTI, installable shell, offline cache policy and idempotent queued writes; real iPhone testing |
@@ -66,7 +66,62 @@ a real iPhone/Scriptable and server-side rate enforcement. Existing hosted
 MCP limits 30/minute and 300/day; widget 120/hour; entry 60 successful additions/day;
 Ask worker claim currently lacks a per-token request budget. These existing
 limits are not equivalent to the requested hard per-token attempt caps.
-Migration: **none** in batch 1.
+Migration: **none** in batch 1. PR #31 merged; GitHub CI and Vercel preview/production passed (merge SHA `6119b21549e2c14029ac9b3ca33c5f506a0c90fa`). Local verify: 105 tests, build, 36 rewrite checks.
+
+## Batch 2 — server request budgets and current usage/last activity
+
+Before: Ask/legacy sync credentials lacked a request ceiling, entry tokens
+only limited successful additions, widgets limited hourly reads, and hosted
+MCP returned 429 without a reset delay. After the migration: row-lock-protected
+UTC minute/day buckets count admitted requests including empty claims, duplicate
+and denied/invalid operations; the existing successful-entry and hourly limits
+remain. Error responses do not roll back the counter. Invalid/revoked/expired
+credentials fail closed before a read/write. Authenticated tokens can still
+reach the quota check; rate limiting is not an upstream DDoS protection.
+
+| Connection | Requests/min | Requests/UTC day | Additional ceiling |
+|---|---:|---:|---|
+| Ask, legacy Reminders sync, Workout sync (shared per worker token) | 12 | 360 | existing 30 account submissions/day |
+| Add-only entries | 12 | 120 | existing 60 successful additions/day |
+| Widget | 12 | 240 | existing 120/hour |
+| Read-only MCP | 30 | 300 | existing bounded read pages |
+
+Server returns 429 and Retry-After with bucket reset seconds; direct worker
+RPCs use PostgREST response settings (see [PostgREST transaction docs](https://docs.postgrest.org/en/v14/references/transactions.html)).
+Edge adapters forward reset delay; Vercel returns overall 429 if every panel
+is limited, and keeps independently authorized panels in mixed layouts.
+External CLI processes report a retry delay (exit 75) or stop for auth (exit
+77); a long-lived included transport refuses repeated calls before that delay
+or after 401/403. External scheduling is still the host's responsibility.
+
+Connection Center reads an owner-only numeric usage snapshot during the
+existing refresh; displays minute/day admitted counts, daily headroom and
+50/80/100% warnings. Last activity is the last admitted authenticated call,
+not proof a listener is currently running. Warn after 24 hours without activity
+and seven days before expiry; display countdown. No extra heartbeat polling.
+Unknown/absent migration is explicitly unavailable, never treated as zero.
+No historical usage, event persistence, write audit, email or renewal yet.
+
+Local acceptance: real migration functions run in PGlite with synthetic accounts;
+12-call worker burst/13th 429, shared legacy route quota, independent token,
+wrong-scope denial counted, entry day threshold, worker day threshold,
+widget/MCP day threshold and Retry-After, revoke/expire, inaccessible operation
+bodies, owner-only snapshot, anonymous denial, re-run twice, mocked edge and
+Vercel response forwarding, worker stops and quota thresholds. Production
+schema prerequisite metadata confirmed (all four worker/entry/sync RPCs,
+widget/MCP readers, multi-entry IDs and labels exist). No production data read
+or written. Actual HTTP concurrency and 24-hour production reconciliation
+remain pending; quota counters do not track denied attempts after cap is reached.
+
+**Migration required:** `supabase/migrations/20261222053754_platform_connection_rate_limits.sql`.
+Apply after all preceding migrations. Then deploy `olt-widgets` and `olt-mcp`
+Edge Functions from the merged repository. The Vercel web build does not apply
+SQL or redeploy Supabase Edge Functions. Before the migration, the UI continues
+existing connection management and explicitly marks reporting unavailable.
+Migration has a single transaction, preserves credential fingerprints, scopes,
+expiry, existing records and RPC argument signatures; local re-run verified.
+Do not roll back by dropping connection records. A corrective migration can
+restore the old RPC bodies and grants if needed, with no credential rotation.
 
 ## Proposed (not implemented)
 
