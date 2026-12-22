@@ -22,3 +22,5 @@ Read the repository's [AGENTS.md](../../../AGENTS.md) and use the existing [publ
 ## Finish
 
 Run `npm run verify` on Node 24, update the public review record if evidence or behavior changes, and report verified tests and unresolved deployment or account checks. Work with synthetic data and never publish real personal records, credentials or private assets. Follow the repository's PR/preview workflow; migration/function deployment is separate from a web build.
+
+- Feed freshness is explicit: `src/lib/workoutFreshness.js` distinguishes live, saved fallback, retained-on-error and unavailable data. After 24 hours without a valid import, warn even if the latest database read succeeds; missing/invalid timestamps are unknown. Import and successful live-check timestamps are distinct. Refresh in place without dropping the selected day or form draft; personal plan refresh failures retain the previous plans and get a separate warning. The refresh gesture is visual-only on Workout. Do not use a stale feed to imply a workout exists for a different date.

@@ -4,41 +4,40 @@
 <meta charset="utf-8">
 <script>if (location.pathname.endsWith('/workout')) document.head.append(Object.assign(document.createElement('base'), { href: location.pathname + '/' }));</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#dff9e8">
+<meta name="theme-color" content="#f4f6f4">
 <meta name="description" content="Your workout plan and history.">
 <title>Today's Workout | Our Life Today</title>
 <link rel="stylesheet" href="/games/back.css">
 <style>
+  @font-face { font-family: "DM Sans"; font-weight:400; font-display:swap; src:url('/vendor/font-0.ttf') format('truetype'); }
+  @font-face { font-family: "DM Sans"; font-weight:700; font-display:swap; src:url('/vendor/font-3.ttf') format('truetype'); }
   :root {
     color-scheme: light;
-    --ink: #352348; --plum: #543877; --quiet: #564960;
-    --mint: #dff9e8; --paper: #fffdf9; --lime: #eefbbf; --peach: #ffd4b8;
-    font: 16px/1.45 ui-rounded, "Arial Rounded MT Bold", system-ui, -apple-system, sans-serif;
+    --ink: #172420; --plum: #164e3d; --quiet: #5c6c65;
+    --mint: #f4f6f4; --paper: #fff; --lime: #d6ed9c; --peach: #fce5d8;
+    font: 100%/1.5 "DM Sans", system-ui, -apple-system, sans-serif;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0; min-width: 240px; min-height: 100vh; color: var(--ink);
-    background:
-      radial-gradient(ellipse at 12% 6%, #f8f2ff, transparent 35%),
-      radial-gradient(ellipse at 96% 92%, #f4fbcb, transparent 38%),
-      var(--mint);
+    background: var(--mint);
   }
   .wrap { width: min(100%, 42rem); margin: auto; padding: 1rem clamp(.75rem, 3vw, 2rem) 3rem; }
   .card {
-    background: var(--paper); border: 2px solid #cbe5d5; border-radius: 1.85rem;
-    box-shadow: 0 .55rem 0 #cbe5d5, 0 1rem 2.7rem #50396715;
+    background: var(--paper); border: 1px solid #dfe6e1; border-radius: .875rem;
+    box-shadow: 0 2px 3px #17242003;
   }
   .eyebrow { color: var(--plum); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; font-size: .78rem; margin: 0; }
   .day-label { margin: .2rem .2rem 0; }
   .tabs { display: flex; gap: .6rem; margin: 0 0 .2rem; }
   .tab {
     flex: 1; font: inherit; font-weight: 800; cursor: pointer; min-height: 3.1rem;
-    border-radius: 1rem; border: 2px solid var(--plum); background: #f7efff; color: #44285f;
+    border-radius: .625rem; border: 1px solid #cbd5cf; background: #fff; color: var(--plum);
     padding: .5rem .4rem; line-height: 1.15;
   }
   .tab small { display: block; font-weight: 700; opacity: .75; font-size: .8rem; }
-  .tab[aria-selected="true"] { background: var(--plum); color: #fff; box-shadow: 0 .24rem 0 #36234d; }
-  .tab:focus-visible { outline: 3px solid #7a40b8; outline-offset: 3px; }
+  .tab[aria-selected="true"] { background: var(--plum); color: #fff; box-shadow: none; }
+  .tab:focus-visible { outline: 3px solid #164e3d; outline-offset: 3px; }
   .part-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: .5rem; margin: 1.1rem .2rem .7rem; }
   .part-head h2 { margin: 0; font-size: 1.35rem; letter-spacing: -.02em; }
   .part-head .kind { color: var(--plum); font-weight: 800; text-transform: uppercase; letter-spacing: .05em; font-size: .78rem; }
@@ -77,12 +76,40 @@
   #personal input, #personal textarea, #personal button { display:block; font:inherit; width:100%; border:1px solid #c4d5ce; border-radius:10px; padding:12px; }
   #personal button { background:#1e473d; color:white; font-weight:700; cursor:pointer; }
   .notes { padding:1rem; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .olt-back-bar { background:#fff; border-bottom:1px solid #dfe6e1; box-shadow:none; flex-wrap:wrap; gap:.5rem; }
+  .olt-back-bar > .olt-back { background:#fff; color:#164e3d; border:1px solid #dfe6e1; border-radius:.625rem; font:700 0.9375rem/1.3 "DM Sans", system-ui,sans-serif; }
+  .olt-back-bar > .olt-back:hover { background:#edf3ed; }
+  .olt-back-bar > .olt-back:focus-visible { outline-color:#164e3d; }
+  .workout-heading h1 { font-size: clamp(1.5rem, 4vw, 2rem); line-height:1.2; margin: .3rem 0 1rem; }
+  .sync-card { border:1px solid #dfe6e1; border-radius:.875rem; background:#fff; color:#172420; padding:1rem; margin-bottom:1rem; display:flex; flex-wrap:wrap; gap:.7rem 1rem; align-items:center; justify-content:space-between; }
+  .sync-card[hidden] { display:none; }
+  .sync-card[data-tone="warning"] { background:#fff5e5; color:#713b12; border-color:#c99456; }
+  .sync-card strong { display:block; line-height:1.35; }
+  .sync-card p { font-size:.875rem; margin:.25rem 0 0; }
+  .sync-card p:empty { display:none; }
+  .state-action { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:.55rem .9rem; background:#164e3d; color:white; border:0; border-radius:.625rem; font:inherit; font-weight:700; cursor:pointer; text-decoration:none; }
+  .state-action:disabled { opacity:.7; cursor:default; }
+  :where(button, a, input, textarea, summary):focus-visible { outline:3px solid #164e3d; outline-offset:3px; }
+  .skeleton { display:grid; gap:.7rem; margin:1rem; }
+  .skeleton i { display:block; height:1rem; background:#dfe6e1; border-radius:.5rem; }
+  .skeleton i:last-child { width:65%; }
+  @media (max-width:420px) { .tabs { flex-wrap:wrap; } .tab { flex:1 1 7rem; } .move { flex-wrap:wrap; } }
+  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } }
+
 </style>
 </head>
 <body>
 <div class="olt-back-bar"><div id="workout-agent"></div><a class="olt-back" href="/apps/">← Back to apps</a></div>
 <div class="wrap">
-  <p id="source" class="foot" role="status"></p>
+  <header class="workout-heading"><h1>Today's Workout</h1></header>
+  <section id="source" class="sync-card" aria-label="Workout sync status" hidden>
+    <div role="status" aria-live="polite">
+      <strong data-message></strong>
+      <p data-import></p><p data-checked></p>
+    </div>
+    <button type="button" id="refresh-workout" class="state-action">Refresh workouts</button>
+  </section>
+  <p id="personal-warning" class="sync-card" data-tone="warning" role="alert" hidden>Personal plans couldn’t refresh. Showing the last loaded plans.</p>
   <details class="card" id="personal" hidden>
     <summary>Add or edit my workout</summary>
     <form>
@@ -93,8 +120,7 @@
       <span role="alert"></span>
     </form>
   </details>
-  <main id="app"><div class="card state">Loading your workout…</div></main>
-  <p class="foot" id="foot"></p>
+  <main id="app"><div class="card state" role="status"><p>Loading your workout…</p><div class="skeleton" aria-hidden="true"><i></i><i></i><i></i></div></div></main>
 </div>
 <script>
 const ART = {
@@ -142,7 +168,7 @@ function partsHtml(day) {
     <div class="moves">
       ${(part.movements || []).map(m => `
         <article class="card move">
-          <img src="${art(m.slug)}" alt="${esc(m.name)} illustration">
+          <img loading="lazy" decoding="async" src="${art(m.slug)}" alt="${esc(m.name)} illustration">
           <div>
             <h3>${esc(m.name)}${m.note ? ` <span class="note">· ${esc(m.note)}</span>` : ""}</h3>
             <div class="nums">
@@ -193,7 +219,7 @@ window.workoutView = () => data && ({
   select: tab => {
     active = tab;
     render();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }
 });
 
@@ -201,11 +227,7 @@ function render() {
   window.dispatchEvent(new Event("workout-change"));
   document.getElementById("app").innerHTML = active === "history" ? historyHtml() : dayHtml(data.days[active]);
   document.querySelectorAll(".tab").forEach(btn =>
-    btn.addEventListener("click", () => { active = btn.dataset.day === "history" ? "history" : Number(btn.dataset.day); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }));
-  if (data.updated) {
-    const when = new Date(data.updated).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
-    document.getElementById("foot").textContent = `Updated ${when} · refreshes with every workout pull`;
-  }
+    btn.addEventListener("click", () => { active = btn.dataset.day === "history" ? "history" : Number(btn.dataset.day); render(); window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }));
 }
 
 window.setWorkout = (payload, index) => { data = payload; active = index; render(); };
