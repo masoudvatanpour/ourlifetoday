@@ -1,6 +1,7 @@
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {bundledWorkout} from '../supabase/functions/olt-widgets/normalize.js';
+import {widgets as catalog,widgetLayout,parseView} from '../supabase/functions/olt-widgets/layout.js';
 export default async function widgets(req,res){
   res.setHeader('Cache-Control','private, no-store');
   res.setHeader('Content-Type','application/json');
@@ -9,17 +10,26 @@ export default async function widgets(req,res){
   const token=req.headers.authorization;
   if(typeof token!=='string'||!/^Bearer olt_widget_[a-f0-9]{64}$/.test(token))return reply(401,{error:'unauthorized'});
   const kind=req.query?.kind;
-  if(!['workout','reminders','library'].includes(kind))return reply(400,{error:'widget'});
+  if(typeof kind!=='string'||(kind!=='layout'&&!Object.hasOwn(catalog,kind)))return reply(400,{error:'widget'});
+  async function read(kind){
   try{
     const url=process.env.VITE_SUPABASE_URL+'/functions/v1/olt-widgets?kind='+kind;
     const response=await fetch(url,{headers:{Authorization:token},redirect:'error',signal:AbortSignal.timeout(8500)});
-    if(!response.ok)return reply([401,429].includes(response.status)?response.status:503,{error:response.status===401?'unauthorized':'unavailable'});
+    if(!response.ok)return {status:[401,429].includes(response.status)?response.status:503};
     let record=await response.json();
-    if(record.kind!==kind)return reply(503,{error:'unavailable'});
+    if(record.kind!==kind)return {status:503};
     if(kind==='workout'&&record.state==='fallback'){
       const feed=JSON.parse(await readFile(join(process.cwd(),'public/workout/data.json'),'utf8'));
       record=bundledWorkout(record,feed);
     }
-    return reply(200,{...record,checkedAt:new Date().toISOString()});
-  }catch{return reply(503,{error:'unavailable'});}
+    return {status:200,record:{...record,checkedAt:new Date().toISOString()}};
+  }catch{return {status:503};}
+  }
+  if(kind==='layout'){
+    if(!parseView(req.query?.view))return reply(400,{error:'widget'});
+    const layout=await widgetLayout(req.query?.view,read);
+    return reply(200,layout);
+  }
+  const result=await read(kind);
+  return reply(result.status,result.record||{error:result.status===401?'unauthorized':'unavailable'});
 }
