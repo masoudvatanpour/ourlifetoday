@@ -1,30 +1,40 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Check, Plus, Plug } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { groupReminders, dueLabel } from '../lib/reminders';
 import { Brand } from '../components/Brand';
 import SignOut from '../components/SignOut';
+import { useAuth } from '../lib/AuthContext';
+import { startBoundedPoll, pollPolicies } from '../lib/boundedPolling';
 
 export default function Reminders() {
+  const {supabaseUser}=useAuth();
   const [studio,setStudio] = useState(false);
   useEffect(() => { supabase.from('studio_access').select('user_id').maybeSingle().then(({data})=>setStudio(Boolean(data))); },[]);
   const [items, setItems] = useState(null);
   const [error,setError] = useState('');
   const [busy,setBusy] = useState(false);
-  const [revision,refresh] = useState(0);
+  const [checkedAt,setCheckedAt] = useState(null);
+  const poll = useRef(null);
+  const refresh = () => poll.current?.refresh();
   useEffect(() => {
     let active=true;
-    async function load() {
-      const {data,error}=await supabase.from('personal_reminders')
-        .select('slug,title,status,due_date,updated_at').order('due_date');
-      if (!active) return;
-      if (error) setError('Couldn’t load reminders.');
-      else { setItems(data); setError(''); }
-    }
-    load();
-    window.addEventListener('focus',load);
-    return () => { active=false; window.removeEventListener('focus',load); };
-  },[revision]);
+    poll.current=startBoundedPoll({
+      key:'reminders',authKey:'reminders:'+supabaseUser?.id,policy:pollPolicies.reminders,automatic:false,
+      read:async signal=>{
+        const {data,error}=await supabase.from('personal_reminders')
+          .select('slug,title,status,due_date,updated_at').order('due_date').abortSignal(signal);
+        if(error)throw error;
+        if(active&&!signal.aborted){setItems(data);setError('');setCheckedAt(Date.now());}
+        return {empty:!data.length};
+      },
+      onError:()=>{if(active)setError('Couldn’t load reminders. Showing last loaded data, if available.');},
+      onPause:()=>{if(active)setError('Refresh paused. Reminders may be out of date.');},
+    });
+    const pull=event=>{event.preventDefault();refresh();};
+    window.addEventListener('olt-pull-refresh',pull);
+    return ()=>{active=false;poll.current.stop();window.removeEventListener('olt-pull-refresh',pull);};
+  },[]);
   async function save(event,item) {
     event.preventDefault();
     const form=event.currentTarget;
@@ -32,11 +42,12 @@ export default function Reminders() {
     setBusy(true);
     const query=item ? table.update({status:item.status==='completed'?'active':'completed',updated_at:new Date().toISOString()}).eq('slug',item.slug)
       : table.insert({title:form.elements.title.value.trim(), due_date:form.elements.date.value || null});
-    const {error}=await query.select('slug').single();
+    const {data,error}=await query.select('slug,title,status,due_date,updated_at').single();
     if (error) setError('Couldn’t save the reminder. Please try again.');
     else {
       if (!item) form.reset();
-      refresh(n=>n+1);
+      setItems(old=>[...(old||[]).filter(row=>row.slug!==data.slug),data]);
+      refresh();
     }
     setBusy(false);
   }
@@ -65,7 +76,8 @@ export default function Reminders() {
           <input type="date" name="date" className="block mt-2 p-3 w-full font-normal text-base" /></label>
         <button className="primary" disabled={busy}><Plus size={17}/>Add</button>
       </form>
-      {error && <p role="alert" className="mt-4">{error} <button className="underline" onClick={()=>refresh(n=>n+1)}>Reload</button></p>}
+      {error && <p role="alert" className="mt-4">{error} <button className="underline" onClick={refresh}>Reload</button></p>}
+      {checkedAt && <p className="text-sm text-gray-500 mt-3">Last checked: {new Date(checkedAt).toLocaleString()}</p>}
       {!error && !items?.length && <p className="text-gray-500 mt-6">{items ? 'No reminders yet.' : 'Loading…'}</p>}
       {section('Waiting on you',groups.waiting)}
       {section('Upcoming',groups.upcoming)}

@@ -24,3 +24,5 @@ Read the repository's [AGENTS.md](../../../AGENTS.md) and use the existing [publ
 ## Finish
 
 Run `npm run verify` on Node 24, update the public review record if evidence or behavior changes, and report verified tests and unresolved deployment or account checks. Work with synthetic data and never publish real personal records, credentials or private assets. Follow the repository's PR/preview workflow; migration/function deployment is separate from a web build.
+
+- Updated Scriptable code shares a token-bound Keychain snapshot across layouts; 30-minute attempt TTL, error backoff, stale timestamp, no display after 24h, stop on all-denied/auth failure, clear on token replacement/forget. No stale fallback for a denied panel. iOS scheduling and simultaneous independent script processes are outside the script's atomic control. Document manual script upgrade; server quotas remain necessary.

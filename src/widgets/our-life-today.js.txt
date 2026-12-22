@@ -1,5 +1,7 @@
 // Our Life Today • universal read-only widget. No secrets or remote executable code.
 const BASE="https://kids.ourlifetoday.com",KEY="our-life-today-widget-token-v1";
+const CACHE=KEY+"-snapshot",TTL=30*60000,MAX_STALE=24*60*60000;
+const kinds=["counters","workout","reminders","library"];
 let family=config.runsInWidget?(config.widgetFamily||"medium"):"large";
 let view=String(args.widgetParameter||(family==="large"?"dashboard":"workout")).trim().toLowerCase();
 const color=x=>new Color(x),white=color("#F5F7F2"),muted=color("#B5C8C0");
@@ -13,11 +15,11 @@ function base(){
   const w=new ListWidget(),bg=new LinearGradient();
   bg.colors=[color("#152E29"),color("#243D35")];bg.locations=[0,1];
   w.backgroundGradient=bg;w.setPadding(13,14,12,14);w.url=BASE+"/studio/widgets";
-  w.refreshAfterDate=new Date(Date.now()+30*60000);return w;
+  w.refreshAfterDate=new Date(Date.now()+TTL+Math.random()*60000);return w;
 }
-function footer(w,at){
+function footer(w,at,stale=false){
   w.addSpacer();const row=w.addStack(),when=new Date(at);row.centerAlignContent();
-  if(!Number.isNaN(when.getTime())){const df=new DateFormatter();df.dateFormat="h:mm a";label(row,"Updated "+df.string(when),9,"regular",muted);}
+  if(!Number.isNaN(when.getTime())){const df=new DateFormatter();df.dateFormat="h:mm a";label(row,(stale?"Stale · ":"Updated ")+df.string(when),9,"regular",muted);}
   row.addSpacer();label(row,"OLT",9,"bold",color("#CDEE9B"));
 }
 function renderCard(parent,card,{compact=false,maxRows=3,detailLines=2,large=false}={}){
@@ -63,15 +65,59 @@ function render(data){
     renderCard(w,cards[0],{large:family==="large",maxRows:family==="large"?8:family==="medium"?4:2,detailLines:family==="large"?5:3});
     if(multi){w.addSpacer(4);label(w,"Use large size for all apps",9,"regular",muted);}
   }
-  footer(w,data.checkedAt);return w;
+  footer(w,data.checkedAt,data.stale);return w;
 }
 function errorWidget(title,detail){const w=base();label(w,"OUR LIFE TODAY",10,"bold",color("#CDEE9B"));w.addSpacer(9);label(w,title,19,"bold",white,2);w.addSpacer(4);label(w,detail,11,"regular",muted,4);w.addSpacer();return w;}
+// One shared encrypted Keychain snapshot for all widget parameters. Reserve
+// an attempt before the first await; failed requests also consume the TTL.
+function forgetCache(){if(Keychain.contains(CACHE))Keychain.remove(CACHE);}
+function readCache(token){
+  try{const c=JSON.parse(Keychain.get(CACHE));if(c.token===token)return c;}catch{}
+  return {token,attempt:0,failures:0,cards:{}};
+}
+function saveCache(c){Keychain.set(CACHE,JSON.stringify(c));}
+function selectedKinds(){
+  const keys=view==="dashboard"?kinds.slice(0,3):view.split(",").map(v=>v.trim());
+  if(!keys.length||keys.length>4||new Set(keys).size!==keys.length||keys.some(k=>!kinds.includes(k)))throw Error("Invalid parameter");
+  return keys;
+}
+function selection(cache,keys,now){
+  const entries=keys.map(k=>cache.cards[k]);
+  if(entries.some(e=>!e||now-e.at>MAX_STALE))throw Error("No recent widget data");
+  return {version:1,cards:entries.map(e=>e.card),checkedAt:new Date(Math.min(...entries.map(e=>e.at))).toISOString(),
+    stale:entries.some(e=>e.stale||now-e.at>=TTL)};
+}
 async function snapshot(token){
-  const req=new Request(BASE+"/api/widgets?kind=layout&view="+encodeURIComponent(view));
+  const keys=selectedKinds(),now=Date.now(),cache=readCache(token);
+  for(const k of kinds)if(cache.cards[k]&&now-cache.cards[k].at>MAX_STALE)delete cache.cards[k];
+  if(cache.authStopped)throw Error("Connection revoked");
+  if(now-cache.attempt<TTL||now<(cache.nextAttempt||0)){saveCache(cache);return selection(cache,keys,now);}
+  cache.attempt=now;saveCache(cache);
+  const req=new Request(BASE+"/api/widgets?kind=layout&view="+encodeURIComponent(kinds.join(",")));
   req.headers={Authorization:"Bearer "+token};req.timeoutInterval=12;req.onRedirect=()=>null;
-  const data=await req.loadJSON();
-  if(req.response?.statusCode!==200)throw Error("Unable to refresh");
-  return data;
+  try{
+    const data=await req.loadJSON();
+    const status=req.response?.statusCode;
+    if(status===401||status===403){cache.cards={};cache.authStopped=true;throw Error("Connection revoked");}
+    if(status!==200||data?.version!==1||!Array.isArray(data.cards)||data.cards.length!==kinds.length)throw Error("Unable to refresh");
+    if(data.cards.every(card=>card?.headline==="Not connected")){cache.cards={};cache.authStopped=true;throw Error("Connection revoked");}
+    let failed=false;
+    for(let i=0;i<kinds.length;i++){
+      const k=kinds[i],card=data.cards[i];
+      if(card?.state==="ok"||card?.headline==="Not connected")cache.cards[k]={card,at:now,stale:false};
+      else {failed=true;if(cache.cards[k]&&cache.cards[k].card.state==="ok")cache.cards[k].stale=true;
+      else cache.cards[k]={card,at:now,stale:true};}
+    }
+    cache.failures=failed?Math.min((cache.failures||0)+1,5):0;
+  }catch{
+    cache.failures=Math.min((cache.failures||0)+1,5);
+    if([401,403].includes(req.response?.statusCode)){cache.cards={};cache.authStopped=true;}
+    for(const e of Object.values(cache.cards))e.stale=true;
+  }
+  const retryAfter=Number(req.response?.headers?.["Retry-After"]||req.response?.headers?.["retry-after"]||0);
+  cache.nextAttempt=now+Math.max(TTL*Math.pow(2,cache.failures||0)+(cache.failures?Math.random()*60000:0),Number.isFinite(retryAfter)?retryAfter*1000:0);
+  saveCache(cache);
+  return selection(cache,keys,now);
 }
 async function pair(){
   const a=new Alert();a.title="Connect Our Life Today";a.message="Paste the private widget token from Admin → Connection center → iPhone / Scriptable widgets.";
@@ -79,7 +125,7 @@ async function pair(){
   if(await a.presentAlert()!==0)return false;
   const token=a.textFieldValue(0).trim();
   if(!valid(token)){const e=new Alert();e.title="Invalid widget token";e.addAction("OK");await e.presentAlert();return false;}
-  Keychain.set(KEY,token);return true;
+  forgetCache();Keychain.set(KEY,token);return true;
 }
 async function run(){
   if(!config.runsInWidget){
@@ -88,7 +134,7 @@ async function run(){
       ["Dashboard","Preview parameter","Replace token"].forEach(t=>a.addAction(t));a.addDestructiveAction("Forget token");a.addCancelAction("Cancel");
       const selection=await a.presentSheet();
       if(selection===-1)return;
-      if(selection===3){Keychain.remove(KEY);return;}
+      if(selection===3){Keychain.remove(KEY);forgetCache();return;}
       if(selection===2){if(!await pair())return;}
       if(selection===1){const b=new Alert();b.title="Widget parameter";b.addTextField("From My Studio",view);b.addAction("Preview");b.addCancelAction("Cancel");if(await b.presentAlert()!==0)return;view=b.textFieldValue(0).trim();}
       if(selection===0)view="dashboard";

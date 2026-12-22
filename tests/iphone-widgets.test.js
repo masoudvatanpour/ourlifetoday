@@ -80,3 +80,30 @@ test('counters snapshot supports read only and normalizes bounded rows',async()=
   assert.ok(!JSON.stringify(card).includes('not included'));
   assert.equal((await handle(req('counters',auth,'POST'),()=>assert.fail())).status,405);
 });
+
+test('widget device snapshot shares one TTL across layouts, labels transient stale, and discards revoked data',async()=>{
+  const source=readFileSync(new URL('../src/widgets/our-life-today.js.txt',import.meta.url),'utf8').split('await run();')[0];
+  const saved=new Map();
+  const Keychain={contains:k=>saved.has(k),get:k=>saved.get(k),set:(k,v)=>saved.set(k,v),remove:k=>saved.delete(k)};
+  let time=1_800_000_000_000,calls=0,status=200;
+  class Clock extends Date{static now(){return time;}}
+  class Request{
+    constructor(url){this.url=url;}
+    async loadJSON(){
+      calls++;this.response={statusCode:status};
+      if(status!==200)throw Error('test failure');
+      return {version:1,cards:['counters','workout','reminders','library'].map(title=>({title,state:'ok'}))};
+    }
+  }
+  const api=new Function('config','args','Color','Keychain','Request','Date',source+'\nreturn {snapshot,view:v=>view=v,forgetCache};')({runsInWidget:true,widgetFamily:'large'},{},class{},Keychain,Request,Clock);
+  const token='olt_widget_'+'a'.repeat(64);
+  assert.equal((await api.snapshot(token)).cards.length,3);
+  api.view('library');assert.equal((await api.snapshot(token)).cards[0].title,'library');
+  assert.equal(calls,1);
+  time+=30*60000;status=503;
+  assert.equal((await api.snapshot(token)).stale,true);
+  assert.equal((await api.snapshot(token)).stale,true);assert.equal(calls,2);
+  time+=61*60000;status=401;await assert.rejects(api.snapshot(token));await assert.rejects(api.snapshot(token));assert.equal(calls,3);
+  time+=24*60*60000;await assert.rejects(api.snapshot(token));assert.equal(calls,3);
+  api.forgetCache();assert.equal(saved.size,0);
+});

@@ -45,7 +45,7 @@ export default function Widgets(){
           </fieldset><button className="primary" disabled={!layout.length} onClick={()=>copy(layout.join(','),'Custom parameter copied.')}>Copy custom parameter</button>
           <p className="text-sm">Use separate Scriptable widgets with different parameters. New supported apps will appear here without requiring a new script.</p>
           {Object.entries(choices).map(([k,[title]])=><div className="flex items-center justify-between gap-3" key={k}><span>{title}</span><button className="olt-quiet" onClick={()=>copy(k,'Parameter copied.')}>Copy {k}</button></div>)}
-          <p className="text-sm">Widgets request updates every 30 minutes; iOS schedules actual refreshes. Tap for current data. Revocation stops future reads but the last rendered view can remain until iOS refreshes it.</p>
+          <p className="text-sm">The replacement script shares one device snapshot across widget layouts and attempts a network refresh at most every 30 minutes. iOS controls refresh scheduling. On a temporary failure it labels saved data stale for up to 24 hours; the snapshot lives in Scriptable Keychain and is removed when you replace or forget the token. Tap the app for current data. Revocation stops future authorized reads, but iOS may retain a rendered or cached view until the next check.</p>
           <a className="underline" href="/privacy/">Privacy &amp; help</a>
         </section>
       </>}
