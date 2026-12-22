@@ -91,18 +91,20 @@ older versions lack an account identifier and are never automatically uploaded.
 
 The signed-in Reminders page stores individual items in `personal_reminders`.
 The old full-list sync is independent and unnecessary. Install the agent bridge,
-workspace access, personal reminders and Studio entries migrations in order.
+workspace access, personal reminders, Studio entries and [multi-entry connections](supabase/migrations/20261222034511_multi_entry_connections.sql) migrations in order.
 
 For an optional add-only MCP client, follow the vault setup in
 [the agent guide](docs/agent-bridge.md) with a fresh token. Open Reminders,
-select Connect an AI client, enter its fingerprint, and grant only the
+select Connect an AI client, choose Add a connection (or Add another connection),
+enter a label and its fingerprint, and grant only the
 desired scopes. Start the MCP server with `node scripts/agent/index.js entries`
 using the vault-injected environment. The server accepts personal reminders,
 daily goals by exact profile name, and rental reminders or expenses by
 unique address prefix. It cannot read lists, edit or delete items. Identical
-requests within five minutes are deduplicated. A Studio connection lasts
-30 days, is limited to 60 additions per UTC day, and can be disconnected
-in Reminders. Keep this separate from Q&A workers.
+requests within five minutes are deduplicated per connection. Each connection lasts
+30 days, is independently limited to 60 additions per UTC day, and can be
+disconnected in Reminders without affecting other clients or saved items.
+Keep this separate from Q&A workers.
 
 ## Little Wins Arcade
 Run `npm ci && npm run dev` and open `/games/` for 34 arcade, logic, word, and family games, including Dino Egg Adventure and Three Heroes Star Adventure. The tabletop shelf includes Four in a Row, Checkers, Reversi, and Minesweeper. The sports and skill shelves include Court Basketball, Ten-Pin Bowling, Free Kick Football, Parking Practice, Sailing Regatta, and Lake Fishing. The arcade needs no account, PIN, backend, or goals. Memory Match has both untimed and optional five-minute modes. The whole `public/games/` directory can be served as a standalone static site.

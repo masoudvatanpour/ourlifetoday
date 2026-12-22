@@ -15,6 +15,8 @@ Read the repository's [AGENTS.md](../../../AGENTS.md) and use the existing [publ
 
 - Keep add-only client credentials separate from inbox/read/widget tokens: exact fingerprint, explicit scopes, expiry, revocation and deduplication are part of the contract. Read `docs/agent-bridge.md` and `olt-agent-integrations` before changing scopes/writes. Current widget summary exposes counts only, not titles. Do not call a badge or polling view an operating-system push notification.
 
+- The pairing panel lists multiple labeled connections; the 30-day expiry and scopes are per connection. Add another connection without replacing existing rows, and disconnect by connection UUID (not account ID or expiry). The upgrade in `20261222034511_multi_entry_connections.sql` preserves existing credentials and migrates their receipts. Run `node --test tests/rental.test.js` for migration, per-connection dedupe/quota, scope, expiry and revocation regressions.
+
 - Run `node --test tests/reminders.test.js tests/agent.test.js tests/mcp.test.js tests/iphone-widgets.test.js`; also run `npm test --prefix scripts/agent` for connector changes. Verify complete/undo, no date/today/overdue, account switch, rejected writes and revoked credentials. Test dashboard counts without exposing titles.
 
 ## Finish
