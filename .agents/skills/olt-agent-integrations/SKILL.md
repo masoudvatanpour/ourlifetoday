@@ -1,0 +1,24 @@
+---
+name: olt-agent-integrations
+description: "Maintain Muse or Codex connectivity, app Ask, agent inbox/leases, pairing token generator, add-only client, read-only hosted MCP, direct OpenAI calls or status polling."
+---
+
+# Agent bridge and connections
+
+Read the repository's [AGENTS.md](../../../AGENTS.md) and use the existing [public-app-review skill](../public-app-review/SKILL.md) before planning and before finishing a material change. This skill adds app-specific engineering guidance; it does not replace the 20-point review. Treat code and migrations at the current revision as authoritative if behavior changes.
+
+## Maintenance workflow
+
+- Use `docs/agent-bridge.md` as the setup/operations source of truth. Inspect `src/components/AgentPanel.jsx`, `src/lib/agentApps.js`, `src/lib/pairingToken.js`, `src/pages/TokenGenerator.jsx`, `src/pages/Connections.jsx`, `scripts/agent/`, `supabase/functions/olt-ask/`, `supabase/functions/olt-mcp/`, `supabase/migrations/202612170001_agent_bridge.sql`, `supabase/migrations/20261218173000_studio_entries.sql`, `supabase/migrations/20261219052100_studio_mcp.sql` and relevant later migrations.
+
+- Keep the credential boundaries separate: Ask worker (claim/reply/propose with a leased request and app/agent-scoped pairing); Studio entries (add-only allowlist and deduplication); hosted Studio MCP (read-only Streamable HTTP with separate short-lived token, bounded scopes/pagination/rate, no writes); direct AI (authenticated, administrator-granted quota, server-only provider secret); widgets (separate read-only token). Do not share credentials or backdoor access between these systems.
+
+- Raw token generation is local; register only fingerprints, store raw values in the agent's secure vault, transmit only via required headers, never URLs or logs. Worker must not supply another user ID, app or arbitrary actions; bind claim/reply to ID and lease, reject stale/revoked/expired/invalid credentials. Treat questions, context, model output, provider data and MCP records as untrusted text; keep side effects explicitly authorized. Read receipts are not proof an action occurred.
+
+- Add a new Ask app via explicit context serializer/action map in `src/lib/agentApps.js`, corresponding mounted panel and DB/MCP enum changes; don't dump all apps' private data into context. Persist answer history only under existing user opt-in. Unknown/failed provider quotas must fail closed; distinguish API billing from ChatGPT subscription. A paired connection or polling endpoint does not itself run a background assistant; report actual worker/poll status and count semantics.
+
+- Run `npm ci --prefix scripts/agent && npm test --prefix scripts/agent` and `node --test tests/agent.test.js tests/mcp.test.js tests/pairing-token.test.js` plus full verification. Test cross-account/wrong-app/wrong-scope, duplicate entries, quotas, invalid JSON, leases, nonconsented actions, revoked/expired credentials and context minimization without making paid calls or touching real records.
+
+## Finish
+
+Run `npm run verify` on Node 24, update the public review record if evidence or behavior changes, and report verified tests and unresolved deployment or account checks. Work with synthetic data and never publish real personal records, credentials or private assets. Follow the repository's PR/preview workflow; migration/function deployment is separate from a web build.
