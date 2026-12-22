@@ -1,18 +1,13 @@
 import { installPullToRefresh } from './lib/pullToRefresh';
 import { returnRoute } from './lib/returnRoute';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './lib/AuthContext';
 import BackButton from './components/BackButton';
 import NavBar from './components/NavBar';
 import AllApps from './pages/AllApps';
-import Shopping from './pages/Shopping';
-import Connections from './pages/Connections';
-import TokenGenerator from './pages/TokenGenerator';
-import Studio from './pages/Studio';
 import Login from './pages/Login';
 import KidPicker from './pages/KidPicker';
-import Rentals from './pages/Rentals';
 import Today from './pages/Today';
 import History from './pages/History';
 import Dashboard from './pages/Dashboard';
@@ -23,8 +18,13 @@ import ParentKids from './pages/ParentKids';
 import ParentGoals from './pages/ParentGoals';
 import ParentReport from './pages/ParentReport';
 import SchoolWeek from './pages/SchoolWeek';
-import Reminders from './pages/Reminders';
 
+const Shopping = lazy(() => import('./pages/Shopping'));
+const Connections = lazy(() => import('./pages/Connections'));
+const TokenGenerator = lazy(() => import('./pages/TokenGenerator'));
+const Studio = lazy(() => import('./pages/Studio'));
+const Rentals = lazy(() => import('./pages/Rentals'));
+const Reminders = lazy(() => import('./pages/Reminders'));
 const Widgets = lazy(() => import('./pages/Widgets'));
 const Piano = lazy(() => import('./pages/Piano'));
 const Benefits = lazy(() => import('./pages/Benefits'));
@@ -34,10 +34,10 @@ const FamilyBooks = lazy(() => import('./pages/FamilyBooks'));
 
 function Spinner() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center">
-      <div className="size-9 rounded-full border-4 border-green-200 border-t-green-800 animate-spin"></div>
-      <p className="mt-4 text-lg font-semibold text-emerald-800">Loading...</p>
-    </div>
+    <main className="route-loading" role="status" aria-live="polite">
+      <div className="panel route-skeleton" aria-hidden="true"><i/><i/><i/><i/></div>
+      <p className="font-semibold">Loading app…</p>
+    </main>
   );
 }
 
@@ -45,11 +45,34 @@ function LoadError({ message, retry }) {
   return (
     <main className="min-h-screen grid place-content-center gap-4 px-6 text-center">
       <p role="alert" className="text-lg font-semibold text-gray-800">{message}</p>
-      <button onClick={retry} className="mx-auto rounded-xl bg-emerald-800 px-5 py-3 text-white">
+      <button onClick={retry} className="primary mx-auto">
         Try again
       </button>
     </main>
   );
+}
+
+// A missing lazy chunk (e.g. when a new deployment replaces old assets) or a
+// render failure must not leave the signed-in user with a blank screen.
+class RouteErrorBoundary extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return <main className="route-loading" role="alert">
+      <section className="panel route-skeleton">
+        <h1>Couldn’t open this app</h1>
+        <p>Reload to load the latest version. Unsaved changes may be lost.</p>
+        <div className="flex flex-wrap gap-3">
+          <button className="primary" onClick={() => window.location.reload()}>Try again</button>
+          <a className="olt-quiet" href="/apps/">All apps</a>
+        </div>
+      </section>
+    </main>;
+  }
+}
+function DeferredPage({ children }) {
+  return <RouteErrorBoundary><Suspense fallback={<Spinner />}>{children}</Suspense></RouteErrorBoundary>;
 }
 
 function Session({ page }) {
@@ -94,18 +117,18 @@ function SessionContent({ page }) {
   if (sessionError) return <LoadError message="We couldn’t check your sign-in. Try again in a moment." retry={retrySession} />;
   if (page === 'login') return supabaseUser ? <Navigate to="/apps/" replace /> : <Login />;
   if (!supabaseUser) return <Navigate to="/login" state={{ from: returnRoute(pathname) }} replace />;
-  if (page === 'benefits') return <Suspense fallback={<Spinner />}><Benefits key={supabaseUser.id} /></Suspense>;
-  if (page === 'counters') return <Suspense fallback={<Spinner />}><Counters key={supabaseUser.id} /></Suspense>;
-  if (page === 'library') return <Suspense fallback={<Spinner />}><LibraryTracker key={supabaseUser.id} /></Suspense>;
-  if (page === 'family-books') return <Suspense fallback={<Spinner />}><FamilyBooks key={supabaseUser.id} /></Suspense>;
-  if (page === 'piano') return <Suspense fallback={<Spinner />}><Piano key={supabaseUser.id} /></Suspense>;
-  if (page === 'widgets') return <Suspense fallback={<Spinner />}><Widgets key={supabaseUser.id} /></Suspense>;
-  if (page === 'connections') return <Connections key={supabaseUser.id} />;
-  if (page === 'token-generator') return <TokenGenerator key={supabaseUser.id} />;
-  if (page === 'shopping') return <Shopping key={supabaseUser.id} />;
-  if (page === 'studio') return <Studio key={supabaseUser.id + pathname} />;
-  if (page === 'reminders') return <Reminders key={supabaseUser.id} />;
-  if (page === 'rentals') return <Rentals key={supabaseUser.id} />;
+  if (page === 'benefits') return <DeferredPage key={supabaseUser.id + page}><Benefits key={supabaseUser.id} /></DeferredPage>;
+  if (page === 'counters') return <DeferredPage key={supabaseUser.id + page}><Counters key={supabaseUser.id} /></DeferredPage>;
+  if (page === 'library') return <DeferredPage key={supabaseUser.id + page}><LibraryTracker key={supabaseUser.id} /></DeferredPage>;
+  if (page === 'family-books') return <DeferredPage key={supabaseUser.id + page}><FamilyBooks key={supabaseUser.id} /></DeferredPage>;
+  if (page === 'piano') return <DeferredPage key={supabaseUser.id + page}><Piano key={supabaseUser.id} /></DeferredPage>;
+  if (page === 'widgets') return <DeferredPage key={supabaseUser.id + page}><Widgets key={supabaseUser.id} /></DeferredPage>;
+  if (page === 'connections') return <DeferredPage key={supabaseUser.id + page}><Connections key={supabaseUser.id} /></DeferredPage>;
+  if (page === 'token-generator') return <DeferredPage key={supabaseUser.id + page}><TokenGenerator key={supabaseUser.id} /></DeferredPage>;
+  if (page === 'shopping') return <DeferredPage key={supabaseUser.id + page}><Shopping key={supabaseUser.id} /></DeferredPage>;
+  if (page === 'studio') return <DeferredPage key={supabaseUser.id + page}><Studio key={supabaseUser.id + pathname} /></DeferredPage>;
+  if (page === 'reminders') return <DeferredPage key={supabaseUser.id + page}><Reminders key={supabaseUser.id} /></DeferredPage>;
+  if (page === 'rentals') return <DeferredPage key={supabaseUser.id + page}><Rentals key={supabaseUser.id} /></DeferredPage>;
   if (dataError) return <><BackButton /><LoadError message="We couldn’t load your family’s data. Nothing was reset." retry={retryData} /></>;
   return dataReady ? <Outlet /> : <Spinner />;
 }
@@ -133,7 +156,8 @@ function ArcadeRedirect() {
 
 export default function App() {
   useEffect(() => installPullToRefresh({
-    // A practice session and generated credentials must not be interrupted.
+    // Visual-only feedback. A practice session and generated credentials must not be interrupted.
+    feedback: { vibrate: () => false, tick() {}, dispose() {} },
     enabled: () => !/^\/(studio\/(piano|widgets)|admin\/token-generator)\/?$/.test(window.location.pathname),
     refresh: () => {
       const refresh = new Event('olt-pull-refresh', { cancelable: true });
