@@ -51,3 +51,32 @@ test('widget setup return route is allowed, script uses a fixed origin and Keych
   // Parse Scriptable's top-level await as async JavaScript without executing it.
   assert.doesNotThrow(()=>new (Object.getPrototypeOf(async function(){}).constructor)(source));
 });
+
+import {parseView,widgetLayout,widgetCard} from '../supabase/functions/olt-widgets/layout.js';
+test('dashboard and arbitrary app combinations preserve order and reject unsupported views',()=>{
+  assert.deepEqual(parseView('dashboard'),['counters','workout','reminders']);
+  assert.deepEqual(parseView('library,counters'),['library','counters']);
+  for(const invalid of ['constructor','__proto__','counters,counters','workout,private','', ['workout']])assert.equal(parseView(invalid),null);
+});
+test('layout requests each scope independently; an unauthorized panel cannot leak other fields',async()=>{
+  const called=[];
+  const result=await widgetLayout('dashboard',async kind=>{
+    called.push(kind);
+    if(kind==='counters')return {status:401,record:{items:[{person:'DO NOT LEAK',label:'private',total:2}]}};
+    if(kind==='workout')return {status:200,record:{state:'planned',title:'Strength',summary:'Squats'}};
+    return {status:200,record:{today:2,overdue:1,active:7}};
+  });
+  assert.deepEqual(called,['counters','workout','reminders']);
+  assert.equal(result.version,1);assert.equal(result.cards[0].headline,'Not connected');
+  assert.ok(!JSON.stringify(result).includes('DO NOT LEAK'));
+  assert.equal(result.cards[1].headline,'Strength');assert.equal(result.cards[2].headline,'3 due or overdue');
+});
+test('counters snapshot supports read only and normalizes bounded rows',async()=>{
+  const data={kind:'counters',count:12,items:Array.from({length:12},(_,i)=>({label:'a'.repeat(200),person:'test',total:i,private:'not included'}))};
+  const response=await handle(req('counters'),async(digest,kind)=>{assert.equal(kind,'counters');return data;});
+  assert.equal(response.status,200);
+  const card=widgetCard('counters',await response.json());
+  assert.equal(card.rows.length,8);assert.equal(card.rows[0].value,'0');assert.ok(card.rows[0].label.length<100);
+  assert.ok(!JSON.stringify(card).includes('not included'));
+  assert.equal((await handle(req('counters',auth,'POST'),()=>assert.fail())).status,405);
+});
