@@ -349,3 +349,29 @@ body:has(dialog[open]) { overflow: hidden; }
 .site-links a, .sign-in-note a { color:#185541; font-weight:650; text-decoration:underline; text-underline-offset:3px; }
 .site-links a { padding:.7rem 0; font-size:.9rem; }
 .login-panel .sign-in-note { margin-top:1rem; font-size:.9rem; line-height:1.55; }
+
+/* Directory uses the parent theme; keep navigation controls comfortably tappable. */
+.directory :is(.nav-item, .olt-quiet) { min-height:44px; }
+.directory .entry-bar .brand { white-space:normal; }
+.directory-status {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  gap:12px; padding:1rem; margin:0 0 1.25rem; border:1px solid var(--line);
+  background:white; color:var(--ink); border-radius:14px;
+}
+.directory-status p { margin-top:.25rem; font-size:.875rem; }
+.directory-status[data-tone="warning"] { color:#713b12; background:#fff5e5; border-color:#c99456; }
+.directory .app-lock[data-tone="warning"] { color:#8a3311; }
+.directory .app-lock[data-tone="neutral"] { color:var(--muted); }
+.directory-empty { padding:1.5rem; display:grid; justify-items:start; gap:.75rem; }
+.directory-empty p { color:var(--muted); }
+.directory .nav-item { flex-shrink:0; }
+@media (max-width:980px) {
+  .directory .rail { flex-wrap:wrap; }
+  .directory .rail .nav-item { flex:1 0 auto; }
+}
+@media (max-width:735px) {
+  .directory .app-grid:not(.public-apps) .app-card { grid-template-columns:auto minmax(0,1fr); }
+  .directory .app-grid:not(.public-apps) .app-lock { grid-column:2; grid-row:auto; margin-top:6px; }
+  .directory .app-grid:not(.public-apps) .app-icon { grid-row:1/4; }
+  .directory .public-apps { grid-template-columns:1fr; }
+}

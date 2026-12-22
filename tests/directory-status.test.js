@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { emptyResource, resourceTransition, directoryStatus, countStatus } from '../src/lib/directoryStatus.js';
+
+test('directory distinguishes first load, confirmed zero, and unavailable count',()=>{
+  const loading=emptyResource();
+  assert.match(countStatus(loading).text,/Checking/);
+  const empty=resourceTransition(loading,'ready',0,1000);
+  assert.equal(countStatus(empty),null);
+  assert.match(countStatus(resourceTransition(loading,'error')).text,/unavailable/);
+  const failed=resourceTransition(empty,'error');
+  assert.equal(failed.checkedAt,1000);
+  assert.match(countStatus(failed).text,/not current/);
+});
+
+test('directory does not display an old count as current when offline, loading or failed',()=>{
+  const ready=resourceTransition(emptyResource(),'ready',3,1000);
+  assert.equal(countStatus(ready).text,'3 items need attention');
+  assert.match(countStatus(ready,false).text,/not current/);
+  assert.match(countStatus(resourceTransition(ready,'loading')).text,/Checking/);
+  assert.match(countStatus(resourceTransition(ready,'error')).text,/not current/);
+  assert.equal(countStatus(null),null);
+});
+
+test('directory status aggregates checks and never claims fresh when stale or partial',()=>{
+  const ready=resourceTransition(emptyResource(),'ready',true,1000);
+  assert.equal(directoryStatus({one:ready},true,2000).tone,'ok');
+  assert.equal(directoryStatus({one:ready},true,400000).tone,'warning');
+  assert.match(directoryStatus({one:ready,two:emptyResource()},true,2000).text,/Checking/);
+  assert.equal(directoryStatus({one:ready,two:resourceTransition(emptyResource(),'error')},true,2000).tone,'warning');
+  assert.match(directoryStatus({one:ready},false,2000).text,/Offline/);
+});
+
+test('directory preserves account boundary and handles retry and pull without navigation',()=>{
+  const page=readFileSync(new URL('../src/pages/AllApps.jsx',import.meta.url),'utf8');
+  assert.match(page,/key=\{supabaseUser\?\.id \?\? 'guest'\}/);
+  assert.match(page,/if \(!user \|\| !supabase\) return/);
+  assert.match(page,/resources\.studio\.phase !== 'error' && online/);
+  assert.match(page,/filter\(app => user \|\| !app\.privateOnly\)/);
+  assert.match(page,/controllers\.forEach\(controller=>controller\.abort\(\)\)/);
+  assert.match(page,/event\.preventDefault\(\); all\(\)/);
+  assert.match(page,/Refresh apps/);
+});
