@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { expiryStatus, EXPIRY_WARNING_MS, connectionFields } from '../src/lib/connectionStatus.js';
+import { expiryStatus, EXPIRY_WARNING_MS, connectionFields, activityStatus, quotaStatus } from '../src/lib/connectionStatus.js';
 
 test('connection expiry status never implies worker health',()=>{
   const now=Date.parse('2026-01-01T00:00:00Z');
@@ -22,8 +22,8 @@ test('connection center requests only allowed metadata and exact revocation targ
   assert.match(body,/delete\(\)\.eq\('id',connection\.id\)\.select\('id'\)/);
   assert.match(body,/eq\('expires_at',connection\.expires_at\)/);
   assert.match(body,/args:\{account:accountId,connection:connection\.id\}/);
-  assert.match(body,/Last activity: not recorded/);
-  assert.match(body,/Worker heartbeat not tracked/);
+  assert.match(body,/connection_meter_snapshot/);
+  assert.match(body,/Quota and worker activity reporting unavailable/);
 });
 
 import { createHash } from 'node:crypto';
@@ -60,4 +60,16 @@ test('reminder form separates date input and submit on narrow screens',()=>{
   const source=readFileSync('src/pages/Reminders.jsx','utf8');
   assert.match(source,/reminder-add-form/);
   assert.match(css,/@media\(max-width:480px\)[\s\S]*?\.reminder-add-form \{ grid-template-columns:minmax\(0,1fr\); \}/);
+});
+
+test('presence, seven-day expiry and quota thresholds display without assuming missing data is zero',()=>{
+  const now=Date.parse('2026-12-21T00:00:00Z');
+  assert.equal(EXPIRY_WARNING_MS,7*86400000);
+  assert.equal(activityStatus(null,now).text,'Last activity not recorded');
+  assert.equal(activityStatus(new Date(now-86400000).toISOString(),now).tone,'warning');
+  assert.equal(activityStatus(new Date(now-1000).toISOString(),now).tone,'ok');
+  assert.equal(quotaStatus(null),null);
+  for(const [count,level] of [[49,null],[50,'50% · monitor usage'],[80,'80% · near cap'],[100,'100% · limit reached']]){
+    assert.equal(quotaStatus({day_calls:count,day_cap:100,minute_calls:0,minute_cap:12}).level,level);
+  }
 });
