@@ -6,7 +6,7 @@ has been installed. Never include account IDs, titles, tokens or payloads here.
 
 | Requirement | Status | Remaining acceptance work |
 |---|---|---|
-| 1 · Bounded API usage | In progress — batch 1 web/widget; batch 2 server guard migration pending | Apply migration + deploy two Edge Functions; verify live HTTP status/caps; external worker scheduling; multi-tab/device concurrency; signed-in offline/revoke test |
+| 1 · Bounded API usage | In progress — batch 1 web/widget; batch 2 server guard migration pending | Apply migration (both Edge Functions deployed); verify live HTTP status/caps; external worker scheduling; multi-tab/device concurrency; signed-in offline/revoke test |
 | 2 · Reporting | Partial — current minute/day headroom and 50/80/100% status in Connection center after migration | Per-app and 7d/30d history, denied/error metrics, persistent alerts, metadata-only write audit, row counts, deployment status |
 | 3 · Lifecycle | Partial — 24h last-active warning and seven-day expiry/countdown; agent heartbeat requires batch 2 migration | Renewal preserving identity/scopes, real authenticated calls and proactive alerts |
 | 4 · Two-way sync | Not started | Explicit read/update/complete scopes, deltas, bounded pages, audit and wrong-scope regression tests; retain add-only defaults |
@@ -114,15 +114,23 @@ or written. Actual HTTP concurrency and 24-hour production reconciliation
 remain pending; quota counters do not track denied attempts after cap is reached.
 
 **Migration required:** `supabase/migrations/20261222053754_platform_connection_rate_limits.sql`.
-Apply after all preceding migrations. Then deploy `olt-widgets` and `olt-mcp`
-Edge Functions from the merged repository. The Vercel web build does not apply
+Apply after all preceding migrations. The updated `olt-widgets` and `olt-mcp`
+Edge Functions have already been deployed from the merged repository; no
+additional adapter deployment is needed. The Vercel web build does not apply
 SQL or redeploy Supabase Edge Functions. Before the migration, the UI continues
 existing connection management and explicitly marks reporting unavailable.
 Migration has a single transaction, preserves credential fingerprints, scopes,
 expiry, existing records and RPC argument signatures; local re-run verified.
+Release evidence: PR #32 merged (SHA `d82ccc6cea2051d62d1feb606f2f5694928d7de9`), CI and Vercel preview/production succeeded. Local `npm run verify`: 110 tests, build and 36 rewrite checks; separate worker test suite: 3 pass. Production signed-out directory and direct Admin login boundary checked in browser; updated widget/cache disclosure also verified for batch 1. Supabase Edge versions: `olt-mcp` v2 and `olt-widgets` v3 active, deployed files matched the checked-in source exactly, existing custom bearer authentication mode retained. Production SQL is intentionally pending operator application. No authenticated production quota test or physical iPhone test performed.
+
+Operator activation: open the linked migration file in the public repository, run the **complete transaction** in the existing Our Life Today Supabase project's SQL Editor, then refresh Admin → Connection center. Quota headroom should load instead of the migration-unavailable message. Do not rotate existing tokens. Update Scriptable using the copy button in My Studio → iPhone widgets; old Keychain token remains. Verify a real authorized request updates last active; do not deliberately exhaust a production token. Test burst, concurrent clients, revoke and expiry with disposable synthetic credentials in a non-production environment.
+
 Do not roll back by dropping connection records. A corrective migration can
 restore the old RPC bodies and grants if needed, with no credential rotation.
 
 ## Proposed (not implemented)
 
-None. New proposals will be documented here separately from approved requirements.
+- **Emergency pause for all external agent traffic:** an account-wide safety switch that pauses external integration access without deleting credentials or data. Require explicit confirmation and clear status.
+- **Synthetic connection diagnostics:** an opt-in, bounded test request for each connection that confirms its scope and latency without reading or writing real family records.
+
+Both are proposals only. Neither is implemented or scheduled without operator approval.
