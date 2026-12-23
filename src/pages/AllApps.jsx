@@ -231,7 +231,7 @@ function AppCard({ app, locked, attention }) {
       {attention?.count > 0 && <span className="app-badge">
         <span aria-hidden="true">{attention.count > 99 ? '99+' : attention.count}</span>
         <span className="sr-only">{attention.text}</span>
-      </span>
+      </span>}
       {attention && !attention.count && <span className="app-lock" data-tone={attention.tone}>{attention.text}</span>}
       {locked && <span className="app-lock"><LockKeyhole size={14} aria-hidden />Sign in</span>}
     </a>
