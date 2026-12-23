@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Check, Plus, Plug } from 'lucide-react';
+import { ArrowLeft, Check, Plus } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { groupReminders, dueLabel } from '../lib/reminders';
 import { Brand } from '../components/Brand';
@@ -9,8 +9,6 @@ import { startBoundedPoll, pollPolicies } from '../lib/boundedPolling';
 
 export default function Reminders() {
   const {supabaseUser}=useAuth();
-  const [studio,setStudio] = useState(false);
-  useEffect(() => { supabase.from('studio_access').select('user_id').maybeSingle().then(({data})=>setStudio(Boolean(data))); },[]);
   const [items, setItems] = useState(null);
   const [error,setError] = useState('');
   const [busy,setBusy] = useState(false);
@@ -77,12 +75,15 @@ export default function Reminders() {
         <button className="primary" disabled={busy}><Plus size={17}/>Add</button>
       </form>
       {error && <p role="alert" className="mt-4">{error} <button className="underline" onClick={refresh}>Reload</button></p>}
-      {checkedAt && <p className="text-sm text-gray-500 mt-3">Last checked: {new Date(checkedAt).toLocaleString()}</p>}
       {!error && !items?.length && <p className="text-gray-500 mt-6">{items ? 'No reminders yet.' : 'Loading…'}</p>}
       {section('Waiting on you',groups.waiting)}
       {section('Upcoming',groups.upcoming)}
       {section('Recently completed',groups.completed)}
-      {studio && <a className="olt-quiet mt-7" href="/admin/connections#entries"><Plug size={18} aria-hidden/>Manage AI connections in Admin</a>}
+      {checkedAt && <details className="mt-6 text-sm text-gray-600">
+        <summary className="cursor-pointer py-3" style={{minHeight:44}}>Refresh status</summary>
+        <p className="mb-2">Last checked: {new Date(checkedAt).toLocaleString()}</p>
+        <button type="button" className="olt-quiet" style={{minHeight:44}} onClick={refresh}>Refresh reminders</button>
+      </details>}
     </main>
   </>;
 }
