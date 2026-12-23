@@ -66,3 +66,14 @@
 @media (max-width: 735px) {
   .directory .directory-header-actions { gap: 6px; }
 }
+
+.directory .notification-bell {
+  position:relative; width:44px; min-width:44px; min-height:44px; padding:0;
+  display:inline-flex; align-items:center; justify-content:center; flex:none;
+}
+.notification-count {
+  position:absolute; right:-3px; top:-3px; background:#a12d21; color:white;
+  border-radius:999px; padding:1px 4px; min-width:19px; text-align:center;
+  font-size:11px; font-weight:700; line-height:17px; border:1px solid white;
+}
+.notification-count.warning { background:#7a4c0a; }

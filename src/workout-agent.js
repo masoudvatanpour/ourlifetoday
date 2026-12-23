@@ -135,8 +135,9 @@ async function start() {
   }
   await Promise.all([loadReserve(), loadFeed(), loadPlans()]);
   function show(day) {
-    const dates = [...new Set([today(),addDays(today(),1),...[...plans.keys()].filter(key=>key>today())])].sort();
     const feed = result.feed;
+    const importedDates=(feed?.days||[]).map(item=>item.date).filter(key=>/^\d{4}-\d{2}-\d{2}$/.test(key)&&key>today());
+    const dates = [...new Set([today(),addDays(today(),1),...[...plans.keys(),...importedDates].filter(key=>key>today())])].sort();
     const all = new Map([...(feed?.history || []),...(feed?.days || [])].map(d=>[d.date,d]));
     for (const [date,item] of plans) {
       all.set(date,{...item,date,personal:true,summary:item.plan.slice(0,90),parts:[{name:item.title}]});
@@ -216,7 +217,8 @@ async function start() {
   };
   await loadReserve();
   panel.hidden=false;
-  show(today());
+  const requestedDay=new URLSearchParams(location.search).get('day');
+  show(/^\d{4}-\d{2}-\d{2}$/.test(requestedDay||'')&&requestedDay>=today()?requestedDay:today());
   updateStatus();
   options.hidden=false;
   optionsButton.hidden=false;

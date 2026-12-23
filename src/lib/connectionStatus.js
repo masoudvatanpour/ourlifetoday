@@ -32,7 +32,7 @@ export const connectionFields = Object.freeze({
 export const scopeLabels = Object.freeze({
   shopping:'Shopping list', reminders:'Reminders', rentals:'Rental Brain',
   workouts:'Workouts', workout:'Workout', goals:'Family Goals',
-  history:'OpenAI history', library:'Library Tracker', counters:'Counters',
+  notifications:'Notifications (summary)', history:'OpenAI history', library:'Library Tracker', counters:'Counters',
 });
 
 

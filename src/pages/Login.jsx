@@ -41,6 +41,7 @@ export default function Login() {
             ['/studio/family-books','/studio/classic-stories'].includes(destination) ? 'Sign in to Family Storybooks' :
             destination === '/studio/widgets' ? 'Sign in to iPhone widgets' :
             destination.startsWith('/studio/') ? 'Sign in to continue' :
+            destination === '/notifications' ? 'Sign in to Notifications' :
             destination === '/benefits' ? 'Sign in to Benefits Hub' :
             destination === '/counters' ? 'Sign in to Counters' :
             destination === '/library' ? 'Sign in to Library Tracker' :
@@ -50,6 +51,7 @@ export default function Login() {
             destination === '/admin/connections' ? 'Use your own Google account to manage your private connections.' :
             destination === '/studio/widgets' ? 'Use your Google account to set up your private widgets.' :
             destination === '/workout/' ? 'Use your Google account to open your training plan.' :
+            destination === '/notifications' ? 'Sign in to view your private app notifications.' :
             destination === '/benefits' ? 'Use your own Google account to access your private employment benefits.' :
             destination === '/counters' ? 'Use your Google account to access your private daily counters.' :
             destination === '/library' ? 'Use your Google account to open your private library tracker.' :

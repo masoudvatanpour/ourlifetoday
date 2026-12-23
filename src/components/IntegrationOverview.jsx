@@ -9,7 +9,7 @@ const agents = ['muse','codex'];
 const format = connectionDate;
 const readURL = import.meta.env.VITE_SUPABASE_URL + '/functions/v1/olt-mcp';
 const entryChoices = {reminders:'Add reminders',goals:'Add daily goals',rentals:'Add rental reminders and expenses'};
-const mcpChoices = {shopping:'Item names and purchase status',reminders:'Active reminders and due dates',rentals:'Open maintenance and reminders',workouts:'Personal workout plans, not gym feed',goals:'Profile names, active goals and completion counts',history:'Saved questions and answers, including personal details'};
+const mcpChoices = {notifications:'App notification counts and dates (no item titles)',shopping:'Item names and purchase status',reminders:'Active reminders and due dates',rentals:'Open maintenance and reminders',workouts:'Personal workout plans, not gym feed',goals:'Profile names, active goals and completion counts',history:'Saved questions and answers, including personal details'};
 const widgetChoices = {counters:'Today’s counter labels, person nicknames and values',workout:'Today’s workout summary',reminders:'Due, overdue and open counts only',library:'Books and holds needing attention, counts only'};
 
 export function ConnectionExpiry({ expiresAt, now }) {
@@ -150,7 +150,7 @@ export default function IntegrationOverview({ accountId }) {
       const studioReads=studio.then(state=>state==='granted'?Promise.allSettled([
         rows(supabase.from('entry_connections').select(connectionFields.entries).order('expires_at')),
         rows(supabase.from('widget_connections').select(connectionFields.widget).maybeSingle()).then(data=>data?[data]:[]),
-        rows(supabase.from('studio_mcp').select(connectionFields.mcp).maybeSingle()).then(data=>data?[data]:[])
+        rows(supabase.from('studio_mcp').select(connectionFields.mcp).order('expires_at'))
       ]):[]);
       const [state,results,workerResult,meterResult]=await Promise.all([studio,studioReads,Promise.allSettled([workers]),rows(supabase.rpc('connection_meter_snapshot')).catch(()=>null)]);
       if(!active||signal.aborted)return;
@@ -210,7 +210,7 @@ export default function IntegrationOverview({ accountId }) {
     {items==null?<div className="panel connection-empty" role="status">{loading?'Checking connections…':'Couldn’t check these connections. Refresh to retry.'}</div>:<>
       {items.length?<ul className="connection-cards">{items.map(render)}</ul>:<div className="panel connection-empty"><strong>No connections yet</strong><p>Connect a trusted client to get started.</p></div>}
       <div className="connection-group-actions">
-        {(kind==='entries'||kind==='worker'||!items.length)&&<PairForm kind={kind} rows={items} disabled={disabled||!!secret} onCreate={create}/>}
+        {(kind==='entries'||kind==='mcp'||kind==='worker'||!items.length)&&<PairForm kind={kind} rows={items} disabled={disabled||!!secret} onCreate={create}/>}
         {extra}
       </div>
     </>}
@@ -242,7 +242,7 @@ export default function IntegrationOverview({ accountId }) {
     {online&&(!loading||groups)&&<div className="connection-grid">
       {access==='granted'&&<>
         {list('entries','Add-only clients','Write new entries · 30-day pairing',PencilLine,connection=><ConnectionRow key={connection.id} name={connection.label} expires={connection.expires_at} permission="May add only" scopes={names(connection.scopes)} meter={meter('entries',connection.id)} now={now} disabled={disabled} onRename={label=>rename('entry_connections',connection.id,label)} onDisconnect={()=>disconnect(connection.label,()=>confirmed(supabase.from('entry_connections').delete().eq('id',connection.id).select('id')),'Existing items will remain.')}/>)}
-        {list('mcp','Read-only MCP','Read selected app data · 7-day pairing',Database,connection=><ConnectionRow key={connection.id} name={connection.label} expires={connection.expires_at} permission="May read only" scopes={names(connection.scopes)} meter={meter('mcp',connection.id)} lastUsed={connection.last_used} now={now} disabled={disabled} onRename={label=>rename('studio_mcp',connection.id,label)} onDisconnect={()=>disconnect(connection.label,()=>confirmed(supabase.from('studio_mcp').delete().eq('id',connection.id).select('id')),'Future reads stop; copies already delivered may remain.')}><div className="grid gap-2"><p className="connection-muted">Streamable HTTP · bearer token</p>{copyServer}</div></ConnectionRow>,groups?.mcp?.length===0?copyServer:null)}
+        {list('mcp','Read-only MCP','Independent clients · 7-day read-only pairing',Database,connection=><ConnectionRow key={connection.id} name={connection.label} expires={connection.expires_at} permission="May read only" scopes={names(connection.scopes)} meter={meter('mcp',connection.id)} lastUsed={connection.last_used} now={now} disabled={disabled} onRename={label=>rename('studio_mcp',connection.id,label)} onDisconnect={()=>disconnect(connection.label,()=>confirmed(supabase.from('studio_mcp').delete().eq('id',connection.id).select('id')),'Future reads stop; copies already delivered may remain.')}><div className="grid gap-2"><p className="connection-muted">Streamable HTTP · bearer token</p>{copyServer}</div></ConnectionRow>,groups?.mcp?.length===0?copyServer:null)}
         {list('widget','iPhone widgets','Read phone summaries · 90-day pairing',Smartphone,connection=><ConnectionRow key={connection.owner_id+connection.expires_at} name="Scriptable widgets" expires={connection.expires_at} permission="May read summaries" scopes={names(connection.scopes)} meter={meter('widget',connection.owner_id)} lastUsed={connection.last_used} now={now} disabled={disabled} onDisconnect={()=>disconnect('Scriptable widgets',()=>confirmed(supabase.from('widget_connections').delete().eq('owner_id',connection.owner_id).eq('expires_at',connection.expires_at).select('owner_id')),'Future widget reads stop; previous Home Screen snapshots may remain.')}>
           <WidgetPermissions key={connection.scopes.join(',')} connection={connection} disabled={disabled} onSave={scopes=>{if(confirm('Update the apps the existing widget token may read?'))mutate(()=>confirmed(supabase.from('widget_connections').update({scopes}).eq('owner_id',connection.owner_id).eq('expires_at',connection.expires_at).select('owner_id')),'Widget permissions saved. Existing token unchanged.');}}/>
         </ConnectionRow>,<a className="olt-quiet connection-add" href="/studio/widgets">Widget setup &amp; layout</a>)}

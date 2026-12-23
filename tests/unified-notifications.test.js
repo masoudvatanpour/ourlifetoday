@@ -1,0 +1,104 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {PGlite} from '@electric-sql/pglite';
+import {readFileSync} from 'node:fs';
+import {randomUUID,createHash} from 'node:crypto';
+import {handle} from '../supabase/functions/olt-mcp/handler.js';
+const file='supabase/migrations/20261223083906_unified_notification_snapshot.sql';
+const migration=p=>readFileSync(p,'utf8');
+
+test('notification snapshot is owner derived, marks exact versions and MCP opt-in is metered and redacted',async t=>{
+  const db=new PGlite();t.after(()=>db.close());
+  const a=randomUUID(),b=randomUUID(),fa=randomUUID(),fb=randomUUID();
+  const token='olt_read_'+'f'.repeat(64),hash=createHash('sha256').update(token).digest('hex');
+  await db.exec(`
+    create role anon;create role authenticated;create role service_role bypassrls;
+    create schema auth;create schema agent_private;create table auth.users(id uuid primary key);
+    insert into auth.users values ('${a}'),('${b}');
+    create function auth.uid() returns uuid language sql as $$select nullif(current_setting('test.uid',true),'')::uuid$$;
+    create function auth.jwt() returns jsonb language sql as $$select '{}'::jsonb$$;
+    grant usage on schema auth,agent_private to authenticated;
+    grant usage on schema agent_private to service_role;
+    create function agent_private.retry_seconds(boolean) returns integer language sql as $$select 60$$;
+    create table studio_access(user_id uuid primary key references auth.users);
+    insert into studio_access values ('${a}');
+    grant select on studio_access to authenticated,service_role;
+    create table personal_reminders(owner_id uuid,title text,due_date date,status text,slug uuid default gen_random_uuid());
+    create table rental_entries(owner_id uuid,kind text,title text,date date,priority text,done boolean,id uuid default gen_random_uuid());
+    create table workout_days(owner_id uuid,day date,title text,plan text);
+    create table workout_settings(owner_id uuid,enabled boolean);
+    create table workout_feed(id integer,payload jsonb,updated_at timestamptz);
+    create table families(id uuid,user_id uuid);create table school_items(id text,family_id uuid,date date,done boolean,repeats_weekly boolean);
+    create table kids(id text,name text,family_id uuid);
+    create table goals(id text,kid_id text,title text,active boolean);
+    create table goal_logs(goal_id text,kid_id text,date date);
+    create table studio_list(owner_id uuid,title text,checked boolean,created_at timestamptz,id integer);
+    create table studio_answers(owner_id uuid,question text,answer text,app text,id uuid,created_at timestamptz);
+    create table library_tracker_items(id uuid default gen_random_uuid(),owner_id uuid,status text,deadline date);
+    insert into families values ('${fa}','${a}'),('${fb}','${b}');
+    insert into school_items values ('school-one','${fa}',(now() at time zone 'America/Los_Angeles')::date,false,false),
+      ('school-weekly','${fa}',(now() at time zone 'America/Los_Angeles')::date,false,true);
+    insert into personal_reminders(owner_id,title,due_date,status) values ('${a}','Private reminder',null,'active'),('${b}','Other account',null,'active'),('${a}','Done',null,'completed');
+    insert into rental_entries(owner_id,kind,title,date,priority,done) values ('${a}','Reminder','Rental detail',null,'normal',false);
+    insert into workout_settings values ('${a}',true),('${b}',true);
+    insert into workout_days values ('${a}',(now() at time zone 'America/Los_Angeles')::date,'Personal plan','private plan');
+    insert into workout_feed values (1,jsonb_build_object('days',jsonb_build_array(
+      jsonb_build_object('date',((now() at time zone 'America/Los_Angeles')::date)::text,'parts',jsonb_build_array(jsonb_build_object('name','overridden'))),
+      jsonb_build_object('date',((now() at time zone 'America/Los_Angeles')::date+1)::text,'summary','summary','parts',jsonb_build_array(jsonb_build_object('name','gym'))))),now());
+    insert into library_tracker_items(owner_id,status,deadline) values ('${a}','ready',null),('${a}','waiting',null);
+  `);
+  await db.exec(migration('supabase/migrations/20261219052100_studio_mcp.sql'));
+  await db.exec(`insert into studio_mcp(owner_id,fingerprint,scopes) values ('${a}','${hash}',array['shopping'])`);
+  await db.exec(migration(file)); await db.exec(migration(file));
+  const q=async(sql,args=[])=>(await db.query(sql,args)).rows;
+  const role=(r,uid=a)=>db.exec(`reset role;set role ${r};set test.uid='${uid}'`);
+  const snapshot=async()=>(await q('select public.notification_snapshot() as data'))[0].data;
+  const read=async(digest,op,offset)=>(await q('select olt_mcp_read($1,$2,$3) as data',[digest,op,offset]))[0].data;
+  await role('anon');await assert.rejects(snapshot(),/permission denied/);
+  await role('authenticated',a);
+  let s=await snapshot();
+  assert.equal(s.notification_count,6);assert.equal(s.partial,false);
+  assert.ok(s.items.some(i=>i.title==='Private reminder'));
+  assert.equal(s.items.filter(i=>i.app==='workouts').length,2);
+  assert.ok(!JSON.stringify(s).includes('Other account'));
+  assert.ok(!JSON.stringify(s).includes('private plan'));
+  await assert.rejects(q('select agent_private.notification_payload($1)',[b]),/permission denied/);
+  await assert.rejects(q('select agent_private.mcp_notification_summary($1)',[b]),/permission denied/);
+  const old=s.items.find(i=>i.app==='workouts'&&i.id.startsWith('personal:')).id;
+  await q('select acknowledge_workout_notification($1)',[old]);
+  await q('select acknowledge_workout_notification($1)',[old]);
+  assert.equal((await snapshot()).notification_count,5);
+  await role('authenticated',b);assert.equal((await snapshot()).notification_count,1);
+  await assert.rejects(q('select acknowledge_workout_notification($1)',[old]),/Workout changed/);
+  await db.exec("reset role;update workout_days set plan='changed'");
+  await role('authenticated',a);s=await snapshot();assert.equal(s.notification_count,6);
+  await assert.rejects(q('select acknowledge_workout_notification($1)',[old]),/Workout changed/);
+  await role('service_role');assert.deepEqual(await read(hash,'notifications',0),{status:'denied'});
+  await db.exec("reset role;update studio_mcp set scopes=array['notifications']");
+  const secondHash='1'.repeat(64);
+  await db.query("insert into studio_mcp(owner_id,fingerprint,scopes) values ($1,$2,array['notifications'])",[a,secondHash]);
+  await role('service_role');assert.equal((await read(secondHash,'notifications',0)).items[0].notification_count,6);
+  await role('service_role');
+  const res=await handle(new Request('https://example.test/functions/v1/olt-mcp',{method:'POST',
+    headers:{'content-type':'application/json',authorization:'Bearer '+token},
+    body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'olt_read_notifications',arguments:{}}})}),read);
+  assert.equal(res.status,200);const api=JSON.parse((await res.json()).result.content[0].text).records[0];
+  assert.equal(api.notification_count,6);assert.equal(api.items.length,6);
+  assert.ok(api.items.every(i=>!('title' in i)&&!('id' in i)&&!('href' in i)));
+  assert.ok(!JSON.stringify(api).includes('Private reminder'));
+  assert.deepEqual(await read(hash,'notifications',10),{status:'denied'});
+  await db.exec(`reset role;update studio_mcp set day_start=(now() at time zone 'UTC')::date,day_calls=300 where fingerprint='${hash}'`);
+  await role('service_role');assert.equal((await read(hash,'notifications',0)).status,'limited');assert.equal((await read(secondHash,'notifications',0)).items[0].notification_count,6);
+  await db.exec(`reset role;update studio_mcp set expires_at=now()-interval '1 second' where fingerprint='${hash}';update workout_feed set updated_at=now()-interval '25 hours'`);
+  await role('service_role');assert.equal(await read(hash,'notifications',0),null);assert.ok((await read(secondHash,'notifications',0)).items[0].partial);
+  await role('authenticated',a);s=await snapshot();assert.equal(s.partial,true);assert.equal(s.items.filter(i=>i.app==='workouts').length,1);
+});
+test('notification polling and badge remain signed-in, bounded and honest on partial data',()=>{
+ const read=p=>readFileSync(p,'utf8');
+ assert.match(read('src/components/DirectoryHeader.jsx'),/user && <NotificationBadge userId=\{user.id\}/);
+ assert.match(read('src/lib/notifications.js'),/startBoundedPoll/);
+ assert.match(read('src/lib/notifications.js'),/interval:60000,cap:240/);
+ assert.doesNotMatch(read('src/lib/notifications.js'),/setInterval/);
+ assert.match(read('src/components/NotificationBadge.jsx'),/unavailable\?null:snapshot\?\.notification_count/);
+ assert.match(read('src/lib/AuthContext.jsx'),/updateAppBadge\(null\)/);
+});

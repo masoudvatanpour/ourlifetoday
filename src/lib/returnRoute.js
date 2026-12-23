@@ -5,6 +5,7 @@ export function returnRoute(path) {
   if (path === '/studio/widgets' || path === '/studio/widgets/') return '/studio/widgets';
   if (['/studio/connections','/studio/connections/','/admin/token-generator','/admin/connections','/admin/connections/'].includes(path)) return '/admin/connections';
   if (path === '/studio/list' || path === '/studio/piano') return path;
+  if (path === '/notifications' || path === '/notifications/') return '/notifications';
   if (path === '/benefits' || path === '/benefits/') return '/benefits';
   if (path === '/counters' || path === '/counters/') return '/counters';
   if (path === '/library' || path === '/library/') return '/library';

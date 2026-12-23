@@ -1,5 +1,6 @@
 // Stateless Streamable HTTP, JSON responses only. No arbitrary URLs, query language or write tools.
 const tools = {
+  notifications: 'Read notification counts, dates and app status (no item titles, one snapshot, offset 0 only).',
   shopping: 'List groceries, unchecked first.',
   reminders: 'List active personal reminders by due date.',
   rentals: 'List open maintenance and rental reminders by date. No tenant or finance fields.',

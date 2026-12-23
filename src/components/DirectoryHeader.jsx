@@ -5,6 +5,7 @@ import AgentPanel from './AgentPanel';
 import { directory } from '../lib/agentApps';
 import { Brand } from './Brand';
 import SignOut from './SignOut';
+import NotificationBadge from './NotificationBadge';
 import './DirectoryHeader.css';
 
 const groupTabs = { Public:'Kids', 'My apps':'My apps', 'My Studio':'Studio', 'Admin / Advanced':'Admin' };
@@ -46,6 +47,7 @@ export default function DirectoryHeader({ filters, current, onCategoryChange, us
     <header className="entry-bar directory-header">
       <Brand />
       <div className="directory-header-actions">
+        {user && <NotificationBadge userId={user.id} />}
         {user
           ? canAsk && <AgentPanel app={directory} iconOnly />
           : sessionLoading ? <span role="status" className="text-sm">Checking sign-in…</span>
