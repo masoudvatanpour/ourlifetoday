@@ -6,7 +6,8 @@ let family=config.runsInWidget?(config.widgetFamily||"medium"):"large";
 let view=String(args.widgetParameter||(family==="large"?"dashboard":"workout")).trim().toLowerCase();
 const color=x=>new Color(x),white=color("#F5F7F2"),muted=color("#B5C8C0");
 const valid=t=>/^olt_widget_[a-f0-9]{64}$/.test(t||"");
-const path=p=>typeof p==="string"&&/^\/[a-zA-Z0-9/\-]*$/.test(p)&&!p.startsWith("//")?BASE+p:BASE+"/studio/widgets";
+const routes=new Set(["/counters","/workout/","/parent/reminders","/library","/studio/widgets","/studio/finglish","/studio/list"]);
+const path=p=>BASE+(routes.has(p)?p:"/studio/widgets");
 function label(stack,text,size,weight="regular",tint=white,lines=1){
   const item=stack.addText(String(text));item.font=weight==="bold"?Font.boldSystemFont(size):weight==="semibold"?Font.semiboldSystemFont(size):Font.systemFont(size);
   item.textColor=tint;item.lineLimit=lines;item.minimumScaleFactor=.78;return item;
@@ -22,21 +23,37 @@ function footer(w,at,stale=false){
   if(!Number.isNaN(when.getTime())){const df=new DateFormatter();df.dateFormat="h:mm a";label(row,(stale?"Stale · ":"Updated ")+df.string(when),9,"regular",muted);}
   row.addSpacer();label(row,"OLT",9,"bold",color("#CDEE9B"));
 }
-function renderCard(parent,card,{compact=false,maxRows=3,detailLines=2,large=false}={}){
-  const s=parent.addStack();s.layoutVertically();s.url=path(card.route);
+// Each medium/large stack is a separately tappable link. Small iOS
+// widgets provide a single tap target; do not suggest in-widget writes.
+function cardPanel(parent,{width=0,height=0,pad=9}={}){
+  const s=parent.addStack();
+  s.layoutVertically();s.topAlignContent();
+  s.backgroundColor=color("#29473D");s.cornerRadius=12;
+  s.setPadding(pad,pad,pad,pad);
+  if(width||height)s.size=new Size(width,height);
+  return s;
+}
+function renderCard(parent,card,{compact=false,maxRows=3,detailLines=2,large=false,width=0,height=0,workoutLines=0}={}){
+  const s=cardPanel(parent,{width,height,pad:compact?8:10});s.url=path(card.route);
   const accent=color(/^#[0-9A-Fa-f]{6}$/.test(card.color||"")?card.color:"#CDEE9B");
   const head=s.addStack();head.centerAlignContent();
-  try{const symbol=SFSymbol.named(card.icon);if(symbol){const image=head.addImage(symbol.image);image.imageSize=new Size(13,13);image.tintColor=accent;head.addSpacer(5);}}catch{}
-  label(head,String(card.title||"App").toUpperCase(),10,"bold",accent,1);
-  s.addSpacer(4);
-  if(card.headline)label(s,card.headline,compact?15:large?22:19,"bold",white,2);
-  if(card.detail){s.addSpacer(2);label(s,card.detail,compact?11:12,"regular",muted,detailLines);}
-  if(!compact&&card.extra&&large){s.addSpacer(3);label(s,card.extra,11,"semibold",accent,2);}
+  try{const symbol=SFSymbol.named(card.icon);if(symbol){const image=head.addImage(symbol.image);image.imageSize=new Size(12,12);image.tintColor=accent;head.addSpacer(4);}}catch{}
+  label(head,card.title||"App",compact?11:12,"semibold",accent);
+  s.addSpacer(5);
+  if(card.headline)label(s,card.headline,compact?14:large?20:18,"bold",white,2);
+  const allLines=Array.isArray(card.workoutLines)?card.workoutLines.filter(v=>typeof v==="string"):[];
+  const lines=allLines.slice(0,workoutLines);
+  if(lines.length){
+    s.addSpacer(5);
+    for(const line of lines){label(s,line,compact?11:13,"regular",white,height&&height<=112?1:2);s.addSpacer(3);}
+    if(allLines.length>lines.length&&(!height||height>112))label(s,"+"+(allLines.length-lines.length)+" more",9,"regular",muted);
+  }else if(card.detail){s.addSpacer(2);label(s,card.detail,compact?10:12,"regular",muted,detailLines);}
+  if(!compact&&!lines.length&&card.extra&&large){s.addSpacer(3);label(s,card.extra,11,"semibold",accent,2);}
   if(Array.isArray(card.rows)){
     const rows=card.rows.slice(0,maxRows);
     for(const item of rows){
       const row=s.addStack();row.centerAlignContent();
-      label(row,item.label,compact?11:13,"regular",white,1);row.addSpacer(4);
+      label(row,item.label,compact?11:13,"regular",white,1);row.addSpacer();
       label(row,item.value,compact?15:19,"bold",accent,1);
       s.addSpacer(2);
     }
@@ -45,25 +62,56 @@ function renderCard(parent,card,{compact=false,maxRows=3,detailLines=2,large=fal
   }
   return s;
 }
+function quickLinks(w,width){
+  const row=w.addStack();row.layoutHorizontally();
+  for(const [name,route,icon] of [["Finglish","/studio/finglish","mic.fill"],["Shopping","/studio/list","cart"]]){
+    if(name==="Shopping")row.addSpacer(8);
+    const tile=cardPanel(row,{width,height:30,pad:6});tile.url=path(route);
+    const content=tile.addStack();content.centerAlignContent();
+    try{const image=content.addImage(SFSymbol.named(icon).image);image.tintColor=color("#CDEE9B");image.imageSize=new Size(12,12);content.addSpacer(5);}catch{}
+    label(content,name,11,"semibold",white);
+  }
+}
+function compactOptions(width){return {compact:true,width,maxRows:2,detailLines:2,workoutLines:3};}
 function render(data){
   if(data?.version!==1||!Array.isArray(data.cards)||!data.cards.length||data.cards.length>4)throw Error("Unsupported layout");
   const w=base(),cards=data.cards,multi=cards.length>1;
   w.url=path(multi?"/studio/widgets":cards[0].route);
   if(multi&&family==="large"){
     const h=w.addStack();h.centerAlignContent();
-    label(h,"OUR LIFE TODAY",11,"bold",color("#CDEE9B"));h.addSpacer();
-    const df=new DateFormatter();df.dateFormat="EEE, MMM d";label(h,df.string(new Date(data.checkedAt)),10,"regular",muted);w.addSpacer(9);
-    for(let i=0;i<cards.length;i++){
-      renderCard(w,cards[i],{compact:true,maxRows:cards.length===4?2:3,detailLines:2});
-      if(i<cards.length-1)w.addSpacer(9);
+    label(h,"Our Life Today",12,"bold",color("#CDEE9B"));h.addSpacer();
+    const df=new DateFormatter();df.dateFormat="EEE, MMM d";label(h,df.string(new Date(data.checkedAt)),10,"regular",muted);w.addSpacer(8);
+    const width=Math.floor(Math.min(150,Math.max(108,(Device.screenSize().width-104)/2)));
+    const dashboard=view==="dashboard"&&cards.length===3;
+    if(dashboard){
+      // Default dashboard: two compact cards at left, taller workout at right.
+      const row=w.addStack();row.layoutHorizontally();row.topAlignContent();
+      const left=row.addStack();left.layoutVertically();
+      renderCard(left,cards[0],{...compactOptions(width),height:104,maxRows:3});
+      left.addSpacer(8);
+      renderCard(left,cards[2],{...compactOptions(width),height:82});
+      row.addSpacer(8);
+      renderCard(row,cards[1],{...compactOptions(width),height:194,workoutLines:4,detailLines:5});
+      if(cards.some(c=>c.state==="ok")){w.addSpacer(8);quickLinks(w,width);}
+    }else{
+      // Custom parameters retain the selected order in a two-column grid.
+      for(let i=0;i<cards.length;i+=2){
+        if(i)w.addSpacer(8);
+        const row=w.addStack();row.layoutHorizontally();row.topAlignContent();
+        for(let j=i;j<Math.min(i+2,cards.length);j++){
+          if(j>i)row.addSpacer(8);
+          renderCard(row,cards[j],{...compactOptions(width),height:112});
+        }
+      }
     }
   }else if(multi&&family==="medium"){
     const visible=cards.slice(0,2),row=w.addStack();row.layoutHorizontally();row.topAlignContent();
-    for(let i=0;i<visible.length;i++){if(i)row.addSpacer(12);renderCard(row,visible[i],{compact:true,maxRows:2,detailLines:2});}
-    if(cards.length>2){w.addSpacer(4);label(w,"Use large size to see all apps",9,"regular",muted);}
+    const width=Math.floor(Math.min(150,Math.max(108,(Device.screenSize().width-104)/2)));
+    for(let i=0;i<visible.length;i++){if(i)row.addSpacer(8);renderCard(row,visible[i],compactOptions(width));}
+    if(cards.length>2){w.addSpacer(3);label(w,"Large widget shows all apps",9,"regular",muted);}
   }else{
-    renderCard(w,cards[0],{large:family==="large",maxRows:family==="large"?8:family==="medium"?4:2,detailLines:family==="large"?5:3});
-    if(multi){w.addSpacer(4);label(w,"Use large size for all apps",9,"regular",muted);}
+    renderCard(w,cards[0],{large:family==="large",maxRows:family==="large"?8:family==="medium"?4:2,detailLines:family==="large"?5:3,workoutLines:family==="large"?8:family==="medium"?4:2});
+    if(multi){w.addSpacer(4);label(w,"Large widget shows all apps",9,"regular",muted);}
   }
   footer(w,data.checkedAt,data.stale);return w;
 }
