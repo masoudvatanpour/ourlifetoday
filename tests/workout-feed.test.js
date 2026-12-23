@@ -73,3 +73,18 @@ test('workout shell has explicit accessible loading, retry and status controls',
   assert.match(agent, /personal-warning/);
   assert.match(html, /prefers-reduced-motion/);
 });
+
+test('workout content precedes collapsed management; degraded source status remains prominent',()=>{
+  const html = readFileSync(new URL('../public/workout/index.html',import.meta.url),'utf8');
+  const main = html.indexOf('<main id="app">');
+  const options = html.indexOf('<details class="card" id="workout-options" hidden>');
+  assert.ok(main > html.indexOf('id="source-warning"') && options > main);
+  assert.ok(html.indexOf('id="personal"', options) > options);
+  assert.ok(html.indexOf('id="source"', options) > options);
+  assert.match(html, /id="open-workout-options"[^>]*hidden/);
+  assert.match(agent, /options\.open = true/);
+  assert.match(agent, /sourceWarning\.hidden = !warning/);
+  assert.match(agent, /summary\.tone === 'warning' \? summary\.message : ''/);
+  assert.match(agent, /options\.hidden=false;\s*optionsButton\.hidden=false;/);
+  assert.match(agent, /Open Options to add a workout\./);
+});

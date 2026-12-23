@@ -80,7 +80,17 @@
   .olt-back-bar > .olt-back { background:#fff; color:#164e3d; border:1px solid #dfe6e1; border-radius:.625rem; font:700 0.9375rem/1.3 "DM Sans", system-ui,sans-serif; }
   .olt-back-bar > .olt-back:hover { background:#edf3ed; }
   .olt-back-bar > .olt-back:focus-visible { outline-color:#164e3d; }
-  .workout-heading h1 { font-size: clamp(1.5rem, 4vw, 2rem); line-height:1.2; margin: .3rem 0 1rem; }
+  .workout-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.25rem .75rem; margin:.25rem 0 .75rem; }
+  .workout-heading h1 { font-size: clamp(1.5rem, 4vw, 2rem); line-height:1.2; margin:0; }
+  .options-button { min-height:44px; padding:.5rem .75rem; color:var(--plum); background:transparent; border:1px solid #cbd5cf; border-radius:.625rem; font:inherit; font-weight:700; cursor:pointer; }
+  .options-button[hidden] { display:none; }
+  #workout-options { margin-top:1.5rem; scroll-margin-top:4rem; }
+  #workout-options > summary { cursor:pointer; font-weight:700; color:var(--plum); padding:.75rem 1rem; min-height:44px; }
+  .options-body { padding:0 .75rem .75rem; }
+  .options-body #personal, .options-body .sync-card { margin:0 0 .75rem; }
+  .options-body .sync-card:last-child { margin-bottom:0; }
+  #source-warning, #personal-warning { border:1px solid #c99456; border-radius:.625rem; background:#fff5e5; color:#713b12; padding:.5rem .75rem; margin:.25rem 0 .75rem; font-size:.875rem; line-height:1.45; }
+  #source-warning[hidden], #personal-warning[hidden] { display:none; }
   .sync-card { border:1px solid #dfe6e1; border-radius:.875rem; background:#fff; color:#172420; padding:1rem; margin-bottom:1rem; display:flex; flex-wrap:wrap; gap:.7rem 1rem; align-items:center; justify-content:space-between; }
   .sync-card[hidden] { display:none; }
   .sync-card[data-tone="warning"] { background:#fff5e5; color:#713b12; border-color:#c99456; }
@@ -101,26 +111,35 @@
 <body>
 <div class="olt-back-bar"><div id="workout-agent"></div><a class="olt-back" href="/apps/">← Back to apps</a></div>
 <div class="wrap">
-  <header class="workout-heading"><h1>Today's Workout</h1></header>
-  <section id="source" class="sync-card" aria-label="Workout sync status" hidden>
-    <div role="status" aria-live="polite">
-      <strong data-message></strong>
-      <p data-import></p><p data-checked></p>
-    </div>
-    <button type="button" id="refresh-workout" class="state-action">Refresh workouts</button>
-  </section>
-  <p id="personal-warning" class="sync-card" data-tone="warning" role="alert" hidden>Personal plans couldn’t refresh. Showing the last loaded plans.</p>
-  <details class="card" id="personal" hidden>
-    <summary>Add or edit my workout</summary>
-    <form>
-      <label>Date<input type="date" required name="day"></label>
-      <label>Workout<input required name="title" maxlength="100" placeholder="Gym or workout name"></label>
-      <label>Plan<textarea required name="plan" rows="5" maxlength="4000" placeholder="Paste a workout or enter movements and sets"></textarea></label>
-      <button>Save workout</button>
-      <span role="alert"></span>
-    </form>
-  </details>
+  <header class="workout-heading">
+    <h1>Today's Workout</h1>
+    <button type="button" id="open-workout-options" class="options-button" aria-controls="workout-options" aria-expanded="false" hidden>Options</button>
+  </header>
+  <div role="status" aria-live="polite"><p id="source-warning" hidden></p></div>
+  <p id="personal-warning" role="alert" hidden>Personal plans couldn’t refresh. Showing the last loaded plans.</p>
   <main id="app"><div class="card state" role="status"><p>Loading your workout…</p><div class="skeleton" aria-hidden="true"><i></i><i></i><i></i></div></div></main>
+  <details class="card" id="workout-options" hidden>
+    <summary>Workout options</summary>
+    <div class="options-body">
+      <details class="card" id="personal" hidden>
+        <summary>Add or edit my workout</summary>
+        <form>
+          <label>Date<input type="date" required name="day"></label>
+          <label>Workout<input required name="title" maxlength="100" placeholder="Gym or workout name"></label>
+          <label>Plan<textarea required name="plan" rows="5" maxlength="4000" placeholder="Paste a workout or enter movements and sets"></textarea></label>
+          <button>Save workout</button>
+          <span role="alert"></span>
+        </form>
+      </details>
+      <section id="source" class="sync-card" aria-label="Workout sync status" hidden>
+        <div>
+          <strong data-message></strong>
+          <p data-import></p><p data-checked></p>
+        </div>
+        <button type="button" id="refresh-workout" class="state-action">Refresh workouts</button>
+      </section>
+    </div>
+  </details>
 </div>
 <script>
 const ART = {
