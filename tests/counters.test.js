@@ -80,3 +80,12 @@ test('label-only add form leads with the selected-day navigator immediately belo
   assert.match(page, /aria-label="Refresh counters"/);
   assert.match(page, /row\.displayLabel/);
 });
+
+test('counter day controls share a centered 44px row without repeated privacy information', () => {
+  const page = read('src/pages/Counters.jsx');
+  assert.match(page, /htmlFor="counter-date"/);
+  assert.match(page, /grid items-center gap-2" style=\{\{ gridTemplateColumns:'44px minmax\(0, 1fr\) 44px'/);
+  assert.match(page, /id="counter-date"[^\n]*\n\s*style=\{\{ height:44/);
+  assert.match(page, /Copy yesterday \(\{missing.length\}\)/);
+  assert.doesNotMatch(page, /href="\/privacy\/"/);
+});
