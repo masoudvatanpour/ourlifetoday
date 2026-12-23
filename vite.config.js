@@ -14,6 +14,22 @@ export default defineConfig({
     },
   },
   plugins: [react(), {
+    name: 'adventure-worlds',
+    apply: 'build',
+    buildStart() {
+      this.emitFile({ type: 'chunk', id: 'src/adventures/view.js',
+        fileName: 'games/world.js', preserveSignature: 'strict' });
+    },
+  }, {
+    name: 'adventure-dev',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        req.url = req.url.replace(/^\/games\/world\.js(?=\?|$)/, '/src/adventures/view.js')
+          .replace(/^\/games\/(dino|guinea)\/?(?=\?|$)/, '/games/$1/index.html');
+        next();
+      });
+    },
+  }, {
     // Bundle the renderer only for Parking. Keep the static controls and plan
     // view usable even on hosts that serve public/games without a build.
     name: 'parking-renderer',

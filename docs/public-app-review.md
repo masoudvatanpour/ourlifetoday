@@ -297,3 +297,32 @@ Scope: signed-out family play at `/games/parking`, `/games/parking/` and the exi
 - 15 N/A · No testimonials. 16 Observed · Six playable challenges with deterministic clean routes in `tests/parking.test.js`. No driving certification or safety claims. 17 Action · Existing operator contact review is outstanding. 18 Observed · Original procedural models, textures, engine sound and in-game still. Three.js 0.180.0 under MIT with local license. 19 Verify · Existing children's privacy and jurisdiction questions remain with the operator. 20 Verify · Test real phones for thermal performance, gestures and WebGL loss. No personal media, AI calls, new public records or persistent leaderboard.
 
 Local evidence: Node 24 regression tests and production build. Fresh Chromium profiles, direct and embedded play, desktop and touch emulation, portrait and landscape layouts. Checked driving, reversing, contact, retry, pause, switching views, cancellation, focus return and no-WebGL play. Physical iOS Safari, assistive technology and host-side settings were not tested.
+
+### 23 December 2026 — Arcade island and café
+
+Each column covers the signed-out family game, its original card still in the catalog, both direct URL forms, and the embedded same-origin player. The app directory, authentication, legacy redirect, backend and other game rules are unchanged.
+
+| Check | Dino Egg Adventure | Guinea Pig Café |
+|---|---|---|
+| 1 Privacy | Observed · Standalone Privacy link and catalog footer | Observed · Same entry points |
+| 2 Terms | Verify · Existing family-use terms | Verify · Existing family-use terms |
+| 3 Storage | Observed · Session in memory only | Observed · Orders and stars in memory only |
+| 4 Consent | Verify · No new tracking, hosting settings unverified | Verify · Same boundary |
+| 5 Refunds | N/A · Free play | N/A · Fictional orders without transactions |
+| 6 Forms | N/A · No forms or permissions | N/A · No forms or permissions |
+| 7 Minimization | Observed · Movement and scores discarded on unload | Observed · Same, no guest input |
+| 8 Tracking | Verify · Local requests only, review host logs separately | Verify · Local requests only, review host logs separately |
+| 9 Embeds | Observed · Local renderer and map fallback | Observed · Same-origin player and renderer |
+| 10 Access | Verify · Untimed finish, pause, map with reduced motion, optional chimes. Check nonvisual routes | Verify · No timeout for orders. Check nonvisual navigation and phone zoom |
+| 11 Alternatives | Verify · Described canvas and goal, decorative still. Test screen reader | Verify · Live order text and labels. Test screen reader |
+| 12 Contrast | Verify · Dark panels with white type, outlined marker. Check moving backgrounds | Verify · Dark panels with white type, text and distance cues. Check sunlight |
+| 13 Keys | Observed · Keyboard movement, jump, camera, pause and map | Observed · Same with pickup and serving |
+| 14 Labels | Observed · Jump, menu, exit and direction names | Observed · Action switches from pickup to serve |
+| 15 Reviews | N/A · No testimonials | N/A · No testimonials |
+| 16 Claims | Observed · Eight simulated routes tested | Observed · Three shifts and wrong orders tested |
+| 17 Operator | Action · Existing contact review remains | Action · Same operator review |
+| 18 Rights | Observed · Original procedural art, game capture and oscillator audio. Existing Three.js MIT license under parking | Observed · Same sources, fictional characters |
+| 19 Jurisdiction | Verify · Children's privacy and jurisdiction remain with operator | Verify · Same audience and limitations |
+| 20 Other | Verify · No personal assets or leaderboard. Check physical devices and GPU loss | Verify · No AI, chat or uploads. Check low-power phones and mobile gestures |
+
+Local checks used Chromium with touch emulation and software WebGL, including direct play and the embedded player with the 3D module blocked. Physical iOS, assistive technology and provider settings remain unverified.
