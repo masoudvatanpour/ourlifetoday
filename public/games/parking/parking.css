@@ -545,3 +545,13 @@ dialog button {
     font-size: 22px;
   }
 }
+
+/* Leave the standalone Privacy link clear of the speedometer. */
+html[data-game='parking']:not(.embedded) .readings {
+  bottom: max(34px, calc(var(--bottom) + 12px));
+}
+@media (max-width: 375px) {
+  #status {
+    top: calc(var(--top) + 64px);
+  }
+}
