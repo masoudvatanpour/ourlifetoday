@@ -73,8 +73,13 @@
   .state { text-align: center; padding: 2.5rem 1.2rem; color: var(--quiet); font-weight: 700; }
   #personal { margin-bottom: 1rem; }
   #personal summary { cursor:pointer; font-weight:700; padding:1rem; }
-  #personal form { display:grid; gap:12px; padding:0 1rem 1rem; }
-  #personal input, #personal textarea, #personal button { display:block; font:inherit; width:100%; border:1px solid #c4d5ce; border-radius:10px; padding:12px; }
+  #personal form { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; padding:0 1rem 1rem; }
+  #personal form > label { min-width:0; }
+  #personal input, #personal textarea, #personal button { display:block; font:inherit; box-sizing:border-box; width:100%; min-width:0; max-width:100%; border:1px solid #c4d5ce; border-radius:10px; padding:12px; }
+  /* iOS gives native date inputs an intrinsic minimum width. Keep the actual
+     date control inside the label without hiding its focus ring or picker. */
+  #personal input[type="date"] { -webkit-appearance:none; appearance:none; min-height:48px; background:#fff; color:var(--ink); }
+  #personal input[type="date"]::-webkit-date-and-time-value { text-align:left; min-height:1.5em; }
   #personal button { background:#1e473d; color:white; font-weight:700; cursor:pointer; }
   .notes { padding:1rem; white-space:pre-wrap; overflow-wrap:anywhere; }
   .olt-back-bar { background:#fff; border-bottom:1px solid #dfe6e1; box-shadow:none; flex-wrap:wrap; gap:.5rem; }
