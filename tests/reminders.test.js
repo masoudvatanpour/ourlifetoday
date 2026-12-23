@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { groupReminders, dueLabel } from '../src/lib/reminders.js';
 
 test('groups waiting, upcoming, completed', () => {
@@ -21,4 +22,12 @@ test('due labels', () => {
   assert.match(dueLabel('2026-12-18', today), /today/);
   assert.match(dueLabel('2026-12-19', today), /tomorrow/);
   assert.match(dueLabel('2026-12-17', today), /overdue/);
+});
+
+test('reminders show the list before optional sync details and leave connection management in Admin', () => {
+  const page = readFileSync(new URL('../src/pages/Reminders.jsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(page, /studio_access|Manage AI connections|\/admin\/connections/);
+  assert.ok(page.indexOf("section('Recently completed'") < page.indexOf('Refresh status'));
+  assert.match(page, /role="alert"/);
+  assert.match(page, /Last checked:/);
 });
