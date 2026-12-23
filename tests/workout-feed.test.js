@@ -88,3 +88,13 @@ test('workout content precedes collapsed management; degraded source status rema
   assert.match(agent, /options\.hidden=false;\s*optionsButton\.hidden=false;/);
   assert.match(agent, /Open Options to add a workout\./);
 });
+
+test('personal workout date input stays constrained by a shrinkable form column', () => {
+  const html = readFileSync(new URL('../public/workout/index.html', import.meta.url), 'utf8');
+  assert.match(html, /#personal form\s*\{[^}]*grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(html, /#personal form > label\s*\{[^}]*min-width:0/);
+  const controls = html.match(/#personal input, #personal textarea, #personal button\s*\{([^}]+)\}/)?.[1];
+  for (const rule of ['box-sizing:border-box', 'width:100%', 'min-width:0', 'max-width:100%']) assert.ok(controls?.includes(rule), rule);
+  assert.match(html, /#personal input\[type="date"\]\s*\{[^}]*-webkit-appearance:none[^}]*min-height:48px/);
+  assert.match(html, /<label>Date<input type="date" required name="day"><\/label>/);
+});
