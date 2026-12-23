@@ -132,10 +132,14 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
   const filters = [['All apps', LayoutGrid], ['Public', Gamepad2], ['My apps', House]];
   if (studio.length) filters.push(['My Studio', PanelsTopLeft]);
   if (user) filters.push(['Admin / Advanced',KeyRound]);
+  // Only promote Finglish after the existing Studio membership/catalog check.
+  const finglish = studio.find(app => app.href === '/studio/finglish');
   const groups = [
     sections[0],
-    { title: 'My apps', apps: (training ? [workouts,...sections[1].apps] : sections[1].apps).filter(app => user || !app.privateOnly) },
-    { title: 'My Studio', apps: studio },
+    { title: 'My apps', apps: [
+      ...(training ? [workouts] : []), ...(finglish ? [finglish] : []), ...sections[1].apps,
+    ].filter(app => user || !app.privateOnly) },
+    { title: 'My Studio', apps: studio.filter(app => app.href !== '/studio/finglish') },
     ...(user ? [{ title: 'Admin / Advanced', apps: [
       { title:'Connection center', href:'/admin/connections', icon:'ShieldCheck', color:'#d6ed9c', detail:'Pair, inspect and revoke agents, MCP clients and widgets' },
     ] }] : []),
@@ -181,9 +185,6 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
               <div className={'app-grid' + (title === 'Public' ? ' public-apps' : '')}>
                 {apps.map(app => <AppCard key={app.href} app={app} attention={user ? countStatus(app.href==='/library' ? resources.library : app.href==='/benefits' ? resources.benefits : null,online) : null} locked={!user && title === 'My apps'} />)}
               </div>
-              {title === 'My apps' && training !== null && !query &&
-                <button className="olt-quiet mt-4" disabled={saving || !online || resources.workout.phase!=='ready'} onClick={toggleTraining}><Dumbbell size={17} />
-                  {saving ? 'Saving…' : training ? 'Hide Workouts' : 'Add Workouts'}</button>}
             </section>
           ))}
           {!results.length && <div className="panel directory-empty" role="status"><h2>{user && summary.tone!=='ok' ? 'No matching loaded apps' : 'No matching apps'}</h2>
@@ -201,6 +202,13 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
               <button className="olt-quiet" disabled={!online || saving || Object.values(resources).some(item=>item.phase==='loading')}
                 onClick={()=>refreshRef.current?.()}><RefreshCw size={16} aria-hidden/>Refresh apps</button>
             </div>
+            {training !== null && <div className="directory-preference">
+              <span>Workouts on the app directory</span>
+              <button type="button" role="switch" aria-label="Show Workouts in app directory" aria-checked={training}
+                className="olt-quiet" disabled={saving || !online || resources.workout.phase!=='ready'} onClick={toggleTraining}>
+                {saving ? 'Saving…' : training ? 'On' : 'Off'}
+              </button>
+            </div>}
           </details>}
           <footer className="site-links"><a href="/privacy/">Privacy &amp; help</a>
             <a href="/privacy/#storage">Cookies &amp; storage</a><a href="/privacy/#terms">Using the site</a>
@@ -216,10 +224,12 @@ function AppCard({ app, locked, attention }) {
   return (
     <a href={app.href} id={app.id} className="app-card panel">
       <span className="app-icon" style={{ background: app.color }}><Icon aria-hidden /></span>
-      <ArrowUpRight className="app-arrow" size={18} aria-hidden />
+      {!(attention?.count > 0) && <ArrowUpRight className="app-arrow" size={18} aria-hidden />}
       <strong>{app.title}</strong>
       <p>{app.detail}</p>
-      {attention && <span className="app-lock" data-tone={attention.tone}>{attention.text}</span>}
+      {attention?.count > 0
+        ? <><span className="app-badge" aria-hidden="true" title={attention.text}>{attention.count > 99 ? '99+' : attention.count}</span><span className="sr-only">{attention.text}</span></>
+        : attention?.tone === 'warning' && <span className="app-lock" data-tone="warning">{attention.text}</span>}
       {locked && <span className="app-lock"><LockKeyhole size={14} aria-hidden />Sign in</span>}
     </a>
   );
