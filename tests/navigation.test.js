@@ -5,7 +5,7 @@ import { sections, workouts } from '../src/lib/apps.js';
 
 test('every known private destination survives a login URL reload', () => {
   const paths = [...familyPaths, ...studioPaths, ...sections[1].apps.map(a => a.href), workouts.href,
-    '/admin/token-generator', '/rentals/properties', '/rentals/properties/01234567-89ab-cdef-0123-456789abcdef', '/rentals/maintenance', '/studio/12'];
+    '/admin/connections', '/rentals/properties', '/rentals/properties/01234567-89ab-cdef-0123-456789abcdef', '/rentals/maintenance', '/studio/12'];
   for (const path of paths) {
     assert.equal(loginDestination(new URL(loginPath(path), 'https://example.test').search), path, path);
     assert.ok(appName(path), path);
@@ -15,7 +15,7 @@ test('every known private destination survives a login URL reload', () => {
 });
 
 test('legacy paths normalize and malformed or external targets cannot redirect', () => {
-  for (const [old, current] of [['/parent/login','/parent'],['/pin/123','/goals'],['/family-books/','/studio/family-books'],['/workout','/workout/'],['/rentals/','/rentals']]) {
+  for (const [old, current] of [['/admin/token-generator','/admin/connections'],['/studio/connections','/admin/connections'],['/parent/login','/parent'],['/pin/123','/goals'],['/family-books/','/studio/family-books'],['/workout','/workout/'],['/rentals/','/rentals']]) {
     assert.equal(canonicalPath(old), current);
   }
   for (const path of [null, {}, '/GOALS','//evil.test', '/\\evil.test', '/%2f%2fevil.test', '/rentals/..', '/rentals/properties/nope', '/studio/100', '/studio/unknown', '/parent?x=1', '/goals#bad', 'https://evil.test']) {

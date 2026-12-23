@@ -1,17 +1,13 @@
-import { canonicalPath, tabStorage, clearReturn, isFamilyRoute, loginDestination, loginPath, pendingReturn } from './lib/returnRoute';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { installPullToRefresh } from './lib/pullToRefresh';
+import { canonicalPath, clearReturn, isFamilyRoute, kidPaths, loginDestination, loginPath, pendingReturn, tabStorage } from './lib/returnRoute';
+import { Component, lazy, Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './lib/AuthContext';
 import BackButton from './components/BackButton';
 import NavBar from './components/NavBar';
 import AllApps from './pages/AllApps';
-import Shopping from './pages/Shopping';
-import Connections from './pages/Connections';
-import TokenGenerator from './pages/TokenGenerator';
-import Studio from './pages/Studio';
 import Login from './pages/Login';
 import KidPicker from './pages/KidPicker';
-import Rentals from './pages/Rentals';
 import Today from './pages/Today';
 import History from './pages/History';
 import Dashboard from './pages/Dashboard';
@@ -22,18 +18,26 @@ import ParentKids from './pages/ParentKids';
 import ParentGoals from './pages/ParentGoals';
 import ParentReport from './pages/ParentReport';
 import SchoolWeek from './pages/SchoolWeek';
-import Reminders from './pages/Reminders';
 
+const Shopping = lazy(() => import('./pages/Shopping'));
+const Connections = lazy(() => import('./pages/Connections'));
+const Studio = lazy(() => import('./pages/Studio'));
+const Rentals = lazy(() => import('./pages/Rentals'));
+const Reminders = lazy(() => import('./pages/Reminders'));
+const Widgets = lazy(() => import('./pages/Widgets'));
+const Finglish = lazy(() => import('./pages/Finglish'));
 const Piano = lazy(() => import('./pages/Piano'));
+const Benefits = lazy(() => import('./pages/Benefits'));
+const Counters = lazy(() => import('./pages/Counters'));
 const LibraryTracker = lazy(() => import('./pages/LibraryTracker'));
 const FamilyBooks = lazy(() => import('./pages/FamilyBooks'));
 
 function Spinner() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center">
-      <div aria-hidden="true" className="size-9 rounded-full border-4 border-green-200 border-t-green-800 animate-spin"></div>
-      <p role="status" className="mt-4 text-lg font-semibold text-emerald-800">Loading...</p>
-    </div>
+    <main className="route-loading" role="status" aria-live="polite">
+      <div className="panel route-skeleton" aria-hidden="true"><i/><i/><i/><i/></div>
+      <p className="font-semibold">Loading app…</p>
+    </main>
   );
 }
 
@@ -41,14 +45,37 @@ function LoadError({ message, retry }) {
   return (
     <main className="min-h-screen grid place-content-center gap-4 px-6 text-center">
       <p role="alert" className="text-lg font-semibold text-gray-800">{message}</p>
-      <button onClick={retry} className="mx-auto rounded-xl bg-emerald-800 px-5 py-3 text-white">
+      <button onClick={retry} className="primary mx-auto">
         Try again
       </button>
     </main>
   );
 }
 
-// The browser has one session provider. Only Family Goals loads family data.
+// A missing lazy chunk (e.g. when a new deployment replaces old assets) or a
+// render failure must not leave the signed-in user with a blank screen.
+class RouteErrorBoundary extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return <main className="route-loading" role="alert">
+      <section className="panel route-skeleton">
+        <h1>Couldn’t open this app</h1>
+        <p>Reload to load the latest version. Unsaved changes may be lost.</p>
+        <div className="flex flex-wrap gap-3">
+          <button className="primary" onClick={() => window.location.reload()}>Try again</button>
+          <a className="olt-quiet" href="/apps/">All apps</a>
+        </div>
+      </section>
+    </main>;
+  }
+}
+function DeferredPage({ children }) {
+  return <RouteErrorBoundary><Suspense fallback={<Spinner />}>{children}</Suspense></RouteErrorBoundary>;
+}
+
+// One account/session across the SPA; family data is fetched only inside Family Goals.
 function SessionRouter() {
   const { pathname } = useLocation();
   return <AuthProvider loadFamily={isFamilyRoute(pathname)}><AppRoutes /></AuthProvider>;
@@ -61,6 +88,7 @@ function ReturnTo({ path }) {
   return path === '/workout/' ? <Spinner /> : <Navigate to={path} replace />;
 }
 
+// Only a pending OAuth return needs to wait for Supabase.
 function Home() {
   const { loading, supabaseUser, sessionError } = useAuth();
   const [target] = useState(() => pendingReturn(tabStorage()));
@@ -68,8 +96,7 @@ function Home() {
     if (!target || !loading) clearReturn(tabStorage());
   }, [target, loading]);
   if (target && loading) return <Spinner />;
-  if (target && sessionError) return <Navigate to={loginPath(target)} replace />;
-  if (target) return supabaseUser ? <ReturnTo path={target} /> : <Navigate to={loginPath(target)} replace />;
+  if (target) return supabaseUser && !sessionError ? <ReturnTo path={target} /> : <Navigate to={loginPath(target)} replace />;
   return <Navigate to="/apps/" replace />;
 }
 
@@ -81,15 +108,18 @@ function Session({ page }) {
   if (page !== 'login' && !canonicalPath(pathname)) return <Navigate to="/apps/" replace />;
   if (page === 'login') return supabaseUser ? <ReturnTo path={loginDestination(search)} /> : <Login />;
   if (!supabaseUser) return <Navigate to={loginPath(pathname)} replace />;
-  if (page === 'library') return <Suspense fallback={<Spinner />}><LibraryTracker key={supabaseUser.id} /></Suspense>;
-  if (page === 'family-books') return <Suspense fallback={<Spinner />}><FamilyBooks key={supabaseUser.id} /></Suspense>;
-  if (page === 'piano') return <Suspense fallback={<Spinner />}><Piano key={supabaseUser.id} /></Suspense>;
-  if (page === 'connections') return <Connections key={supabaseUser.id} />;
-  if (page === 'token-generator') return <TokenGenerator key={supabaseUser.id} />;
-  if (page === 'shopping') return <Shopping key={supabaseUser.id} />;
-  if (page === 'studio') return <Studio key={supabaseUser.id + pathname} />;
-  if (page === 'reminders') return <Reminders key={supabaseUser.id} />;
-  if (page === 'rentals') return <Rentals key={supabaseUser.id} />;
+  if (page === 'benefits') return <DeferredPage key={supabaseUser.id + page}><Benefits key={supabaseUser.id} /></DeferredPage>;
+  if (page === 'counters') return <DeferredPage key={supabaseUser.id + page}><Counters key={supabaseUser.id} /></DeferredPage>;
+  if (page === 'library') return <DeferredPage key={supabaseUser.id + page}><LibraryTracker key={supabaseUser.id} /></DeferredPage>;
+  if (page === 'family-books') return <DeferredPage key={supabaseUser.id + page}><FamilyBooks key={supabaseUser.id} /></DeferredPage>;
+  if (page === 'finglish') return <DeferredPage key={supabaseUser.id + page}><Finglish key={supabaseUser.id} /></DeferredPage>;
+  if (page === 'piano') return <DeferredPage key={supabaseUser.id + page}><Piano key={supabaseUser.id} /></DeferredPage>;
+  if (page === 'widgets') return <DeferredPage key={supabaseUser.id + page}><Widgets key={supabaseUser.id} /></DeferredPage>;
+  if (page === 'connections') return <DeferredPage key={supabaseUser.id + page}><Connections key={supabaseUser.id} /></DeferredPage>;
+  if (page === 'shopping') return <DeferredPage key={supabaseUser.id + page}><Shopping key={supabaseUser.id} /></DeferredPage>;
+  if (page === 'studio') return <DeferredPage key={supabaseUser.id + page}><Studio key={supabaseUser.id + pathname} /></DeferredPage>;
+  if (page === 'reminders') return <DeferredPage key={supabaseUser.id + page}><Reminders key={supabaseUser.id} /></DeferredPage>;
+  if (page === 'rentals') return <DeferredPage key={supabaseUser.id + page}><Rentals key={supabaseUser.id} /></DeferredPage>;
   if (dataError) return <><BackButton /><LoadError message="We couldn’t load your family’s data. Nothing was reset." retry={retryData} /></>;
   return dataReady ? <Outlet key={supabaseUser.id} /> : <Spinner />;
 }
@@ -98,7 +128,7 @@ function Workspace({ parent = false }) {
   const { currentKid } = useAuth();
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
-  if (!parent && !currentKid) return <Navigate to="/goals" state={{ profileNext: pathname }} replace />;
+  if (!parent && !currentKid) return <Navigate to="/goals" state={{profileNext:kidPaths.includes(canonicalPath(pathname)) ? canonicalPath(pathname) : "/today"}} replace />;
   return (
     <div className="shell">
       <NavBar parent={parent} />
@@ -115,47 +145,61 @@ function ArcadeRedirect() {
   return <main className="content"><a className="primary" href="/games/">Open the Arcade</a></main>;
 }
 
+export default function App() {
+  useEffect(() => installPullToRefresh({
+    // Visual-only feedback. A practice session and generated credentials must not be interrupted.
+    feedback: { vibrate: () => false, tick() {}, dispose() {} },
+    enabled: () => !/^\/(studio\/(piano|widgets|finglish)|admin\/(token-generator|connections))\/?$/.test(window.location.pathname),
+    refresh: () => {
+      const refresh = new Event('olt-pull-refresh', { cancelable: true });
+      if (window.dispatchEvent(refresh)) window.location.reload();
+    },
+  }), []);
+  return <BrowserRouter><SessionRouter /></BrowserRouter>;
+}
+
 function AppRoutes() {
   return (
       <Routes>
-        <Route caseSensitive path="/game" element={<ArcadeRedirect />} />
+        <Route path="/game" element={<ArcadeRedirect />} />
         <Route element={<Session page="family" />}>
-          <Route caseSensitive path="/goals" element={<KidPicker />} />
+          <Route path="/goals" element={<KidPicker />} />
+          <Route path="/pin/:kidId" element={<Navigate to="/goals" replace />} />
+          <Route path="/parent/login" element={<Navigate to="/parent" replace />} />
           <Route element={<Workspace />}>
-            <Route caseSensitive path="/today" element={<Today />} />
-            <Route caseSensitive path="/history" element={<History />} />
-            <Route caseSensitive path="/dashboard" element={<Dashboard />} />
-            <Route caseSensitive path="/report" element={<Report />} />
-            <Route caseSensitive path="/rewards" element={<Rewards />} />
+            <Route path="/today" element={<Today />} />
+            <Route path="/history" element={<History />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/report" element={<Report />} />
+            <Route path="/rewards" element={<Rewards />} />
           </Route>
           <Route element={<Workspace parent />}>
-            <Route caseSensitive path="/parent" element={<ParentHome />} />
-            <Route caseSensitive path="/parent/kids" element={<ParentKids />} />
-            <Route caseSensitive path="/parent/goals" element={<ParentGoals />} />
-            <Route caseSensitive path="/parent/report" element={<ParentReport />} />
-            <Route caseSensitive path="/parent/school" element={<SchoolWeek />} />
+            <Route path="/parent" element={<ParentHome />} />
+            <Route path="/parent/kids" element={<ParentKids />} />
+            <Route path="/parent/goals" element={<ParentGoals />} />
+            <Route path="/parent/report" element={<ParentReport />} />
+            <Route path="/parent/school" element={<SchoolWeek />} />
           </Route>
         </Route>
-        <Route caseSensitive path="/pin/:kidId" element={<Navigate to="/goals" replace />} />
-        <Route caseSensitive path="/parent/login" element={<Navigate to="/parent" replace />} />
-        <Route caseSensitive path="/parent/reminders" element={<Session page="reminders" />} />
-        <Route caseSensitive path="/library" element={<Session page="library" />} />
-        <Route caseSensitive path="/family-books" element={<Navigate to="/studio/family-books" replace />} />
-        <Route path="/studio/family-books" element={<Session page="family-books" />} caseSensitive />
-        <Route caseSensitive path="/studio/piano" element={<Session page="piano" />} />
-        <Route caseSensitive path="/studio/list" element={<Session page="shopping" />} />
-        <Route caseSensitive path="/studio/connections" element={<Session page="connections" />} />
-        <Route caseSensitive path="/admin/token-generator" element={<Session page="token-generator" />} />
-        <Route caseSensitive path="/studio/:id" element={<Session page="studio" />} />
-        <Route caseSensitive path="/rentals/*" element={<Session page="rentals" />} />
-        <Route caseSensitive path="/login" element={<Session page="login" />} />
-        <Route caseSensitive path="/" element={<Home />} />
-        <Route caseSensitive path="/apps" element={<AllApps />} />
-        <Route caseSensitive path="*" element={<Navigate to="/apps/" replace />} />
+        <Route path="/parent/reminders" element={<Session page="reminders" />} />
+        <Route path="/benefits" element={<Session page="benefits" />} />
+        <Route path="/counters" element={<Session page="counters" />} />
+        <Route path="/library" element={<Session page="library" />} />
+        <Route path="/family-books" element={<Navigate to="/studio/family-books" replace />} />
+        <Route path="/studio/family-books" element={<Session page="family-books" />} />
+        <Route path="/studio/finglish" element={<Session page="finglish" />} />
+        <Route path="/studio/piano" element={<Session page="piano" />} />
+        <Route path="/studio/list" element={<Session page="shopping" />} />
+        <Route path="/studio/widgets" element={<Session page="widgets" />} />
+        <Route path="/admin/connections" element={<Session page="connections" />} />
+        <Route path="/studio/connections" element={<Navigate to="/admin/connections" replace />} />
+        <Route path="/admin/token-generator" element={<Navigate to="/admin/connections#worker" replace />} />
+        <Route path="/studio/:id" element={<Session page="studio" />} />
+        <Route path="/rentals/*" element={<Session page="rentals" />} />
+        <Route path="/login" element={<Session page="login" />} />
+        <Route path="/" element={<Home />} />
+        <Route path="/apps" element={<AllApps />} />
+        <Route path="*" element={<Navigate to="/apps/" replace />} />
       </Routes>
   );
-}
-
-export default function App() {
-  return <BrowserRouter><SessionRouter /></BrowserRouter>;
 }

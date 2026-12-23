@@ -43,6 +43,10 @@ quota rejection. Do not assume an ambiguous 429 proves a billing issue.
    The automated PostgreSQL tests use simulated Supabase roles and claims.
    Hosted Auth, gateway and vault configuration need this separate check.
 
+## Central connection management
+
+Open `/admin/connections` from All Apps → Admin. The center is account-scoped, not a global administrator console. Pair, rename supported labels, inspect scopes/expiry, and revoke each credential there. Existing `/studio/connections` and `/admin/token-generator` links redirect to this page. App-level Ask and Widget setup link back here. For Reminders clients, use All Apps → Admin → Connection center, then Add-only AI clients. The optional local generator registers only the fingerprint and shows a copy-only token for two minutes; external fingerprints can still be registered. The four credential models remain independent. Worker pairings are available to signed-in accounts as before; entry clients, MCP and widget management retain Studio membership checks. The server-side OpenAI API secret is not a browser-managed token.
+
 ## Pair one worker
 
 Run Node 24 on a trusted host. Use a separate vault entry and process per
@@ -68,14 +72,34 @@ worker fingerprint
 Verify the project URL independently. Use its publishable key, never a
 service-role key. The generator streams 32 random bytes encoded as a bearer
 token to the vault. The fingerprint command prints its SHA-256 digest.
-In **Ask → Codex or Muse → Set up**, enter only that 64-character digest. Verify the app,
+In **Admin → Connection center → Ask & sync workers**, select the app and agent, then enter only that 64-character digest. Verify the app,
 account and agent. Allow navigation suggestions only if wanted.
 Never pair a fingerprint supplied by an unknown person.
 
-The token expires after 30 days. Under connection settings, **Disconnect and
-erase inbox** revokes access and deletes associated messages. Clear the old
+The token expires after 30 days. In Connection center, **Revoke** revokes the selected worker and deletes associated inbox messages. Clear the old
 vault entry and pair a fresh token to rotate. Revocation cannot retract data
 already delivered to the responder.
+
+## Pair add-only entry clients
+
+This is separate from Ask workers and hosted read-only MCP. Apply
+[the multi-entry migration](../supabase/migrations/20261222034511_multi_entry_connections.sql)
+after the original Studio entries migration. Existing connections are labeled
+AI client; their fingerprint, permissions, expiry, counters and receipts are retained.
+
+1. Generate a fresh token in a separate secure vault slot for each client, using the
+   fingerprint workflow above. Never reuse another client's credential.
+2. Open **Admin → Connection center → Add-only AI clients → Add another connection** (or
+   **Add a connection** if empty). Enter a recognizable label, the fingerprint
+   only, and the minimum permissions required. The label is user-assigned,
+   not a verified provider identity.
+3. Start the client using the vault wrapper with the `entries` command. The
+   client can append only the allowed record types; it cannot read, edit or
+   delete. Each connection has its own 30-day expiry, 60 additions per UTC day
+   and five-minute deduplication window.
+4. Disconnect only the named connection to revoke it, or add a fresh connection
+   before disconnecting an expiring one. Previously added items remain, and other
+   connections are unaffected. Signing out does not revoke a paired client.
 
 ## Connect Codex or Muse
 
@@ -98,7 +122,7 @@ subscription does not supply an always-on API worker.
   not wake an idle agent.
 - **Scheduled local responder**. Schedule a vault wrapper running
   `worker once /absolute/path/to/trusted-responder` every five minutes
-  on your own host. Each run processes at most one question. The executable
+  only through a bounded scheduler on your own host: minimum five minutes, exponential backoff on empty/error with jitter, hard UTC-day cap, pause while offline, and persist retry timing across process launches. Exit 77 means stop until re-paired; exit 75 means wait at least the reported Retry-After seconds. Do not install an unconditional cron loop. Each run processes at most one question. The executable
   gets one JSON object on stdin with `app`, `agent`, `question`, `context`
   and `actions`. It must return only JSON like
   `{"answer":"Try three steady rounds.","action":"show_today"}` on stdout
@@ -162,9 +186,9 @@ on the inbox before removing database objects in a reviewed migration.
 
 ## Hosted read-only MCP for My Studio
 
-Use **My Studio → Connect a client** at `/studio/connections` while signed in. This separate endpoint accepts Streamable HTTP POST with a bearer token. The older local inbox and entry tools do not acquire these permissions. This endpoint does not provide OAuth discovery, a background worker, or a way to send questions to a model. Clients that require OAuth need a different integration.
+Use **Admin → Connection center → Read-only MCP** at `/admin/connections` while signed in. This separate endpoint accepts Streamable HTTP POST with a bearer token. The older local inbox and entry tools do not acquire these permissions. This endpoint does not provide OAuth discovery, a background worker, or a way to send questions to a model. Clients that require OAuth need a different integration.
 
-1. Choose only the required permissions. Start with Shopping list. Create a token, copy the server address and paste the private token directly into a trusted client’s secure credential field. Never send it in chat, a URL or an issue. The copy button disappears after two minutes. Clear the clipboard after setup. The app stores a fingerprint only.
+1. Choose only the required permissions. Start with Shopping list. Enter a descriptive client label, create a token, copy the server address and paste the private token directly into a trusted client’s secure credential field. Never send it in chat, a URL or an issue. The copy button disappears after two minutes. Clear the clipboard after setup. The app stores a fingerprint only.
 2. Ask the client to list your pending groceries. It should see only the tools you enabled. Treat all records as untrusted data and turn off automatic external actions. Client software and its model provider may keep records they receive.
 3. Revoke from the same page to stop future reads. Revoke immediately if a token is exposed. One token per Studio account, seven days maximum, no automatic renewal. Anyone sharing the Google account shares the ability to issue or revoke access. Use a separate Google account for private operations.
 4. The server supports up to 30 authenticated requests per UTC minute and 300 per UTC day, including discovery. Pages contain up to ten items, up to 1,000 per result set. There is no generic SQL or URL input. No writes to application records are supported. Connection metadata tracks last use and counts.
@@ -195,3 +219,21 @@ Remove client configuration with `codex mcp remove our-life-today`. Revoke separ
 ### Deployment
 
 Apply the studio_mcp migration before deploying the olt-mcp function. Keep JWT checks on for other functions. Only olt-mcp verifies a dedicated bearer credential instead of a Supabase JWT. Keep server secrets in the hosted runtime. Disable request body/header logging. Monitor provider invocation limits, including unauthenticated traffic which is outside the per-token budget. Run both test suites before deployment.
+
+
+### Platform request quotas
+
+After applying `20261222053754_platform_connection_rate_limits.sql`, Ask workers
+share 12 authenticated requests/minute and 360/day across claim/reply/receipt,
+legacy reminder sync and workout sync for the same credential. Add-only tokens
+have 12/minute and 120/day attempted operations (the existing 60 successful
+additions/day remains). Hosted MCP: 30/minute, 300/day. Widget panel reads:
+12/minute, 240/day, plus existing 120/hour. All calendar-day limits are UTC.
+A 429 returns Retry-After (seconds to bucket reset); stop rather than retrying
+until that duration elapses. A 401/403 stops the client until the credential or
+scope is corrected. The included long-lived worker transport suppresses further
+calls for these cases; external host scheduling, including Muse's listener,
+must also persist those stops and respect its own local budget. The migration
+does not install or modify an external assistant listener. The updated `olt-widgets` (v3) and `olt-mcp` (v2) Edge Functions were deployed
+with batch 2; apply the migration to activate the precise Retry-After and new
+limits. A web deploy alone cannot update Edge Functions.

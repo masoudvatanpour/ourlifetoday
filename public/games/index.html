@@ -5,8 +5,8 @@
     <script>if (location.pathname.endsWith('/games')) document.head.append(Object.assign(document.createElement('base'), { href: location.pathname + '/' }));</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#e3fbec">
-  <meta name="description" content="Thirty-four games for kids and families. No sign-in or unlocks.">
-  <title>Little Wins Arcade | Family Games</title>
+  <meta name="description" content="Thirty-four games for kids and families.">
+  <title>Arcade</title>
   <link rel="stylesheet" href="./arcade.css">
   <link rel="stylesheet" href="./collection.css">
 <link rel="stylesheet" href="./back.css">
@@ -15,42 +15,48 @@
 <script src="./memory.js" defer></script>
 </head>
 <body>
-<div class="olt-back-bar"><a class="olt-back" href="/apps/">← Back to apps</a><a class="olt-help" href="/privacy/">Privacy &amp; help</a><button class="exit-game" id="menu" type="button" aria-label="Exit game and return to Arcade" hidden>×</button></div>
+<div class="olt-back-bar"><a class="olt-back" href="/apps/">← Back to apps</a><button class="exit-game" id="menu" type="button" aria-label="Exit game and return to Arcade" hidden>×</button></div>
 
   <main class="arcade">
-    <header class="masthead"><span>Little Wins <strong>Arcade</strong></span></header>
     <section id="welcome" class="welcome" aria-labelledby="title">
-      <h1 id="title">Pick a game!</h1>
-      <p class="intro">34 games to play without signing in.</p>
-      <nav class="collection-nav" aria-label="Jump to a category">
-        <a href="#classics">Tabletop classics</a>
-        <a href="#sports">Sports challenges</a>
-        <a href="#outdoors">Real-world skill games</a>
-        <a href="#new">Previous additions</a>
-        <a href="#favorites">Family favorites</a>
-        <a href="#adventures">Adventures</a>
-        <a href="#action">Action</a>
-        <a href="#puzzles">Puzzles</a>
-        <a href="#brain">Learning &amp; memory</a>
-      </nav>
+      <header class="catalog-heading">
+        <div class="catalog-title">
+          <h1 id="title">Arcade</h1>
+          <p class="intro">34 games</p>
+        </div>
+        <details class="category-jump">
+          <summary>Browse categories</summary>
+          <nav class="collection-nav" aria-label="Jump to a category">
+            <a href="#classics">Tabletop classics</a>
+            <a href="#sports">Sports challenges</a>
+            <a href="#outdoors">Real-world skill games</a>
+            <a href="#new">More challenges</a>
+            <a href="#favorites">Family favorites</a>
+            <a href="#adventures">Adventures</a>
+            <a href="#action">Action</a>
+            <a href="#puzzles">Puzzles</a>
+            <a href="#brain">Learning &amp; memory</a>
+          </nav>
+        </details>
+      </header>
       <section class="collection" id="classics" aria-labelledby="classics-heading">
         <h2 id="classics-heading">Tabletop classics</h2>
         <div class="collection-grid">
           <a class="collection-card" href="./four/">
             <div class="collection-art" style="--art:#334772" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#four"/></svg></div>
-            <div class="collection-caption"><span>Strategy</span><h3>Four in a Row</h3><p>Drop discs and line up four before your opponent.</p></div>
+            <div class="collection-caption"><h3>Four in a Row</h3><p>Drop discs and line up four before your opponent.</p></div>
           </a>
           <a class="collection-card" href="./checkers/">
             <div class="collection-art" style="--art:#65483d" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#checkers"/></svg></div>
-            <div class="collection-caption"><span>Strategy</span><h3>Checkers</h3><p>Jump pieces, crown kings, and outplay a friend.</p></div>
+            <div class="collection-caption"><h3>Checkers</h3><p>Jump pieces, crown kings, and outplay a friend.</p></div>
           </a>
           <a class="collection-card" href="./reversi/">
             <div class="collection-art" style="--art:#35624d" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#reversi"/></svg></div>
-            <div class="collection-caption"><span>Strategy</span><h3>Reversi</h3><p>Bracket your opponent’s discs to flip them.</p></div>
+            <div class="collection-caption"><h3>Reversi</h3><p>Bracket your opponent’s discs to flip them.</p></div>
           </a>
           <a class="collection-card" href="./mines/">
             <div class="collection-art" style="--art:#51656a" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#mines"/></svg></div>
-            <div class="collection-caption"><span>Logic</span><h3>Minesweeper</h3><p>Read the numbered clues and mark hidden mines.</p></div>
+            <div class="collection-caption"><h3>Minesweeper</h3><p>Read the numbered clues and mark hidden mines.</p></div>
           </a>
         </div>
       </section>
@@ -59,15 +65,15 @@
         <div class="collection-grid">
           <a class="collection-card" href="./basketball/">
             <div class="collection-art" style="--art:#694e60" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#basketball"/></svg></div>
-            <div class="collection-caption"><span>Shooting</span><h3>Court Basketball</h3><p>Find the right arc and sink shots from farther out.</p></div>
+            <div class="collection-caption"><h3>Court Basketball</h3><p>Find the right arc and sink shots from farther out.</p></div>
           </a>
           <a class="collection-card" href="./bowling/">
             <div class="collection-art" style="--art:#5d4e49" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#bowling"/></svg></div>
-            <div class="collection-caption"><span>Precision</span><h3>Ten-Pin Bowling</h3><p>Line up your roll and play for strikes and spares.</p></div>
+            <div class="collection-caption"><h3>Ten-Pin Bowling</h3><p>Line up your roll and play for strikes and spares.</p></div>
           </a>
           <a class="collection-card" href="./freekick/">
             <div class="collection-art" style="--art:#435f5a" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#freekick"/></svg></div>
-            <div class="collection-caption"><span>Soccer</span><h3>Free Kick Football</h3><p>Bend a shot past the wall and goalkeeper.</p></div>
+            <div class="collection-caption"><h3>Free Kick Football</h3><p>Bend a shot past the wall and goalkeeper.</p></div>
           </a>
         </div>
       </section>
@@ -76,36 +82,36 @@
         <div class="collection-grid">
           <a class="collection-card" href="./parking/">
             <div class="collection-art" style="--art:#414d68" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#parking"/></svg></div>
-            <div class="collection-caption"><span>Driving</span><h3>Parking Practice</h3><p>Steer, reverse, and park inside the lines.</p></div>
+            <div class="collection-caption"><h3>Parking Practice</h3><p>Steer, reverse, and park inside the lines.</p></div>
           </a>
           <a class="collection-card" href="./sailing/">
             <div class="collection-art" style="--art:#316e84" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#sailing"/></svg></div>
-            <div class="collection-caption"><span>Sailing</span><h3>Sailing Regatta</h3><p>Read the wind and steer a course around buoys.</p></div>
+            <div class="collection-caption"><h3>Sailing Regatta</h3><p>Read the wind and steer a course around buoys.</p></div>
           </a>
           <a class="collection-card" href="./fishing/">
             <div class="collection-art" style="--art:#4f7366" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#fishing"/></svg></div>
-            <div class="collection-caption"><span>Patience</span><h3>Lake Fishing</h3><p>Watch for a bite and reel in without snapping the line.</p></div>
+            <div class="collection-caption"><h3>Lake Fishing</h3><p>Watch for a bite and reel in without snapping the line.</p></div>
           </a>
         </div>
       </section>
       <section class="collection" id="new" aria-labelledby="new-heading">
-        <h2 id="new-heading">Previous additions</h2>
+        <h2 id="new-heading">More challenges</h2>
         <div class="collection-grid">
           <a class="collection-card" href="./cloud/">
             <div class="collection-art" style="--art:#376582" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#cloud"/></svg></div>
-            <div class="collection-caption"><span>Platformer</span><h3>Cloud Hopper</h3><p>Bounce a bunny across springy, drifting clouds in five stages.</p></div>
+            <div class="collection-caption"><h3>Cloud Hopper</h3><p>Bounce a bunny across springy, drifting clouds in five stages.</p></div>
           </a>
           <a class="collection-card" href="./ice/">
             <div class="collection-art" style="--art:#2b647b" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#ice"/></svg></div>
-            <div class="collection-caption"><span>Sliding puzzle</span><h3>Penguin Ice Slide</h3><p>Use snowbanks to steer a sliding penguin through seven puzzles.</p></div>
+            <div class="collection-caption"><h3>Penguin Ice Slide</h3><p>Use snowbanks to steer a sliding penguin through seven puzzles.</p></div>
           </a>
           <a class="collection-card" href="./firefly/">
             <div class="collection-art" style="--art:#322457" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#firefly"/></svg></div>
-            <div class="collection-caption"><span>Rhythm</span><h3>Firefly Orchestra</h3><p>Tap glowing fireflies to the beat of three original tunes.</p></div>
+            <div class="collection-caption"><h3>Firefly Orchestra</h3><p>Tap glowing fireflies to the beat of three original tunes.</p></div>
           </a>
           <a class="collection-card" href="./robot/">
             <div class="collection-art" style="--art:#49326f" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#robot"/></svg></div>
-            <div class="collection-caption"><span>Coding puzzle</span><h3>Robot Relay</h3><p>Program Pip to collect crystals and reach the landing pad.</p></div>
+            <div class="collection-caption"><h3>Robot Relay</h3><p>Program Pip to collect crystals and reach the landing pad.</p></div>
           </a>
         </div>
       </section>
@@ -114,19 +120,19 @@
         <div class="collection-grid">
           <a class="collection-card" href="./animal/">
             <div class="collection-art" style="--art:#a85436" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#animal"/></svg></div>
-            <div class="collection-caption"><span>Riddles</span><h3>Guess the Animal</h3><p>Use clues to name the mystery animal.</p></div>
+            <div class="collection-caption"><h3>Guess the Animal</h3><p>Use clues to name the mystery animal.</p></div>
           </a>
           <a class="collection-card" href="./spy/">
             <div class="collection-art" style="--art:#236480" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#spy"/></svg></div>
-            <div class="collection-caption"><span>Observation</span><h3>I Spy</h3><p>Find the object that matches the clue.</p></div>
+            <div class="collection-caption"><h3>I Spy</h3><p>Find the object that matches the clue.</p></div>
           </a>
           <a class="collection-card" href="./story/">
             <div class="collection-art" style="--art:#645193" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#story"/></svg></div>
-            <div class="collection-caption"><span>Imagination</span><h3>Story Builder</h3><p>Tell a story together, one line at a time.</p></div>
+            <div class="collection-caption"><h3>Story Builder</h3><p>Tell a story together, one line at a time.</p></div>
           </a>
           <a class="collection-card" href="./guinea/">
             <div class="collection-art" style="--art:#985031" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#guinea"/></svg></div>
-            <div class="collection-caption"><span>Caring</span><h3>Guinea Pig Café</h3><p>Serve Pebble and Biscuit their favorite veggies.</p></div>
+            <div class="collection-caption"><h3>Guinea Pig Café</h3><p>Serve Pebble and Biscuit their favorite veggies.</p></div>
           </a>
         </div>
       </section>
@@ -135,19 +141,19 @@
         <div class="collection-grid">
           <a class="collection-card" href="./dino/">
             <div class="collection-art" style="--art:#35735b" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#dino"/></svg></div>
-            <div class="collection-caption"><span>Adventure</span><h3>Dino Egg Adventure</h3><p>Help Sprout collect eggs across eight levels.</p></div>
+            <div class="collection-caption"><h3>Dino Egg Adventure</h3><p>Help Sprout collect eggs across eight levels.</p></div>
           </a>
           <a class="collection-card" href="./heroes/">
             <div class="collection-art" style="--art:#42588a" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#heroes"/></svg></div>
-            <div class="collection-caption"><span>Star hunt</span><h3>Three Heroes Star Adventure</h3><p>Pick a hero and collect stars for Sprout.</p></div>
+            <div class="collection-caption"><h3>Three Heroes Star Adventure</h3><p>Pick a hero and collect stars for Sprout.</p></div>
           </a>
           <a class="collection-card" href="./detective.html">
             <div class="collection-art" style="--art:#454373" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#detective"/></svg></div>
-            <div class="collection-caption"><span>Detective</span><h3>Mystery at Moonlight Manor</h3><p>Follow clues to solve four mysteries.</p></div>
+            <div class="collection-caption"><h3>Mystery at Moonlight Manor</h3><p>Follow clues to solve four mysteries.</p></div>
           </a>
           <a class="collection-card" href="./dragon.html">
             <div class="collection-art" style="--art:#255c66" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#dragon"/></svg></div>
-            <div class="collection-caption"><span>Strategy</span><h3>Dragon Academy</h3><p>Raise and train a dragon in seven days.</p></div>
+            <div class="collection-caption"><h3>Dragon Academy</h3><p>Raise and train a dragon in seven days.</p></div>
           </a>
         </div>
       </section>
@@ -156,19 +162,19 @@
         <div class="collection-grid">
           <a class="collection-card" href="./orbit/">
             <div class="collection-art" style="--art:#354376" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#orbit"/></svg></div>
-            <div class="collection-caption"><span>Space flight</span><h3>Orbit Rescue</h3><p>Save stranded pods and dodge drifting asteroids.</p></div>
+            <div class="collection-caption"><h3>Orbit Rescue</h3><p>Save stranded pods and dodge drifting asteroids.</p></div>
           </a>
           <a class="collection-card" href="./lander/">
             <div class="collection-art" style="--art:#543e7e" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#lander"/></svg></div>
-            <div class="collection-caption"><span>Flight physics</span><h3>Moon Lander</h3><p>Control your thrust and touch down safely.</p></div>
+            <div class="collection-caption"><h3>Moon Lander</h3><p>Control your thrust and touch down safely.</p></div>
           </a>
           <a class="collection-card" href="./snake/">
             <div class="collection-art" style="--art:#255b54" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#snake"/></svg></div>
-            <div class="collection-caption"><span>Quick turns</span><h3>Neon Snake</h3><p>Wrap around edges and dodge walls across eight levels.</p></div>
+            <div class="collection-caption"><h3>Neon Snake</h3><p>Wrap around edges and dodge walls across eight levels.</p></div>
           </a>
           <a class="collection-card" href="./prism/">
             <div class="collection-art" style="--art:#4a4384" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#prism"/></svg></div>
-            <div class="collection-caption"><span>Arcade aim</span><h3>Prism Break</h3><p>Bounce light through three waves of glass.</p></div>
+            <div class="collection-caption"><h3>Prism Break</h3><p>Bounce light through three waves of glass.</p></div>
           </a>
         </div>
       </section>
@@ -177,19 +183,19 @@
         <div class="collection-grid">
           <a class="collection-card" href="./maze/">
             <div class="collection-art" style="--art:#22576c" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#maze"/></svg></div>
-            <div class="collection-caption"><span>Navigation</span><h3>Maze Explorer</h3><p>Find your way through twisting paths.</p></div>
+            <div class="collection-caption"><h3>Maze Explorer</h3><p>Find your way through twisting paths.</p></div>
           </a>
           <a class="collection-card" href="./mosaic/">
             <div class="collection-art" style="--art:#5f4989" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#mosaic"/></svg></div>
-            <div class="collection-caption"><span>Logic puzzle</span><h3>Mosaic Flip</h3><p>Flip neighboring tiles to solve the pattern.</p></div>
+            <div class="collection-caption"><h3>Mosaic Flip</h3><p>Flip neighboring tiles to solve the pattern.</p></div>
           </a>
           <a class="collection-card" href="./river/">
             <div class="collection-art" style="--art:#32657d" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#river"/></svg></div>
-            <div class="collection-caption"><span>Strategy</span><h3>River Crossing</h3><p>Plan who crosses safely in the boat.</p></div>
+            <div class="collection-caption"><h3>River Crossing</h3><p>Plan who crosses safely in the boat.</p></div>
           </a>
           <a class="collection-card" href="./garden/">
             <div class="collection-art" style="--art:#316154" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#garden"/></svg></div>
-            <div class="collection-caption"><span>Pipe puzzle</span><h3>Garden Flow</h3><p>Rotate pipes to deliver water across five gardens.</p></div>
+            <div class="collection-caption"><h3>Garden Flow</h3><p>Rotate pipes to deliver water across five gardens.</p></div>
           </a>
         </div>
       </section>
@@ -198,7 +204,7 @@
         <div class="collection-grid">
           <article class="collection-card memory-card">
             <div class="collection-art" style="--art:#81436e" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#memory"/></svg></div>
-            <div class="collection-caption"><span>Matching</span><h3>Memory Match</h3><p>Flip cards to find all eight pairs.</p></div>
+            <div class="collection-caption"><h3>Memory Match</h3><p>Flip cards to find all eight pairs.</p></div>
             <div class="memory-modes" role="group" aria-label="Play Memory Match">
               <button id="play" type="button" aria-label="Untimed Memory Match">Untimed</button>
               <button id="timed" type="button" aria-label="5 minutes of Memory Match">5 minutes</button>
@@ -206,18 +212,21 @@
           </article>
           <a class="collection-card" href="./pattern/">
             <div class="collection-art" style="--art:#603d76" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#pattern"/></svg></div>
-            <div class="collection-caption"><span>Memory</span><h3>Pattern Pop</h3><p>Remember the lights as the sequence gets longer.</p></div>
+            <div class="collection-caption"><h3>Pattern Pop</h3><p>Remember the lights as the sequence gets longer.</p></div>
           </a>
           <a class="collection-card" href="./word/">
             <div class="collection-art" style="--art:#75405f" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#word"/></svg></div>
-            <div class="collection-caption"><span>Letters</span><h3>Word Scramble</h3><p>Unscramble words from short to tricky.</p></div>
+            <div class="collection-caption"><h3>Word Scramble</h3><p>Unscramble words from short to tricky.</p></div>
           </a>
           <a class="collection-card" href="./math/">
             <div class="collection-art" style="--art:#346349" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#math"/></svg></div>
-            <div class="collection-caption"><span>Numbers</span><h3>Dino Math</h3><p>Count, add and subtract with Sprout and friends.</p></div>
+            <div class="collection-caption"><h3>Dino Math</h3><p>Count, add and subtract with Sprout and friends.</p></div>
           </a>
         </div>
       </section>
+      <footer class="catalog-footer">
+        <a href="/privacy/">Privacy &amp; help</a>
+      </footer>
     </section>
 
     <section id="game" class="game" aria-labelledby="game-title" hidden>

@@ -3,8 +3,8 @@
 export const kidPaths = ['/today', '/history', '/dashboard', '/report', '/rewards'];
 export const parentPaths = ['/parent', '/parent/kids', '/parent/goals', '/parent/report', '/parent/school'];
 export const familyPaths = ['/goals', ...kidPaths, ...parentPaths];
-export const studioPaths = ['/studio/connections', '/studio/list', '/studio/piano', '/studio/family-books', '/studio/classic-stories'];
-const privatePaths = [...familyPaths, ...studioPaths, '/library', '/parent/reminders', '/admin/token-generator'];
+export const studioPaths = ['/studio/widgets', '/studio/finglish', '/studio/list', '/studio/piano', '/studio/family-books', '/studio/classic-stories'];
+const privatePaths = [...familyPaths, ...studioPaths, '/library', '/benefits', '/counters', '/parent/reminders', '/admin/connections'];
 const rentalPath = /^\/rentals(?:\/(?:properties(?:\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})?|reminders|maintenance|finances))?$/;
 const studioPath = /^\/studio\/[1-9]\d?$/;
 
@@ -12,6 +12,7 @@ export function canonicalPath(path) {
   if (typeof path !== 'string' || !/^\/[a-zA-Z0-9/-]*$/.test(path) || path.includes('//')) return null;
   const normalized = path.replace(/\/$/, '') || '/';
   if (normalized === '/family-books') return '/studio/family-books';
+  if (['/studio/connections','/admin/token-generator'].includes(normalized)) return '/admin/connections';
   if (normalized === '/parent/login') return '/parent';
   if (/^\/pin\/[a-zA-Z0-9-]+$/.test(normalized)) return '/goals';
   if (normalized === '/workout') return '/workout/';
@@ -40,13 +41,15 @@ export function appName(path) {
   const target = returnRoute(path);
   if (target.startsWith('/rentals')) return 'Rental Brain';
   if (target === '/parent/reminders') return 'Reminders';
-  if (target === '/admin/token-generator') return 'Token Generator';
+  if (target === '/admin/connections') return 'Connection center';
+  if (target === '/benefits') return 'Benefits Hub';
+  if (target === '/counters') return 'Counters';
   if (target === '/library') return 'Library Tracker';
   if (target === '/workout/') return 'Workouts';
   if (['/studio/family-books', '/studio/classic-stories'].includes(target)) return 'Family Storybooks';
   if (target === '/studio/list') return 'Shopping list';
   if (target === '/studio/piano') return 'Piano Coach';
-  if (target === '/studio/connections') return 'Connections';
+  if (target === '/studio/widgets') return 'iPhone widgets';
   if (target.startsWith('/studio/')) return 'My Studio';
   if (isFamilyRoute(target)) return 'Family Goals';
   return null;

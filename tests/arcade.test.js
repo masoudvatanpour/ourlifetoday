@@ -52,7 +52,7 @@ test('each game has one card, a full-screen player and an accessible exit', () =
   // Memory Match is embedded with two modes, sharing one card.
   assert.equal(arcade.match(/class="collection-card\b/g).length, folders.length + files.length + 1);
   const count = folders.length + files.length + 1;
-  assert.ok(arcade.includes(count + ' games to play'));
+  assert.ok(arcade.includes('<p class="intro">' + count + ' games</p>'));
   assert.match(apps.find(app => app.href === '/games/').detail, new RegExp('^' + count + ' games'));
 
   assert.match(arcade, /id="play"/);
@@ -64,6 +64,17 @@ test('each game has one card, a full-screen player and an accessible exit', () =
       assert.equal(routes.get(variant), path + '/index.html', variant);
     }
   }
+});
+
+test('Arcade opens on games, with optional category shortcuts and no redundant card tags', () => {
+  assert.match(arcade, /<title>Arcade<\/title>/);
+  assert.match(arcade, /<h1 id="title">Arcade<\/h1>/);
+  assert.doesNotMatch(arcade, /Pick a game!|without signing in|class="masthead"|class="collection-caption"><span>/i);
+  assert.match(arcade, /<details class="category-jump">\s*<summary>Browse categories<\/summary>\s*<nav class="collection-nav"/);
+  const backBar = arcade.match(/<div class="olt-back-bar">([\s\S]*?)<\/div>/)?.[1];
+  assert.ok(backBar?.includes('Back to apps'));
+  assert.doesNotMatch(backBar, /privacy/i);
+  assert.match(arcade, /<footer class="catalog-footer">\s*<a href="\/privacy\/">Privacy &amp; help<\/a>/);
 });
 
 test('category shortcuts and card illustrations resolve', () => {
@@ -117,7 +128,7 @@ test('storybook audio uses local recordings without synthetic narration', () => 
 test('public directory lists direct launches and restorable private destinations', () => {
   assert.deepEqual(sections.map(s=>s.title),['Public','My apps']);
   assert.deepEqual(sections[0].apps.map(app=>app.href),['/games/']);
-  assert.deepEqual(sections[1].apps.map(app=>app.href),['/goals','/rentals','/library','/parent/reminders']);
+  assert.deepEqual(sections[1].apps.map(app=>app.href),['/goals','/rentals','/library','/benefits','/counters','/parent/reminders']);
   for (const app of sections[1].apps) assert.equal(returnRoute(app.href),app.href);
   assert.ok(apps.every(app=>app.href.startsWith('/')));
 });

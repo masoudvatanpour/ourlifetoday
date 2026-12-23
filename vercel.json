@@ -297,7 +297,14 @@
       "destination": "/index.html"
     }
   ],
-  "functions": { "api/workout.js": { "includeFiles": "public/workout/data.json" } },
+  "functions": {
+    "api/workout.js": {
+      "includeFiles": "public/workout/data.json"
+    },
+    "api/widgets.js": {
+      "includeFiles": "public/workout/data.json"
+    }
+  },
   "framework": "vite",
   "buildCommand": "npm run verify",
   "outputDirectory": "dist",

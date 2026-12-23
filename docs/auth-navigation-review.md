@@ -25,9 +25,11 @@ This is a source-based review, not a penetration test or a live OAuth/DNS audit.
 | Reminders | /parent/reminders | Google session; not dependent on family snapshot |
 | Rentals | /rentals, /rentals/properties, /rentals/properties/:uuid, /rentals/reminders, /rentals/maintenance, /rentals/finances | Google session; existing rental owner and row policies |
 | Library | /library | Google session; existing owner row policies |
-| Studio | /studio/list, /studio/connections, /studio/piano, /studio/family-books, /studio/classic-stories, /studio/:numeric-id | Google session; existing component-specific row/access checks |
+| Counters and Benefits | /counters, /benefits | Google session; existing owner row policies |
+| Connections | /admin/connections | Google session; per-connection permissions and Studio checks retained |
+| Studio | /studio/list, /studio/finglish, /studio/widgets, /studio/piano, /studio/family-books, /studio/classic-stories, /studio/:numeric-id | Google session; existing component-specific row/access checks |
 | Workouts | /workout/, /api/workout | Google session; personal settings, Studio membership for legacy gym feed |
-| Compatibility | /pin/:kidId, /parent/login, /family-books, /workout | Route to supported entry; no obsolete PIN form |
+| Compatibility | /pin/:kidId, /parent/login, /family-books, /workout, /studio/connections, /admin/token-generator | Route to supported entry; no obsolete PIN form |
 | Unknown paths | unmatched SPA routes or unsupported Studio/rental paths | Return to directory |
 
 Vercel currently declares explicit static rewrites and a final SPA fallback. Keep static game/payload/API routes out of that fallback; build verifies all 36 distinct targets. No route or DNS migration is needed to ship the source change.
@@ -61,3 +63,7 @@ Supabase Edge Functions have differing origin lists (olt-ask includes root and w
 ## Verification
 
 `npm run verify`: 56 tests passed, Vite production build passed, 36 rewrite targets and 3 app assets validated. Existing schema isolation tests use local test data. Google OAuth and authenticated navigation were verified on the original Vercel preview; the updated branch integrates the workout-feed and token-generator changes from main and still requires preview verification. No production records, passwords, DNS, database migrations or historical content were changed; exact redirect URLs were added in Supabase without removing existing entries.
+
+### December 23 reconciliation
+
+Reconciled with the latest main: preserved route error boundaries, lazy page loading, bounded directory polls, compact directory header, centralized Admin connections, all newer private routes, workout reservation logic and visual-only mobile refresh. OAuth targets are canonical allowlisted paths; callback state expires after 15 minutes; signed-out pages do not load family data. Session failure masks authenticated directory content rather than reusing the prior snapshot. No domain, database, data, provider or historical deployment changes. Preview and real two-account OAuth checks remain release gates.
