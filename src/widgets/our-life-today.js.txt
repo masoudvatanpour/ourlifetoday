@@ -6,7 +6,8 @@ let family=config.runsInWidget?(config.widgetFamily||"medium"):"large";
 let view=String(args.widgetParameter||(family==="large"?"dashboard":"workout")).trim().toLowerCase();
 const color=x=>new Color(x),white=color("#F5F7F2"),muted=color("#B5C8C0");
 const valid=t=>/^olt_widget_[a-f0-9]{64}$/.test(t||"");
-const path=p=>typeof p==="string"&&/^\/[a-zA-Z0-9/\-]*$/.test(p)&&!p.startsWith("//")?BASE+p:BASE+"/studio/widgets";
+const routes=new Set(["/counters","/workout/","/parent/reminders","/library","/studio/widgets","/studio/finglish","/studio/list"]);
+const path=p=>routes.has(p)?BASE+p:BASE+"/studio/widgets";
 function label(stack,text,size,weight="regular",tint=white,lines=1){
   const item=stack.addText(String(text));item.font=weight==="bold"?Font.boldSystemFont(size):weight==="semibold"?Font.semiboldSystemFont(size):Font.systemFont(size);
   item.textColor=tint;item.lineLimit=lines;item.minimumScaleFactor=.78;return item;
@@ -45,6 +46,91 @@ function renderCard(parent,card,{compact=false,maxRows=3,detailLines=2,large=fal
   }
   return s;
 }
+// Native stack tiles. Size to a conservative phone-width estimate so there is
+// room for Scriptable/iOS margins. The other widget sizes keep their prior layout.
+const tileGap=8;
+function dashboardSize(){
+  let shortSide=390;
+  try{const screen=Device.screenSize();const side=Math.min(screen.width,screen.height);if(Number.isFinite(side)&&side>0)shortSide=side;}catch{}
+  return {width:Math.max(208,Math.min(332,Math.floor(shortSide-90))),
+    height:Math.max(156,Math.min(230,Math.floor(shortSide-169)))};
+}
+function centeredRow(parent){
+  const outer=parent.addStack();outer.layoutHorizontally();outer.addSpacer();
+  const row=outer.addStack();row.layoutHorizontally();row.topAlignContent();outer.addSpacer();
+  return row;
+}
+function tile(parent,width,height,route,tint="#29463D"){
+  const s=parent.addStack();s.layoutVertically();s.size=new Size(width,height);
+  s.backgroundColor=color(tint);s.cornerRadius=13;s.setPadding(9,10,9,10);s.url=path(route);return s;
+}
+function overviewTile(parent,card,width,height){
+  const s=tile(parent,width,height,card.route);
+  const maxRows=Math.min(5,Math.max(2,Math.floor((height-58)/18)));
+  renderCard(s,card,{compact:true,maxRows,detailLines:height>180?4:2});s.addSpacer();return s;
+}
+function tallWorkoutTile(parent,card,width,height){
+  const s=tile(parent,width,height,card.route,"#315246");
+  const accent=color("#CDEE9B"),head=s.addStack();head.centerAlignContent();
+  try{const symbol=SFSymbol.named(card.icon);if(symbol){const i=head.addImage(symbol.image);i.imageSize=new Size(13,13);i.tintColor=accent;head.addSpacer(5);}}catch{}
+  label(head,"TODAY’S WORKOUT",10,"bold",accent,1);s.addSpacer(5);
+  if(card.headline)label(s,card.headline,15,"bold",white,2);
+  const entries=[];
+  if(card.state==="ok"&&Array.isArray(card.workoutSections)){
+    for(const section of card.workoutSections.slice(0,3)){
+      if(section?.title&&section.title!==card.headline)entries.push({text:section.title,heading:true});
+      if(Array.isArray(section?.lines))for(const line of section.lines.slice(0,6))
+        if(typeof line==="string"&&line.length)entries.push({text:line,heading:false});
+    }
+  }
+  // An older cached response has only the summary. Keep it as a fallback.
+  if(!entries.length&&card.detail)entries.push({text:card.detail,heading:false});
+  if(entries.length)s.addSpacer(5);
+  let budget=Math.max(4,Math.floor((height-76)/14)),shown=0;
+  for(const entry of entries){
+    const lines=entry.heading?1:entry.text.length>28?2:1;
+    if(budget<lines)break;
+    label(s,entry.text,entry.heading?10:11,entry.heading?"bold":"regular",entry.heading?accent:white,lines);
+    s.addSpacer(2);budget-=lines;shown++;
+  }
+  s.addSpacer();
+  if(shown<entries.length)label(s,"More in workout",9,"regular",muted,1);
+  return s;
+}
+function shortcut(parent,width,route,title,icon){
+  const s=tile(parent,width,42,route,"#274139");s.layoutHorizontally();s.centerAlignContent();
+  const accent=color("#CDEE9B");try{const symbol=SFSymbol.named(icon);if(symbol){const i=s.addImage(symbol.image);i.imageSize=new Size(15,15);i.tintColor=accent;s.addSpacer(7);}}catch{}
+  label(s,title,12,"semibold",white,1);s.addSpacer();return s;
+}
+function dashboard(parent,cards){
+  const {width,height}=dashboardSize(),leftWidth=Math.floor((width-tileGap)*.42),rightWidth=width-tileGap-leftWidth;
+  const row=centeredRow(parent),left=row.addStack();left.layoutVertically();
+  const shortHeight=Math.floor((height-tileGap)/2);
+  overviewTile(left,cards[0],leftWidth,shortHeight);left.addSpacer(tileGap);
+  overviewTile(left,cards[2],leftWidth,shortHeight);
+  row.addSpacer(tileGap);tallWorkoutTile(row,cards[1],rightWidth,shortHeight*2+tileGap);
+  parent.addSpacer(tileGap);
+  const links=centeredRow(parent),linkWidth=Math.floor((width-tileGap)/2);
+  // Local, signed-in app routes only: these shortcuts do not read app data,
+  // add a widget permission, or start the microphone.
+  shortcut(links,linkWidth,"/studio/finglish","Finglish","mic.fill");links.addSpacer(tileGap);
+  shortcut(links,width-tileGap-linkWidth,"/studio/list","Shopping list","cart.fill");
+}
+function largeGrid(parent,cards){
+  // Custom parameters retain their chosen order and never add shortcut tiles.
+  const {width,height}=dashboardSize(),gridHeight=height+tileGap+42;
+  const half=Math.floor((width-tileGap)/2),rowHeight=Math.floor((gridHeight-tileGap)/2);
+  if(cards.length===2){
+    const row=centeredRow(parent);overviewTile(row,cards[0],half,gridHeight);row.addSpacer(tileGap);
+    overviewTile(row,cards[1],width-tileGap-half,gridHeight);return;
+  }
+  for(let i=0;i<cards.length;i+=2){
+    if(i)parent.addSpacer(tileGap);
+    const row=centeredRow(parent);
+    if(i===cards.length-1)overviewTile(row,cards[i],width,rowHeight);
+    else{overviewTile(row,cards[i],half,rowHeight);row.addSpacer(tileGap);overviewTile(row,cards[i+1],width-tileGap-half,rowHeight);}
+  }
+}
 function render(data){
   if(data?.version!==1||!Array.isArray(data.cards)||!data.cards.length||data.cards.length>4)throw Error("Unsupported layout");
   const w=base(),cards=data.cards,multi=cards.length>1;
@@ -53,10 +139,8 @@ function render(data){
     const h=w.addStack();h.centerAlignContent();
     label(h,"OUR LIFE TODAY",11,"bold",color("#CDEE9B"));h.addSpacer();
     const df=new DateFormatter();df.dateFormat="EEE, MMM d";label(h,df.string(new Date(data.checkedAt)),10,"regular",muted);w.addSpacer(9);
-    for(let i=0;i<cards.length;i++){
-      renderCard(w,cards[i],{compact:true,maxRows:cards.length===4?2:3,detailLines:2});
-      if(i<cards.length-1)w.addSpacer(9);
-    }
+    if(view==="dashboard"&&cards.length===3)dashboard(w,cards);
+    else largeGrid(w,cards);
   }else if(multi&&family==="medium"){
     const visible=cards.slice(0,2),row=w.addStack();row.layoutHorizontally();row.topAlignContent();
     for(let i=0;i<visible.length;i++){if(i)row.addSpacer(12);renderCard(row,visible[i],{compact:true,maxRows:2,detailLines:2});}
