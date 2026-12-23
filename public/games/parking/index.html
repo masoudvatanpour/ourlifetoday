@@ -1,33 +1,64 @@
-<!doctype html><html data-game="parking" lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Parking Practice | Little Wins Arcade</title><style>*{box-sizing:border-box}body{margin:0;background:#12202b;color:#fff;font:16px/1.4 system-ui}main{width:min(96%,660px);margin:auto;padding:12px 0 30px}a{color:#a8eacb;min-height:44px;display:inline-flex;align-items:center}h1{margin:0;font-size:clamp(2rem,7vw,3.6rem);letter-spacing:-.05em}p{margin:.4em 0 .75em;color:#d9e6ed}canvas{display:block;width:100%;border-radius:14px;border:1px solid #80949b;background:#20323b}.row,nav{display:flex;gap:6px;margin:.7rem 0;flex-wrap:wrap}button{min-height:46px;cursor:pointer;background:#263e4c;color:#fff;border:1px solid #869da7;border-radius:10px;font:700 1rem system-ui;padding:6px 10px;touch-action:none}button:active,[aria-current=true]{background:#9aecd2;color:#10242b}button:focus-visible{outline:3px solid #ffc867}.row button{flex:1;min-width:65px}#status{min-height:1.5em;font-weight:750}</style><script>if(location.pathname.endsWith("/parking"))document.head.append(Object.assign(document.createElement("base"),{href:location.pathname+"/"}));</script><link rel="stylesheet" href="../player.css"><script src="../player.js" defer></script></head><body><a class="exit-game" href="../" aria-label="Exit game and return to Arcade">×</a><main><h1>Parking Practice</h1><p>Practice moving forward, reversing, and lining up inside the painted box.</p><canvas width="600" height="450" aria-label="Parking Practice playfield" role="img"></canvas><div class="row"><button data-k="L">← Steer</button><button data-k="U">Drive</button><button data-k="D">Reverse</button><button data-k="R">Steer →</button></div><p id="status" role="status"></p><nav aria-label="Choose stage"></nav><p>Hold the pedals and steering buttons together, or use ↑ / ↓ and ← / →. No timer.</p></main><script>
-const canvas=document.querySelector('canvas'),g=canvas.getContext('2d'),st=document.querySelector('#status'),nav=document.querySelector('nav'),keys={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D',' ':'D'},held=new Map(),cl=(v,a,b)=>Math.max(a,Math.min(v,b)),on=k=>[...held.values()].includes(k);
-let x,y,a,v,n,won,t,last;
-function say(s){if(st.textContent!==s)st.textContent=s}
-function reset(i){held.clear();n=i;won=false;t=0;v=0;init();nav.querySelectorAll('[data-level]').forEach((b,j)=>b.setAttribute('aria-current',j===i))}
-function rect(x,y,w,h,c,r=0){g.fillStyle=c;if(!r)g.fillRect(x,y,w,h);else{g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}}
-function circle(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()}
-function line(x,y,w,h,c,s){g.strokeStyle=c;g.lineWidth=s;g.beginPath();g.moveTo(x,y);g.lineTo(w,h);g.stroke()}
-function label(s,x,y,c='#fff',size=16){g.fillStyle=c;g.font='bold '+size+'px system-ui';g.fillText(s,x,y)}
-function frame(ms){let dt=Math.min(.04,(ms-(last||ms))/1000);last=ms;if(!won)step(dt);draw(ms/1000);requestAnimationFrame(frame)}
-document.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);held.set(e.pointerId,b.dataset.k)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>held.delete(e.pointerId);b.onclick=e=>{if(e.detail===0){const id=Symbol();held.set(id,b.dataset.k);setTimeout(()=>held.delete(id),170)}}});
-addEventListener('keydown',e=>{if(!keys[e.key]||e.altKey||e.metaKey||e.ctrlKey||e.target.closest('button,a')&&e.key===' ')return;e.preventDefault();held.set(e.key,keys[e.key])});addEventListener('keyup',e=>held.delete(e.key));addEventListener('blur',()=>held.clear());document.addEventListener('visibilitychange',()=>{if(document.hidden)held.clear()});
-function start(){nav.innerHTML=levels.map((l,i)=>'<button data-level="'+i+'">'+l[0]+'</button>').join('')+'<button id="retry">Restart</button>';nav.onclick=e=>{if(e.target.id==='retry')reset(n);else if(e.target.dataset.level!==undefined)reset(+e.target.dataset.level)};reset(0);requestAnimationFrame(frame)}
-const levels=[
- ['Lesson 1',[75,225,0],[350,225,0],[[290,115,120,44],[420,202,93,46],[280,295,150,43]]],
- ['Lesson 2',[375,245,0],[135,245,0],[[70,160,160,42],[70,292,160,42],[450,210,87,54]]],
- ['Lesson 3',[120,305,0],[365,135,-Math.PI/2],[[298,60,38,143],[401,60,45,143],[160,115,90,45],[445,285,90,51]]]
-];let goal,blocks,jam;
-function init(){[, [x,y,a],goal,blocks]=levels[n];jam=0;say(n===1?'Use reverse to back into the highlighted space.':'Park in the highlighted space, then release the pedals.')}
-function corners(x,y,a){return [[28,14],[28,-14],[-28,-14],[-28,14]].map(([u,w])=>[x+Math.cos(a)*u-Math.sin(a)*w,y+Math.sin(a)*u+Math.cos(a)*w])}
-function hit(x,y,a){const car=corners(x,y,a);if(car.some(([x,y])=>x<31||x>569||y<43||y>411))return true;const axes=[[1,0],[0,1],[Math.cos(a),Math.sin(a)],[-Math.sin(a),Math.cos(a)]];
-return blocks.some(([bx,by,w,h])=>axes.every(([u,z])=>{const p=car.map(([x,y])=>x*u+y*z),q=(bx+w/2)*u+(by+h/2)*z,r=Math.abs(u)*w/2+Math.abs(z)*h/2;return Math.min(...p)<q+r&&Math.max(...p)>q-r}))}
-function step(dt){t+=dt;let p=Number(on('U'))-Number(on('D')),s=Number(on('R'))-Number(on('L'));v=p?cl(v+70*p*dt,-46,87):v*Math.exp(-9*dt);let na=a+v*s*.023*dt,nx=x+Math.cos(na)*v*dt,ny=y+Math.sin(na)*v*dt;if(hit(nx,ny,na)){if(t>jam)say('Bumper touched. Back away and try another angle.');jam=t+.35;v=0}else{x=nx;y=ny;a=na}
-const [gx,gy,ga]=goal,c=Math.cos(ga),s2=Math.sin(ga),inside=corners(x,y,a).every(([u,w])=>Math.abs((u-gx)*c+(w-gy)*s2)<50&&Math.abs(-(u-gx)*s2+(w-gy)*c)<23);
-if(inside&&Math.abs(v)<4&&!p&&Math.abs(Math.sin(a-ga))<.13){won=true;say(n===2?'All parking spaces ready to replay. Nicely parked!':'Nicely parked! Try the next lesson.')}else if(t>jam&&p)say('Park within the lines, then release both pedals.')}
-function car(x,y,a,c){g.save();g.translate(x,y);g.rotate(a);rect(-26,-12,59,30,'#0006',8);rect(-29,-13,58,26,c,8);rect(-20,-10,31,20,'#557582',5);rect(6,-9,8,18,'#bbdae0',3);rect(-19,-8,8,16,'#a8ccd4',3);rect(24,-10,5,6,'#fff9cf',2);rect(24,4,5,6,'#fff9cf',2);rect(-29,-10,4,6,'#ff7465',2);rect(-29,4,4,6,'#ff7465',2);g.restore()}
-function draw(){rect(0,0,600,450,'#273e37');rect(31,43,538,368,'#3e474d',8);for(let i=0;i<170;i++){const x=35+(i*83)%530,y=48+(i*121)%357;rect(x,y,1+i%2,1,'#747f853e')}line(33,43,568,43,'#f0d185',3);line(33,411,568,411,'#f0d185',3);
-g.save();g.translate(goal[0],goal[1]);g.rotate(goal[2]);rect(-50,-23,100,46,'#63cdbb55',4);g.strokeStyle='#9efece';g.lineWidth=3;g.setLineDash([8,4]);g.strokeRect(-50,-23,100,46);g.setLineDash([]);label('P',-6,6,'#a9ebd7');g.restore();
-for(const [bx,by,w,h] of blocks){rect(bx,by,w,h,'#293537',6);rect(bx+1,by+1,w-2,6,'#71867d',2);for(let z=14;z<w-4;z+=21)line(bx+z,by+10,bx+z-8,by+h-5,'#536157',4)}
-car(x,y,a,'#e58154');label('DRIVING SCHOOL',31,28,'#f9e9c3');label(Math.round(Math.abs(v)*.3)+' km/h',483,28,'#fbf9ed');}
-start();</script>
-
-</body></html>
+<!doctype html>
+<html data-game="parking" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Parking Practice | Little Wins Arcade</title>
+  <script>if(location.pathname.endsWith('/parking'))document.head.append(Object.assign(document.createElement('base'),{href:location.pathname+'/'}));</script>
+  <link rel="stylesheet" href="../player.css">
+  <link rel="stylesheet" href="./parking.css">
+  <script src="../player.js" defer></script>
+  <script type="module" src="./game.js"></script>
+</head>
+<body>
+  <a class="exit-game" href="../" aria-label="Exit game and return to Arcade">×</a>
+  <main class="drive">
+    <h1 class="sr">Parking Practice</h1>
+    <div class="hud">
+      <button id="stage" aria-label="Choose a parking challenge" aria-haspopup="dialog">
+        <span><small id="count">LEVEL 01 / 06</small><strong id="title">Marina</strong></span>
+        <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="tools">
+        <button id="camera" aria-label="Overhead camera" aria-pressed="false" title="Switch camera (C)">
+          <svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg>
+        </button>
+        <button id="restart" aria-label="Restart level" title="Restart level (R)">
+          <svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7"/></svg>
+        </button>
+        <button id="pause" aria-label="Pause and settings" title="Pause (P)">
+          <svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></svg>
+        </button>
+      </div>
+    </div>
+    <canvas aria-label="Parking Practice. Steer the gold car into the marked bay, facing the painted arrow." role="img" aria-describedby="instructions status"></canvas>
+    <div id="marker" aria-hidden="true" hidden><b>P</b><span></span></div>
+    <div class="readings" aria-label="Dashboard">
+      <span id="gear">D</span><b id="speed">0</b><small>KM/H</small>
+    </div>
+    <div class="dpad" role="group" aria-label="Driving controls">
+      <div>
+        <button data-key="left" aria-label="Steer left" aria-keyshortcuts="ArrowLeft A"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg><kbd>A</kbd></button>
+        <button data-key="right" aria-label="Steer right" aria-keyshortcuts="ArrowRight D"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg><kbd>D</kbd></button>
+      </div>
+      <div>
+        <button data-key="back" aria-label="Brake and reverse" aria-keyshortcuts="ArrowDown S"><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg><span>Reverse</span><kbd>S</kbd></button>
+        <button data-key="go" aria-label="Drive forward" aria-keyshortcuts="ArrowUp W"><svg viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></svg><span>Drive</span><kbd>W</kbd></button>
+      </div>
+    </div>
+    <p id="status" role="status">Loading the marina…</p>
+    <p class="sr" id="instructions">Use arrow keys or WASD. Release to stop. Space brakes, C changes view, R restarts and P pauses.</p>
+    <dialog id="menu" aria-labelledby="heading">
+      <div id="stars" role="img" hidden></div>
+      <h2 id="heading"></h2>
+      <p id="summary"></p>
+      <nav id="levels" aria-label="Select level"></nav>
+      <button id="primary"></button>
+      <button id="again">Retry</button>
+      <button id="audio" aria-pressed="false">Engine sound off</button>
+      <button id="pick">Choose level</button>
+    </dialog>
+    <noscript>Enable JavaScript to play Parking Practice.</noscript>
+  </main>
+</body>
+</html>

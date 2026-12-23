@@ -20,3 +20,9 @@ Read the repository's [AGENTS.md](../../../AGENTS.md) and use the existing [publ
 ## Finish
 
 Run `npm run verify` on Node 24, update the public review record if evidence or behavior changes, and report verified tests and unresolved deployment or account checks. Work with synthetic data and never publish real personal records, credentials or private assets. Follow the repository's PR/preview workflow; migration/function deployment is separate from a web build.
+
+## Parking Practice
+
+- Keep the simulator, button handling and fallback under `public/games/parking/`. The renderer in `src/parking/` is bundled by Vite into `games/parking/view.js` for this game only. The unbuilt static folder and browsers without WebGL 2 use the same simulation in plan view. Retain the local Three.js license alongside the build.
+- Its single labelled directional pad is split into two thumb groups for simultaneous steering and pedals. Check cancellation, camera changes, reduced motion, all level starts and return to the catalog. Progress and sound settings last only for the play session.
+- Run `node --test tests/parking.test.js`. Update clean input paths when changing obstacles or handling. Verify on the built page as well as the fallback. Refresh the local catalog still from the rendered game if the scene changes.

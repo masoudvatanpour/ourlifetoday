@@ -14,6 +14,24 @@ export default defineConfig({
     },
   },
   plugins: [react(), {
+    // Bundle the renderer only for Parking. Keep the static controls and plan
+    // view usable even on hosts that serve public/games without a build.
+    name: 'parking-renderer',
+    apply: 'build',
+    buildStart() {
+      this.emitFile({ type: 'chunk', id: 'src/parking/view.js',
+        fileName: 'games/parking/view.js', preserveSignature: 'strict' });
+    },
+  }, {
+    name: 'parking-dev-route',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        req.url = req.url.replace(/^\/games\/parking\/view\.js(?=\?|$)/, '/src/parking/view.js')
+          .replace(/^\/games\/parking\/?(?=\?|$)/, '/games/parking/index.html');
+        next();
+      });
+    },
+  }, {
     name: 'workout-dev-route',
     writeBundle({dir}) {
       // Remove Vite's generated public copy. The function reads the source file.
