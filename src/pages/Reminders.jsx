@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Check, Plus, Plug } from 'lucide-react';
+import { ArrowLeft, Check, Plus } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { groupReminders, dueLabel } from '../lib/reminders';
 import { Brand } from '../components/Brand';
@@ -9,8 +9,6 @@ import { startBoundedPoll, pollPolicies } from '../lib/boundedPolling';
 
 export default function Reminders() {
   const {supabaseUser}=useAuth();
-  const [studio,setStudio] = useState(false);
-  useEffect(() => { supabase.from('studio_access').select('user_id').maybeSingle().then(({data})=>setStudio(Boolean(data))); },[]);
   const [items, setItems] = useState(null);
   const [error,setError] = useState('');
   const [busy,setBusy] = useState(false);
@@ -82,7 +80,6 @@ export default function Reminders() {
       {section('Waiting on you',groups.waiting)}
       {section('Upcoming',groups.upcoming)}
       {section('Recently completed',groups.completed)}
-      {studio && <a className="olt-quiet mt-7" href="/admin/connections#entries"><Plug size={18} aria-hidden/>Manage AI connections in Admin</a>}
     </main>
   </>;
 }
