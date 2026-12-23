@@ -133,7 +133,7 @@ async function start() {
     plans = new Map(rows.map(row=>[row.day,row]));
     personalCheckedAt = Date.now();
   }
-  await Promise.all([loadFeed(), loadPlans()]);
+  await Promise.all([loadReserve(), loadFeed(), loadPlans()]);
   function show(day) {
     const dates = [...new Set([today(),addDays(today(),1),...[...plans.keys()].filter(key=>key>today())])].sort();
     const feed = result.feed;
@@ -148,7 +148,7 @@ async function start() {
     });
     const days = dates.map((date,i)=>({...format(date),label:['Today','Tomorrow'][i] || 'Planned'}));
     const history = [...all.keys()].filter(key=>key<today()).sort().reverse().map(format);
-    const index = day === 'history' || day < today() ? (history.length ? 'history' : 0) : Math.max(0, dates.indexOf(day));
+    const index = day === 'reserve' ? 'reserve' : day === 'history' || day < today() ? (history.length ? 'history' : 0) : Math.max(0, dates.indexOf(day));
     window.setWorkout({days,history}, index);
   }
   function edit(day) {
@@ -180,6 +180,41 @@ async function start() {
       (document.querySelector('.tab[aria-selected="true"]') || optionsButton).focus({preventScroll:true});
     }
   };
+  // Reserve tab (Studio only): schedule snapshot + my reservation queue.
+  window.reserveState = { enabled: Boolean(studio), sessions: [], reservations: [], checkedAt: null, error: null };
+  async function loadReserve() {
+    if (!studio) return;
+    try {
+      const [{ data: sched, error: e1 }, { data: rows, error: e2 }] = await Promise.all([
+        supabase.from('workout_schedule').select('payload,updated_at').abortSignal(AbortSignal.timeout(8000)).maybeSingle(),
+        supabase.from('workout_reservations')
+          .select('id,session_start,session_date,coach,source,status,detail')
+          .gte('session_date', today()).order('session_start')
+          .abortSignal(AbortSignal.timeout(8000)),
+      ]);
+      if (e1 || e2) throw e1 || e2;
+      window.reserveState = { enabled: true, sessions: sched?.payload?.sessions || [],
+        reservations: rows || [], checkedAt: sched?.payload?.checked_at || sched?.updated_at || null, error: null };
+    } catch {
+      window.reserveState = { ...window.reserveState, enabled: true,
+        error: 'Reservations unavailable — the Reserve migration may not have run yet.' };
+    }
+  }
+  window.reserveAction = async (kind, value) => {
+    try {
+      const { error } = kind === 'book'
+        ? await supabase.rpc('request_reservation', { args: {
+            starts_at: value, join_waitlist: true,
+            client_request_id: 'app-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10) } })
+        : await supabase.rpc('cancel_reservation', { args: { id: value } });
+      if (error) throw error;
+    } catch {
+      window.reserveState = { ...window.reserveState, error: 'Could not save that change. Please try again.' };
+    }
+    await loadReserve();
+    show(window.workoutView()?.day?.date || today());
+  };
+  await loadReserve();
   panel.hidden=false;
   show(today());
   updateStatus();
@@ -190,7 +225,7 @@ async function start() {
     if (refreshing || saving || !navigator.onLine) return;
     refreshing = true;
     updateStatus();
-    const selected = () => window.workoutView()?.day?.date || 'history';
+    const selected = () => document.querySelector('.tab[data-day="reserve"][aria-selected="true"]') ? 'reserve' : window.workoutView()?.day?.date || 'history';
     try {
       if (studio) {
         const {data, error} = await supabase.from('studio_access').select('user_id')
@@ -211,7 +246,7 @@ async function start() {
           return;
         }
       }
-      await Promise.all([loadFeed(), loadPlans().then(() => {
+      await Promise.all([loadReserve(), loadFeed(), loadPlans().then(() => {
         personalError = false;
       }).catch(() => { personalError = true; })]);
       personalWarning.hidden = !personalError;
