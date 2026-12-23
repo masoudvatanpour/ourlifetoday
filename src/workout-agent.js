@@ -25,6 +25,7 @@ async function mount() {
 }
 
 import { supabase } from './lib/supabase';
+import { loginPath } from './lib/returnRoute';
 import { today, addDays, formatShort } from './lib/dateUtils';
 import { readGymFeed, gymFeedStatus } from './lib/workoutFreshness.js';
 
@@ -33,7 +34,7 @@ async function start() {
   const { data: auth, error: authError } = await supabase.auth.getSession();
   if (authError) throw authError;
   const session = auth.session;
-  if (!session) return location.replace('/login?next=/workout/');
+  if (!session) return location.replace(loginPath('/workout/'));
   const owner = session.user.id;
   supabase.auth.onAuthStateChange((_,next) => {
     if (next?.user.id !== owner) {

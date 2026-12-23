@@ -8,6 +8,7 @@ import DirectoryHeader from '../components/DirectoryHeader';
 import { sections } from '../lib/apps';
 import { prioritizePersonalApps } from '../lib/directoryCatalog';
 import { libraryCountFilter } from '../lib/libraryTracker';
+import { canonicalPath } from '../lib/returnRoute';
 import { counterToday } from '../lib/counters';
 import { studioFile } from '../lib/studio';
 import { emptyResource, resourceTransition, directoryStatus, countStatus } from '../lib/directoryStatus';
@@ -19,7 +20,8 @@ const icons = { Wallet, Hash, Piano, Mic, PanelsTopLeft, Gamepad2, BookOpen, Dum
 
 export default function AllApps() {
   const { supabaseUser, loading, sessionError, retrySession, authConfigured } = useAuth();
-  return <Directory key={supabaseUser?.id ?? 'guest'} user={supabaseUser}
+  const user = sessionError ? null : supabaseUser;
+  return <Directory key={user?.id ?? 'guest'} user={user}
     sessionLoading={loading} sessionError={sessionError} retrySession={retrySession} authConfigured={authConfigured} />;
 }
 
@@ -82,7 +84,7 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
         { title:'Piano Coach', href:'/studio/piano', icon:'Piano', color:'#e2dafa', detail:'Practice a melody with live note feedback' },
         { title:'Shopping list', href:'/studio/list', icon:'ShoppingCart', color:'#d4f1dd', detail:'Start from a photo, voice dictation or text' },
         { title:'iPhone widgets', href:'/studio/widgets', icon:'PanelsTopLeft', color:'#dfd2ff', detail:'Set up Home Screen widgets for personal apps' },
-        ...JSON.parse(json),
+        ...JSON.parse(json).filter(app => typeof app?.href === 'string' && canonicalPath(app.href)?.startsWith('/studio/')),
       ];
     }
     async function loadWorkout(signal) {

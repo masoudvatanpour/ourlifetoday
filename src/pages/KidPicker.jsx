@@ -1,5 +1,6 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, CalendarDays, ListChecks, SlidersHorizontal, UsersRound } from 'lucide-react';
+import { kidPaths } from '../lib/returnRoute';
 import { useAuth } from '../lib/AuthContext';
 import { getKids } from '../lib/storage';
 import { getProgress } from '../lib/progress';
@@ -9,6 +10,8 @@ import BackButton from '../components/BackButton';
 export default function KidPicker() {
   const { chooseProfile } = useAuth();
   const navigate = useNavigate();
+  const { state } = useLocation();
+  const next = kidPaths.includes(state?.profileNext) ? state.profileNext : '/today';
   const date = today();
   const profiles = getKids().map(kid => ({ kid, ...getProgress(kid.id, date, 7) }));
   const completed = profiles.reduce((n, p) => n + p.days.at(-1).completed, 0);
@@ -37,7 +40,7 @@ export default function KidPicker() {
             return (
               <button key={kid.id} className="panel profile" onClick={() => {
                 chooseProfile(kid.id);
-                navigate('/today');
+                navigate(next, { replace: true });
               }}>
                 <span className="avatar" aria-hidden>{kid.avatar}</span>
                 <strong>{kid.name}</strong>

@@ -1,7 +1,7 @@
 import { installPullToRefresh } from './lib/pullToRefresh';
-import { returnRoute } from './lib/returnRoute';
-import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, Outlet, useNavigate, useLocation } from 'react-router-dom';
+import { canonicalPath, clearReturn, isFamilyRoute, kidPaths, loginDestination, loginPath, pendingReturn, tabStorage } from './lib/returnRoute';
+import { Component, lazy, Suspense, useEffect, useState } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './lib/AuthContext';
 import BackButton from './components/BackButton';
 import NavBar from './components/NavBar';
@@ -75,48 +75,39 @@ function DeferredPage({ children }) {
   return <RouteErrorBoundary><Suspense fallback={<Spinner />}>{children}</Suspense></RouteErrorBoundary>;
 }
 
-function Session({ page }) {
-  return <AuthProvider loadFamily={page === 'family'}><SessionContent page={page} /></AuthProvider>;
+// One account/session across the SPA; family data is fetched only inside Family Goals.
+function SessionRouter() {
+  const { pathname } = useLocation();
+  return <AuthProvider loadFamily={isFamilyRoute(pathname)}><AppRoutes /></AuthProvider>;
 }
 
-// Only a pending OAuth return needs to wait for Supabase. Ordinary visitors
-// can browse even if the session service is unavailable.
+function ReturnTo({ path }) {
+  useEffect(() => {
+    if (path === '/workout/') window.location.replace(path);
+  }, [path]);
+  return path === '/workout/' ? <Spinner /> : <Navigate to={path} replace />;
+}
+
+// Only a pending OAuth return needs to wait for Supabase.
 function Home() {
-  const { loading, supabaseUser } = useAuth();
-  const [pending] = useState(() => {
-    try { return Boolean(sessionStorage.getItem('olt_return')); }
-    catch { return false; }
-  });
-  if (pending && loading) return <Spinner />;
-  if (pending && supabaseUser) return <ReturnFromGoogle />;
+  const { loading, supabaseUser, sessionError } = useAuth();
+  const [target] = useState(() => pendingReturn(tabStorage()));
+  useEffect(() => {
+    if (!target || !loading) clearReturn(tabStorage());
+  }, [target, loading]);
+  if (target && loading) return <Spinner />;
+  if (target) return supabaseUser && !sessionError ? <ReturnTo path={target} /> : <Navigate to={loginPath(target)} replace />;
   return <Navigate to="/apps/" replace />;
 }
 
-function ReturnFromGoogle() {
-  const navigate = useNavigate();
-  const returned = useRef(false);
-  useEffect(() => {
-    if (returned.current) return;
-    returned.current = true;
-    let target;
-    try {
-      target = sessionStorage.getItem('olt_return');
-      sessionStorage.removeItem('olt_return');
-    } catch { /* Restricted storage falls back to All apps. */ }
-    const path = returnRoute(target);
-    if (path === '/workout/') window.location.replace(path);
-    else navigate(path, { replace: true });
-  }, [navigate]);
-  return <Spinner />;
-}
-
-function SessionContent({ page }) {
+function Session({ page }) {
   const { supabaseUser, loading, dataReady, sessionError, dataError, retrySession, retryData } = useAuth();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   if (loading) return <Spinner />;
   if (sessionError) return <LoadError message="We couldn’t check your sign-in. Try again in a moment." retry={retrySession} />;
-  if (page === 'login') return supabaseUser ? <Navigate to="/apps/" replace /> : <Login />;
-  if (!supabaseUser) return <Navigate to="/login" state={{ from: returnRoute(pathname) }} replace />;
+  if (page !== 'login' && !canonicalPath(pathname)) return <Navigate to="/apps/" replace />;
+  if (page === 'login') return supabaseUser ? <ReturnTo path={loginDestination(search)} /> : <Login />;
+  if (!supabaseUser) return <Navigate to={loginPath(pathname)} replace />;
   if (page === 'benefits') return <DeferredPage key={supabaseUser.id + page}><Benefits key={supabaseUser.id} /></DeferredPage>;
   if (page === 'counters') return <DeferredPage key={supabaseUser.id + page}><Counters key={supabaseUser.id} /></DeferredPage>;
   if (page === 'library') return <DeferredPage key={supabaseUser.id + page}><LibraryTracker key={supabaseUser.id} /></DeferredPage>;
@@ -130,14 +121,14 @@ function SessionContent({ page }) {
   if (page === 'reminders') return <DeferredPage key={supabaseUser.id + page}><Reminders key={supabaseUser.id} /></DeferredPage>;
   if (page === 'rentals') return <DeferredPage key={supabaseUser.id + page}><Rentals key={supabaseUser.id} /></DeferredPage>;
   if (dataError) return <><BackButton /><LoadError message="We couldn’t load your family’s data. Nothing was reset." retry={retryData} /></>;
-  return dataReady ? <Outlet /> : <Spinner />;
+  return dataReady ? <Outlet key={supabaseUser.id} /> : <Spinner />;
 }
 
 function Workspace({ parent = false }) {
   const { currentKid } = useAuth();
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
-  if (!parent && !currentKid) return <Navigate to="/goals" replace />;
+  if (!parent && !currentKid) return <Navigate to="/goals" state={{profileNext:kidPaths.includes(canonicalPath(pathname)) ? canonicalPath(pathname) : "/today"}} replace />;
   return (
     <div className="shell">
       <NavBar parent={parent} />
@@ -164,8 +155,11 @@ export default function App() {
       if (window.dispatchEvent(refresh)) window.location.reload();
     },
   }), []);
+  return <BrowserRouter><SessionRouter /></BrowserRouter>;
+}
+
+function AppRoutes() {
   return (
-    <BrowserRouter>
       <Routes>
         <Route path="/game" element={<ArcadeRedirect />} />
         <Route element={<Session page="family" />}>
@@ -203,10 +197,9 @@ export default function App() {
         <Route path="/studio/:id" element={<Session page="studio" />} />
         <Route path="/rentals/*" element={<Session page="rentals" />} />
         <Route path="/login" element={<Session page="login" />} />
-        <Route path="/" element={<AuthProvider><Home /></AuthProvider>} />
-        <Route path="/apps" element={<AuthProvider><AllApps /></AuthProvider>} />
+        <Route path="/" element={<Home />} />
+        <Route path="/apps" element={<AllApps />} />
         <Route path="*" element={<Navigate to="/apps/" replace />} />
       </Routes>
-    </BrowserRouter>
   );
 }

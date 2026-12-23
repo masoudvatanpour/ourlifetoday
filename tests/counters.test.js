@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { counterToday, counterDayOffset, previewCount, MAX_COUNT, copyCounters, displayCounters } from '../src/lib/counters.js';
-import { returnRoute } from '../src/lib/returnRoute.js';
+import { appName, returnRoute } from '../src/lib/returnRoute.js';
 import { sections } from '../src/lib/apps.js';
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
@@ -43,7 +43,7 @@ test('counter data is not requested until signed in; deep link returns only to t
   const app = read('src/App.jsx');
   assert.ok(app.indexOf('if (!supabaseUser)') < app.indexOf("if (page === 'counters')"));
   assert.match(app, /<Counters key=\{supabaseUser.id\}/);
-  assert.match(read('src/pages/Login.jsx'), /Sign in to Counters/);
+  assert.equal(appName('/counters'), 'Counters');
   const page = read('src/pages/Counters.jsx');
   assert.doesNotMatch(page, /localStorage|sessionStorage|indexedDB|dangerouslySetInnerHTML/);
   assert.match(page, /supabase.rpc\('adjust_daily_counter'/);

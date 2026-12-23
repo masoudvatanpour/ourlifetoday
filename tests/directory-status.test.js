@@ -45,7 +45,8 @@ test('directory status aggregates checks and never claims fresh when stale or pa
 
 test('directory preserves account boundary and handles retry and pull without navigation',()=>{
   const page=readFileSync(new URL('../src/pages/AllApps.jsx',import.meta.url),'utf8');
-  assert.match(page,/key=\{supabaseUser\?\.id \?\? 'guest'\}/);
+  assert.match(page,/const user = sessionError \? null : supabaseUser/);
+  assert.match(page,/key=\{user\?\.id \?\? 'guest'\}/);
   assert.match(page,/if \(!user \|\| !supabase\) return/);
   assert.match(page,/resources\.studio\.phase !== 'error' && online/);
   assert.match(page,/prioritizePersonalApps\(\{ training, studio, signedIn: !!user \}\)/);

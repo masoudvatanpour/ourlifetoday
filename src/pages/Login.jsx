@@ -1,13 +1,14 @@
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
-import { returnRoute } from '../lib/returnRoute';
+import { tabStorage, appName, clearReturn, loginDestination, rememberReturn } from '../lib/returnRoute';
 import { useState } from 'react';
 import { useAuth } from '../lib/AuthContext';
 import { Brand, AppGarden } from '../components/Brand';
 
 export default function Login() {
   const location = useLocation();
-  const destination = returnRoute(location.state?.from ?? new URLSearchParams(location.search).get('next'));
+  const destination = loginDestination(location.search);
+  const name = appName(destination);
   const { signInWithGoogle, authConfigured } = useAuth();
   const [signingIn, setSigningIn] = useState(false);
   const [signInError, setSignInError] = useState(false);
@@ -16,10 +17,11 @@ export default function Login() {
     setSigningIn(true);
     setSignInError(false);
     try {
-      try { sessionStorage.setItem('olt_return', destination); } catch { /* Optional. */ }
+      rememberReturn(tabStorage(), destination);
       const { error } = await signInWithGoogle();
       if (error) throw error;
     } catch {
+      clearReturn(tabStorage());
       setSignInError(true);
     } finally {
       setSigningIn(false);
@@ -35,26 +37,8 @@ export default function Login() {
       <div className="login-panel panel">
         <AppGarden />
         <section>
-          <h1>{destination.startsWith('/rentals') ? 'Sign in to Rental Brain' :
-            destination.startsWith('/parent/reminders') ? 'Sign in to Reminders' :
-            destination === '/admin/connections' ? 'Sign in to Connection center' :
-            ['/studio/family-books','/studio/classic-stories'].includes(destination) ? 'Sign in to Family Storybooks' :
-            destination === '/studio/widgets' ? 'Sign in to iPhone widgets' :
-            destination.startsWith('/studio/') ? 'Sign in to continue' :
-            destination === '/benefits' ? 'Sign in to Benefits Hub' :
-            destination === '/counters' ? 'Sign in to Counters' :
-            destination === '/library' ? 'Sign in to Library Tracker' :
-            destination === '/workout/' ? 'Sign in to Workouts' :
-            destination === '/apps/' ? 'Welcome back' : 'Sign in to Family Goals'}</h1>
-          <p>{destination.startsWith('/rentals') ? 'Use the Google account linked to your rental portfolio.' :
-            destination === '/admin/connections' ? 'Use your own Google account to manage your private connections.' :
-            destination === '/studio/widgets' ? 'Use your Google account to set up your private widgets.' :
-            destination === '/workout/' ? 'Use your Google account to open your training plan.' :
-            destination === '/benefits' ? 'Use your own Google account to access your private employment benefits.' :
-            destination === '/counters' ? 'Use your Google account to access your private daily counters.' :
-            destination === '/library' ? 'Use your Google account to open your private library tracker.' :
-            ['/studio/family-books','/studio/classic-stories'].includes(destination) ? 'Use your family Google account to open your private bookshelf.' :
-            destination === '/apps/' ? 'Sign in to open your private apps.' : 'Use your family Google account to continue.'}</p>
+          <h1>{name ? 'Sign in to ' + name : 'Welcome back'}</h1>
+          <p>{name ? 'Use your Google account to open ' + name + '.' : 'Sign in to open your private apps.'}</p>
 
           <p className="sign-in-note">Google shares your email and profile with Supabase to sign you in.
             Anyone using this login shares its saved apps and records. <a href="/privacy/">Privacy &amp; help</a></p>

@@ -177,7 +177,7 @@ test('no arcade or PIN prompt inside Family Goals', () => {
 import { returnRoute } from '../src/lib/returnRoute.js';
 test('Google callback can only restore internal app destinations', () => {
   assert.equal(returnRoute('/rentals/finances'), '/rentals/finances');
-  assert.equal(returnRoute('/today'), '/goals');
+  assert.equal(returnRoute('/today'), '/today');
   for (const url of ['//example.org','https://example.org','/rentals/..','/parent?return=x',null])
     assert.equal(returnRoute(url), '/apps/');
 });
