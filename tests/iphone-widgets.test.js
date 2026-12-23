@@ -107,3 +107,75 @@ test('widget device snapshot shares one TTL across layouts, labels transient sta
   time+=24*60*60000;await assert.rejects(api.snapshot(token));assert.equal(calls,3);
   api.forgetCache();assert.equal(saved.size,0);
 });
+
+
+test('workout sections preserve actual cap, reps and movement text, with a bounded legacy fallback',()=>{
+  const record=normalizeWorkout({kind:'workout',state:'imported',date:'2026-12-20',entry:{summary:'Example plan',parts:[
+    {name:'Strength',cap:'3 sets · every 2:30',movements:[{name:'Deadlift',total:'3 × 5 reps · 70–75%',note:'private note'}]},
+    {name:'Metcon',cap:'10 min cap',movements:[{name:'Squat',total:'50 reps'},{name:'Row',total:'500 m'}]},
+  ]}});
+  const card=widgetCard('workout',record);
+  assert.deepEqual(card.workoutSections,[
+    {title:'Strength',lines:['3 sets · every 2:30','3 × 5 reps · 70–75% — Deadlift']},
+    {title:'Metcon',lines:['10 min cap','50 reps — Squat','500 m — Row']},
+  ]);
+  assert.ok(!JSON.stringify(card).includes('private note'));
+  const legacy=widgetCard('workout',{state:'planned',title:'Strength',parts:[{name:'Strength',detail:'3 sets · 3 × 5 reps Deadlift'}]});
+  assert.deepEqual(legacy.workoutSections,[{title:'Strength',lines:['3 sets','3 × 5 reps Deadlift']}]);
+  const personal=widgetCard('workout',{state:'planned',title:'Personal plan',summary:'Bike 10 min\n5 × 5 Squat'});
+  assert.deepEqual(personal.workoutSections,[{title:'',lines:['Bike 10 min','5 × 5 Squat']}]);
+  assert.deepEqual(widgetCard('workout',{state:'disabled'}).workoutSections,[]);
+  assert.equal(widgetCard('workout',record,403).workoutSections,undefined);
+  const bounded=widgetCard('workout',{state:'planned',parts:Array.from({length:5},()=>({name:'X',lines:Array(20).fill('L'.repeat(300))}))});
+  assert.equal(bounded.workoutSections.length,3);
+  assert.equal(bounded.workoutSections[0].lines.length,6);
+  assert.equal(bounded.workoutSections[0].lines[0].length,120);
+});
+
+test('large dashboard uses a double-height workout tile, native shortcut links and a stale footer',()=>{
+  const source=readFileSync(new URL('../src/widgets/our-life-today.js.txt',import.meta.url),'utf8').split('await run();')[0];
+  class Stack{
+    constructor(){this.children=[];}
+    addStack(){const stack=new Stack();this.children.push(stack);return stack;}
+    addText(text){const item={text};this.children.push(item);return item;}
+    addImage(){const item={};this.children.push(item);return item;}
+    addSpacer(){} setPadding(){} centerAlignContent(){} topAlignContent(){} layoutVertically(){} layoutHorizontally(){}
+  }
+  class Size{constructor(width,height){this.width=width;this.height=height;}}
+  class DateFormatter{string(){return '4:20 PM';}}
+  const Font={systemFont:n=>n,boldSystemFont:n=>n,semiboldSystemFont:n=>n};
+  const api=new Function('config','args','Color','ListWidget','LinearGradient','Size','Font','SFSymbol','DateFormatter','Device',
+    source+'\nreturn {render,path,view:v=>view=v,family:v=>family=v};')(
+    {runsInWidget:true,widgetFamily:'large'},{},class{},Stack,class{},Size,Font,{named:()=>({image:{}})},DateFormatter,
+    {screenSize:()=>({width:390,height:844})});
+  const cards=[
+    widgetCard('counters',{count:1,items:[{label:'Example',total:2}]}),
+    widgetCard('workout',{state:'planned',title:'Strength',parts:[{name:'Strength',lines:['3 sets','3 × 5 reps — Deadlift']}]}),
+    widgetCard('reminders',{today:2,overdue:1,active:3}),
+  ];
+  const base='https://kids.ourlifetoday.com',data={version:1,cards,checkedAt:'2026-12-22T23:20:00Z',stale:true};
+  const flatten=node=>[node,...(node.children||[]).flatMap(flatten)];
+  const result=flatten(api.render(data));
+  const tiles=result.filter(node=>node.url&&node.size);
+  const tile=route=>tiles.find(node=>node.url===base+route);
+  assert.equal(tiles.length,5);
+  assert.equal(tile('/workout/').size.height,tile('/counters').size.height+tile('/parent/reminders').size.height+8);
+  assert.ok(tile('/workout/').size.width>tile('/counters').size.width);
+  assert.ok(tile('/studio/finglish'));assert.ok(tile('/studio/list'));
+  assert.equal(returnRoute('/studio/finglish'),'/studio/finglish');
+  assert.equal(returnRoute('/studio/list'),'/studio/list');
+  assert.ok(result.some(node=>node.text==='3 × 5 reps — Deadlift'));
+  assert.ok(result.some(node=>node.text==='Stale · 4:20 PM'));
+  assert.equal(api.path('/not-an-app'),base+'/studio/widgets');
+  assert.equal(api.path('https://bad.example'),base+'/studio/widgets');
+  api.view('reminders,counters,workout,library');
+  const four=flatten(api.render({...data,cards:[cards[2],cards[0],cards[1],widgetCard('library',{})]}));
+  assert.deepEqual(four.filter(node=>node.url&&node.size).map(node=>node.url),
+    ['/parent/reminders','/counters','/workout/','/library'].map(route=>base+route));
+  api.view('dashboard');api.family('medium');
+  const medium=flatten(api.render(data));
+  assert.ok(!medium.some(node=>node.url===base+'/studio/finglish'));
+  assert.ok(medium.some(node=>node.text==='Use large size to see all apps'));
+  api.family('small');api.view('workout');
+  assert.equal(api.render({...data,cards:[cards[1]]}).url,base+'/workout/');
+});
