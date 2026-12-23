@@ -42,3 +42,15 @@ test('directory preserves account boundary and handles retry and pull without na
   assert.match(page,/event\.preventDefault\(\); refresh\(\)/);
   assert.match(page,/Refresh apps/);
 });
+
+test('directory prioritizes enabled workouts, shares tile sizing, and tucks healthy metadata below apps',()=>{
+  const page=readFileSync(new URL('../src/pages/AllApps.jsx',import.meta.url),'utf8');
+  const css=readFileSync(new URL('../src/index.css',import.meta.url),'utf8');
+  assert.match(page,/training \? \[workouts,\.\.\.sections\[1\]\.apps\]/);
+  assert.match(page,/user && summary\.tone === 'warning' && <div className="directory-status"/);
+  assert.ok(page.indexOf('results.map') < page.indexOf('<details className="directory-status-details">'));
+  assert.match(page,/<summary>App status &amp; refresh<\/summary>/);
+  assert.doesNotMatch(page,/<details className="directory-status-details"[^>]*\bopen\b/);
+  assert.match(css,/\.directory \.app-grid \{ grid-template-columns: repeat\(auto-fill,/);
+  assert.doesNotMatch(css,/\.directory \.public-apps \{ grid-template-columns|\.directory \.app-grid:not\(\.public-apps\)/);
+});
