@@ -6,8 +6,15 @@ const migration = readFileSync(new URL('../supabase/migrations/20261222221500_wo
 const page = readFileSync(new URL('../public/workout/index.html', import.meta.url), 'utf8');
 const agent = readFileSync(new URL('../src/workout-agent.js', import.meta.url), 'utf8');
 
+const classTypeDefault = readFileSync(new URL('../supabase/migrations/20261222230500_workout_reservations_class_type_default.sql', import.meta.url), 'utf8');
+
 test('reserve migration is CrossFit-only with rolling defaults', () => {
   assert.match(migration, /class_type = 'CrossFit'/);
+  // Both inserts (user request + rolling default) must supply the
+  // NOT NULL class_type column, and the column defaults to CrossFit.
+  assert.equal(migration.match(/session_date, class_type, coach, source, join_waitlist\)/g)?.length, 2);
+  assert.match(migration, /class_type text not null default 'CrossFit'/);
+  assert.match(classTypeDefault, /alter column class_type set default 'CrossFit'/);
   assert.match(migration, /local_time' = '11:30'/);
   assert.match(migration, /local_time' = '08:30'/);
   assert.match(migration, /allow_reservations/);

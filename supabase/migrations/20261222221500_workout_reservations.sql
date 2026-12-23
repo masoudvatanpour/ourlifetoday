@@ -34,7 +34,7 @@ create table if not exists public.workout_reservations (
   session_start timestamptz not null,
   session_end timestamptz not null,
   session_date date not null,
-  class_type text not null check (class_type = 'CrossFit'),
+  class_type text not null default 'CrossFit' check (class_type = 'CrossFit'),
   coach text,
   source text not null check (source in ('default','user')),
   join_waitlist boolean not null default true,
@@ -104,10 +104,10 @@ begin
       where id = existing.id;
   end if;
   insert into public.workout_reservations
-    (owner_id, client_request_id, session_start, session_end, session_date, coach, source, join_waitlist)
+    (owner_id, client_request_id, session_start, session_end, session_date, class_type, coach, source, join_waitlist)
   values (uid, coalesce(nullif(args->>'client_request_id',''), gen_random_uuid()::text),
     (sess->>'starts_at')::timestamptz, (sess->>'ends_at')::timestamptz,
-    (sess->>'date')::date, sess->>'coach', 'user',
+    (sess->>'date')::date, 'CrossFit', sess->>'coach', 'user',
     coalesce((args->>'join_waitlist')::boolean, true))
   on conflict (owner_id, client_request_id) do update set updated_at = now()
   returning id into rid;
@@ -194,9 +194,9 @@ begin
              where owner_id = c.owner_id and session_date = (sess->>'date')::date)
       then
         insert into public.workout_reservations
-          (owner_id, client_request_id, session_start, session_end, session_date, coach, source, join_waitlist)
+          (owner_id, client_request_id, session_start, session_end, session_date, class_type, coach, source, join_waitlist)
         values (c.owner_id, 'default-' || (sess->>'date'), (sess->>'starts_at')::timestamptz,
-          (sess->>'ends_at')::timestamptz, (sess->>'date')::date, sess->>'coach', 'default', true)
+          (sess->>'ends_at')::timestamptz, (sess->>'date')::date, 'CrossFit', sess->>'coach', 'default', true)
         on conflict do nothing;
         created := created + 1;
       end if;
