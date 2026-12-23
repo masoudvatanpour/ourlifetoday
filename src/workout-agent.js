@@ -50,7 +50,7 @@ async function start() {
   const { data: settings, error } = await supabase.from('workout_settings').select('enabled').maybeSingle();
   if (error) throw error;
   if (!settings?.enabled) {
-    document.getElementById('app').innerHTML = '<section class="card state"><h2>Workouts aren’t enabled</h2><p>Choose Add Workouts in My apps to get started.</p><a class="state-action" href="/apps/">Go to My apps</a></section>';
+    document.getElementById('app').innerHTML = '<section class="card state"><h2>Workouts aren’t enabled</h2><p>Open App settings &amp; status below your apps and choose Enable Workouts to get started.</p><a class="state-action" href="/apps/">All apps</a></section>';
     return;
   }
   const { data: studio, error: accessError } = await supabase.from('studio_access').select('user_id').maybeSingle();
