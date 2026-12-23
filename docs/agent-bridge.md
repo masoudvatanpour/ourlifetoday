@@ -45,7 +45,7 @@ quota rejection. Do not assume an ambiguous 429 proves a billing issue.
 
 ## Central connection management
 
-Open `/admin/connections` from All Apps → Admin. The center is account-scoped, not a global administrator console. Pair, rename supported labels, inspect scopes/expiry, and revoke each credential there. Existing `/studio/connections` and `/admin/token-generator` links redirect to this page. App-level Ask, Reminders and Widget setup link back here. The optional local generator registers only the fingerprint and shows a copy-only token for two minutes; external fingerprints can still be registered. The four credential models remain independent. Worker pairings are available to signed-in accounts as before; entry clients, MCP and widget management retain Studio membership checks. The server-side OpenAI API secret is not a browser-managed token.
+Open `/admin/connections` from All Apps → Admin. The center is account-scoped, not a global administrator console. Pair, rename supported labels, inspect scopes/expiry, and revoke each credential there. Existing `/studio/connections` and `/admin/token-generator` links redirect to this page. App-level Ask and Widget setup link back here. For Reminders clients, use All Apps → Admin → Connection center, then Add-only AI clients. The optional local generator registers only the fingerprint and shows a copy-only token for two minutes; external fingerprints can still be registered. The four credential models remain independent. Worker pairings are available to signed-in accounts as before; entry clients, MCP and widget management retain Studio membership checks. The server-side OpenAI API secret is not a browser-managed token.
 
 ## Pair one worker
 

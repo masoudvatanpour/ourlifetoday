@@ -46,7 +46,8 @@ test('central admin route keeps legacy links and removes duplicate setup mutatio
   assert.match(app,/path="\/admin\/connections" element=\{<Session page="connections"/);
   for(const path of ['src/pages/Widgets.jsx','src/pages/Reminders.jsx','src/components/AgentPanel.jsx']){
     const source=readFileSync(path,'utf8');
-    assert.match(source,/\/admin\/connections#/);
+    if(path==='src/pages/Reminders.jsx')assert.doesNotMatch(source,/\/admin\/connections|studio_access/);
+    else assert.match(source,/\/admin\/connections#/);
     assert.doesNotMatch(source,/from\('(entry_connections|widget_connections|studio_mcp)'\)|change\('connect'|change\('disconnect'/);
   }
   const source=readFileSync('src/components/IntegrationOverview.jsx','utf8');
