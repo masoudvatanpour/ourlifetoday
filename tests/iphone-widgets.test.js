@@ -107,3 +107,59 @@ test('widget device snapshot shares one TTL across layouts, labels transient sta
   time+=24*60*60000;await assert.rejects(api.snapshot(token));assert.equal(calls,3);
   api.forgetCache();assert.equal(saved.size,0);
 });
+
+test('workout card preserves movement totals in bounded display rows and rejects denied detail',()=>{
+  const normalized=normalizeWorkout({kind:'workout',state:'imported',entry:{summary:'Strength session',parts:[
+    {name:'Strength',cap:'10 min',movements:[{total:'5 reps',name:'Squat'},{total:'10 reps',name:'Push-up'}]},
+    {name:'Conditioning',movements:[{total:'200 m',name:'Run'}]}
+  ]}});
+  const card=widgetCard('workout',normalized);
+  assert.deepEqual(card.workoutLines,['10 min','5 reps Squat','10 reps Push-up','Conditioning','200 m Run']);
+  const bounded=widgetCard('workout',{state:'planned',parts:Array.from({length:9},()=>({name:'x'.repeat(300),detail:'y'.repeat(300)}))});
+  assert.ok(bounded.workoutLines.length<=8);
+  assert.ok(bounded.workoutLines.join('').length<=280);
+  assert.ok(bounded.workoutLines.every(l=>l.length<=90));
+  assert.deepEqual(widgetCard('workout',{state:'planned',summary:'Warm-up\n5 squats\n10 push-ups'}).workoutLines,['Warm-up','5 squats','10 push-ups']);
+  assert.deepEqual(widgetCard('workout',{state:'planned',summary:'Easy day'}).workoutLines,[]);
+  assert.equal(widgetCard('workout',normalized,401).workoutLines,undefined);
+});
+test('large dashboard places workout at right and enables auth-gated launch-only shortcuts',()=>{
+  const source=readFileSync(new URL('../src/widgets/our-life-today.js.txt',import.meta.url),'utf8').split('await run();')[0];
+  class Stack {
+    constructor(){this.children=[];}
+    addStack(){const s=new Stack();this.children.push(s);return s;}
+    addText(text){const item={text};this.children.push(item);return item;}
+    addImage(){const item={};this.children.push(item);return item;}
+    addSpacer(){}
+    setPadding(){}
+    topAlignContent(){}
+    centerAlignContent(){}
+    layoutVertically(){this.layout='vertical';}
+    layoutHorizontally(){this.layout='horizontal';}
+  }
+  const args={widgetParameter:'dashboard'},config={runsInWidget:true,widgetFamily:'large'};
+  const Font={boldSystemFont:n=>n,semiboldSystemFont:n=>n,systemFont:n=>n};
+  class Size{constructor(width,height){this.width=width;this.height=height;}}
+  const Device={screenSize:()=>({width:390})};
+  const SFSymbol={named:()=>({image:{}})};
+  class DateFormatter{string(){return 'Dec 22';}}
+  const api=new Function('config','args','Color','ListWidget','LinearGradient','Font','Size','Device','SFSymbol','DateFormatter',source+'\nreturn {render,path};')(config,args,class{},Stack,class{},Font,Size,Device,SFSymbol,DateFormatter);
+  const cards=[
+    widgetCard('counters',{count:1,items:[{label:'Example',total:3}]}),
+    widgetCard('workout',{state:'planned',title:'Strength',parts:[{detail:'5 reps Squat · 10 reps Push-up'}]}),
+    widgetCard('reminders',{today:1,overdue:1,active:3})
+  ];
+  const w=api.render({version:1,cards,checkedAt:'2026-12-22T12:00:00Z'});
+  const links=node=>[...(node.url?[node.url]:[]),...(node.children||[]).flatMap(links)];
+  const main=w.children[1];
+  assert.equal(main.layout,'horizontal');
+  assert.match(main.children[0].children[0].url,/\/counters$/);
+  assert.match(main.children[0].children[1].url,/\/parent\/reminders$/);
+  assert.match(main.children[1].url,/\/workout\/$/);
+  assert.ok(main.children[1].size.height>main.children[0].children[0].size.height);
+  assert.ok(links(w).some(url=>url.endsWith('/studio/finglish')));
+  assert.ok(links(w).some(url=>url.endsWith('/studio/list')));
+  assert.match(api.path('/unknown'),/\/studio\/widgets$/);
+  const denied=api.render({version:1,cards:['counters','workout','reminders'].map(kind=>widgetCard(kind,{},401)),checkedAt:'2026-12-22T12:00:00Z'});
+  assert.ok(!links(denied).some(url=>url.endsWith('/studio/finglish')||url.endsWith('/studio/list')));
+});
