@@ -1,3 +1,4 @@
+import { installWorkoutVoice } from './lib/workoutVoice.js';
 import { installPullToRefresh } from './lib/pullToRefresh.js';
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -35,8 +36,10 @@ async function start() {
   const session = auth.session;
   if (!session) return location.replace('/login?next=/workout/');
   const owner = session.user.id;
+  const stopVoice = installWorkoutVoice(window, document);
   supabase.auth.onAuthStateChange((_,next) => {
     if (next?.user.id !== owner) {
+      stopVoice();
       document.getElementById('app').replaceChildren();
       document.getElementById('source-warning').hidden = true;
       document.getElementById('personal-warning').hidden = true;
@@ -97,7 +100,6 @@ async function start() {
     if (readError) throw readError;
     plans = new Map(rows.map(row=>[row.day,row]));
   }
-  await Promise.all([loadReserve(), loadLogs(), loadFeed(), loadPlans()]);
   function show(day) {
     const dates = [...new Set([today(),addDays(today(),1),...[...plans.keys()].filter(key=>key>today())])].sort();
     const feed = result.feed;
@@ -172,21 +174,16 @@ async function start() {
     }
   }
   window.logAction = async (kind, value, division, text) => {
-    try {
-      if (!text?.trim()) throw new Error('empty');
-      const { error } = kind === 'submit'
-        ? await supabase.rpc('submit_result_log', { args: {
-            session_date: value, division, result_text: text.trim(),
-            client_request_id: 'app-log-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10) } })
-        : await supabase.rpc('answer_result_clarification', { args: { id: value, answer: text.trim() } });
-      if (error) throw error;
-    } catch {
-      window.logState = { ...window.logState, error: 'Could not save that result. Please try again.' };
-    }
+    const { error } = kind === 'submit'
+      ? await supabase.rpc('submit_result_log', { args: {
+          session_date: value, division, result_text: text.trim(),
+          client_request_id: 'app-log-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10) } })
+      : await supabase.rpc('answer_result_clarification', { args: { id: value, answer: text.trim() } });
+    if (error) throw error;
     await loadLogs();
     show(document.querySelector('.tab[data-day="log"][aria-selected="true"]') ? 'log' : (window.workoutView()?.day?.date || today()));
   };
-  await loadReserve();
+  await Promise.all([loadReserve(), loadLogs(), loadFeed(), loadPlans()]);
   show(today());
   updateStatus();
   const personalWarning = document.getElementById('personal-warning');
@@ -205,6 +202,7 @@ async function start() {
         }
         if (!data) {
           // Access can be revoked independently of the user's sign-in.
+          stopVoice();
           document.getElementById('app').replaceChildren();
           document.getElementById('workout-agent').replaceChildren();
           result = { feed:null, source:'unavailable', checkedAt:null };
