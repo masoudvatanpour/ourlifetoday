@@ -133,7 +133,7 @@ async function start() {
     plans = new Map(rows.map(row=>[row.day,row]));
     personalCheckedAt = Date.now();
   }
-  await Promise.all([loadReserve(), loadFeed(), loadPlans()]);
+  await Promise.all([loadReserve(), loadLogs(), loadFeed(), loadPlans()]);
   function show(day) {
     const dates = [...new Set([today(),addDays(today(),1),...[...plans.keys()].filter(key=>key>today())])].sort();
     const feed = result.feed;
@@ -148,7 +148,7 @@ async function start() {
     });
     const days = dates.map((date,i)=>({...format(date),label:['Today','Tomorrow'][i] || 'Planned'}));
     const history = [...all.keys()].filter(key=>key<today()).sort().reverse().map(format);
-    const index = day === 'reserve' ? 'reserve' : day === 'history' || day < today() ? (history.length ? 'history' : 0) : Math.max(0, dates.indexOf(day));
+    const index = day === 'log' ? 'log' : day === 'reserve' ? 'reserve' : day === 'history' || day < today() ? (history.length ? 'history' : 0) : Math.max(0, dates.indexOf(day));
     window.setWorkout({days,history}, index);
   }
   function edit(day) {
@@ -214,6 +214,43 @@ async function start() {
     await loadReserve();
     show(window.workoutView()?.day?.date || today());
   };
+
+  // Result logging (Studio only): queued entries + personal records.
+  window.logState = { enabled: Boolean(studio), logs: [], records: [], error: null };
+  async function loadLogs() {
+    if (!studio) return;
+    try {
+      const [{ data: logs, error: e1 }, { data: records, error: e2 }] = await Promise.all([
+        supabase.from('workout_result_logs')
+          .select('id,session_date,session_start,division,result_text,status,clarification_question,clarification_answer,detail')
+          .order('session_date', { ascending: false }).limit(30)
+          .abortSignal(AbortSignal.timeout(8000)),
+        supabase.from('workout_personal_records')
+          .select('movement,record_lb,note,recorded_on').order('movement')
+          .abortSignal(AbortSignal.timeout(8000)),
+      ]);
+      if (e1 || e2) throw e1 || e2;
+      window.logState = { enabled: true, logs: logs || [], records: records || [], error: null };
+    } catch {
+      window.logState = { ...window.logState, enabled: true,
+        error: 'Result logging unavailable — the result-log migration may not have run yet.' };
+    }
+  }
+  window.logAction = async (kind, value, division, text) => {
+    try {
+      if (!text?.trim()) throw new Error('empty');
+      const { error } = kind === 'submit'
+        ? await supabase.rpc('submit_result_log', { args: {
+            session_date: value, division, result_text: text.trim(),
+            client_request_id: 'app-log-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10) } })
+        : await supabase.rpc('answer_result_clarification', { args: { id: value, answer: text.trim() } });
+      if (error) throw error;
+    } catch {
+      window.logState = { ...window.logState, error: 'Could not save that result. Please try again.' };
+    }
+    await loadLogs();
+    show(document.querySelector('.tab[data-day="log"][aria-selected="true"]') ? 'log' : (window.workoutView()?.day?.date || today()));
+  };
   await loadReserve();
   panel.hidden=false;
   show(today());
@@ -225,7 +262,7 @@ async function start() {
     if (refreshing || saving || !navigator.onLine) return;
     refreshing = true;
     updateStatus();
-    const selected = () => document.querySelector('.tab[data-day="reserve"][aria-selected="true"]') ? 'reserve' : window.workoutView()?.day?.date || 'history';
+    const selected = () => document.querySelector('.tab[data-day="log"][aria-selected="true"]') ? 'log' : document.querySelector('.tab[data-day="reserve"][aria-selected="true"]') ? 'reserve' : window.workoutView()?.day?.date || 'history';
     try {
       if (studio) {
         const {data, error} = await supabase.from('studio_access').select('user_id')
@@ -246,7 +283,7 @@ async function start() {
           return;
         }
       }
-      await Promise.all([loadReserve(), loadFeed(), loadPlans().then(() => {
+      await Promise.all([loadReserve(), loadLogs(), loadFeed(), loadPlans().then(() => {
         personalError = false;
       }).catch(() => { personalError = true; })]);
       personalWarning.hidden = !personalError;

@@ -116,6 +116,10 @@
   .reserve-row select { font:inherit; font-weight:700; min-height:44px; border:1px solid #cbd5cf; border-radius:.625rem; padding:.5rem; background:#fff; flex:1 1 12rem; }
   .reserve-status { font-weight:800; text-transform:capitalize; }
   .reserve-note { color:var(--quiet); font-size:.9rem; }
+  .log-card { padding:1rem; margin-top:.8rem; }
+  .log-card textarea { width:100%; font:inherit; border:1px solid #cbd5cf; border-radius:.625rem; padding:.6rem; box-sizing:border-box; }
+  .log-row { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin:.6rem 0; }
+  .log-row select { font:inherit; font-weight:700; min-height:44px; border:1px solid #cbd5cf; border-radius:.625rem; padding:.5rem; background:#fff; }
   @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } }
 
 </style>
@@ -224,7 +228,9 @@ function tabsHtml() {
       <button class="tab" role="tab" aria-selected="${active === "history"}" data-day="history">History<small>${data.history.length} past days</small></button>` : "";
   const reserveTab = window.reserveState?.enabled ? `
       <button class="tab" role="tab" aria-selected="${active === "reserve"}" data-day="reserve">Reserve<small>CrossFit classes</small></button>` : "";
-  return (data.days.length > 1 || histTab || reserveTab) ? `<div class="tabs" role="tablist">${dayTabs}${histTab}${reserveTab}</div>` : "";
+  const logTab = window.logState?.enabled ? `
+      <button class="tab" role="tab" aria-selected="${active === "log"}" data-day="log">Log<small>Results + PRs</small></button>` : "";
+  return (data.days.length > 1 || histTab || reserveTab || logTab) ? `<div class="tabs" role="tablist">${dayTabs}${histTab}${reserveTab}${logTab}</div>` : "";
 }
 
 function dayHtml(day) {
@@ -232,6 +238,7 @@ function dayHtml(day) {
   return `
     ${tabs}
     ${tabs ? "" : `<p class="eyebrow day-label">${esc(day.label)} · ${esc(day.weekday)} ${esc(day.dateLabel)}</p>`}
+    ${day.label === "Today" ? logPromptHtml() : ""}
     ${partsHtml(day)}`;
 }
 
@@ -286,6 +293,51 @@ function reserveHtml() {
   return html;
 }
 
+function logPromptHtml() {
+  const st = window.logState; if (!st?.enabled) return "";
+  const todayStr = new Date().toLocaleDateString("en-CA");
+  const mine = (st.logs || []).filter(l => l.session_date === todayStr);
+  const need = mine.find(l => l.status === "needs_clarification");
+  if (need) return `<section class="card log-card"><h3>Muse needs one detail</h3>
+    <p>${esc(need.clarification_question || "Can you clarify your result?")}</p>
+    <textarea id="log-answer" rows="2" placeholder="Voice or type your answer"></textarea>
+    <div class="log-row"><button type="button" class="state-action" data-log-answer="${esc(need.id)}">Send answer</button></div></section>`;
+  if (mine.length) return "";
+  // Prompt ~30-60 min after session end (start+90m), client-side only.
+  const res = (window.reserveState?.reservations || []).find(r => r.session_date === todayStr && ["booked","waitlisted"].includes(r.status));
+  const start = res ? new Date(res.session_start) : null;
+  if (start && Date.now() < start.getTime() + 90*60000) return "";
+  return logFormHtml(todayStr, "How did today's workout go?");
+}
+function logFormHtml(dateStr, heading) {
+  return `<section class="card log-card"><h3>${esc(heading)}</h3>
+    <div class="log-row"><label class="reserve-note" for="log-division">Division</label>
+    <select id="log-division"><option value="rx">Rx</option><option value="scaled">Scaled</option></select>
+    <button type="button" class="options-button" data-log-mic>🎙 Voice</button></div>
+    <textarea id="log-text" rows="4" placeholder="Voice or type your full result — loads, time/rounds, what you finished or modified"></textarea>
+    <div class="log-row"><button type="button" class="state-action" data-log-submit="${esc(dateStr)}">Send to Muse</button>
+    <span class="reserve-note">Muse enters it in PushPress next morning, notes prefaced [Masoud's Muse].</span></div></section>`;
+}
+function logHtml() {
+  const st = window.logState || { logs: [], records: [] };
+  let html = tabsHtml();
+  if (st.error) html += `<p class="reserve-note" role="alert">${esc(st.error)}</p>`;
+  html += logPromptHtml() || logFormHtml(new Date().toLocaleDateString("en-CA"), "Log a result");
+  if ((st.records || []).length) {
+    html += `<section class="card log-card"><h3>My 1RMs</h3>` +
+      st.records.map(r => `<p class="reserve-status">${esc(r.movement)} — ${esc(r.record_lb)} lb</p>${r.note ? `<p class="reserve-note">${esc(r.note)}</p>` : ""}`).join("") + `</section>`;
+  }
+  for (const l of st.logs || []) {
+    html += `<section class="card log-card"><p class="reserve-status">${esc(l.session_date)} · ${esc(l.division)} · ${esc(l.status.replaceAll("_"," "))}</p>
+      <p>${esc(l.result_text)}</p>
+      ${l.status === "needs_clarification" ? `<p><strong>Muse asks:</strong> ${esc(l.clarification_question || "")}</p>
+        <textarea id="log-answer-${esc(l.id)}" rows="2" placeholder="Voice or type your answer"></textarea>
+        <div class="log-row"><button type="button" class="state-action" data-log-answer="${esc(l.id)}">Send answer</button></div>` : ""}
+      ${l.detail ? `<p class="reserve-note">${esc(l.detail)}</p>` : ""}</section>`;
+  }
+  return html;
+}
+
 window.workoutView = () => data && ({
   day: data.days[active],
   available: tab => tab === "history" ? Boolean(data.history?.length) : Boolean(data.days[tab]),
@@ -298,9 +350,9 @@ window.workoutView = () => data && ({
 
 function render() {
   window.dispatchEvent(new Event("workout-change"));
-  document.getElementById("app").innerHTML = active === "history" ? historyHtml() : active === "reserve" ? reserveHtml() : dayHtml(data.days[active]);
+  document.getElementById("app").innerHTML = active === "history" ? historyHtml() : active === "reserve" ? reserveHtml() : active === "log" ? logHtml() : dayHtml(data.days[active]);
   document.querySelectorAll(".tab").forEach(btn =>
-    btn.addEventListener("click", () => { active = ["history","reserve"].includes(btn.dataset.day) ? btn.dataset.day : Number(btn.dataset.day); render(); window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }));
+    btn.addEventListener("click", () => { active = ["history","reserve","log"].includes(btn.dataset.day) ? btn.dataset.day : Number(btn.dataset.day); render(); window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }));
 }
 
 document.addEventListener("click", e => {
@@ -311,6 +363,20 @@ document.addEventListener("click", e => {
     if (sel && window.reserveAction) window.reserveAction("book", sel.value);
   }
   if (cancel && window.reserveAction) window.reserveAction("cancel", cancel.dataset.reserveCancel);
+  const submit = e.target.closest("[data-log-submit]");
+  if (submit && window.logAction) window.logAction("submit", submit.dataset.logSubmit,
+    document.getElementById("log-division")?.value, document.getElementById("log-text")?.value);
+  const answer = e.target.closest("[data-log-answer]");
+  if (answer && window.logAction) window.logAction("answer", answer.dataset.logAnswer, null,
+    (document.getElementById("log-answer") || document.getElementById("log-answer-" + answer.dataset.logAnswer))?.value);
+  if (e.target.closest("[data-log-mic]")) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const box = document.getElementById("log-text");
+    if (!SR || !box) { if (box) box.placeholder = "Use your keyboard mic to dictate here"; return; }
+    const rec = new SR(); rec.lang = "en-US"; rec.interimResults = false;
+    rec.onresult = ev => { box.value = (box.value + " " + ev.results[0][0].transcript).trim(); };
+    rec.start();
+  }
 });
 window.setWorkout = (payload, index) => { data = payload; if (index !== undefined) active = index; render(); };
 </script>
