@@ -63,6 +63,7 @@ export default function DirectoryHeader({ filters, current, onCategoryChange, us
                 <Icon aria-hidden />{groupTabs[label] || label}
               </button>
             ))}
+            <a className="directory-category directory-help" href="/privacy/">Privacy &amp; help</a>
             {user && <div className="directory-menu-account">
               {user.email && <p className="text-sm">{user.email}</p>}
               <SignOut />
