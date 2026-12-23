@@ -127,7 +127,7 @@ Google sign-in and restore an allowlisted path. Keep the same browser and
 origin to reuse a session. Studio membership belongs to an account and is
 shared by anyone using its login. The external sites manage their own access.
 
-Turn on Workouts in My apps to enter a daily plan. Personal entries live
+To turn on Workouts, open App settings & status below the app directory and choose Enable Workouts. Then open Today's Workout in My apps. Personal entries live
 in Supabase. The scheduled gym feed also lives in Supabase
 (`public.workout_feed`, one jsonb document mirroring the old `data.json`
 shape): the twice-daily pull publishes it through the `workout_sync` RPC
@@ -193,4 +193,4 @@ Open My apps → Counters to create daily counters with a label and optional per
 
 ### Finglish (private Studio)
 
-Open My Studio → Finglish. Record up to 45 seconds, or type Persian/mixed text, then convert and copy the editable result. The end-user JWT, Studio membership and existing AI quota gate the `olt-finglish` function. Deploy with JWT verification enabled and the existing server-side OpenAI key. The optional `OPENAI_FINGLISH_TRANSCRIBE_MODEL` environment setting can select a supported transcription model; the default is `gpt-transcribe`. No new migration is needed. Only explicitly saved spelling pairs are stored locally per account (not synced); messages and recordings are not stored by the app. Conversion sends content to OpenAI; verify actual Persian speech recognition, browser audio permissions and copy on iOS with consented samples before relying on results.
+Open My apps → Finglish (visible only for Studio members, immediately after enabled Workouts). Record up to 45 seconds, or type Persian/mixed text, then convert and copy the editable result. The end-user JWT, Studio membership and existing AI quota gate the `olt-finglish` function. Deploy with JWT verification enabled and the existing server-side OpenAI key. The optional `OPENAI_FINGLISH_TRANSCRIBE_MODEL` environment setting can select a supported transcription model; the default is `gpt-transcribe`. No new migration is needed. Only explicitly saved spelling pairs are stored locally per account (not synced); messages and recordings are not stored by the app. Conversion sends content to OpenAI; verify actual Persian speech recognition, browser audio permissions and copy on iOS with consented samples before relying on results.

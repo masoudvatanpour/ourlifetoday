@@ -324,6 +324,12 @@ body:has(dialog[open]) { overflow: hidden; }
 
 .directory .app-grid { grid-template-columns: repeat(auto-fill,minmax(min(100%,230px),1fr)); }
 .directory .app-card { min-height:13rem; overflow-wrap:anywhere; }
+.directory .app-badge {
+  position:absolute; inset-block-start:12px; inset-inline-end:12px;
+  min-width:1.5rem; min-height:1.5rem; padding:.2rem .35rem; display:inline-flex;
+  justify-content:center; align-items:center; border-radius:999px; background:#b42318;
+  color:#fff; font-size:.75rem; font-weight:800; line-height:1.2; font-variant-numeric:tabular-nums;
+}
 .public-apps .app-card { background: linear-gradient(115deg,#fff 35%,#f2edff); }
 .public-apps .app-card + .app-card { background: linear-gradient(115deg,#fff 35%,#fceef4); }
 .directory section:first-of-type { margin-top: 0; }
@@ -332,12 +338,15 @@ body:has(dialog[open]) { overflow: hidden; }
   .directory .nav-item { flex: 1; justify-content: center; padding-inline: 5px; font-size: 13px; }
   .directory .content { padding-top: 18px; }
   .directory section { margin-top: 22px; }
-  .directory .app-grid { grid-template-columns:minmax(0,1fr); }
-  .directory .app-card { display:grid; grid-template-columns:auto minmax(0,1fr); align-content:center; align-items:center; gap:2px 12px; min-height:5.5rem; }
-  .directory .app-icon { grid-row:1/4; margin:0; }
+  /* Exactly two equal columns when space permits; fall back to one at
+     very narrow widths or increased root font size. auto-fill keeps lone
+     tiles the same width as other groups. */
+  .directory .app-grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,max(9rem,calc(50% - 5px))),1fr)); }
+  .directory .app-card { display:flex; flex-direction:column; align-items:flex-start; gap:6px; min-height:8.75rem; padding:12px; }
+  .directory .app-icon { width:40px; height:40px; margin:0; }
   .directory .app-arrow { display:none; }
-  .directory .app-lock { grid-column:2; grid-row:auto; margin:6px 0 0; }
-  .directory .app-card p { grid-column:2; margin:0; }
+  .directory .app-lock { margin:4px 0 0; }
+  .directory .app-card p { margin:0; font-size:.8125rem; line-height:1.35; }
 }
 @media (max-width: 370px) {
   .directory .nav-item svg { display: none; }
