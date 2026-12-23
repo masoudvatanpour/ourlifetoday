@@ -35,3 +35,7 @@ Run `npm run verify` on Node 24, update the public review record if evidence or 
 - Movement tiles: picture LEFT, description RIGHT at every width (no wrap to picture-top on phones).
 
 - Personal workout date control: preserve the native date picker and Pacific day value. Keep the single-column form track shrinkable, labels at min-width zero, and controls border-box with min/max widths; normalize iOS date appearance without clipping the focus outline.
+
+## Result dictation
+
+Keep Studio result and clarification drafts in the form. Only start Web Speech with processLocally explicitly supported and enabled. Offer keyboard input when unavailable and never retry with a remote engine. Stop recognition before replacing the view or clearing access. A deliberate Send queues text for Muse. Keep failed submissions editable. Run node --test tests/workout-voice.test.js and check the phone keyboard fallback on hardware.

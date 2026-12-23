@@ -297,3 +297,30 @@ Scope: signed-out family play at `/games/parking`, `/games/parking/` and the exi
 - 15 N/A · No testimonials. 16 Observed · Six playable challenges with deterministic clean routes in `tests/parking.test.js`. No driving certification or safety claims. 17 Action · Existing operator contact review is outstanding. 18 Observed · Original procedural models, textures, engine sound and in-game still. Three.js 0.180.0 under MIT with local license. 19 Verify · Existing children's privacy and jurisdiction questions remain with the operator. 20 Verify · Test real phones for thermal performance, gestures and WebGL loss. No personal media, AI calls, new public records or persistent leaderboard.
 
 Local evidence: Node 24 regression tests and production build. Fresh Chromium profiles, direct and embedded play, desktop and touch emulation, portrait and landscape layouts. Checked driving, reversing, contact, retry, pause, switching views, cancellation, focus return and no-WebGL play. Physical iOS Safari, assistive technology and host-side settings were not tested.
+
+### 23 December 2026 — Workout result dictation
+
+Studio result and clarification forms only. The static shell contains controls as templates. No directory, login, API, widget or feed visibility changes. Chromium with synthetic auth, data and speech at 390 and 1280 px redirected signed-out /workout/ to login, showed initial records, handled keyboard activation and interim text without app requests, and retained the draft on simulated submission failure. Physical iPhone, live provider and production settings remain unverified.
+
+| Check | Disposition and evidence |
+|---|---|
+| 1 Privacy | Verify notices for existing text queue and independent keyboard services. |
+| 2 Terms | Observed unchanged account and queue flow. |
+| 3 Storage | Observed DOM draft, no new recording store. |
+| 4 Cookie consent | N/A no additional cookies or tracking. |
+| 5 Refunds | N/A no purchase. |
+| 6 Form consent | Observed explicit Voice and separate Send. Denial tested with mocks. |
+| 7 Minimization | Observed local-only speech flag, no app audio upload. |
+| 8 Analytics | Observed no new telemetry. Host logs unverified. |
+| 9 Vendors | Observed no remote speech retry. Keyboard processing varies. |
+| 10 Accessibility | Observed status region and typing alternative. Verify screen readers. |
+| 11 Alt text | N/A text buttons only. |
+| 12 Contrast | Observed existing dark green text on white, explicit state labels. |
+| 13 Keyboard | Observed Enter activates Voice, editable after Stop. |
+| 14 Labels | Observed Voice, Stop, Send to Muse and Send answer. |
+| 15 Reviews | N/A none. |
+| 16 Claims | Observed no guarantee about keyboard processing. |
+| 17 Business | Verify existing operator disclosures separately. |
+| 18 Rights | N/A no new media or dependencies. |
+| 19 Jurisdiction | Verify applicability for sensitive workout data before broader access. |
+| 20 Other risks | Observed abort on page exit and access changes. Verify actual OS permissions and retention. |
