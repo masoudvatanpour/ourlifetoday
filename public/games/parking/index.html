@@ -37,9 +37,8 @@
       <span id="gear">D</span><b id="speed">0</b><small>KM/H</small>
     </div>
     <div class="dpad" role="group" aria-label="Driving controls">
-      <div>
-        <button data-key="left" aria-label="Steer left" aria-keyshortcuts="ArrowLeft A"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg><kbd>A</kbd></button>
-        <button data-key="right" aria-label="Steer right" aria-keyshortcuts="ArrowRight D"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg><kbd>D</kbd></button>
+      <div id="wheel" tabindex="0" role="slider" aria-label="Steering wheel" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Straight" aria-keyshortcuts="ArrowLeft ArrowRight A D">
+        <div aria-hidden="true"><i></i><i></i><i></i><b></b></div>
       </div>
       <div>
         <button data-key="back" aria-label="Brake and reverse" aria-keyshortcuts="ArrowDown S"><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg><span>Reverse</span><kbd>S</kbd></button>
@@ -47,7 +46,7 @@
       </div>
     </div>
     <p id="status" role="status">Loading the marina…</p>
-    <p class="sr" id="instructions">Use arrow keys or WASD. Release to stop. Space brakes, C changes view, R restarts and P pauses.</p>
+    <p class="sr" id="instructions">Drag the wheel or use arrow keys or WASD. Release to stop. Space brakes, C changes view, R restarts and P pauses.</p>
     <dialog id="menu" aria-labelledby="heading">
       <div id="stars" role="img" hidden></div>
       <h2 id="heading"></h2>

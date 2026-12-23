@@ -107,7 +107,7 @@ revoked in Connection center without affecting other clients or saved items.
 Keep this separate from Q&A workers.
 
 ## Little Wins Arcade
-Run `npm ci && npm run dev` and open `/games/` for 34 arcade, logic, word, and family games, including Dino Egg Adventure and Three Heroes Star Adventure. The tabletop shelf includes Four in a Row, Checkers, Reversi, and Minesweeper. The sports and skill shelves include Court Basketball, Ten-Pin Bowling, Free Kick Football, Parking Practice, Sailing Regatta, and Lake Fishing. The arcade needs no account, PIN, backend, or goals. Memory Match has both untimed and optional five-minute modes. The whole `public/games/` directory can be served as a standalone static site.
+Run `npm ci && npm run dev` and open `/games/` for 35 arcade, logic, word, and family games, including Dino Egg Adventure and Three Heroes Star Adventure. The tabletop shelf includes Four in a Row, Chess, Checkers, Reversi, and Minesweeper. The sports and skill shelves include Court Basketball, Ten-Pin Bowling, Free Kick Football, Parking Practice, Sailing Regatta, and Lake Fishing. The arcade needs no account, PIN, backend, or goals. Memory Match has both untimed and optional five-minute modes. Serve the built `dist/games/` folder at `/games/` to include Chess and the 3D renderers. Chess and Checkers both support two players on one device. Optional two-device matches use the existing public Supabase build variables and Realtime Broadcast. No database migration is needed. Keep the host and guest tabs open. The first guest takes the second seat. The link contains the match key, so share it only with that player.
 
 ## Little Wins Storybooks
 

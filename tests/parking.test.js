@@ -104,3 +104,10 @@ test('Parking: clean and centred runs earn the highest rating', () => {
   p.bumps++;
   assert.equal(stars(p, g), 1);
 });
+test('Parking: proportional wheel, auto centering and reversed turn',()=>{
+ const p=initial(levels[0]);
+ run(p,levels[0],0,.5,45);
+ assert.equal(p.steer,.3075);
+ run(p,levels[0],-1,.5,35);assert.ok(p.a<0);
+ run(p,levels[0],0,0,35);assert.equal(p.steer,0)
+})

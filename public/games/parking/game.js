@@ -70,9 +70,53 @@ function hum() {
 function active(key) {
   return [...held.values()].includes(key);
 }
+const wheel = $('wheel');
+let hand = null;
+function angle(e, r) {
+  return Math.atan2(e.clientX - r.x - r.width / 2, r.y + r.height / 2 - e.clientY);
+}
+wheel.onpointerdown = (e) => {
+  if (hand || e.button !== 0 || !p || menu.open) return;
+  e.preventDefault();
+  const r = wheel.getBoundingClientRect();
+  hand = {
+    id: e.pointerId,
+    r,
+    angle: angle(e, r),
+    start: e.clientX,
+    value: p.steer / 0.615,
+    center: Math.hypot(e.clientX - r.x - r.width / 2, e.clientY - r.y - r.height / 2) < r.width * 0.29,
+  };
+  wheel.setPointerCapture(e.pointerId);
+  change(e.pointerId, 'steer');
+};
+wheel.onpointermove = (e) => {
+  if (e.pointerId !== hand?.id) return;
+  const a = angle(e, hand.r),
+    d = a - hand.angle;
+  hand.value = clamp(
+    hand.center
+      ? (e.clientX - hand.start) / (0.45 * hand.r.width)
+      : hand.value + Math.atan2(Math.sin(d), Math.cos(d)) / 1.88,
+    -1,
+    1,
+  );
+  hand.angle = a;
+  dirty = true;
+};
+wheel.onpointerup =
+  wheel.onpointercancel =
+  wheel.onlostpointercapture =
+    (e) => {
+      if (e.pointerId === hand?.id) {
+        hand = null;
+        change(e.pointerId);
+      }
+    };
+wheel.oncontextmenu = (e) => e.preventDefault();
 function input() {
   return {
-    turn: +active('right') - active('left'),
+    turn: hand?.value ?? +active('right') - active('left'),
     pedal: +active('go') - active('back'),
     brake: active('brake') || (active('go') && active('back')),
   };
@@ -84,6 +128,7 @@ function change(id, key) {
   dirty = true;
 }
 function release() {
+  hand = null;
   held.clear();
   change(null);
 }
@@ -120,7 +165,7 @@ function pause(kind) {
       ].join(' · ')
     : pick
       ? ''
-      : level.task + '. Hold steering and a pedal together. Release to stop. Use arrows or WASD on a keyboard.';
+      : level.task + '. Turn the wheel while holding a pedal. Release to stop. Use arrows or WASD on a keyboard.';
   if (win && rating < 3)
     $('summary').textContent += p.bumps ? ' · Try a clean run' : ' · Aim closer to the center';
   $('levels').hidden = !pick;
@@ -220,6 +265,13 @@ function label(el, value) {
   if (el.textContent !== value) el.textContent = value;
 }
 function updateUI(projection) {
+  const steer = Math.round((100 * p.steer) / 0.615);
+  wheel.firstElementChild.style.transform = 'rotate(' + (hand ? hand.value * 108 : steer * 1.08) + 'deg)';
+  wheel.setAttribute('aria-valuenow', steer);
+  wheel.setAttribute(
+    'aria-valuetext',
+    steer ? Math.abs(steer) + '% ' + (steer < 0 ? 'left' : 'right') : 'Straight',
+  );
   const [u, v, behind] = projection;
   const d = distance(p, level.goal),
     inside = parked(p, level.goal);

@@ -19,6 +19,14 @@ checkFile('/src/workout-agent.js');
 for (const asset of ['game.js', 'drive.js', 'map.js', 'view.js', 'parking.css', 'marina.jpg', 'three-license.txt']) {
   checkFile('/games/parking/' + asset);
 }
+for (const game of ['chess', 'checkers', 'sailing', 'basketball']) {
+  checkFile('/games/' + game + '/cover.jpg');
+}
+for (const asset of ['board.js', 'rules.js', 'play.js', 'play.css', 'table.js', 'invite.js',
+  'chess/engine.js', 'chess/license.txt', 'basketball/game.js', 'basketball/physics.js',
+  'basketball/view.js', 'sailing/game.js', 'sailing/course.js', 'sailing/view.js']) {
+  checkFile('/games/' + asset);
+}
 for (const page of pages) checkFile(page);
 
 const html = readFileSync('dist/index.html', 'utf8');

@@ -24,10 +24,17 @@ Run `npm run verify` on Node 24, update the public review record if evidence or 
 ## Parking Practice
 
 - Keep the simulator, button handling and fallback under `public/games/parking/`. The renderer in `src/parking/` is bundled by Vite into `games/parking/view.js` for this game only. The unbuilt static folder and browsers without WebGL 2 use the same simulation in plan view. Retain the local Three.js license alongside the build.
-- Its single labelled directional pad is split into two thumb groups for simultaneous steering and pedals. Check cancellation, camera changes, reduced motion, all level starts and return to the catalog. Progress and sound settings last only for the play session.
+- The steering wheel accepts angular drags on the rim and lateral drags on the hub. Release to center. Keep multiple pointer IDs for the wheel and pedals. Check cancellation, camera changes, reduced motion, all level starts and return to the catalog. Progress and sound settings last only for the play session.
 - Run `node --test tests/parking.test.js`. Update clean input paths when changing obstacles or handling. Verify on the built page as well as the fallback. Refresh the local catalog still from the rendered game if the scene changes.
 
 ## Dino Egg Adventure and Guinea Pig Café
 
 - Each game has one reusable canvas and pad. The session logic is in `public/games/quest.js`, input, menus and the playable overhead map in `public/games/adventure.js`, and the optional Three.js renderer in `src/adventures/view.js`. Vite emits `games/world.js`. Preserve direct links, the embedded player and no-WebGL play.
 - Run `node --test tests/adventures.test.js` for all eight routes and three shifts. Check camera drag, multi-touch, cancel, map, sound, wrong orders, pause and restart. Refresh the two local scene stills after visual changes.
+
+
+## Courts, courses and boards
+
+- Serve the built Arcade. Vite bundles Three.js scenes under `src/arcade/`, the chess.js engine and the optional invite transport. Keep Three.js and chess.js license files in the public build. Test controls and the WebGL fallback separately.
+- Keep Basketball and Sailing simulation in their public game folders. Both use the same rules in 3D and plan view. Run `node --test tests/tabletop.test.js` for rules, shots and routes.
+- Local board play needs no account or relay. Load the separate Realtime client only after explicit invitation or join. Never pass a session or match key to the server. Do not log invitation URLs. Validate incoming moves against the same rules as local play. Check two separate browser contexts, lost packets, reconnect, a third tab and exit. Use a synthetic relay during development.

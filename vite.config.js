@@ -3,6 +3,15 @@ import { unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import react from '@vitejs/plugin-react';
 
+const gameEntries = {
+  'parking/view.js': 'parking/view.js',
+  'basketball/view.js': 'arcade/court.js',
+  'sailing/view.js': 'arcade/regatta.js',
+  'table.js': 'arcade/table.js',
+  'invite.js': 'arcade/invite.js',
+  'chess/engine.js': 'arcade/chess.js'
+};
+
 export default defineConfig({
   build: {
     rollupOptions: {
@@ -30,20 +39,27 @@ export default defineConfig({
       });
     },
   }, {
-    // Bundle the renderer only for Parking. Keep the static controls and plan
-    // view usable even on hosts that serve public/games without a build.
-    name: 'parking-renderer',
+
+    // Each game loads its own scene on demand. Local games never import the relay.
+    name: 'arcade-modules',
     apply: 'build',
     buildStart() {
-      this.emitFile({ type: 'chunk', id: 'src/parking/view.js',
-        fileName: 'games/parking/view.js', preserveSignature: 'strict' });
+      for (const [name, source] of Object.entries(gameEntries)) {
+        this.emitFile({ type: 'chunk', id: 'src/' + source,
+          fileName: 'games/' + name, preserveSignature: 'strict' });
+      }
     },
   }, {
-    name: 'parking-dev-route',
+    name: 'arcade-dev-route',
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        req.url = req.url.replace(/^\/games\/parking\/view\.js(?=\?|$)/, '/src/parking/view.js')
-          .replace(/^\/games\/parking\/?(?=\?|$)/, '/games/parking/index.html');
+        const path = req.url.split('?')[0];
+        const name = path.slice('/games/'.length);
+        if (path.startsWith('/games/') && Object.hasOwn(gameEntries, name)) {
+          req.url = '/src/' + gameEntries[name] + req.url.slice(path.length);
+        } else if (/^\/games\/(parking|basketball|sailing|chess|checkers)\/?$/.test(path)) {
+          req.url = path.replace(/\/$/, '') + '/index.html' + req.url.slice(path.length);
+        }
         next();
       });
     },
