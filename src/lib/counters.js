@@ -25,11 +25,25 @@ export function copyCounters(rows, previous, day) {
   return previous.filter(row => !existing.has(counterIdentity(row)))
     .map(({ label, person }) => ({ label, person, day }));
 }
-export function groupCounters(rows) {
-  const groups = new Map();
-  for (const row of [...rows].sort((a, b) => a.person.localeCompare(b.person) || a.label.localeCompare(b.label))) {
-    if (!groups.has(row.person)) groups.set(row.person, []);
-    groups.get(row.person).push(row);
-  }
-  return [...groups];
+// The UI is label-only. Keep legacy stored identities intact, including rows
+// with the same label and different person keys. Never merge or overwrite them.
+export function displayCounters(rows) {
+  const normalize = value => value.trim().toLowerCase();
+  const candidates = rows.map(row => ({
+    row, base: row.person ? row.label + ' (' + row.person + ')' : row.label,
+  })).sort((a, b) => a.base.localeCompare(b.base) ||
+    Number(Boolean(a.row.person)) - Number(Boolean(b.row.person)) ||
+    a.row.id.localeCompare(b.row.id));
+  const reserved = new Set(candidates.map(({base}) => normalize(base)));
+  const used = new Set();
+  return candidates.map(({row, base}) => {
+    let displayLabel = base;
+    if (used.has(normalize(base))) {
+      let suffix = 2;
+      do { displayLabel = base + ' (' + suffix++ + ')'; }
+      while (reserved.has(normalize(displayLabel)) || used.has(normalize(displayLabel)));
+    }
+    used.add(normalize(displayLabel));
+    return { ...row, displayLabel };
+  });
 }

@@ -3,7 +3,7 @@ import { ArrowLeft, ChevronLeft, ChevronRight, Copy, Hash, Minus, Plus, RefreshC
 import { supabase } from '../lib/supabase';
 import { Brand } from '../components/Brand';
 import SignOut from '../components/SignOut';
-import { MAX_COUNT, counterToday, counterDayOffset, counterLabel, previewCount, copyCounters, groupCounters } from '../lib/counters';
+import { MAX_COUNT, counterToday, counterDayOffset, previewCount, copyCounters, displayCounters } from '../lib/counters';
 
 const fields = 'id,day,person,label,total';
 
@@ -61,10 +61,10 @@ function CounterRow({ row, onSaved, onPending, onRemove, blocked, removalBlocked
     }
   }
 
-  const name = row.person ? row.label + ' for ' + row.person : row.label;
+  const name = row.displayLabel;
   return <li className="p-4 sm:p-5 flex flex-wrap items-center gap-3">
     <div className="min-w-0 flex-1" style={{ minWidth: 120 }}>
-      <strong className="block text-base sm:text-lg">{row.label}</strong>
+      <strong className="block text-base sm:text-lg break-words">{name}</strong>
       {failed ? <p className="text-sm mt-1 text-red-800" role="alert">Could not confirm all taps. Refresh before continuing.</p>
         : saving ? <p className="text-xs text-gray-600 mt-1" role="status">Saving…</p> : null}
     </div>
@@ -94,7 +94,6 @@ export default function Counters() {
   const [previous, setPrevious] = useState([]);
   const [revision, refresh] = useState(0);
   const [label, setLabel] = useState('');
-  const [person, setPerson] = useState('');
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
@@ -115,7 +114,7 @@ export default function Counters() {
     setError('');
     async function load() {
       try {
-        const table = () => supabase.from('daily_counters').select(fields).order('person').order('label').abortSignal(controller.signal);
+        const table = () => supabase.from('daily_counters').select(fields).order('label').order('id').abortSignal(controller.signal);
         const [current, yesterday] = await Promise.all([table().eq('day', day), table().eq('day', counterDayOffset(day, -1))]);
         if (!active) return;
         if (current.error || yesterday.error) throw new Error('Could not load counters');
@@ -171,7 +170,7 @@ export default function Counters() {
     try {
       const { data, error } = await supabase.from('daily_counters').insert(payload).select(fields);
       if (error) {
-        if (error.code === '23505') { setError('That counter already exists for this person and day. Refresh if it was added on another device.'); return; }
+        if (error.code === '23505') { setError('That counter already exists for this day. Refresh if it was added on another device.'); return; }
         throw error;
       }
       setRows(old => [...old, ...data]);
@@ -186,9 +185,13 @@ export default function Counters() {
   }
   function add(event) {
     event.preventDefault();
-    const cleaned = label.trim(), nickname = person.trim();
+    const cleaned = label.trim();
     if (!cleaned) { setError('Enter a counter label.'); return; }
-    insert([{ day, label: cleaned, person: nickname }], false);
+    if (displayCounters(rows || []).some(row => row.displayLabel.trim().toLowerCase() === cleaned.toLowerCase())) {
+      setError('That counter already exists for this day.');
+      return;
+    }
+    insert([{ day, label: cleaned, person: '' }], false);
   }
   async function remove(row) {
     if (lock.current || inFlight || !window.confirm('Remove this counter and its count for the selected day?')) return;
@@ -209,8 +212,7 @@ export default function Counters() {
     }
   }
   const missing = rows ? copyCounters(rows, previous, day) : [];
-  const groups = groupCounters(rows || []);
-  const people = [...new Set([...(rows || []), ...previous].map(row => row.person).filter(Boolean))].sort();
+  const items = displayCounters(rows || []);
   const total = rows?.reduce((sum, row) => sum + row.total, 0);
 
   return <>
@@ -219,68 +221,63 @@ export default function Counters() {
       <div className="flex items-center gap-2"><a href="/apps/"><ArrowLeft aria-hidden />All apps</a><SignOut /></div>
     </header>
     <main className="content pb-12" style={{ maxWidth: 820 }}>
-      <header className="page-head flex-wrap gap-3">
-        <div><h1>Counters</h1><p>Count anything, by person and day.</p></div>
-        <button className="olt-quiet" type="button" onClick={() => refresh(n => n + 1)} disabled={inFlight}>
-          <RefreshCw size={17} aria-hidden /> Refresh
+      <header className="page-head gap-2">
+        <h1>Counters</h1>
+        <button className="olt-quiet" type="button" aria-label="Refresh counters" title="Refresh counters"
+          style={{ width:44, height:44, padding:0, justifyContent:'center' }} onClick={() => refresh(n => n + 1)} disabled={inFlight}>
+          <RefreshCw size={19} aria-hidden />
         </button>
       </header>
 
-      <section className="panel p-4 sm:p-5" aria-label="Select a day">
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="button" className="olt-quiet" aria-label="Previous day" disabled={inFlight || day === '1900-01-01'}
-            onClick={() => changeDay(counterDayOffset(day, -1))}><ChevronLeft aria-hidden /></button>
-          <label className="flex-1 text-center">
-            <span className="block text-xs font-semibold text-gray-600">{day === today ? 'TODAY' : 'SELECTED DAY'} · Pacific time</span>
-            <input aria-label="Counter date" type="date" value={day} min="1900-01-01" max={today} disabled={inFlight}
-              className="w-full mt-1 p-2 text-center font-semibold" onChange={e => changeDay(e.target.value)} />
-          </label>
-          <button type="button" className="olt-quiet" aria-label="Next day" disabled={inFlight || day >= today}
-            onClick={() => changeDay(counterDayOffset(day, 1))}><ChevronRight aria-hidden /></button>
-          {day !== today && <button type="button" className="olt-quiet" disabled={inFlight} onClick={() => changeDay(today)}>Today</button>}
-        </div>
-        <div className="mt-4 pt-4 border-t flex items-center justify-between gap-3 flex-wrap">
-          <div><strong>{counterLabel(day)}</strong><p className="text-sm text-gray-600">{rows ? rows.length + ' counters' : error ? 'Unavailable' : 'Loading counters…'}</p></div>
-          <div className="text-right"><p className="text-sm text-gray-600">Saved total</p><p className="font-bold text-3xl tabular-nums">{total?.toLocaleString() ?? '—'}</p></div>
-        </div>
-      </section>
-
-      <form className="panel mt-5 p-4 sm:p-5 grid gap-3" onSubmit={add}>
-        <h2>Add counter</h2>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="text-sm font-semibold">Counter label
+      <form className="panel p-4 sm:p-5" onSubmit={add}>
+        <div className="flex flex-wrap items-end gap-2">
+          <label className="text-sm font-semibold min-w-0 flex-1" style={{ minWidth:120 }}>Counter label
             <input ref={labelInput} className="w-full block p-3 mt-1 font-normal text-base" required maxLength={120}
               placeholder="e.g. Asked for a snack" value={label} onChange={e => setLabel(e.target.value)} />
           </label>
-          <label className="text-sm font-semibold">Person (optional)
-            <input className="w-full block p-3 mt-1 font-normal text-base" maxLength={60} list="counter-people"
-              placeholder="e.g. Child 1 or Me" value={person} onChange={e => setPerson(e.target.value)} />
-            <datalist id="counter-people">{people.map(name => <option value={name} key={name} />)}</datalist>
-          </label>
+          <button className="primary" style={{ minHeight:48 }} disabled={!rows || inFlight || !label.trim()}>
+            <Plus size={19} aria-hidden /> Add counter
+          </button>
         </div>
-        <div className="flex items-center justify-between flex-wrap gap-3">
-          <button className="primary" disabled={!rows || inFlight || !label.trim()}><Plus size={19} aria-hidden /> Add row</button>
+      </form>
+
+      <section className="panel mt-3 p-4 sm:p-5" aria-label="Select a day">
+        <div className="grid items-end gap-2" style={{ gridTemplateColumns:'44px minmax(0, 1fr) 44px' }}>
+          <button type="button" className="olt-quiet" style={{ width:44, height:44, padding:0, justifyContent:'center' }}
+            aria-label="Previous day" disabled={inFlight || day === '1900-01-01'}
+            onClick={() => changeDay(counterDayOffset(day, -1))}><ChevronLeft aria-hidden /></button>
+          <label className="min-w-0 text-center">
+            <span className="block text-xs font-semibold text-gray-600">{day === today ? 'Today' : 'Selected day'} · Pacific time</span>
+            <input aria-label="Counter date" type="date" value={day} min="1900-01-01" max={today} disabled={inFlight}
+              style={{ minHeight:44, minWidth:0, maxWidth:'100%', boxSizing:'border-box' }}
+              className="block w-full mt-1 p-2 text-center font-semibold" onChange={e => changeDay(e.target.value)} />
+          </label>
+          <button type="button" className="olt-quiet" style={{ width:44, height:44, padding:0, justifyContent:'center' }}
+            aria-label="Next day" disabled={inFlight || day >= today}
+            onClick={() => changeDay(counterDayOffset(day, 1))}><ChevronRight aria-hidden /></button>
+        </div>
+        <div className="mt-3 flex items-center justify-between gap-2 flex-wrap">
+          <p className="text-sm text-gray-600">{rows ? rows.length + (rows.length === 1 ? ' counter' : ' counters') : error ? 'Unavailable' : 'Loading counters…'}</p>
+          <div className="flex items-center gap-2"><span className="text-sm text-gray-600">Saved total</span><strong className="text-xl tabular-nums">{total?.toLocaleString() ?? '—'}</strong></div>
+        </div>
+        {(day !== today || missing.length > 0) && <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          {day !== today && <button type="button" className="olt-quiet" disabled={inFlight} onClick={() => changeDay(today)}>Go to today</button>}
           {missing.length > 0 && <button type="button" className="olt-quiet" onClick={() => insert(missing, true)} disabled={inFlight}>
             <Copy size={17} aria-hidden /> Copy yesterday's rows ({missing.length})
           </button>}
-        </div>
-        <p className="text-xs text-gray-600">Saved to your account; use nicknames instead of sensitive details. <a href="/privacy/" className="underline">Privacy &amp; help</a></p>
-      </form>
+        </div>}
+      </section>
 
       {error && <p className="mt-4 text-red-800 font-semibold" role="alert">{error}</p>}
       {message && <p className="mt-4 text-emerald-800" role="status">{message}</p>}
       {rows?.length === 0 && <div className="panel p-8 mt-5 text-center">
         <Hash className="mx-auto text-emerald-800" size={36} aria-hidden />
         <h2 className="mt-3">Nothing counted yet</h2>
-        <p className="mt-2 text-gray-600">Add a row above{missing.length ? ' or copy yesterday’s rows' : ''} to get started.</p>
       </div>}
-      {groups.map(([name, items]) => <section className="mt-6" key={name} aria-label={name || 'No person assigned'}>
-        <div className="flex justify-between items-center gap-2 mb-2"><h2>{name || 'Unassigned'}</h2>
-          <span className="text-sm text-gray-600">{items.length} {items.length === 1 ? 'counter' : 'counters'}</span></div>
-        <ul className="panel divide-y">
-          {items.map(row => <CounterRow row={row} key={row.id} onSaved={onSaved} onPending={onPending} onRemove={remove} blocked={busy} removalBlocked={inFlight} />)}
-        </ul>
-      </section>)}
+      {items.length > 0 && <ul className="panel mt-4 divide-y" aria-label="Counters for the selected day">
+        {items.map(row => <CounterRow row={row} key={row.id} onSaved={onSaved} onPending={onPending} onRemove={remove} blocked={busy} removalBlocked={inFlight} />)}
+      </ul>}
+      <footer className="mt-6 text-center"><a href="/privacy/" className="text-xs text-gray-600 underline">Privacy &amp; help</a></footer>
     </main>
   </>;
 }
