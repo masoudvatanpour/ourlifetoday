@@ -17,6 +17,8 @@ test('directory distinguishes first load, confirmed zero, and unavailable count'
 test('directory does not display an old count as current when offline, loading or failed',()=>{
   const ready=resourceTransition(emptyResource(),'ready',3,1000);
   assert.equal(countStatus(ready).text,'3 items need attention');
+  assert.equal(countStatus(ready).count,3);
+  assert.equal(countStatus(ready,false).count,undefined);
   assert.match(countStatus(ready,false).text,/not current/);
   assert.match(countStatus(resourceTransition(ready,'loading')).text,/Checking/);
   assert.match(countStatus(resourceTransition(ready,'error')).text,/not current/);
@@ -46,11 +48,16 @@ test('directory preserves account boundary and handles retry and pull without na
 test('directory prioritizes enabled workouts, shares tile sizing, and tucks healthy metadata below apps',()=>{
   const page=readFileSync(new URL('../src/pages/AllApps.jsx',import.meta.url),'utf8');
   const css=readFileSync(new URL('../src/index.css',import.meta.url),'utf8');
-  assert.match(page,/training \? \[workouts,\.\.\.sections\[1\]\.apps\]/);
+  assert.match(page,/\.\.\.\(training \? \[workouts\] : \[\]\), \.\.\.\(finglish \? \[finglish\] : \[\]\)/);
+  assert.match(page,/const finglish = studio\.find/);
+  assert.match(page,/studio\.filter\(app => app\.href !== '\/studio\/finglish'\)/);
+  assert.match(page,/className="app-badge"/);
+  assert.doesNotMatch(page,/Hide Workouts/);
   assert.match(page,/user && summary\.tone === 'warning' && <div className="directory-status"/);
   assert.ok(page.indexOf('results.map') < page.indexOf('<details className="directory-status-details">'));
   assert.match(page,/<summary>App status &amp; refresh<\/summary>/);
   assert.doesNotMatch(page,/<details className="directory-status-details"[^>]*\bopen\b/);
   assert.match(css,/\.directory \.app-grid \{ grid-template-columns: repeat\(auto-fill,/);
+  assert.match(css,/\.directory \.app-grid \{ grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
   assert.doesNotMatch(css,/\.directory \.public-apps \{ grid-template-columns|\.directory \.app-grid:not\(\.public-apps\)/);
 });
