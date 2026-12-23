@@ -52,7 +52,7 @@ test('each game has one card, a full-screen player and an accessible exit', () =
   // Memory Match is embedded with two modes, sharing one card.
   assert.equal(arcade.match(/class="collection-card\b/g).length, folders.length + files.length + 1);
   const count = folders.length + files.length + 1;
-  assert.ok(arcade.includes(count + ' games to play'));
+  assert.ok(arcade.includes('<p class="intro">' + count + ' games</p>'));
   assert.match(apps.find(app => app.href === '/games/').detail, new RegExp('^' + count + ' games'));
 
   assert.match(arcade, /id="play"/);
@@ -64,6 +64,13 @@ test('each game has one card, a full-screen player and an accessible exit', () =
       assert.equal(routes.get(variant), path + '/index.html', variant);
     }
   }
+});
+
+test('Arcade opens on games, with optional category shortcuts and no redundant card tags', () => {
+  assert.match(arcade, /<title>Arcade<\/title>/);
+  assert.match(arcade, /<h1 id="title">Arcade<\/h1>/);
+  assert.doesNotMatch(arcade, /Pick a game!|without signing in|class="masthead"|class="collection-caption"><span>/i);
+  assert.match(arcade, /<details class="category-jump">\s*<summary>Browse categories<\/summary>\s*<nav class="collection-nav"/);
 });
 
 test('category shortcuts and card illustrations resolve', () => {
