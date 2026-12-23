@@ -64,37 +64,22 @@ test('only recent live imports are current; unknown timestamp, offline and updat
   assert.match(gymFeedStatus({...live,feed:{days:[],updated:new Date(now+3600000).toISOString()}},{now}).message,/freshness unknown/);
 });
 
-test('workout shell has explicit accessible loading, retry and status controls',()=>{
+test('workout shell has explicit accessible loading and retry controls, no banner or options',()=>{
   const html = readFileSync(new URL('../public/workout/index.html',import.meta.url),'utf8');
-  assert.match(html, /id="refresh-workout"/);
-  assert.match(html, /aria-label="Workout sync status"/);
+  assert.doesNotMatch(html, /<h1>Today's Workout<\/h1>/);
+  assert.doesNotMatch(html, /id="open-workout-options"|id="workout-options"|id="refresh-workout"/);
   assert.match(html, /class="card state" role="status"/);
   assert.match(agent, /id="retry-workout"/);
   assert.match(agent, /personal-warning/);
   assert.match(html, /prefers-reduced-motion/);
 });
 
-test('workout content precedes collapsed management; degraded source status remains prominent',()=>{
+test('degraded source status remains prominent without options management',()=>{
   const html = readFileSync(new URL('../public/workout/index.html',import.meta.url),'utf8');
-  const main = html.indexOf('<main id="app">');
-  const options = html.indexOf('<details class="card" id="workout-options" hidden>');
-  assert.ok(main > html.indexOf('id="source-warning"') && options > main);
-  assert.ok(html.indexOf('id="personal"', options) > options);
-  assert.ok(html.indexOf('id="source"', options) > options);
-  assert.match(html, /id="open-workout-options"[^>]*hidden/);
-  assert.match(agent, /options\.open = true/);
+  assert.ok(html.indexOf('<main id="app">') > html.indexOf('id="source-warning"'));
   assert.match(agent, /sourceWarning\.hidden = !warning/);
   assert.match(agent, /summary\.tone === 'warning' \? summary\.message : ''/);
-  assert.match(agent, /options\.hidden=false;\s*optionsButton\.hidden=false;/);
-  assert.match(agent, /Open Options to add a workout\./);
+  assert.doesNotMatch(agent, /workout-options|open-workout-options|Open Options/);
+  assert.ok(html.indexOf('${partsHtml(day)}') < html.indexOf('logPromptHtml() : ""}'), 'log prompt below workout tiles');
 });
 
-test('personal workout date input stays constrained by a shrinkable form column', () => {
-  const html = readFileSync(new URL('../public/workout/index.html', import.meta.url), 'utf8');
-  assert.match(html, /#personal form\s*\{[^}]*grid-template-columns:minmax\(0,1fr\)/);
-  assert.match(html, /#personal form > label\s*\{[^}]*min-width:0/);
-  const controls = html.match(/#personal input, #personal textarea, #personal button\s*\{([^}]+)\}/)?.[1];
-  for (const rule of ['box-sizing:border-box', 'width:100%', 'min-width:0', 'max-width:100%']) assert.ok(controls?.includes(rule), rule);
-  assert.match(html, /#personal input\[type="date"\]\s*\{[^}]*-webkit-appearance:none[^}]*min-height:48px/);
-  assert.match(html, /<label>Date<input type="date" required name="day"><\/label>/);
-});
