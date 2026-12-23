@@ -71,6 +71,10 @@ test('Arcade opens on games, with optional category shortcuts and no redundant c
   assert.match(arcade, /<h1 id="title">Arcade<\/h1>/);
   assert.doesNotMatch(arcade, /Pick a game!|without signing in|class="masthead"|class="collection-caption"><span>/i);
   assert.match(arcade, /<details class="category-jump">\s*<summary>Browse categories<\/summary>\s*<nav class="collection-nav"/);
+  const backBar = arcade.match(/<div class="olt-back-bar">([\s\S]*?)<\/div>/)?.[1];
+  assert.ok(backBar?.includes('Back to apps'));
+  assert.doesNotMatch(backBar, /privacy/i);
+  assert.match(arcade, /<footer class="catalog-footer">\s*<a href="\/privacy\/">Privacy &amp; help<\/a>/);
 });
 
 test('category shortcuts and card illustrations resolve', () => {
