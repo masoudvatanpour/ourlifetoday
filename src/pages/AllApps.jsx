@@ -5,7 +5,8 @@ import { ArrowUpRight, Building2, BookOpen, Bell, CalendarDays, Car, ChefHat,
   Dumbbell, Gamepad2, Hash, House, KeyRound, LayoutGrid, LockKeyhole, Search, ShieldCheck, ShoppingCart, Sparkles,
   Piano, Mic, PanelsTopLeft, Target, Wallet, Wrench } from 'lucide-react';
 import DirectoryHeader from '../components/DirectoryHeader';
-import { sections, workouts } from '../lib/apps';
+import { sections } from '../lib/apps';
+import { prioritizePersonalApps } from '../lib/directoryCatalog';
 import { libraryCountFilter } from '../lib/libraryTracker';
 import { counterToday } from '../lib/counters';
 import { studioFile } from '../lib/studio';
@@ -110,13 +111,15 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
   // A failed Studio access check can never reveal the decrypted catalog.
   const studio = resources.studio.phase !== 'error' && online ? (resources.studio.value || []) : [];
   const training = resources.workout.value;
+  const { personalApps, studioApps } = prioritizePersonalApps({ training, studio, signedIn: !!user });
   const current = category === 'My Studio' && !studio.length ? 'All apps' : category;
   const summary = directoryStatus(resources,online);
   const checked = Object.values(resources).map(resource=>resource.checkedAt).filter(time=>time!==null);
   const lastChecked = checked.length ? Math.min(...checked) : null;
 
   async function toggleTraining() {
-    if (!online || saving || resources.workout.phase !== 'ready') return;
+    if (!user || !online || saving || resources.workout.phase !== 'ready') return;
+    if (training && !window.confirm('Disable Workouts? This turns off access to Workouts and its widget until you enable it again. Saved workouts will remain.')) return;
     changeInProgress.current=true; setSaving(true); setError('');
     try {
       const { error } = await supabase.from('workout_settings').upsert({ owner_id: user.id, enabled: !training });
@@ -132,14 +135,10 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
   const filters = [['All apps', LayoutGrid], ['Public', Gamepad2], ['My apps', House]];
   if (studio.length) filters.push(['My Studio', PanelsTopLeft]);
   if (user) filters.push(['Admin / Advanced',KeyRound]);
-  // Only promote Finglish after the existing Studio membership/catalog check.
-  const finglish = studio.find(app => app.href === '/studio/finglish');
   const groups = [
     sections[0],
-    { title: 'My apps', apps: [
-      ...(training ? [workouts] : []), ...(finglish ? [finglish] : []), ...sections[1].apps,
-    ].filter(app => user || !app.privateOnly) },
-    { title: 'My Studio', apps: studio.filter(app => app.href !== '/studio/finglish') },
+    { title: 'My apps', apps: personalApps },
+    { title: 'My Studio', apps: studioApps },
     ...(user ? [{ title: 'Admin / Advanced', apps: [
       { title:'Connection center', href:'/admin/connections', icon:'ShieldCheck', color:'#d6ed9c', detail:'Pair, inspect and revoke agents, MCP clients and widgets' },
     ] }] : []),
@@ -192,7 +191,7 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
             <button className="olt-quiet" onClick={() => { setQuery(''); setCategory('All apps'); search.current.focus(); }}>Clear search</button>
           </div>}
           {user && <details className="directory-status-details">
-            <summary>App status &amp; refresh</summary>
+            <summary>App settings &amp; status</summary>
             <div className="directory-status" data-tone={summary.tone}>
               <div role="status" aria-live="polite">
                 <strong>{summary.text}</strong>
@@ -202,12 +201,14 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
               <button className="olt-quiet" disabled={!online || saving || Object.values(resources).some(item=>item.phase==='loading')}
                 onClick={()=>refreshRef.current?.()}><RefreshCw size={16} aria-hidden/>Refresh apps</button>
             </div>
-            {training !== null && <div className="directory-preference">
-              <span>Workouts on the app directory</span>
-              <button type="button" role="switch" aria-label="Show Workouts in app directory" aria-checked={training}
-                className="olt-quiet" disabled={saving || !online || resources.workout.phase!=='ready'} onClick={toggleTraining}>
-                {saving ? 'Saving…' : training ? 'On' : 'Off'}
-              </button>
+            {training !== null && <div className="directory-status">
+              <div>
+                <strong>Workouts</strong>
+                <p>Controls access to Workouts and its widget. Saved workouts are retained.</p>
+              </div>
+              <button className="olt-quiet" disabled={saving || !online || resources.workout.phase !== 'ready'}
+                onClick={toggleTraining}><Dumbbell size={17} aria-hidden />
+                {saving ? 'Saving…' : training ? 'Disable Workouts' : 'Enable Workouts'}</button>
             </div>}
           </details>}
           <footer className="site-links"><a href="/privacy/">Privacy &amp; help</a>
@@ -224,12 +225,14 @@ function AppCard({ app, locked, attention }) {
   return (
     <a href={app.href} id={app.id} className="app-card panel">
       <span className="app-icon" style={{ background: app.color }}><Icon aria-hidden /></span>
-      {!(attention?.count > 0) && <ArrowUpRight className="app-arrow" size={18} aria-hidden />}
+      {!attention?.count && <ArrowUpRight className="app-arrow" size={18} aria-hidden />}
       <strong>{app.title}</strong>
       <p>{app.detail}</p>
-      {attention?.count > 0
-        ? <><span className="app-badge" aria-hidden="true" title={attention.text}>{attention.count > 99 ? '99+' : attention.count}</span><span className="sr-only">{attention.text}</span></>
-        : attention?.tone === 'warning' && <span className="app-lock" data-tone="warning">{attention.text}</span>}
+      {attention?.count > 0 && <span className="app-badge">
+        <span aria-hidden="true">{attention.count > 99 ? '99+' : attention.count}</span>
+        <span className="sr-only">{attention.text}</span>
+      </span>}
+      {attention && !attention.count && <span className="app-lock" data-tone={attention.tone}>{attention.text}</span>}
       {locked && <span className="app-lock"><LockKeyhole size={14} aria-hidden />Sign in</span>}
     </a>
   );

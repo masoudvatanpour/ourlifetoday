@@ -324,6 +324,12 @@ body:has(dialog[open]) { overflow: hidden; }
 
 .directory .app-grid { grid-template-columns: repeat(auto-fill,minmax(min(100%,230px),1fr)); }
 .directory .app-card { min-height:13rem; overflow-wrap:anywhere; }
+.directory .app-badge {
+  position:absolute; inset-block-start:12px; inset-inline-end:12px;
+  min-width:1.5rem; min-height:1.5rem; padding:.2rem .35rem; display:inline-flex;
+  justify-content:center; align-items:center; border-radius:999px; background:#b42318;
+  color:#fff; font-size:.75rem; font-weight:800; line-height:1.2; font-variant-numeric:tabular-nums;
+}
 .public-apps .app-card { background: linear-gradient(115deg,#fff 35%,#f2edff); }
 .public-apps .app-card + .app-card { background: linear-gradient(115deg,#fff 35%,#fceef4); }
 .directory section:first-of-type { margin-top: 0; }
@@ -332,14 +338,15 @@ body:has(dialog[open]) { overflow: hidden; }
   .directory .nav-item { flex: 1; justify-content: center; padding-inline: 5px; font-size: 13px; }
   .directory .content { padding-top: 18px; }
   .directory section { margin-top: 22px; }
-  .directory .app-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-  .directory .app-card { display:flex; flex-direction:column; align-items:flex-start; gap:4px; padding:12px; min-height:8.25rem; }
-  .directory .app-icon { width:36px; height:36px; border-radius:10px; margin:0 0 4px; }
-  .directory .app-icon svg { width:20px; height:20px; }
+  /* Exactly two equal columns when space permits; fall back to one at
+     very narrow widths or increased root font size. auto-fill keeps lone
+     tiles the same width as other groups. */
+  .directory .app-grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,max(9rem,calc(50% - 5px))),1fr)); }
+  .directory .app-card { display:flex; flex-direction:column; align-items:flex-start; gap:6px; min-height:8.75rem; padding:12px; }
+  .directory .app-icon { width:40px; height:40px; margin:0; }
   .directory .app-arrow { display:none; }
-  .directory .app-lock { margin:4px 0 0; font-size:.75rem; }
-  .directory .app-card strong { font-size:.9rem; }
-  .directory .app-card p { margin:0; font-size:.75rem; line-height:1.4; }
+  .directory .app-lock { margin:4px 0 0; }
+  .directory .app-card p { margin:0; font-size:.8125rem; line-height:1.35; }
 }
 @media (max-width: 370px) {
   .directory .nav-item svg { display: none; }
@@ -365,12 +372,6 @@ body:has(dialog[open]) { overflow: hidden; }
 .directory-status[data-tone="warning"] { color:#713b12; background:#fff5e5; border-color:#c99456; }
 .directory .app-lock[data-tone="warning"] { color:#8a3311; }
 .directory .app-lock[data-tone="neutral"] { color:var(--muted); }
-.directory .app-badge {
-  position:absolute; top:12px; right:12px; min-width:24px; min-height:24px;
-  display:grid; place-items:center; padding:2px 6px; border-radius:999px;
-  background:#b42318; color:white; font-size:.75rem; font-weight:750; line-height:1.2;
-}
-.directory-preference { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; color:var(--muted); font-size:.875rem; }
 .directory-empty { padding:1.5rem; display:grid; justify-items:start; gap:.75rem; }
 .directory-empty p { color:var(--muted); }
 .directory .nav-item { flex-shrink:0; }

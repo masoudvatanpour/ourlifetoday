@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { emptyYear,emptyEmployer,summarizeBenefits,hsaLimit,maxRetirementRate,attentionTasks,LIMITS } from '../src/lib/benefits.js';
 import {returnRoute} from '../src/lib/returnRoute.js';
 import {readFileSync} from 'node:fs';
+import {prioritizePersonalApps} from '../src/lib/directoryCatalog.js';
 const create=()=>({...emptyYear(),retirementOutside:0,retirementOutsideFuture:0,hsaOutside:0,hsaOutsideFuture:0,dependentOutside:0,dependentOutsideFuture:0,selfMonths:12,familyMonths:0,filing:'jointOrSingle',employers:[
   {...emptyEmployer('Employer A'),retirement:10000,match:3000,retirementRate:5,payRemaining:100000,hsa:1000,hsaEmployer:500,hsaFuture:3000,dependent:0,dependentFuture:0,esppGrantValue:20000,esppCash:17000,esppRate:10,esppPayRemaining:10000,verified:true},
   {...emptyEmployer('Employer B'),retirement:12000,match:0,retirementRate:4,payRemaining:100000,hsa:0,hsaEmployer:0,hsaFuture:0,dependent:4000,dependentFuture:3000,esppGrantValue:20000,esppCash:17000,esppRate:0,esppPayRemaining:0,verified:true}
@@ -43,5 +44,8 @@ test('tasks span years, including urgent and overdue; private route requires aut
  assert.equal(returnRoute('/benefits/'),'/benefits');
  const app=readFileSync('src/App.jsx','utf8');assert.ok(app.indexOf('if (!supabaseUser)')<app.indexOf("if (page === 'benefits')"));
  assert.match(app,/path="\/benefits" element={<Session page="benefits"/);
- assert.match(readFileSync('src/pages/AllApps.jsx','utf8'),/filter\(app => user \|\| !app.privateOnly\)/);
+ const guest=prioritizePersonalApps({signedIn:false,training:false,studio:[]});
+ assert.ok(!guest.personalApps.some(app=>app.href==='/benefits'));
+ const member=prioritizePersonalApps({signedIn:true,training:false,studio:[]});
+ assert.ok(member.personalApps.some(app=>app.href==='/benefits'));
 });

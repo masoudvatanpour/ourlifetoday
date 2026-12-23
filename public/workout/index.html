@@ -46,7 +46,8 @@
     border-radius: 999px; padding: .15rem .7rem; font-weight: 800; font-size: .88rem; box-shadow: 0 .18rem 0 var(--ink);
   }
   .moves { display: grid; gap: .8rem; }
-  .move { display: flex; gap: .95rem; align-items: center; padding: .8rem; }
+  .move { display: flex; flex-wrap: nowrap; gap: .95rem; align-items: center; padding: .8rem; }
+  .move > div { min-width: 0; flex: 1; }
   .move img { width: clamp(5.6rem, 26vw, 8rem); aspect-ratio: 1; object-fit: cover; border-radius: 1.1rem; border: 2px solid #cbe5d5; flex: none; }
   .move h3 { margin: 0 0 .45rem; font-size: 1.12rem; letter-spacing: -.01em; }
   .move .note { color: var(--quiet); font-weight: 700; font-size: .9rem; }
@@ -103,7 +104,13 @@
   .skeleton { display:grid; gap:.7rem; margin:1rem; }
   .skeleton i { display:block; height:1rem; background:#dfe6e1; border-radius:.5rem; }
   .skeleton i:last-child { width:65%; }
-  @media (max-width:420px) { .tabs { flex-wrap:wrap; } .tab { flex:1 1 7rem; } .move { flex-wrap:wrap; } }
+  @media (max-width:420px) { .tabs { flex-wrap:wrap; } .tab { flex:1 1 40%; } .move { gap:.7rem; padding:.65rem; } .move img { width:5.2rem; } .move h3 { font-size:1rem; } .num { font-size:1rem; } }
+  .reserve-day { padding:1rem; margin-top:.8rem; }
+  .reserve-day h3 { margin:.1rem 0 .5rem; }
+  .reserve-row { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; }
+  .reserve-row select { font:inherit; font-weight:700; min-height:44px; border:1px solid #cbd5cf; border-radius:.625rem; padding:.5rem; background:#fff; flex:1 1 12rem; }
+  .reserve-status { font-weight:800; text-transform:capitalize; }
+  .reserve-note { color:var(--quiet); font-size:.9rem; }
   @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } }
 
 </style>
@@ -206,7 +213,9 @@ function tabsHtml() {
       <button class="tab" role="tab" aria-selected="${active === i}" data-day="${i}">${esc(d.label)}<small>${esc(d.weekday)} ${esc(d.dateLabel)}</small></button>`).join("");
   const histTab = (data.history && data.history.length) ? `
       <button class="tab" role="tab" aria-selected="${active === "history"}" data-day="history">History<small>${data.history.length} past days</small></button>` : "";
-  return (data.days.length > 1 || histTab) ? `<div class="tabs" role="tablist">${dayTabs}${histTab}</div>` : "";
+  const reserveTab = window.reserveState?.enabled ? `
+      <button class="tab" role="tab" aria-selected="${active === "reserve"}" data-day="reserve">Reserve<small>CrossFit classes</small></button>` : "";
+  return (data.days.length > 1 || histTab || reserveTab) ? `<div class="tabs" role="tablist">${dayTabs}${histTab}${reserveTab}</div>` : "";
 }
 
 function dayHtml(day) {
@@ -234,6 +243,40 @@ function historyHtml() {
       </details>`).join("")}`;
 }
 
+
+function reserveHtml() {
+  const st = window.reserveState || { sessions: [], reservations: [] };
+  const byDate = {};
+  for (const s of st.sessions || []) (byDate[s.date] ||= []).push(s);
+  const mine = {};
+  for (const r of st.reservations || []) if (["requested","booking","booked","waitlisted","cancel_requested","verifying"].includes(r.status)) mine[r.session_date] = r;
+  const dates = Object.keys(byDate).sort().slice(0, 8);
+  const checked = st.checkedAt ? new Date(st.checkedAt) : null;
+  const staleH = checked ? (Date.now() - checked) / 36e5 : 999;
+  let html = tabsHtml() + `<p class="reserve-note">CrossFit only. Weekdays default 11:30 AM, Saturday 8:30 AM — Muse books a week ahead and joins the waitlist if full. Change any day below; the default is withdrawn and your pick booked instead.</p>`;
+  if (st.error) html += `<p class="reserve-note" role="alert">${esc(st.error)}</p>`;
+  if (!dates.length) html += `<section class="card state"><p>No schedule captured yet. Muse refreshes it with the twice-daily workout pull.</p></section>`;
+  if (staleH > 24) html += `<p class="reserve-note">Schedule checked ${checked ? esc(checked.toLocaleString()) : "unknown"} — spots can change; Muse confirms when booking.</p>`;
+  for (const date of dates) {
+    const sessions = byDate[date].slice().sort((a,b)=>a.starts_at.localeCompare(b.starts_at));
+    const dow = new Date(date+"T12:00:00").getDay();
+    const def = sessions.find(s => s.local_time === (dow === 6 ? "08:30" : "11:30"));
+    const cur = mine[date];
+    const selected = cur ? sessions.find(s => new Date(s.starts_at).getTime() === new Date(cur.session_start).getTime()) : def;
+    const label = new Date(date+"T12:00:00").toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"});
+    html += `<section class="card reserve-day"><h3>${esc(label)}</h3>`;
+    if (cur) html += `<p class="reserve-status">${esc(cur.status.replace("_"," "))} · ${esc(new Date(cur.session_start).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}))}${cur.source==="default" ? " (default)" : ""}</p>${cur.detail ? `<p class="reserve-note">${esc(cur.detail)}</p>` : ""}`;
+    html += `<div class="reserve-row"><label class="reserve-note" for="rs-${date}">Time</label>
+      <select id="rs-${date}" data-reserve-date="${date}" ${staleH > 48 ? "disabled" : ""}>
+      ${sessions.map(s=>`<option value="${esc(s.starts_at)}" ${selected && s.starts_at===selected.starts_at ? "selected" : ""}>${esc(s.time_label || s.local_time)}${s.coach ? " · "+esc(s.coach) : ""}${s.spots_left != null ? " · "+esc(s.spots_left)+" spots" : ""}</option>`).join("")}
+      </select>
+      <button type="button" class="state-action" data-reserve-book="${date}" ${staleH > 48 ? "disabled" : ""}>${cur ? "Change to this time" : "Reserve"}</button>
+      ${cur ? `<button type="button" class="options-button" data-reserve-cancel="${esc(cur.id)}">Cancel</button>` : ""}
+      </div></section>`;
+  }
+  return html;
+}
+
 window.workoutView = () => data && ({
   day: data.days[active],
   available: tab => tab === "history" ? Boolean(data.history?.length) : Boolean(data.days[tab]),
@@ -246,12 +289,21 @@ window.workoutView = () => data && ({
 
 function render() {
   window.dispatchEvent(new Event("workout-change"));
-  document.getElementById("app").innerHTML = active === "history" ? historyHtml() : dayHtml(data.days[active]);
+  document.getElementById("app").innerHTML = active === "history" ? historyHtml() : active === "reserve" ? reserveHtml() : dayHtml(data.days[active]);
   document.querySelectorAll(".tab").forEach(btn =>
-    btn.addEventListener("click", () => { active = btn.dataset.day === "history" ? "history" : Number(btn.dataset.day); render(); window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }));
+    btn.addEventListener("click", () => { active = ["history","reserve"].includes(btn.dataset.day) ? btn.dataset.day : Number(btn.dataset.day); render(); window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }));
 }
 
-window.setWorkout = (payload, index) => { data = payload; active = index; render(); };
+document.addEventListener("click", e => {
+  const book = e.target.closest("[data-reserve-book]");
+  const cancel = e.target.closest("[data-reserve-cancel]");
+  if (book) {
+    const sel = document.querySelector(`[data-reserve-date="${book.dataset.reserveBook}"]`);
+    if (sel && window.reserveAction) window.reserveAction("book", sel.value);
+  }
+  if (cancel && window.reserveAction) window.reserveAction("cancel", cancel.dataset.reserveCancel);
+});
+window.setWorkout = (payload, index) => { data = payload; if (index !== undefined) active = index; render(); };
 </script>
 <script type="module" src="/src/workout-agent.js"></script>
 </body>
