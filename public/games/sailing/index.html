@@ -1,36 +1,34 @@
-<!doctype html><html data-game="sailing" lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sailing Regatta | Little Wins Arcade</title><style>*{box-sizing:border-box}body{margin:0;background:#12202b;color:#fff;font:16px/1.4 system-ui}main{width:min(96%,660px);margin:auto;padding:12px 0 30px}a{color:#a8eacb;min-height:44px;display:inline-flex;align-items:center}h1{margin:0;font-size:clamp(2rem,7vw,3.6rem);letter-spacing:-.05em}p{margin:.4em 0 .75em;color:#d9e6ed}canvas{display:block;width:100%;border-radius:14px;border:1px solid #80949b;background:#20323b}.row,nav{display:flex;gap:6px;margin:.7rem 0;flex-wrap:wrap}button{min-height:46px;cursor:pointer;background:#263e4c;color:#fff;border:1px solid #869da7;border-radius:10px;font:700 1rem system-ui;padding:6px 10px;touch-action:none}button:active,[aria-current=true]{background:#9aecd2;color:#10242b}button:focus-visible{outline:3px solid #ffc867}.row button{flex:1;min-width:65px}#status{min-height:1.5em;font-weight:750}</style><script>if(location.pathname.endsWith("/sailing"))document.head.append(Object.assign(document.createElement("base"),{href:location.pathname+"/"}));</script><link rel="stylesheet" href="../player.css"><script src="../player.js" defer></script></head><body><a class="exit-game" href="../" aria-label="Exit game and return to Arcade">×</a><main><h1>Sailing Regatta</h1><p>Catch the wind, steer through the buoy rings in order, and race your own time.</p><canvas width="600" height="450" aria-label="Sailing Regatta playfield" role="img"></canvas><div class="row"><button id="launch">Set sail</button><button data-k="L">← Port</button><button data-k="R">Starboard →</button></div><p id="status" role="status"></p><nav aria-label="Choose stage"></nav><p>Hold left or right to steer, or use ← / →. Turn across the wind if the boat slows.</p></main><script>
-const canvas=document.querySelector('canvas'),g=canvas.getContext('2d'),st=document.querySelector('#status'),nav=document.querySelector('nav'),keys={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D',' ':'D'},held=new Map(),cl=(v,a,b)=>Math.max(a,Math.min(v,b)),on=k=>[...held.values()].includes(k);
-let x,y,a,v,n,won,t,last;
-function say(s){if(st.textContent!==s)st.textContent=s}
-function reset(i){held.clear();n=i;won=false;t=0;v=0;init();nav.querySelectorAll('[data-level]').forEach((b,j)=>b.setAttribute('aria-current',j===i))}
-function rect(x,y,w,h,c,r=0){g.fillStyle=c;if(!r)g.fillRect(x,y,w,h);else{g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}}
-function circle(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()}
-function line(x,y,w,h,c,s){g.strokeStyle=c;g.lineWidth=s;g.beginPath();g.moveTo(x,y);g.lineTo(w,h);g.stroke()}
-function label(s,x,y,c='#fff',size=16){g.fillStyle=c;g.font='bold '+size+'px system-ui';g.fillText(s,x,y)}
-function frame(ms){let dt=Math.min(.04,(ms-(last||ms))/1000);last=ms;if(!won)step(dt);draw(ms/1000);requestAnimationFrame(frame)}
-document.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);held.set(e.pointerId,b.dataset.k)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>held.delete(e.pointerId);b.onclick=e=>{if(e.detail===0){const id=Symbol();held.set(id,b.dataset.k);setTimeout(()=>held.delete(id),170)}}});
-addEventListener('keydown',e=>{if(!keys[e.key]||e.altKey||e.metaKey||e.ctrlKey||e.target.closest('button,a')&&e.key===' ')return;e.preventDefault();held.set(e.key,keys[e.key])});addEventListener('keyup',e=>held.delete(e.key));addEventListener('blur',()=>held.clear());document.addEventListener('visibilitychange',()=>{if(document.hidden)held.clear()});
-function start(){nav.innerHTML=levels.map((l,i)=>'<button data-level="'+i+'">'+l[0]+'</button>').join('')+'<button id="retry">Restart</button>';nav.onclick=e=>{if(e.target.id==='retry')reset(n);else if(e.target.dataset.level!==undefined)reset(+e.target.dataset.level)};reset(0);requestAnimationFrame(frame)}
-const levels=[
- ['Harbor',[70,350,-.6],-2.35,[[208,258],[352,150],[520,216]]],
- ['Coastal',[75,370,-.65],-.92,[[190,260],[330,316],[456,209],[521,90]]],
- ['Open water',[80,365,-.7],-1.05,[[178,220],[340,320],[482,251],[397,111],[540,67]]]
-];let wind,marks,k,started;
-function init(){[, [x,y,a],wind,marks]=levels[n];k=0;started=false;document.getElementById('launch').disabled=false;say('Steer toward the first buoy. The arrow shows where the wind blows.')}
-function launch(){started=true;document.getElementById('launch').disabled=true}
-document.getElementById('launch').onclick=launch;
-function step(dt){if(on('L')||on('R'))launch();if(!started)return;t+=dt;let steering=Number(on('R'))-Number(on('L'));a+=steering*1.9*dt;
-const angle=Math.acos(cl(Math.cos(a-wind),-1,1)),gain=angle<.75?.14:.25+.75*Math.sin((angle-.75)/(Math.PI-.75)*2.35);v+=(gain*116-v)*Math.min(1,1.8*dt);
-const nx=x+Math.cos(a)*v*dt,ny=y+Math.sin(a)*v*dt;x=cl(nx,24,576);y=cl(ny,41,426);
-if(nx!==x||ny!==y){v*=.6;say('Turn back into open water.')}else if(angle<.75)say('Too close to the wind. Turn across it to pick up speed.');
-else say('Round buoy '+(k+1)+' of '+marks.length+' by sailing through its ring.');
-if(Math.hypot(x-marks[k][0],y-marks[k][1])<=28){k++;if(k===marks.length){won=true;say('Course complete in '+t.toFixed(1)+' seconds! Choose a course to sail again.')}}}
-function draw(ms){let water=g.createLinearGradient(0,0,600,450);water.addColorStop(0,'#317c8e');water.addColorStop(1,'#08394b');g.fillStyle=water;g.fillRect(0,0,600,450);
-for(let i=0;i<116;i++){let px=(i*147+Math.cos(wind)*ms*(8+i%12)+600000)%600,py=(i*73+Math.sin(wind)*ms*7+450000)%450;line(px,py,px+8+i%18,py+3,'#b2eff233',1);}
-marks.forEach(([bx,by],i)=>{g.beginPath();g.arc(bx,by,28,0,Math.PI*2);g.lineWidth=i===k?3:1.2;g.strokeStyle=i===k?'#fff398':i<k?'#8bc8bd':'#b8e5ea';g.stroke();circle(bx,by,8,i<k?'#8bc8bd':'#f49055');circle(bx-2,by-3,3,'#ffe6b1');label(String(i+1),bx-5,by-32,'#fff6c0',17);});
-g.save();g.translate(x,y);g.rotate(a);if(v>9){line(-18,4,-20-v*.28,14,'#d4eff386',1.9);line(-18,-4,-20-v*.28,-14,'#d4eff386',1.9)}
-g.beginPath();g.moveTo(25,0);g.quadraticCurveTo(13,-14,-17,-8);g.lineTo(-18,8);g.quadraticCurveTo(13,14,25,0);g.fillStyle='#9c5632';g.fill();rect(-15,-5,23,10,'#e2b371',4);g.beginPath();g.moveTo(13,0);g.quadraticCurveTo(-7,17,-15,13);g.lineTo(-9,0);g.closePath();g.fillStyle='#fff4d3';g.fill();line(13,0,-12,0,'#53311e',1.5);g.restore();
-rect(10,9,142,32,'#072e40dd',8);label('WIND',20,30,'#d9f9e5',14);g.save();g.translate(113,25);g.rotate(wind+Math.PI);line(-16,0,15,0,'#fff5b7',2);line(15,0,7,-5,'#fff5b7',2);line(15,0,7,5,'#fff5b7',2);g.restore();rect(421,9,169,32,'#072e40dd',8);label(k+'/'+marks.length+' buoys · '+t.toFixed(1)+'s',432,30,'#fff',14);}
-start();</script>
-
-</body></html>
+<!doctype html>
+<html data-game="sailing" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Sailing Regatta | Little Wins Arcade</title>
+  <script>if(location.pathname.endsWith('/sailing'))document.head.append(Object.assign(document.createElement('base'),{href:location.pathname+'/'}));</script>
+  <link rel="stylesheet" href="../player.css">
+  <link rel="stylesheet" href="../play.css">
+  <script src="../player.js" defer></script>
+  <script type="module" src="./game.js"></script>
+</head>
+<body>
+  <a class="exit-game" href="../" aria-label="Exit game and return to Arcade">×</a>
+  <main class="play">
+    <div class="hud">
+      <div class="score"><strong id="primary">0</strong><small id="secondary">Loading…</small></div>
+      <button id="retryGame" aria-label="Restart" title="Restart (R)"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7"/></svg></button>
+      <button id="pause" aria-label="Pause and settings" title="Pause (P)"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 6v12M16 6v12"/></svg></button>
+    </div>
+    <canvas id="field" role="img" aria-label="Sailing Regatta playfield" aria-describedby="status"></canvas>
+    <p id="status" role="status"></p>
+    <dialog id="sheet" aria-labelledby="heading"><h2 id="heading"></h2><p id="info"></p><div id="actions"></div></dialog>
+    <div id="way" aria-hidden="true"></div>
+    <div id="compass"><span>Wind</span><b>↑</b></div>
+    <div class="dpad" role="group" aria-label="Steer and set sail">
+      <button id="left" aria-label="Steer left"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+      <button id="sail" class="hot">Set sail</button>
+      <button id="right" aria-label="Steer right"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+    </div>
+    <noscript>Enable JavaScript to play.</noscript>
+  </main>
+</body>
+</html>

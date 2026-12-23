@@ -221,6 +221,14 @@
       "destination": "/games/four/index.html"
     },
     {
+      "source": "/games/chess",
+      "destination": "/games/chess/index.html"
+    },
+    {
+      "source": "/games/chess/",
+      "destination": "/games/chess/index.html"
+    },
+    {
       "source": "/games/checkers",
       "destination": "/games/checkers/index.html"
     },

@@ -555,3 +555,109 @@ html[data-game='parking']:not(.embedded) .readings {
     top: calc(var(--top) + 64px);
   }
 }
+#wheel {
+  width: min(36vw, 32vh, 188px);
+  aspect-ratio: 1;
+  display: block;
+  border-radius: 50%;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  filter: drop-shadow(0 5px 6px #05101cb5);
+  outline-offset: 3px;
+}
+#wheel:focus-visible {
+  outline: 3px solid var(--mint);
+}
+#wheel:active {
+  cursor: grabbing;
+}
+#wheel > div,
+#wheel i,
+#wheel b,
+#wheel > div:after,
+#wheel > div:before,
+#wheel b:after {
+  position: absolute;
+  pointer-events: none;
+}
+#wheel > div {
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    transparent 51%,
+    #060b11 52%,
+    #4c535c 54%,
+    #21252e 58%,
+    #0f1219 64%,
+    #464954 67%,
+    #0a0d13 69%
+  );
+  box-shadow:
+    inset 0 1px 1px #fff8,
+    0 2px 2px #0b0d12;
+}
+#wheel > div:before {
+  content: '';
+  inset: 11%;
+  border: 1px dashed #c9cbd49e;
+  border-radius: 50%;
+}
+#wheel > div:after {
+  content: '';
+  top: 0;
+  left: 47%;
+  width: 6%;
+  height: 12%;
+  border-radius: 12%;
+  background: linear-gradient(#f8cb5b, #ffa40c, #fff1a8);
+}
+#wheel i {
+  width: 20%;
+  height: 42%;
+  left: 40%;
+  top: 50%;
+  transform-origin: 50% 0;
+  clip-path: polygon(0 0, 100% 0, 81% 100%, 19% 100%);
+  background: linear-gradient(90deg, #435261, #b4c4d0 28%, #e5eff5 48%, #808f9b 70%, #3b424e);
+}
+#wheel i:before {
+  content: '';
+  position: absolute;
+  inset: 0 27% 8%;
+  border-radius: 0 0 30% 30%;
+  background: #161e27;
+}
+#wheel i:nth-child(2) {
+  transform: rotate(99deg);
+}
+#wheel i:nth-child(3) {
+  transform: rotate(-99deg);
+}
+#wheel b {
+  inset: 30%;
+  border-radius: 50%;
+  background: linear-gradient(140deg, #45525b, #111620 60%);
+  box-shadow:
+    inset 0 1px 3px #d8ecff99,
+    0 2px 3px #05080d;
+  border: 1px solid #101922;
+}
+#wheel b:after {
+  content: '';
+  inset: 27%;
+  border: 2px solid #e0e7ed;
+  border-radius: 50%;
+  background: linear-gradient(
+    110deg,
+    transparent 32%,
+    #ffc24b 33% 43%,
+    transparent 44% 49%,
+    #ffc24b 50% 60%,
+    transparent 61%
+  );
+}
+.dpad {
+  align-items: flex-end;
+}
