@@ -16,6 +16,9 @@ function checkFile(path) {
 assert.equal(existsSync('dist/workout/data.json'),false);
 for (const path of ['auto','clean','handyman','storekeeper']) assert.equal(existsSync('dist/apps/'+path),false);
 checkFile('/src/workout-agent.js');
+for (const asset of ['game.js', 'drive.js', 'map.js', 'view.js', 'parking.css', 'marina.jpg', 'three-license.txt']) {
+  checkFile('/games/parking/' + asset);
+}
 for (const page of pages) checkFile(page);
 
 const html = readFileSync('dist/index.html', 'utf8');
