@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { counterToday, counterDayOffset, previewCount, MAX_COUNT, copyCounters, groupCounters } from '../src/lib/counters.js';
+import { counterToday, counterDayOffset, previewCount, MAX_COUNT, copyCounters, displayCounters } from '../src/lib/counters.js';
 import { returnRoute } from '../src/lib/returnRoute.js';
 import { sections } from '../src/lib/apps.js';
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
@@ -29,7 +29,10 @@ test('copy only missing label/person pairs, reset counts and leave original reco
     { day: '2026-12-21', label: 'Read', person: '' },
   ]);
   assert.equal(previous[0].total, 5);
-  assert.deepEqual(groupCounters(previous).map(([person, rows]) => [person, rows.length]), [['',1],['Person 1',1],['Person 2',1]]);
+  assert.deepEqual(displayCounters(previous).map(row => [row.id, row.displayLabel, row.total]), [
+    ['c','Read',7], ['a','Snack (Person 1)',5], ['b','Snack (Person 2)',3],
+  ]);
+  assert.equal(previous[0].label, 'Snack');
 });
 test('counter data is not requested until signed in; deep link returns only to the allowed route', () => {
   assert.equal(returnRoute('/counters'), '/counters');
@@ -45,4 +48,35 @@ test('counter data is not requested until signed in; deep link returns only to t
   assert.doesNotMatch(page, /localStorage|sessionStorage|indexedDB|dangerouslySetInnerHTML/);
   assert.match(page, /supabase.rpc\('adjust_daily_counter'/);
   assert.match(page, /window.confirm\(/);
+});
+
+test('legacy identities remain independently visible, even when a literal label matches a combined label', () => {
+  const rows = [
+    { id: '1', label: 'Snack', person: 'Kid', total: 4 },
+    { id: '2', label: 'Snack (Kid)', person: '', total: 10 },
+    { id: '3', label: 'Snack (Kid) (2)', person: '', total: 2 },
+    { id: '4', label: 'Snack', person: '', total: 1 },
+  ];
+  const displayed = displayCounters(rows);
+  assert.equal(displayed.length, rows.length);
+  assert.equal(new Set(displayed.map(row => row.displayLabel.toLowerCase())).size, rows.length);
+  const byId = Object.fromEntries(displayed.map(row => [row.id, row]));
+  assert.equal(byId['1'].displayLabel, 'Snack (Kid) (3)');
+  assert.equal(byId['2'].displayLabel, 'Snack (Kid)');
+  assert.equal(byId['3'].displayLabel, 'Snack (Kid) (2)');
+  assert.equal(byId['4'].displayLabel, 'Snack');
+  assert.deepEqual(displayed.map(({id,total}) => ({id,total})).sort((a,b)=>a.id.localeCompare(b.id)),
+    rows.map(({id,total}) => ({id,total})));
+  assert.equal(rows[0].person, 'Kid');
+});
+
+test('label-only add form leads with the selected-day navigator immediately below', () => {
+  const page = read('src/pages/Counters.jsx');
+  assert.ok(page.indexOf('onSubmit={add}') < page.indexOf('aria-label="Select a day"'));
+  assert.ok(page.indexOf('aria-label="Select a day"') < page.indexOf('aria-label="Counters for the selected day"'));
+  assert.doesNotMatch(page, /Person \(optional\)|counter-people|Unassigned|groupCounters/);
+  assert.match(page, /insert\(\[\{ day, label: cleaned, person: '' \}\], false\)/);
+  assert.match(page, /copyCounters\(rows, previous, day\)/);
+  assert.match(page, /aria-label="Refresh counters"/);
+  assert.match(page, /row\.displayLabel/);
 });

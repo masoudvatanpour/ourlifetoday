@@ -1,6 +1,6 @@
 ---
 name: olt-daily-counters
-description: "Maintain generic daily Counters, labels, person groups, atomic plus/minus, history, copying yesterday, date handling or counter widget rows."
+description: "Maintain generic daily Counters, label-only input, legacy person identities, atomic plus/minus, history, copying yesterday, date handling or counter widget rows."
 ---
 
 # Daily Counters
@@ -9,7 +9,7 @@ Read the repository's [AGENTS.md](../../../AGENTS.md) and use the existing [publ
 
 ## Maintenance workflow
 
-- Start at `src/pages/Counters.jsx`, `src/lib/counters.js`, `supabase/migrations/20261221211551_daily_counters.sql`, `src/lib/returnRoute.js` and the `/counters` catalog entry. Each row belongs to a signed-in account and Pacific date with a label and optional person nickname.
+- Start at `src/pages/Counters.jsx`, `src/lib/counters.js`, `supabase/migrations/20261221211551_daily_counters.sql`, `src/lib/returnRoute.js` and the `/counters` catalog entry. Each row belongs to a signed-in account and Pacific date with a label and legacy optional person key. The UI accepts only a label and new rows write person = ''. Flatten the list with `displayCounters`: legacy person keys become label suffixes, collisions remain distinct, and IDs/counts/underlying identities are never merged or migrated. The add form precedes the selected-day navigator; routine refresh is compact.
 
 - Use date-only `counterToday` and `counterDayOffset`; never use UTC slicing for today's Pacific day. Preserve case-insensitive normalized label/person/day identity. Copy only missing identities from yesterday with total zero; do not copy counts or mutate history.
 
