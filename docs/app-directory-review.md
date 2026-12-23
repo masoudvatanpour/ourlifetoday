@@ -17,7 +17,7 @@ The signed-in directory at `/apps/` groups apps by purpose. The Arcade is indepe
 | Rental Brain | `/rentals` | Account-scoped property and activity lists |
 | Little Wins Arcade | `/games/` | Little Wins Arcade with 20 games |
 | Security Vulnerability TLDR | [Pulse](https://pulse-security-digest-4k7.masoud-vatanpour.chatgpt.site) | Daily briefing with separate access controls |
-| Little Wins Storybooks | `/stories/` | Illustrated books with narration |
+| Family Storybooks | `/studio/family-books` | Signed-in Studio bookshelf and encrypted classic collection |
 | Family OS | family.ourlifetoday.com | Public page returned HTTP 200 and the expected title |
 | Meal Planner | meals.ourlifetoday.com | Public page returned HTTP 200 and the expected title |
 

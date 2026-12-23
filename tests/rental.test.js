@@ -98,7 +98,13 @@ test('family upgrade preserves profiles and rental access requires the assigned 
   await anon('b');
   await assert.rejects(add('reminder',{title:'Fake'}),/unauthorized/);
   await anon('a');
+  // Exercise a legacy credential and receipt before applying the upgrade.
   assert.equal(await add('reminder',{title:'Call'}),'added');
+  await db.exec('reset role');
+  const [legacy] = await query('select owner_id,fingerprint,scopes,expires_at,day,calls from entry_connections');
+  await db.exec(sql('migrations/20261222034511_multi_entry_connections.sql'));
+  assert.deepEqual(await query('select owner_id,fingerprint,scopes,expires_at,day,calls from entry_connections'), [legacy]);
+  await anon('a');
   assert.equal(await add('reminder',{title:'Call'}),'already_added');
   assert.equal(await add('goal',{title:'Read',target:'Test'}),'added');
   const expense={title:'Repair',date:'2026-12-18',target:'Exam',amount:24.38};
@@ -109,9 +115,57 @@ test('family upgrade preserves profiles and rental access requires the assigned 
   assert.equal(await add('rental_reminder',{title:'Check',date:expense.date,target:'Example'}),'added');
   await session(alice);
   assert.equal((await query('select title from personal_reminders')).length,2);
-  await query("delete from entry_connections where expires_at is not null");
+  await db.exec('reset role; create table studio_mcp(label_placeholder text);');
+  await db.exec(sql('migrations/20261222050325_connection_labels.sql'));
+  await session(alice);
+  const [first] = await query('select id,label,scopes,expires_at from entry_connections');
+  assert.equal(first.label,'AI client');
+  assert.deepEqual(await query(`update entry_connections set label='Renamed' where id='${first.id}' returning label`),[{label:'Renamed'}]);
+  await query(`update entry_connections set label='AI client' where id='${first.id}'`);
+  const pair = async (ch,label,scopes) => (await db.query(
+    "insert into entry_connections(fingerprint,label,scopes) values (encode(sha256(convert_to($1,'UTF8')),'hex'),$2,$3) returning id,label",
+    ['olt_'+ch.repeat(64),label,scopes])).rows[0];
+  const second = await pair('b','Second',['reminders']);
+  const expired = await pair('c','Expired',['reminders']);
+  await assert.rejects(pair('b','Duplicate',['reminders']),/unique constraint/);
+  await assert.rejects(query('select fingerprint from entry_connections'),/permission denied/);
+  await assert.rejects(query("update entry_connections set scopes=array['rentals']"),/permission denied/);
+  await session(bob);
+  assert.deepEqual(await query('select id,label from entry_connections'),[]);
+  assert.deepEqual(await query(`update entry_connections set label='Other' where id='${first.id}' returning id`),[]);
+  assert.deepEqual(await query(`delete from entry_connections where id='${first.id}' returning id`),[]);
+  await db.exec('reset role');
+  await query(`update entry_connections set expires_at=now()-interval '1 second' where id='${expired.id}'`);
+  await anon('c');
+  await assert.rejects(add('reminder',{title:'Expired'}),/unauthorized/);
+  await anon('b');
+  await assert.rejects(add('goal',{title:'Wrong scope',target:'Test'}),/unauthorized/);
+  assert.equal(await add('reminder',{title:'Call'}),'added'); // separate receipt for same owner
+  assert.equal(await add('reminder',{title:'Call'}),'already_added');
+  await assert.rejects(add('reminder',{title:'Spoofed',owner_id:bob}),/invalid fields/);
+  await assert.rejects(add('delete',{title:'Call'}),/unauthorized/);
+  await db.exec('reset role');
+  assert.deepEqual(await query('select label,calls from entry_connections order by label'),
+    [{label:'AI client',calls:4},{label:'Expired',calls:0},{label:'Second',calls:1}]);
+  await query(`update entry_connections set calls=59 where id='${first.id}'`);
+  await anon('a');
+  assert.equal(await add('reminder',{title:'Last allowed'}),'added');
+  await assert.rejects(add('reminder',{title:'Over limit'}),/daily limit/);
+  await anon('b');
+  assert.equal(await add('reminder',{title:'Still under limit'}),'added');
+  await session(alice);
+  assert.equal((await query('select title from personal_reminders')).length,5);
+  assert.deepEqual(await query(`delete from entry_connections where id='${first.id}' returning id`),[{id:first.id}]);
+  assert.deepEqual(await query('select label from entry_connections order by label'),[{label:'Expired'},{label:'Second'}]);
   await anon('a');
   await assert.rejects(add('reminder',{title:'Revoked'}),/unauthorized/);
+  await anon('b');
+  assert.equal(await add('reminder',{title:'Call'}),'already_added'); // revocation didn't erase its receipts
+  assert.equal(await add('reminder',{title:'After disconnect'}),'added');
+  await session(alice);
+  assert.equal((await query('select title from personal_reminders')).length,6);
+  await session(bob);
+  assert.deepEqual(await query('select title from personal_reminders'),[]);
 });
 
 test('no arcade or PIN prompt inside Family Goals', () => {

@@ -293,11 +293,18 @@
       "destination": "/games/fishing/index.html"
     },
     {
-      "source": "/((?!api/|packages/|vendor/|apps/|games/|stories/|privacy/|workout/|assets/|manifest\\.webmanifest$).*)",
+      "source": "/((?!api/|packages/|studio-assets/|vendor/|apps/|games/|stories/|privacy/|workout/|assets/).*)",
       "destination": "/index.html"
     }
   ],
-  "functions": { "api/workout.js": { "includeFiles": "public/workout/data.json" }, "api/notifications.js": { "includeFiles": "public/workout/data.json" } },
+  "functions": {
+    "api/workout.js": {
+      "includeFiles": "public/workout/data.json"
+    },
+    "api/widgets.js": {
+      "includeFiles": "public/workout/data.json"
+    }
+  },
   "framework": "vite",
   "buildCommand": "npm run verify",
   "outputDirectory": "dist",

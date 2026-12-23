@@ -1,3 +1,4 @@
+import { installPullToRefresh } from './lib/pullToRefresh.js';
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { workout } from './lib/agentApps.js';
@@ -25,75 +26,131 @@ async function mount() {
 
 import { supabase } from './lib/supabase';
 import { today, addDays, formatShort } from './lib/dateUtils';
-import { validDay, workoutNotificationId } from './lib/workoutNotifications';
-import { refreshInstalledNotificationBadge } from './lib/notifications';
-import { updateAppBadge } from './lib/appBadge';
+import { readGymFeed, gymFeedStatus } from './lib/workoutFreshness.js';
 
 async function start() {
-  const session = (await supabase?.auth.getSession())?.data.session;
-  if (!session) { updateAppBadge(null); return location.replace('/login?next=/workout/'); }
+  if (!supabase) throw new Error('Session service unavailable');
+  const { data: auth, error: authError } = await supabase.auth.getSession();
+  if (authError) throw authError;
+  const session = auth.session;
+  if (!session) return location.replace('/login?next=/workout/');
   const owner = session.user.id;
   supabase.auth.onAuthStateChange((_,next) => {
-    if (next?.user.id !== owner) { updateAppBadge(null); location.replace('/apps/'); }
+    if (next?.user.id !== owner) {
+      document.getElementById('app').replaceChildren();
+      document.getElementById('personal').hidden = true;
+      document.getElementById('source').hidden = true;
+      document.getElementById('workout-options').hidden = true;
+      document.getElementById('open-workout-options').hidden = true;
+      document.getElementById('source-warning').hidden = true;
+      document.getElementById('personal-warning').hidden = true;
+      location.replace('/apps/');
+    }
   });
   const { data: settings, error } = await supabase.from('workout_settings').select('enabled').maybeSingle();
   if (error) throw error;
   if (!settings?.enabled) {
-    document.getElementById('app').textContent = 'Choose Add Workouts in My apps to get started.';
+    document.getElementById('app').innerHTML = '<section class="card state"><h2>Workouts aren’t enabled</h2><p>Open App settings &amp; status below your apps and choose Enable Workouts to get started.</p><a class="state-action" href="/apps/">All apps</a></section>';
     return;
   }
   const { data: studio, error: accessError } = await supabase.from('studio_access').select('user_id').maybeSingle();
   if (accessError) throw accessError;
-  let feed;
-  if (studio) {
-    const response = await fetch('/api/workout', { headers: { Authorization: 'Bearer '+session.access_token }, cache:'no-store' });
-    if (response.ok) feed = await response.json();
-    await mount();
+  let result = { feed: null, source: 'unavailable', checkedAt: null };
+  let refreshing = false;
+  let saving = false;
+  let personalCheckedAt = null;
+  const status = document.getElementById('source');
+  const sourceWarning = document.getElementById('source-warning');
+  const options = document.getElementById('workout-options');
+  const optionsButton = document.getElementById('open-workout-options');
+  options.addEventListener('toggle', () => optionsButton.setAttribute('aria-expanded', String(options.open)));
+  optionsButton.addEventListener('click', () => {
+    options.open = true;
+    options.querySelector('summary').focus({preventScroll:true});
+    options.scrollIntoView({block:'start'});
+  });
+  const refreshButton = document.getElementById('refresh-workout');
+  const dateTime = value => new Date(value).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  function updateStatus() {
+    const summary = studio ? gymFeedStatus(result, { online: navigator.onLine, refreshing }) : {
+      tone: navigator.onLine ? 'ok' : 'warning',
+      message: navigator.onLine ? 'My workouts · Personal plans' : 'Offline — showing last loaded personal plans.',
+      importAt: null, checkedAt: null,
+    };
+    status.dataset.tone = summary.tone;
+    // Routine import metadata lives in Options; never hide degraded freshness.
+    const warning = summary.tone === 'warning' ? summary.message : '';
+    if (sourceWarning.textContent !== warning) sourceWarning.textContent = warning;
+    sourceWarning.hidden = !warning;
+    const setText = (selector, text) => {
+      const node = status.querySelector(selector);
+      if (node.textContent !== text) node.textContent = text;
+    };
+    setText('[data-message]', summary.message);
+    setText('[data-import]', studio
+      ? 'Last gym import: ' + (summary.importAt === null ? 'Unknown' : dateTime(summary.importAt)) : '');
+    setText('[data-checked]', [
+      studio && 'Last successful live check: ' + (summary.checkedAt === null ? 'Not yet' : dateTime(summary.checkedAt)),
+      personalCheckedAt && 'Personal plans checked: ' + dateTime(personalCheckedAt),
+    ].filter(Boolean).join(' · '));
+    refreshButton.disabled = refreshing || !navigator.onLine;
+    refreshButton.textContent = refreshing ? 'Refreshing…' : 'Refresh workouts';
+    status.hidden = false;
   }
-  document.getElementById('source').textContent = feed ? feed.gym+' · Scheduled import' :
-    studio ? 'Gym import unavailable. Your own plan is still available.' : 'My workouts · Add your own gym plan';
+
+  async function loadFeed() {
+    if (!studio) return;
+    result = await readGymFeed({
+      previous: result,
+      live: async () => {
+        const { data: row, error: feedError } = await supabase.from('workout_feed').select('payload')
+          .abortSignal(AbortSignal.timeout(8000)).maybeSingle();
+        if (feedError) throw feedError;
+        return row?.payload;
+      },
+      fallback: async () => {
+        const { data: auth, error } = await supabase.auth.getSession();
+        if (error || auth.session?.user.id !== owner) throw new Error('Session unavailable');
+        const response = await fetch('/api/workout', {
+          headers: { Authorization: 'Bearer '+auth.session.access_token }, cache: 'no-store',
+          signal: AbortSignal.timeout(8000),
+        });
+        if (!response.ok) throw new Error('Fallback unavailable');
+        return response.json();
+      },
+    });
+  }
+
   const panel = document.getElementById('personal');
   const form = panel.querySelector('form');
   const fields = form.elements;
-  const { data: rows, error: readError } = await supabase.from('workout_days').select('day,title,plan').order('day',{ascending:false});
-  if (readError) throw readError;
-  const plans = new Map(rows.map(row=>[row.day,row]));
-  const acknowledged=new Set();
-  // Acknowledge exactly the workout version displayed, not every available day.
-  // Failed acknowledgements remain visible in the notification center.
-  async function seenWorkout() {
-    const day=window.workoutView()?.day;
-    if (!day || day.date<today() || document.visibilityState==='hidden') return;
-    const personal=plans.get(day.date);
-    const original=personal || (feed?.days || []).find(d=>d.date===day.date);
-    if (!original) return;
-    let id;
-    try {
-      id=await workoutNotificationId(original,Boolean(personal));
-      if (!id || acknowledged.has(id)) return;
-      acknowledged.add(id);
-      const {data:{session:current}}=await supabase.auth.getSession();
-      if (current?.user.id!==owner) { acknowledged.delete(id); return; }
-      const {error}=await supabase.rpc('acknowledge_workout_notification',{p_id:id});
-      if (error) acknowledged.delete(id);
-      else void refreshInstalledNotificationBadge(owner);
-    } catch { if (id) acknowledged.delete(id); /* The workout remains usable. */ }
+  let plans = new Map();
+  let personalError = false;
+  async function loadPlans() {
+    const { data: rows, error: readError } = await supabase.from('workout_days').select('day,title,plan')
+      .order('day',{ascending:false}).abortSignal(AbortSignal.timeout(8000));
+    if (readError) throw readError;
+    plans = new Map(rows.map(row=>[row.day,row]));
+    personalCheckedAt = Date.now();
   }
-  window.addEventListener('workout-change',seenWorkout);
-  document.addEventListener('visibilitychange',seenWorkout);
+  await Promise.all([loadReserve(), loadFeed(), loadPlans()]);
   function show(day) {
-    const dates = [...new Set([today(),addDays(today(),1),...[...plans.keys(),...(feed?.days || []).map(d=>d.date)].filter(key=>validDay(key)&&key>today())])].sort();
+    const feed = result.feed;
+    const importedDates=(feed?.days||[]).map(item=>item.date).filter(key=>/^\d{4}-\d{2}-\d{2}$/.test(key)&&key>today());
+    const dates = [...new Set([today(),addDays(today(),1),...[...plans.keys(),...importedDates].filter(key=>key>today())])].sort();
     const all = new Map([...(feed?.history || []),...(feed?.days || [])].map(d=>[d.date,d]));
     for (const [date,item] of plans) {
       all.set(date,{...item,date,personal:true,summary:item.plan.slice(0,90),parts:[{name:item.title}]});
     }
     const format = date => ({
       date, dateLabel:formatShort(date), weekday:new Date(date+'T12:00:00').toLocaleDateString('en-US',{weekday:'short'}),
-      ...(all.get(date) || { personal:true, title:'No workout planned',plan:'Add a workout above.' }),
+      ...(all.get(date) || { personal:true, title:'No workout available for this day',
+        plan:studio ? 'No imported or personal plan was found for this date. Open Options to add your own workout or refresh the gym import.' : 'Open Options to add a workout.' }),
     });
     const days = dates.map((date,i)=>({...format(date),label:['Today','Tomorrow'][i] || 'Planned'}));
     const history = [...all.keys()].filter(key=>key<today()).sort().reverse().map(format);
-    window.setWorkout({days,history,updated:feed?.updated},day<today()?'history':dates.indexOf(day));
+    const index = day === 'reserve' ? 'reserve' : day === 'history' || day < today() ? (history.length ? 'history' : 0) : Math.max(0, dates.indexOf(day));
+    window.setWorkout({days,history}, index);
   }
   function edit(day) {
     fields.day.value=day;
@@ -104,18 +161,129 @@ async function start() {
   panel.querySelector('summary').onclick=()=>{ if(!panel.open) edit(window.workoutView()?.day?.date || today()); };
   form.onsubmit=async event=>{
     event.preventDefault();
+    if (refreshing || saving) { form.querySelector('[role=alert]').textContent='Please wait for the current update to finish.'; return; }
+    saving = true;
     const item=Object.fromEntries(new FormData(form));
     const button=form.querySelector('button');
     button.disabled=true;
-    const { error }=await supabase.from('workout_days').upsert({...item,owner_id:owner});
-    button.disabled=false;
+    let error;
+    try {
+      ({error} = await supabase.from('workout_days').upsert({...item,owner_id:owner}));
+    } catch (err) { error = err; }
+    finally { saving = false; button.disabled=false; }
     form.querySelector('[role=alert]').textContent=error ? 'Couldn’t save. Please try again.' : '';
-    if (!error) { plans.set(item.day,item); panel.open=false; show(item.day); }
+    if (!error) {
+      plans.set(item.day,item);
+      panel.open=false;
+      options.open=false;
+      show(item.day);
+      window.scrollTo({top:0,behavior:'auto'});
+      (document.querySelector('.tab[aria-selected="true"]') || optionsButton).focus({preventScroll:true});
+    }
   };
+  // Reserve tab (Studio only): schedule snapshot + my reservation queue.
+  window.reserveState = { enabled: Boolean(studio), sessions: [], reservations: [], checkedAt: null, error: null };
+  async function loadReserve() {
+    if (!studio) return;
+    try {
+      const [{ data: sched, error: e1 }, { data: rows, error: e2 }] = await Promise.all([
+        supabase.from('workout_schedule').select('payload,updated_at').abortSignal(AbortSignal.timeout(8000)).maybeSingle(),
+        supabase.from('workout_reservations')
+          .select('id,session_start,session_date,coach,source,status,detail')
+          .gte('session_date', today()).order('session_start')
+          .abortSignal(AbortSignal.timeout(8000)),
+      ]);
+      if (e1 || e2) throw e1 || e2;
+      window.reserveState = { enabled: true, sessions: sched?.payload?.sessions || [],
+        reservations: rows || [], checkedAt: sched?.payload?.checked_at || sched?.updated_at || null, error: null };
+    } catch {
+      window.reserveState = { ...window.reserveState, enabled: true,
+        error: 'Reservations unavailable — the Reserve migration may not have run yet.' };
+    }
+  }
+  window.reserveAction = async (kind, value) => {
+    try {
+      const { error } = kind === 'book'
+        ? await supabase.rpc('request_reservation', { args: {
+            starts_at: value, join_waitlist: true,
+            client_request_id: 'app-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10) } })
+        : await supabase.rpc('cancel_reservation', { args: { id: value } });
+      if (error) throw error;
+    } catch {
+      window.reserveState = { ...window.reserveState, error: 'Could not save that change. Please try again.' };
+    }
+    await loadReserve();
+    show(window.workoutView()?.day?.date || today());
+  };
+  await loadReserve();
   panel.hidden=false;
-  const requested = new URLSearchParams(location.search).get('day');
-  const available = validDay(requested) && requested>=today()
-    && (plans.has(requested) || (feed?.days || []).some(d=>d.date===requested));
-  show(available?requested:today());
+  const requestedDay=new URLSearchParams(location.search).get('day');
+  show(/^\d{4}-\d{2}-\d{2}$/.test(requestedDay||'')&&requestedDay>=today()?requestedDay:today());
+  updateStatus();
+  options.hidden=false;
+  optionsButton.hidden=false;
+  const personalWarning = document.getElementById('personal-warning');
+  async function refresh() {
+    if (refreshing || saving || !navigator.onLine) return;
+    refreshing = true;
+    updateStatus();
+    const selected = () => document.querySelector('.tab[data-day="reserve"][aria-selected="true"]') ? 'reserve' : window.workoutView()?.day?.date || 'history';
+    try {
+      if (studio) {
+        const {data, error} = await supabase.from('studio_access').select('user_id')
+          .abortSignal(AbortSignal.timeout(8000)).maybeSingle();
+        if (error) {
+          result = { ...result, source: result.feed ? 'retained' : 'unavailable' };
+          return;
+        }
+        if (!data) {
+          // Access can be revoked independently of the user's sign-in.
+          document.getElementById('app').replaceChildren();
+          document.getElementById('workout-agent').replaceChildren();
+          options.hidden = true;
+          optionsButton.hidden = true;
+          panel.hidden = true;
+          result = { feed:null, source:'unavailable', checkedAt:null };
+          location.replace('/apps/');
+          return;
+        }
+      }
+      await Promise.all([loadReserve(), loadFeed(), loadPlans().then(() => {
+        personalError = false;
+      }).catch(() => { personalError = true; })]);
+      personalWarning.hidden = !personalError;
+      // Do not replace the selected day, or discard the open form.
+      show(selected());
+    } catch {
+      result = { ...result, source: result.feed ? 'retained' : 'unavailable' };
+      personalWarning.hidden = false;
+    } finally {
+      refreshing = false;
+      updateStatus();
+    }
+  }
+  refreshButton.addEventListener('click', refresh);
+  window.addEventListener('offline', updateStatus);
+  window.addEventListener('online', updateStatus);
+  window.setInterval(updateStatus, 60000);
+  window.addEventListener('olt-pull-refresh', event => {
+    event.preventDefault();
+    refresh();
+  });
+  if (studio) mount().catch(() => { /* Ask is optional; don't blank workouts. */ });
+
 }
-start().catch(()=>{ document.getElementById('app').textContent='Couldn’t load workouts. Refresh to try again.'; });
+installPullToRefresh({
+  refresh: () => {
+    if (window.dispatchEvent(new Event('olt-pull-refresh', { cancelable: true }))) location.reload();
+  },
+  feedback: { vibrate: () => false, tick() {}, dispose() {} },
+});
+start().catch(()=>{
+  document.getElementById('source').hidden = true;
+  document.getElementById('workout-options').hidden = true;
+  document.getElementById('open-workout-options').hidden = true;
+  document.getElementById('source-warning').hidden = true;
+  document.getElementById('app').innerHTML='<section class="card state" role="alert"><h2>Couldn’t load workouts</h2><p>Your saved workouts have not been changed.</p><button class="state-action" id="retry-workout">Try again</button></section>';
+  document.getElementById('retry-workout').addEventListener('click', () => location.reload());
+});

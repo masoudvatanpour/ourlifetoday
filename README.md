@@ -91,25 +91,27 @@ older versions lack an account identifier and are never automatically uploaded.
 
 The signed-in Reminders page stores individual items in `personal_reminders`.
 The old full-list sync is independent and unnecessary. Install the agent bridge,
-workspace access, personal reminders and Studio entries migrations in order.
+workspace access, personal reminders, Studio entries and [multi-entry connections](supabase/migrations/20261222034511_multi_entry_connections.sql) migrations in order.
 
 For an optional add-only MCP client, follow the vault setup in
-[the agent guide](docs/agent-bridge.md) with a fresh token. Open Reminders,
-select Connect an AI client, enter its fingerprint, and grant only the
+[the agent guide](docs/agent-bridge.md) with a fresh token. Open Admin → Connection center → Add-only AI clients,
+choose Add a connection (or Add another connection),
+enter a label and its fingerprint, and grant only the
 desired scopes. Start the MCP server with `node scripts/agent/index.js entries`
 using the vault-injected environment. The server accepts personal reminders,
 daily goals by exact profile name, and rental reminders or expenses by
 unique address prefix. It cannot read lists, edit or delete items. Identical
-requests within five minutes are deduplicated. A Studio connection lasts
-30 days, is limited to 60 additions per UTC day, and can be disconnected
-in Reminders. Keep this separate from Q&A workers.
+requests within five minutes are deduplicated per connection. Each connection lasts
+30 days, is independently limited to 60 additions per UTC day, and can be
+revoked in Connection center without affecting other clients or saved items.
+Keep this separate from Q&A workers.
 
 ## Little Wins Arcade
 Run `npm ci && npm run dev` and open `/games/` for 34 arcade, logic, word, and family games, including Dino Egg Adventure and Three Heroes Star Adventure. The tabletop shelf includes Four in a Row, Checkers, Reversi, and Minesweeper. The sports and skill shelves include Court Basketball, Ten-Pin Bowling, Free Kick Football, Parking Practice, Sailing Regatta, and Lake Fishing. The arcade needs no account, PIN, backend, or goals. Memory Match has both untimed and optional five-minute modes. The whole `public/games/` directory can be served as a standalone static site.
 
 ## Little Wins Storybooks
 
-Open `/stories/` for six illustrated stories featuring Ava, Amy, Elijah and Mom.
+Open Family Storybooks in My Studio after signing in. The illustrated reader uses account-owned records; the classic collection is encrypted with the Studio account key. Public story URLs are retired.
 On each page, including the title page, a reader can record audio or choose an
 audio file under **Record a family voice**. Listen plays consecutive recorded
 pages. Audio stays in IndexedDB in the current browser for the current origin.
@@ -120,15 +122,21 @@ Run `npm run build` to build both entry points; the static arcade is copied into
 
 ## App directory
 
-The public directory offers games and stories. The My apps links request
+The public directory offers games. The My apps links request
 Google sign-in and restore an allowlisted path. Keep the same browser and
 origin to reuse a session. Studio membership belongs to an account and is
 shared by anyone using its login. The external sites manage their own access.
 
-Turn on Workouts in My apps to enter a daily plan. Personal entries live
-in Supabase. The legacy scheduled gym feed still lives in Git, which is
-public. Never add personal entries there. Builds omit the static feed and
-serve it through a Studio-authorized function on Vercel.
+To turn on Workouts, open App settings & status below the app directory and choose Enable Workouts. Then open Today's Workout in My apps. Personal entries live
+in Supabase. The scheduled gym feed also lives in Supabase
+(`public.workout_feed`, one jsonb document mirroring the old `data.json`
+shape): the twice-daily pull publishes it through the `workout_sync` RPC
+with the paired Muse worker token (app `workout`), so routine updates
+need no Git push and no manual approval. Reads stay Studio-gated by RLS.
+`public/workout/data.json` remains only as a bundled fallback until the
+`20261219233000_workout_feed.sql` migration has run and the first sync
+lands; never add personal entries to it. Builds omit the static feed and
+serve the fallback through a Studio-authorized function on Vercel.
 
 Only an authorized Studio account can read the package key through RLS.
 Source files and the 32-byte key must stay outside this public checkout.
@@ -139,7 +147,9 @@ Never store sensitive data in a demo. Treat older Git revisions as public.
 ## Ask Codex or Muse
 
 All apps and Today’s Workout share a context preview, an inbox and optional
-navigation suggestions. Git still publishes the workout. See the
+navigation suggestions. The paired workout token also publishes the gym
+feed to Supabase (see above); Git is only for app code and illustrations.
+See the
 [agent setup guide](docs/agent-bridge.md) for the separate Supabase migration,
 vault-backed worker, MCP tools, usage limits and adding another app.
 
@@ -172,3 +182,15 @@ no audio uploads, AI calls or practice-history writes. Switching exercises,
 hiding the page, finishing a run or leaving stops active listening.
 The app checks Studio membership before mounting practice. As with the
 other client code in this repository, the algorithm and exercises are public.
+
+## iPhone Home Screen widgets
+
+Open Admin → Connection center → iPhone / Scriptable widgets to pair and manage the read-only Scriptable client. Choose the desired scopes (Counters, Workout, Reminders and/or Library). Open My Studio → iPhone widgets to copy the script and configure the dashboard or app parameters. The widget token is separate from Google or MCP credentials and expires after 90 days. Revoke the selected connection from Admin. The script requests a refresh after 30 minutes; iOS determines actual scheduling. Widget displays can be visible to others. The server reports Pacific dates and honors the workout setting. With no live feed, the protected bundled workout fallback is used only for the matching date; missing plans show empty. Deploy the iphone_widget_connections migration and olt-widgets edge function with its own scoped token verification before publishing the Vercel app.
+
+## Counters
+
+Open My apps → Counters to create daily counters with a label and optional person nickname. Each day is independent (Pacific calendar date). Plus/minus taps use an account-scoped atomic update; totals cannot go below zero. Copy yesterday’s missing labels at zero or navigate to prior dates. Remove a row to delete that day’s count. The daily_counters migration must be applied before release. No counter data is included in Ask, widgets or public assets.
+
+### Finglish (private Studio)
+
+Open My apps → Finglish (visible only for Studio members, immediately after enabled Workouts). Record up to 45 seconds, or type Persian/mixed text, then convert and copy the editable result. The end-user JWT, Studio membership and existing AI quota gate the `olt-finglish` function. Deploy with JWT verification enabled and the existing server-side OpenAI key. The optional `OPENAI_FINGLISH_TRANSCRIBE_MODEL` environment setting can select a supported transcription model; the default is `gpt-transcribe`. No new migration is needed. Only explicitly saved spelling pairs are stored locally per account (not synced); messages and recordings are not stored by the app. Conversion sends content to OpenAI; verify actual Persian speech recognition, browser audio permissions and copy on iOS with consented samples before relying on results.

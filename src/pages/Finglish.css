@@ -1,0 +1,31 @@
+.finglish{max-width:620px;margin-inline:auto;padding-bottom:40px}
+.finglish .fg-heading{margin-bottom:18px}
+.finglish h1{font-size:clamp(2rem,6vw,2.6rem);letter-spacing:-.045em}
+.fg-panel{padding:clamp(16px,4vw,25px);display:grid;gap:12px;margin-bottom:14px}
+.fg-voice{display:grid;justify-items:center;gap:10px;text-align:center;padding:8px 0}
+.fg-record{border:0;border-radius:24px;min-height:126px;width:min(100%,320px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#205e46;color:white;font-weight:750;font-size:1.05rem;cursor:pointer}
+.fg-record:disabled{opacity:.6;cursor:default}
+.fg-record.recording{background:#9a332e}
+.fg-time{font-variant-numeric:tabular-nums;color:#9a332e;font-weight:700}
+.fg-note{font-size:.83rem;color:#475e53;line-height:1.5}
+.fg-note a{text-decoration:underline}
+.fg-divider{display:flex;align-items:center;gap:12px;color:#53655e;font-size:.8rem}
+.fg-divider:before,.fg-divider:after{content:"";height:1px;background:#dbe5df;flex:1}
+.fg-panel label,.fg-dict-form label{font-weight:700}
+.fg-panel textarea,.fg-dict-form input{border:1px solid #bacbc2;border-radius:12px;padding:13px;min-width:0;width:100%;background:white;font-size:1rem;line-height:1.5}
+.fg-panel textarea{resize:vertical}
+.fg-result textarea{font-size:1.12rem;background:#f6faf7}
+.fg-copy,.fg-convert{width:100%;justify-content:center;min-height:48px}
+.fg-copy{font-size:1.05rem;min-height:52px}
+.fg-dictionary{padding:18px;margin-bottom:16px}
+.fg-dictionary summary{cursor:pointer;font-weight:700;display:flex;align-items:center;gap:9px;min-height:44px}
+.fg-dictionary summary span{margin-left:auto;font-size:.85rem;color:#475e53}
+.fg-dictionary[open] summary{margin-bottom:12px}
+.fg-dict-form{display:grid;gap:12px;margin:14px 0}
+.fg-dict-form label{display:grid;gap:6px}
+.fg-pairs{display:grid;gap:8px;margin:12px 0}
+.fg-pairs li{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;border-bottom:1px solid #dbe5df;padding-bottom:8px;overflow-wrap:anywhere}
+.fg-row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.finglish button:not(.fg-record){min-height:44px}
+.fg-error{color:#9a332e;font-weight:600}
+.finglish :focus-visible{outline:3px solid #2563eb;outline-offset:3px}

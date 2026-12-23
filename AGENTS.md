@@ -7,3 +7,28 @@ For every new feature or material change, use the [public-app-review skill](.age
 Identify **each** affected app and its signed-out surfaces, including deep links, the directory, sign-in, static files and embedded games. Reassess all 20 checks separately per affected app. Follow the skill even when a private feature can affect a shared bundle, a redirect, an API or a public card. When there is no public effect, record the boundary you verified. Keep unrelated apps unchanged.
 
 Update [the review record](docs/public-app-review.md) when its evidence, coverage, decisions or outstanding work changes. Run `npm run verify` and report the relevant findings, fixes and remaining uncertainties. Automated tests check coverage and specific behaviors. Human review is still required. Never put personal data, secrets or sensitive reproduction details in review documents.
+
+## App-specific maintenance skills
+
+Use the applicable skill(s) below **in addition to** the public-app-review skill, not instead of it. For cross-app changes, read each affected app's skill and the shared app-shell or integration guide as needed. The skills record engineering contracts; check the current implementation, migrations and tests before changing them.
+
+| Area | Skill |
+|---|---|
+| Directory, Google login, route return, badges, mobile refresh | [olt-app-shell](.agents/skills/olt-app-shell/SKILL.md) |
+| Family Goals, progress, rewards, parent tools, School Week | [olt-family-goals](.agents/skills/olt-family-goals/SKILL.md) |
+| Little Wins Arcade and individual games | [olt-arcade](.agents/skills/olt-arcade/SKILL.md) |
+| Rental Brain | [olt-rental-brain](.agents/skills/olt-rental-brain/SKILL.md) |
+| Library Tracker | [olt-library-tracker](.agents/skills/olt-library-tracker/SKILL.md) |
+| Benefits Hub | [olt-benefits-hub](.agents/skills/olt-benefits-hub/SKILL.md) |
+| Counters | [olt-daily-counters](.agents/skills/olt-daily-counters/SKILL.md) |
+| Reminders | [olt-reminders](.agents/skills/olt-reminders/SKILL.md) |
+| Family Storybooks and classic narration | [olt-family-storybooks](.agents/skills/olt-family-storybooks/SKILL.md) |
+| My Studio catalog, access and encrypted packages | [olt-studio-access](.agents/skills/olt-studio-access/SKILL.md) |
+| Today's Workout and scheduled gym feed | [olt-workout-feed](.agents/skills/olt-workout-feed/SKILL.md) |
+| iPhone/Scriptable widgets and scope updates | [olt-iphone-widgets](.agents/skills/olt-iphone-widgets/SKILL.md) |
+| Muse/Codex, Ask, MCP, pairing, AI provider, agent polling | [olt-agent-integrations](.agents/skills/olt-agent-integrations/SKILL.md) |
+| Shopping list | [olt-shopping-list](.agents/skills/olt-shopping-list/SKILL.md) |
+| Finglish | [olt-finglish](.agents/skills/olt-finglish/SKILL.md) |
+| Piano Coach | [olt-piano-coach](.agents/skills/olt-piano-coach/SKILL.md) |
+
+When adding an app or materially changing its contracts, create or update its focused skill under `.agents/skills/`, keep this routing table aligned, and extend the existing review record as required. Do not duplicate the 20-point review, store private data in skills, or overwrite unrelated guides. Keep agent guidance in version control with the code it describes.

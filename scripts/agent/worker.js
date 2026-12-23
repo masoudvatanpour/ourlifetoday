@@ -5,29 +5,32 @@ export function fingerprint(token) {
   return createHash('sha256').update(token).digest('hex');
 }
 
-export function createWorker(env, send = fetch, mode = false) {
+export function createWorker(env, send = fetch, entries = false, now=Date.now) {
   const { OLT_AGENT_TOKEN: token, OLT_SUPABASE_URL: url, OLT_PUBLISHABLE_KEY: key } = env;
   fingerprint(token);
   if (!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(url) || !key?.startsWith('sb_publishable_')) {
     throw Error('Set OLT_SUPABASE_URL and OLT_PUBLISHABLE_KEY');
   }
+  let authStopped=false, notBefore=0;
   return async (op, args = {}) => {
-    const notifications = mode === 'notifications';
-    if (notifications && (op !== 'notification_snapshot' || !/^\d{4}-\d{2}-\d{2}$/.test(args.p_today) ||
-        Object.keys(args).some(key => key !== 'p_today'))) throw Error('Invalid notification read');
-    const rpc = mode === true ? 'add_entry' : 'agent_worker';
-    // Use the app's owned HTTPS endpoint so imported and personal workouts
-    // appear in exactly the same snapshot as the browser. Never forward the
-    // paired secret to an arbitrary URL or follow a redirect.
-    const origin = env.OLT_APP_URL || 'https://ourlifetoday.vercel.app';
-    if (notifications && !['https://ourlifetoday.vercel.app','https://kids.ourlifetoday.com'].includes(origin))
-      throw Error('Untrusted notification endpoint');
-    const response = await send(notifications ? origin+'/api/notifications' : url+'/rest/v1/rpc/'+rpc, {
+    if(authStopped)throw Object.assign(Error('Worker connection stopped'),{status:401});
+    if(now()<notBefore)throw Object.assign(Error('Worker is rate limited; wait '+Math.ceil((notBefore-now())/1000)+' seconds'),{status:429,retryAfter:Math.ceil((notBefore-now())/1000)});
+    const response = await send(url + (entries ? '/rest/v1/rpc/add_entry' : '/rest/v1/rpc/agent_worker'), {
       method: 'POST', redirect: 'error', signal: AbortSignal.timeout(15000),
-      headers: { ...(notifications ? {} : {apikey:key}), 'x-agent-token': token, 'Content-Type': 'application/json' },
-      body: JSON.stringify(notifications ? args : { op, args }),
+      headers: { apikey: key, 'x-agent-token': token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ op, args }),
     });
-    if (!response.ok) throw Error('Worker request refused (' + response.status + ')');
+    if (!response.ok) {
+      if([401,403].includes(response.status))authStopped=true;
+      if(response.status===429){
+        const value=response.headers.get('Retry-After');
+        const seconds=value==null?60:Number(value);
+        const delay=Number.isFinite(seconds)?Math.max(1,seconds*1000):Math.max(1000,Date.parse(value)-now()||60_000);
+        notBefore=now()+delay;
+      }
+      throw Object.assign(Error('Worker request refused ('+response.status+')'+(response.status===429?'; wait '+Math.ceil((notBefore-now())/1000)+' seconds':authStopped?'; stop until re-paired':'')),{status:response.status,
+        retryAfter:response.status===429?Math.ceil((notBefore-now())/1000):undefined});
+    }
     return response.json();
   };
 }

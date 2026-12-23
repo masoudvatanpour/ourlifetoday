@@ -37,13 +37,25 @@ export default function Login() {
         <section>
           <h1>{destination.startsWith('/rentals') ? 'Sign in to Rental Brain' :
             destination.startsWith('/parent/reminders') ? 'Sign in to Reminders' :
-            destination === '/notifications' ? 'Sign in to Notifications' :
+            destination === '/admin/connections' ? 'Sign in to Connection center' :
+            ['/studio/family-books','/studio/classic-stories'].includes(destination) ? 'Sign in to Family Storybooks' :
+            destination === '/studio/widgets' ? 'Sign in to iPhone widgets' :
             destination.startsWith('/studio/') ? 'Sign in to continue' :
+            destination === '/notifications' ? 'Sign in to Notifications' :
+            destination === '/benefits' ? 'Sign in to Benefits Hub' :
+            destination === '/counters' ? 'Sign in to Counters' :
+            destination === '/library' ? 'Sign in to Library Tracker' :
             destination === '/workout/' ? 'Sign in to Workouts' :
             destination === '/apps/' ? 'Welcome back' : 'Sign in to Family Goals'}</h1>
           <p>{destination.startsWith('/rentals') ? 'Use the Google account linked to your rental portfolio.' :
+            destination === '/admin/connections' ? 'Use your own Google account to manage your private connections.' :
+            destination === '/studio/widgets' ? 'Use your Google account to set up your private widgets.' :
             destination === '/workout/' ? 'Use your Google account to open your training plan.' :
-            destination === '/notifications' ? 'Use your Google account to see your own app notifications.' :
+            destination === '/notifications' ? 'Sign in to view your private app notifications.' :
+            destination === '/benefits' ? 'Use your own Google account to access your private employment benefits.' :
+            destination === '/counters' ? 'Use your Google account to access your private daily counters.' :
+            destination === '/library' ? 'Use your Google account to open your private library tracker.' :
+            ['/studio/family-books','/studio/classic-stories'].includes(destination) ? 'Use your family Google account to open your private bookshelf.' :
             destination === '/apps/' ? 'Sign in to open your private apps.' : 'Use your family Google account to continue.'}</p>
 
           <p className="sign-in-note">Google shares your email and profile with Supabase to sign you in.

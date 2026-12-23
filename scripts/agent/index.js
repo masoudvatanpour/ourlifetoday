@@ -12,12 +12,6 @@ async function main(op) {
     const { serveEntries } = await import('./entries.js');
     return serveEntries(createWorker(process.env, fetch, true));
   }
-  if (op === 'notifications' || op === 'notifications-mcp') {
-    const { serveNotifications, localDate } = await import('./notifications.js');
-    const read = createWorker(process.env, fetch, 'notifications');
-    if (op === 'notifications-mcp') return serveNotifications(read);
-    return console.log(JSON.stringify(await read('notification_snapshot', { p_today: localDate() })));
-  }
   const call = createWorker(process.env);
   if (op === 'once') {
     const { execFile } = await import('node:child_process');
@@ -41,7 +35,7 @@ async function main(op) {
     return serve(call);
   }
   if (!['claim','reply','suggest','receipt'].includes(op)) {
-    throw Error('Expected generate, fingerprint, mcp, entries, notifications, notifications-mcp, once, claim, reply, suggest or receipt');
+    throw Error('Expected generate, fingerprint, mcp, entries, once, claim, reply, suggest or receipt');
   }
   let input = '';
   if (op !== 'claim') {
@@ -51,7 +45,17 @@ async function main(op) {
   console.log(JSON.stringify(await call(op, input ? JSON.parse(input) : {})));
 }
 
-main(process.argv[2]).catch(() => {
-  console.error('Agent operation failed. Check the command, vault bindings, connection and input.');
-  process.exitCode = 1;
+main(process.argv[2]).catch(error => {
+  // Never print response bodies, raw tokens or input. The scheduler must
+  // observe these distinct exit codes and respect the retry delay.
+  if(error?.status===429){
+    console.error('Agent rate limited. Retry after '+(error.retryAfter||60)+' seconds.');
+    process.exitCode=75;
+  }else if([401,403].includes(error?.status)){
+    console.error('Agent authorization failed. Stop scheduled calls until re-paired.');
+    process.exitCode=77;
+  }else{
+    console.error('Agent operation failed. Check the command, vault bindings, connection and input.');
+    process.exitCode=1;
+  }
 });

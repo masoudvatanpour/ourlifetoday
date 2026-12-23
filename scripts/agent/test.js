@@ -39,19 +39,21 @@ test('MCP worker starts over stdio with only the four add actions in entries mod
   }
 });
 
-test('notification MCP worker advertises only a read-only snapshot tool', async t => {
-  const client = new Client({ name:'test', version:'1' });
-  t.after(() => client.close());
-  await client.connect(new StdioClientTransport({
-    command:process.execPath, args:['index.js','notifications-mcp'],
-    env:{
-      OLT_AGENT_TOKEN: 'olt_' + randomBytes(32).toString('hex'),
-      OLT_SUPABASE_URL: 'https://example.supabase.co',
-      OLT_PUBLISHABLE_KEY:'sb_publishable_test',
-    },
-  }));
-  const { tools } = await client.listTools();
-  assert.deepEqual(tools.map(tool => tool.name), ['olt_notification_snapshot']);
-  assert.equal(tools[0].annotations.readOnlyHint, true);
-  assert.doesNotMatch(JSON.stringify(tools[0].inputSchema), /token|owner_id|user_id/);
+test('official Streamable HTTP client discovers only approved reads and gets bounded JSON', async t=>{
+  const { StreamableHTTPClientTransport }=await import('@modelcontextprotocol/sdk/client/streamableHttp.js');
+  const { handle }=await import('../../supabase/functions/olt-mcp/handler.js');
+  const client=new Client({name:'test',version:'1'});
+  t.after(()=>client.close());
+  const transport=new StreamableHTTPClientTransport(new URL('https://example.test/functions/v1/olt-mcp'),{
+    requestInit:{headers:{Authorization:'Bearer olt_read_'+randomBytes(32).toString('hex')}},
+    fetch:(url,init)=>handle(new Request(url,init),async(_,op)=>op==='discover'?
+      {scopes:['shopping']}:{items:Array(11).fill({title:'bread'})}),
+  });
+  await client.connect(transport);
+  const {tools}=await client.listTools();
+  assert.deepEqual(tools.map(t=>t.name),['olt_read_shopping']);
+  const result=await client.callTool({name:tools[0].name,arguments:{}});
+  const page=JSON.parse(result.content[0].text);
+  assert.equal(page.records.length,10);
+  assert.equal(page.nextOffset,10);
 });

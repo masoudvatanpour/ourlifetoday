@@ -17,7 +17,6 @@ assert.equal(existsSync('dist/workout/data.json'),false);
 for (const path of ['auto','clean','handyman','storekeeper']) assert.equal(existsSync('dist/apps/'+path),false);
 checkFile('/src/workout-agent.js');
 checkFile('/manifest.webmanifest');
-checkFile('/star.svg');
 for (const page of pages) checkFile(page);
 
 const html = readFileSync('dist/index.html', 'utf8');

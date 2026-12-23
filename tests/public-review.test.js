@@ -41,9 +41,8 @@ test('catalog additions have a named review entry', () => {
     assert.ok(review.includes('| `'+path+'` |'), 'Add an Arcade review for '+path);
   }
   const shelf = read('public/stories/index.html');
-  const titles = Array.from(shelf.matchAll(/\bid: '[^']+', title: '([^']+)', blurb:/g), m => m[1]);
-  assert.ok(titles.length, 'Check the story inventory format');
-  for (const title of titles) assert.ok(review.includes('- '+title+'\n'), 'Review artwork and narration for '+title);
+  assert.doesNotMatch(shelf,/const BOOKS|CHAR_ART|data:image/);
+  assert.ok(review.includes('six archived classic stories'));
 });
 
 test('public entry points expose help and recordings remain local and removable', () => {
@@ -56,7 +55,7 @@ test('public entry points expose help and recordings remain local and removable'
     'public/stories/index.html','public/games/player.js']) {
     assert.ok(read(file).includes('/privacy/'), file);
   }
-  const recordings = read('public/stories/narration.js');
+  const recordings = read('public/studio-assets/narration.js');
   assert.doesNotMatch(recordings,/fetch\(|XMLHttpRequest|sendBeacon/);
   assert.match(recordings,/eraseAll\.onclick[\s\S]*?confirm\([\s\S]*?storeClip\(null, 'clear'\)/);
 });

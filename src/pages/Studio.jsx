@@ -9,7 +9,7 @@ export default function Studio() {
     const controller = new AbortController();
     async function open() {
       try {
-        const content = /^[1-9]\d?$/.test(id) && await studioFile(id, controller.signal);
+        const content = (/^[1-9]\d?$/.test(id) || id === 'classic-stories') && await studioFile(id, controller.signal);
         if (!controller.signal.aborted) setPage(content || false);
       } catch {
         if (!controller.signal.aborted) setPage(false);
@@ -18,7 +18,7 @@ export default function Studio() {
     open();
     return () => controller.abort();
   }, [id]);
-  if (page) return <iframe title="My Studio" className="w-full h-dvh block" srcDoc={page} />;
+  if (page) return <iframe title={id === 'classic-stories' ? 'Classic Storybooks' : 'My Studio'} className="w-full h-dvh block" srcDoc={page} />;
   return <main className="content"><a className="olt-quiet" href="/apps/">All apps</a>
     <p role="status" className="mt-5">{page === null ? 'Opening…' : 'This app is unavailable for this account.'}</p></main>;
 }

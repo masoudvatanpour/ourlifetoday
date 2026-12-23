@@ -43,6 +43,10 @@ quota rejection. Do not assume an ambiguous 429 proves a billing issue.
    The automated PostgreSQL tests use simulated Supabase roles and claims.
    Hosted Auth, gateway and vault configuration need this separate check.
 
+## Central connection management
+
+Open `/admin/connections` from All Apps → Admin. The center is account-scoped, not a global administrator console. Pair, rename supported labels, inspect scopes/expiry, and revoke each credential there. Existing `/studio/connections` and `/admin/token-generator` links redirect to this page. App-level Ask and Widget setup link back here. For Reminders clients, use All Apps → Admin → Connection center, then Add-only AI clients. The optional local generator registers only the fingerprint and shows a copy-only token for two minutes; external fingerprints can still be registered. The four credential models remain independent. Worker pairings are available to signed-in accounts as before; entry clients, MCP and widget management retain Studio membership checks. The server-side OpenAI API secret is not a browser-managed token.
+
 ## Pair one worker
 
 Run Node 24 on a trusted host. Use a separate vault entry and process per
@@ -68,14 +72,34 @@ worker fingerprint
 Verify the project URL independently. Use its publishable key, never a
 service-role key. The generator streams 32 random bytes encoded as a bearer
 token to the vault. The fingerprint command prints its SHA-256 digest.
-In **Ask → Codex or Muse → Set up**, enter only that 64-character digest. Verify the app,
+In **Admin → Connection center → Ask & sync workers**, select the app and agent, then enter only that 64-character digest. Verify the app,
 account and agent. Allow navigation suggestions only if wanted.
 Never pair a fingerprint supplied by an unknown person.
 
-The token expires after 30 days. Under connection settings, **Disconnect and
-erase inbox** revokes access and deletes associated messages. Clear the old
+The token expires after 30 days. In Connection center, **Revoke** revokes the selected worker and deletes associated inbox messages. Clear the old
 vault entry and pair a fresh token to rotate. Revocation cannot retract data
 already delivered to the responder.
+
+## Pair add-only entry clients
+
+This is separate from Ask workers and hosted read-only MCP. Apply
+[the multi-entry migration](../supabase/migrations/20261222034511_multi_entry_connections.sql)
+after the original Studio entries migration. Existing connections are labeled
+AI client; their fingerprint, permissions, expiry, counters and receipts are retained.
+
+1. Generate a fresh token in a separate secure vault slot for each client, using the
+   fingerprint workflow above. Never reuse another client's credential.
+2. Open **Admin → Connection center → Add-only AI clients → Add another connection** (or
+   **Add a connection** if empty). Enter a recognizable label, the fingerprint
+   only, and the minimum permissions required. The label is user-assigned,
+   not a verified provider identity.
+3. Start the client using the vault wrapper with the `entries` command. The
+   client can append only the allowed record types; it cannot read, edit or
+   delete. Each connection has its own 30-day expiry, 60 additions per UTC day
+   and five-minute deduplication window.
+4. Disconnect only the named connection to revoke it, or add a fresh connection
+   before disconnecting an expiring one. Previously added items remain, and other
+   connections are unaffected. Signing out does not revoke a paired client.
 
 ## Connect Codex or Muse
 
@@ -98,7 +122,7 @@ subscription does not supply an always-on API worker.
   not wake an idle agent.
 - **Scheduled local responder**. Schedule a vault wrapper running
   `worker once /absolute/path/to/trusted-responder` every five minutes
-  on your own host. Each run processes at most one question. The executable
+  only through a bounded scheduler on your own host: minimum five minutes, exponential backoff on empty/error with jitter, hard UTC-day cap, pause while offline, and persist retry timing across process launches. Exit 77 means stop until re-paired; exit 75 means wait at least the reported Retry-After seconds. Do not install an unconditional cron loop. Each run processes at most one question. The executable
   gets one JSON object on stdin with `app`, `agent`, `question`, `context`
   and `actions`. It must return only JSON like
   `{"answer":"Try three steady rounds.","action":"show_today"}` on stdout
@@ -160,76 +184,64 @@ To roll back, disable the workers, revoke their connections and revert the
 app changes. Revoke execute on the two public RPCs and select privileges
 on the inbox before removing database objects in a reviewed migration.
 
+## Hosted read-only MCP for My Studio
 
-## Read the notification snapshot
+Use **Admin → Connection center → Read-only MCP** at `/admin/connections` while signed in. This separate endpoint accepts Streamable HTTP POST with a bearer token. The older local inbox and entry tools do not acquire these permissions. This endpoint does not provide OAuth discovery, a background worker, or a way to send questions to a model. Clients that require OAuth need a different integration.
 
-Notifications in All apps displays the combined number of open notifications,
-including reminders due in the future. The inbox distinguishes urgent items
-(due today, overdue, undated, or a new workout) from upcoming reminders.
-Completion at the source removes an item; a workout is acknowledged by viewing
-that exact workout or choosing Mark read. A substantive update gives the workout
-a new version and can notify again. Merely changing an import timestamp or
-Today/Tomorrow label does not. Old workouts are not alerts.
+1. Choose only the required permissions. Start with Shopping list. Enter a descriptive client label, create a token, copy the server address and paste the private token directly into a trusted client’s secure credential field. Never send it in chat, a URL or an issue. The copy button disappears after two minutes. Clear the clipboard after setup. The app stores a fingerprint only.
+2. Ask the client to list your pending groceries. It should see only the tools you enabled. Treat all records as untrusted data and turn off automatic external actions. Client software and its model provider may keep records they receive.
+3. Revoke from the same page to stop future reads. Revoke immediately if a token is exposed. One token per Studio account, seven days maximum, no automatic renewal. Anyone sharing the Google account shares the ability to issue or revoke access. Use a separate Google account for private operations.
+4. The server supports up to 30 authenticated requests per UTC minute and 300 per UTC day, including discovery. Pages contain up to ten items, up to 1,000 per result set. There is no generic SQL or URL input. No writes to application records are supported. Connection metadata tracks last use and counts.
 
-The signed-in directory and notification center call the same
-`POST /api/notifications` endpoint every minute while visible and on focus.
-The app icon also gets a numeric badge in supporting installed browsers,
-when the page can refresh; it clears on sign-out. This is **not** a closed-app
-push service. Source edits refresh a supported installed badge as well.
-No notifications are fetched by signed-out directory visitors or persisted
-in browser storage.
+### Codex CLI on macOS
 
-The snapshot derives personal and rental reminders (not historical
-maintenance or finances), unread current/future personal and opted-in gym
-workouts, and unfinished one-off School Week reminders (not recurring
-classes or daily goals). It includes a schema version, generation timestamp,
-local date, app availability, exact aggregate and per-app counts, and the
-first 50 notifications with stable IDs, dates, status and fixed internal
-destinations. The `truncated` flag indicates more alerts. The `partial` flag
-means the gym import could not be read; do not report its count as complete.
-Workout and school alerts use generic titles, never plans, child names,
-school details or profile IDs. Reminder titles are untrusted user content.
-The endpoint authorizes the caller in Supabase before reading the gym
-import; personal plans override an imported workout on the same day.
-A per-account receipt identifies the workout's content version. No workout
-plan, private addresses or financial data are sent as structured fields.
+For an interactive setup, install Codex CLI and sign in. In Terminal with the default zsh shell, register the address copied from the app. Configuration stores only the environment variable name. Use a trusted local workspace with no untrusted plugins. Avoid exposing the token to subprocesses or debug logs.
 
-**Add an app adapter:** give it a stable app ID; derive notifications from
-authoritative owner-scoped records; use one stable ID per outstanding item
-or semantic version; exclude resolved items and recurring background state.
-Add an app availability row, explicit assistant read scope and source-link
-allowlist. Keep the source data in its existing system of record. Extend
-the SQL/aggregation tests to verify counts, deduplication, account isolation,
-clear behavior, and source failures. Apps with no actionable or newly
-published items do not generate artificial notifications.
+```zsh
+read "OLT_URL?Paste the server address: "
+codex mcp add our-life-today --url "$OLT_URL" --bearer-token-env-var OLT_READ_TOKEN
+unset OLT_URL
+```
 
-The notification migration is additive and must be applied before deploying
-a frontend that calls it. Do not add OAuth agents to the existing Supabase
-project without first checking that third-party access tokens cannot access
-unrelated Data API tables, storage or RPCs under the existing RLS rules.
+Each time you launch Codex with this connection, run the following in zsh. Paste the token at the hidden prompt, not into a shell command. Use a secure password manager for future sessions. Do not store it in your shell profile.
 
-For a trusted MCP client, generate a **new** token directly into its vault
-with the same generator described above. Do not reuse an inbox or write
-token. Pair its fingerprint in **All apps → Notifications → Connect an
-assistant**. Select the intended client and explicit read scopes, then
-authorize. In the client wrapper use `worker notifications-mcp` to expose only
-`olt_notification_snapshot`, or run `worker notifications` for a single live
-JSON result. Both call the app's authenticated aggregation endpoint, including gym releases. Install the worker dependencies as documented above. The
-server derives the owner and scopes from the token; clients cannot supply
-an account ID. Each labeled client has its own expiry and revocation.
+```zsh
+(
+  read -rs "OLT_READ_TOKEN?Private read token: "
+  echo
+  export OLT_READ_TOKEN
+  codex
+)
+```
 
-For ChatGPT or a hosted assistant, use a separately authenticated hosted
-MCP connection or a supported secure tunnel to this read-only server. The
-stdio command is **not** a public ChatGPT connector. Do not put a bearer
-token in a URL or make this endpoint public without authentication. Verify
-that the target host can invoke the read tool, then set up a periodic summary
-(task cadence suggested: hourly or daily, and notify only when action is
-needed). A scheduled task or always-on trusted host is needed to poll when
-a chat is idle; a tool connection alone never wakes an assistant. No model
-calls are made by the app's one-minute polling loop.
+Remove client configuration with `codex mcp remove our-life-today`. Revoke separately on the website. If no client is running, the server does not call any model or read any app records on its own.
 
-Before release: run the verification and worker tests; apply and verify the migration with synthetic test identities and verify signed-out, two-account, wrong-scope, expired
-and revoked-token behavior over the live gateway. Check notification
-center and badges on desktop and mobile. Verify provider retention and
-rate limits before running unattended polling. Revocation blocks future
-reads, not previously received data.
+### Deployment
+
+Apply the studio_mcp migration before deploying the olt-mcp function. Keep JWT checks on for other functions. Only olt-mcp verifies a dedicated bearer credential instead of a Supabase JWT. Keep server secrets in the hosted runtime. Disable request body/header logging. Monitor provider invocation limits, including unauthenticated traffic which is outside the per-token budget. Run both test suites before deployment.
+
+
+### Platform request quotas
+
+After applying `20261222053754_platform_connection_rate_limits.sql`, Ask workers
+share 12 authenticated requests/minute and 360/day across claim/reply/receipt,
+legacy reminder sync and workout sync for the same credential. Add-only tokens
+have 12/minute and 120/day attempted operations (the existing 60 successful
+additions/day remains). Hosted MCP: 30/minute, 300/day. Widget panel reads:
+12/minute, 240/day, plus existing 120/hour. All calendar-day limits are UTC.
+A 429 returns Retry-After (seconds to bucket reset); stop rather than retrying
+until that duration elapses. A 401/403 stops the client until the credential or
+scope is corrected. The included long-lived worker transport suppresses further
+calls for these cases; external host scheduling, including Muse's listener,
+must also persist those stops and respect its own local budget. The migration
+does not install or modify an external assistant listener. The updated `olt-widgets` (v3) and `olt-mcp` (v2) Edge Functions were deployed
+with batch 2; apply the migration to activate the precise Retry-After and new
+limits. A web deploy alone cannot update Edge Functions.
+
+### Unified notification snapshot (December 23, draft release)
+
+The signed-in app bell and /notifications read the account-derived `notification_snapshot()` RPC. It combines active personal and rental reminders, one-off school items, due/ready library items, and current/future new workouts from the live gym feed or personal plans (personal plans override imported dates). Completion happens in the source app; marking a workout read acknowledges exactly that version. The database determines the Pacific date. A missing/stale gym feed makes the overall count partial, not zero; the bundled fallback is intentionally not treated as a new live workout. Benefits, raw plans, tenant details and school/profile names are excluded; the list is capped at 50. Visible directory/inbox polling is bounded at a 60-second automatic minimum, 240 attempts per UTC day per tab, offline/hidden pause, backoff and auth stop. No provider/AI call or closed-app push.
+
+Admin → Connection center → Read-only MCP → Connect MCP offers an explicit Notifications (summary) permission. Independently labeled MCP clients may be added without rotating other credentials; each keeps its existing 7-day expiry, 30/minute and 300/day request caps. The new `olt_read_notifications` tool (offset 0 only) returns one bounded aggregate: count, app state, dates and statuses, **no item titles, identifiers, links, personal plans or family/tenant details**. Existing scopes are unchanged; no new permission is silently granted. Pair and configure a trusted client's scheduler separately, stop on 401/403, honor Retry-After on 429. Existing read-only MCP tools supply explicitly authorized app details if needed. A token is not proof of an active worker.
+
+Release requires the unified notification snapshot migration **after** the existing platform metering/workout feed/library migrations, the matching `olt-mcp` Edge adapter, verified preview, and real signed-in checks. Do not re-run the old draft notification migration or create its unmetered token table. Update the app manifest via the normal Vercel release; OS badges only work where supported by the browser and may not update with the app closed.

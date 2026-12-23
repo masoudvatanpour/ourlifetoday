@@ -1,0 +1,24 @@
+---
+name: olt-reminders
+description: "Maintain personal Reminders, due labels, completion, entry integrations, reminder counts and notification-related app behavior."
+---
+
+# Reminders
+
+Read the repository's [AGENTS.md](../../../AGENTS.md) and use the existing [public-app-review skill](../public-app-review/SKILL.md) before planning and before finishing a material change. This skill adds app-specific engineering guidance; it does not replace the 20-point review. Treat code and migrations at the current revision as authoritative if behavior changes.
+
+## Maintenance workflow
+
+- Start at `src/pages/Reminders.jsx`, `src/lib/reminders.js`, `supabase/migrations/20261218172000_personal_reminders.sql` and `supabase/migrations/20261218173000_studio_entries.sql`. `/parent/reminders` is an independent signed-in page; do not require loading the Family Goals snapshot.
+
+- The visible list is `personal_reminders`, not the older paired-worker full-replacement `reminders` table from `supabase/migrations/202612180001_reminders.sql`. Do not use a wholesale sync to update user-created rows. Write one item, await a confirmed row, refresh on focus; preserve completed/active status and due-date semantics. Treat missing due date as undated rather than overdue.
+
+- Keep add-only client credentials separate from inbox/read/widget tokens: exact fingerprint, explicit scopes, expiry, revocation and deduplication are part of the contract. Read `docs/agent-bridge.md` and `olt-agent-integrations` before changing scopes/writes. Current widget summary exposes counts only, not titles. Do not call a badge or polling view an operating-system push notification.
+
+- The Admin Connection center (`/admin/connections#entries`) lists and manages multiple labeled connections; open it via All Apps → Admin. Keep the Reminders screen focused on reminders, without connection controls or a separate Studio access lookup for a connection shortcut. Put routine successful refresh timestamps in the disclosure below the list; keep failed refresh warnings and retry controls visible. The 30-day expiry and scopes are per connection. Add another connection without replacing existing rows, and disconnect by connection UUID (not account ID or expiry). The upgrade in `20261222034511_multi_entry_connections.sql` preserves existing credentials and migrates their receipts. Run `node --test tests/rental.test.js` for migration, per-connection dedupe/quota, scope, expiry and revocation regressions.
+
+- Run `node --test tests/reminders.test.js tests/agent.test.js tests/mcp.test.js tests/iphone-widgets.test.js`; also run `npm test --prefix scripts/agent` for connector changes. Verify complete/undo, no date/today/overdue, account switch, rejected writes and revoked credentials. Test dashboard counts without exposing titles.
+
+## Finish
+
+Run `npm run verify` on Node 24, update the public review record if evidence or behavior changes, and report verified tests and unresolved deployment or account checks. Work with synthetic data and never publish real personal records, credentials or private assets. Follow the repository's PR/preview workflow; migration/function deployment is separate from a web build.

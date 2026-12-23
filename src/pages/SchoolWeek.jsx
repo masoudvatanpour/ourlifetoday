@@ -1,6 +1,4 @@
 import { useMemo, useState } from 'react';
-import { useAuth } from '../lib/AuthContext';
-import { refreshInstalledNotificationBadge } from '../lib/notifications';
 import { getKids, getSchoolItems, generateId } from '../lib/storage';
 import { saveSchoolItem, deleteSchoolItem } from '../lib/db';
 import { SCHOOL_KINDS, kindIcon, itemsForDate, upcomingItems } from '../lib/schoolWeek';
@@ -16,7 +14,6 @@ const QUICK_ADD = [
 ];
 
 export default function SchoolWeek() {
-  const {supabaseUser}=useAuth();
   const kids = getKids();
   const [items, setItems] = useState(() => getSchoolItems());
   const [weekAnchor, setWeekAnchor] = useState(() => today());
@@ -34,7 +31,7 @@ export default function SchoolWeek() {
     if (busy) return;
     setBusy(true);
     setMessage('');
-    try { await action(); void refreshInstalledNotificationBadge(supabaseUser?.id); }
+    try { await action(); }
     catch { setMessage('Could not save the change. Check your connection and try again.'); }
     finally { setBusy(false); }
   }

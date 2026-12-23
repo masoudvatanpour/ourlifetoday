@@ -98,7 +98,7 @@ html[data-game] .dpad { margin-block: 8px; width: clamp(126px, 20vh, 160px); }
 [data-game="memory"] .score { margin: .5rem auto; }
 [data-game="memory"] .feedback { margin-top: .5rem; }
 
-/* Bricky shows one level at a time. Keep the level menu within reach. */
+/* Dino shows one level at a time. Keep the level menu within reach. */
 [data-game="dino"] :is(.road, section[aria-labelledby="road-h"], footer, .kicker, .stats, .bubble, .level-tag) { display:none; }
 [data-game="dino"] .hero { padding: 1rem; gap: 1rem; }
 [data-game="dino"] .hero-art { max-width: min(50vw, 50vh); margin: auto; }

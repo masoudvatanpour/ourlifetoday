@@ -1,0 +1,235 @@
+// Our Life Today • universal read-only widget. No secrets or remote executable code.
+const BASE="https://kids.ourlifetoday.com",KEY="our-life-today-widget-token-v1";
+const CACHE=KEY+"-snapshot",TTL=30*60000,MAX_STALE=24*60*60000;
+const kinds=["counters","workout","reminders","library"];
+let family=config.runsInWidget?(config.widgetFamily||"medium"):"large";
+let view=String(args.widgetParameter||(family==="large"?"dashboard":"workout")).trim().toLowerCase();
+const color=x=>new Color(x),white=color("#F5F7F2"),muted=color("#B5C8C0");
+const valid=t=>/^olt_widget_[a-f0-9]{64}$/.test(t||"");
+const routes=new Set(["/counters","/workout/","/parent/reminders","/library","/studio/widgets","/studio/finglish","/studio/list"]);
+const path=p=>routes.has(p)?BASE+p:BASE+"/studio/widgets";
+function label(stack,text,size,weight="regular",tint=white,lines=1){
+  const item=stack.addText(String(text));item.font=weight==="bold"?Font.boldSystemFont(size):weight==="semibold"?Font.semiboldSystemFont(size):Font.systemFont(size);
+  item.textColor=tint;item.lineLimit=lines;item.minimumScaleFactor=.78;return item;
+}
+function base(){
+  const w=new ListWidget(),bg=new LinearGradient();
+  bg.colors=[color("#152E29"),color("#243D35")];bg.locations=[0,1];
+  w.backgroundGradient=bg;w.setPadding(13,14,12,14);w.url=BASE+"/studio/widgets";
+  w.refreshAfterDate=new Date(Date.now()+TTL+Math.random()*60000);return w;
+}
+function footer(w,at,stale=false){
+  w.addSpacer();const row=w.addStack(),when=new Date(at);row.centerAlignContent();
+  if(!Number.isNaN(when.getTime())){const df=new DateFormatter();df.dateFormat="h:mm a";label(row,(stale?"Stale · ":"Updated ")+df.string(when),9,"regular",muted);}
+  row.addSpacer();label(row,"OLT",9,"bold",color("#CDEE9B"));
+}
+function renderCard(parent,card,{compact=false,maxRows=3,detailLines=2,large=false}={}){
+  const s=parent.addStack();s.layoutVertically();s.url=path(card.route);
+  const accent=color(/^#[0-9A-Fa-f]{6}$/.test(card.color||"")?card.color:"#CDEE9B");
+  const head=s.addStack();head.centerAlignContent();
+  try{const symbol=SFSymbol.named(card.icon);if(symbol){const image=head.addImage(symbol.image);image.imageSize=new Size(13,13);image.tintColor=accent;head.addSpacer(5);}}catch{}
+  label(head,String(card.title||"App").toUpperCase(),10,"bold",accent,1);
+  s.addSpacer(4);
+  if(card.headline)label(s,card.headline,compact?15:large?22:19,"bold",white,2);
+  if(card.detail){s.addSpacer(2);label(s,card.detail,compact?11:12,"regular",muted,detailLines);}
+  if(!compact&&card.extra&&large){s.addSpacer(3);label(s,card.extra,11,"semibold",accent,2);}
+  if(Array.isArray(card.rows)){
+    const rows=card.rows.slice(0,maxRows);
+    for(const item of rows){
+      const row=s.addStack();row.centerAlignContent();
+      label(row,item.label,compact?11:13,"regular",white,1);row.addSpacer(4);
+      label(row,item.value,compact?15:19,"bold",accent,1);
+      s.addSpacer(2);
+    }
+    const more=Math.max(0,(Number(card.total)||0)-rows.length);
+    if(more)label(s,"+"+more+" more",10,"regular",muted);
+  }
+  return s;
+}
+// Native stack tiles. Size to a conservative phone-width estimate so there is
+// room for Scriptable/iOS margins. The other widget sizes keep their prior layout.
+const tileGap=8;
+function dashboardSize(){
+  let shortSide=390;
+  try{const screen=Device.screenSize();const side=Math.min(screen.width,screen.height);if(Number.isFinite(side)&&side>0)shortSide=side;}catch{}
+  return {width:Math.max(208,Math.min(332,Math.floor(shortSide-90))),
+    height:Math.max(156,Math.min(230,Math.floor(shortSide-169)))};
+}
+function centeredRow(parent){
+  const outer=parent.addStack();outer.layoutHorizontally();outer.addSpacer();
+  const row=outer.addStack();row.layoutHorizontally();row.topAlignContent();outer.addSpacer();
+  return row;
+}
+function tile(parent,width,height,route,tint="#29463D"){
+  const s=parent.addStack();s.layoutVertically();s.size=new Size(width,height);
+  s.backgroundColor=color(tint);s.cornerRadius=13;s.setPadding(9,10,9,10);s.url=path(route);return s;
+}
+function overviewTile(parent,card,width,height){
+  const s=tile(parent,width,height,card.route);
+  const maxRows=Math.min(5,Math.max(2,Math.floor((height-58)/18)));
+  renderCard(s,card,{compact:true,maxRows,detailLines:height>180?4:2});s.addSpacer();return s;
+}
+function tallWorkoutTile(parent,card,width,height){
+  const s=tile(parent,width,height,card.route,"#315246");
+  const accent=color("#CDEE9B"),head=s.addStack();head.centerAlignContent();
+  try{const symbol=SFSymbol.named(card.icon);if(symbol){const i=head.addImage(symbol.image);i.imageSize=new Size(13,13);i.tintColor=accent;head.addSpacer(5);}}catch{}
+  label(head,"TODAY’S WORKOUT",10,"bold",accent,1);s.addSpacer(5);
+  if(card.headline)label(s,card.headline,15,"bold",white,2);
+  const entries=[];
+  if(card.state==="ok"&&Array.isArray(card.workoutSections)){
+    for(const section of card.workoutSections.slice(0,3)){
+      if(section?.title&&section.title!==card.headline)entries.push({text:section.title,heading:true});
+      if(Array.isArray(section?.lines))for(const line of section.lines.slice(0,6))
+        if(typeof line==="string"&&line.length)entries.push({text:line,heading:false});
+    }
+  }
+  // An older cached response has only the summary. Keep it as a fallback.
+  if(!entries.length&&card.detail)entries.push({text:card.detail,heading:false});
+  if(entries.length)s.addSpacer(5);
+  let budget=Math.max(4,Math.floor((height-76)/14)),shown=0;
+  for(const entry of entries){
+    const lines=entry.heading?1:entry.text.length>28?2:1;
+    if(budget<lines)break;
+    label(s,entry.text,entry.heading?10:11,entry.heading?"bold":"regular",entry.heading?accent:white,lines);
+    s.addSpacer(2);budget-=lines;shown++;
+  }
+  s.addSpacer();
+  if(shown<entries.length)label(s,"More in workout",9,"regular",muted,1);
+  return s;
+}
+function shortcut(parent,width,route,title,icon){
+  const s=tile(parent,width,42,route,"#274139");s.layoutHorizontally();s.centerAlignContent();
+  const accent=color("#CDEE9B");try{const symbol=SFSymbol.named(icon);if(symbol){const i=s.addImage(symbol.image);i.imageSize=new Size(15,15);i.tintColor=accent;s.addSpacer(7);}}catch{}
+  label(s,title,12,"semibold",white,1);s.addSpacer();return s;
+}
+function dashboard(parent,cards){
+  const {width,height}=dashboardSize(),leftWidth=Math.floor((width-tileGap)*.42),rightWidth=width-tileGap-leftWidth;
+  const row=centeredRow(parent),left=row.addStack();left.layoutVertically();
+  const shortHeight=Math.floor((height-tileGap)/2);
+  overviewTile(left,cards[0],leftWidth,shortHeight);left.addSpacer(tileGap);
+  overviewTile(left,cards[2],leftWidth,shortHeight);
+  row.addSpacer(tileGap);tallWorkoutTile(row,cards[1],rightWidth,shortHeight*2+tileGap);
+  parent.addSpacer(tileGap);
+  const links=centeredRow(parent),linkWidth=Math.floor((width-tileGap)/2);
+  // Local, signed-in app routes only: these shortcuts do not read app data,
+  // add a widget permission, or start the microphone.
+  shortcut(links,linkWidth,"/studio/finglish","Finglish","mic.fill");links.addSpacer(tileGap);
+  shortcut(links,width-tileGap-linkWidth,"/studio/list","Shopping list","cart.fill");
+}
+function largeGrid(parent,cards){
+  // Custom parameters retain their chosen order and never add shortcut tiles.
+  const {width,height}=dashboardSize(),gridHeight=height+tileGap+42;
+  const half=Math.floor((width-tileGap)/2),rowHeight=Math.floor((gridHeight-tileGap)/2);
+  if(cards.length===2){
+    const row=centeredRow(parent);overviewTile(row,cards[0],half,gridHeight);row.addSpacer(tileGap);
+    overviewTile(row,cards[1],width-tileGap-half,gridHeight);return;
+  }
+  for(let i=0;i<cards.length;i+=2){
+    if(i)parent.addSpacer(tileGap);
+    const row=centeredRow(parent);
+    if(i===cards.length-1)overviewTile(row,cards[i],width,rowHeight);
+    else{overviewTile(row,cards[i],half,rowHeight);row.addSpacer(tileGap);overviewTile(row,cards[i+1],width-tileGap-half,rowHeight);}
+  }
+}
+function render(data){
+  if(data?.version!==1||!Array.isArray(data.cards)||!data.cards.length||data.cards.length>4)throw Error("Unsupported layout");
+  const w=base(),cards=data.cards,multi=cards.length>1;
+  w.url=path(multi?"/studio/widgets":cards[0].route);
+  if(multi&&family==="large"){
+    const h=w.addStack();h.centerAlignContent();
+    label(h,"OUR LIFE TODAY",11,"bold",color("#CDEE9B"));h.addSpacer();
+    const df=new DateFormatter();df.dateFormat="EEE, MMM d";label(h,df.string(new Date(data.checkedAt)),10,"regular",muted);w.addSpacer(9);
+    if(view==="dashboard"&&cards.length===3)dashboard(w,cards);
+    else largeGrid(w,cards);
+  }else if(multi&&family==="medium"){
+    const visible=cards.slice(0,2),row=w.addStack();row.layoutHorizontally();row.topAlignContent();
+    for(let i=0;i<visible.length;i++){if(i)row.addSpacer(12);renderCard(row,visible[i],{compact:true,maxRows:2,detailLines:2});}
+    if(cards.length>2){w.addSpacer(4);label(w,"Use large size to see all apps",9,"regular",muted);}
+  }else{
+    renderCard(w,cards[0],{large:family==="large",maxRows:family==="large"?8:family==="medium"?4:2,detailLines:family==="large"?5:3});
+    if(multi){w.addSpacer(4);label(w,"Use large size for all apps",9,"regular",muted);}
+  }
+  footer(w,data.checkedAt,data.stale);return w;
+}
+function errorWidget(title,detail){const w=base();label(w,"OUR LIFE TODAY",10,"bold",color("#CDEE9B"));w.addSpacer(9);label(w,title,19,"bold",white,2);w.addSpacer(4);label(w,detail,11,"regular",muted,4);w.addSpacer();return w;}
+// One shared encrypted Keychain snapshot for all widget parameters. Reserve
+// an attempt before the first await; failed requests also consume the TTL.
+function forgetCache(){if(Keychain.contains(CACHE))Keychain.remove(CACHE);}
+function readCache(token){
+  try{const c=JSON.parse(Keychain.get(CACHE));if(c.token===token)return c;}catch{}
+  return {token,attempt:0,failures:0,cards:{}};
+}
+function saveCache(c){Keychain.set(CACHE,JSON.stringify(c));}
+function selectedKinds(){
+  const keys=view==="dashboard"?kinds.slice(0,3):view.split(",").map(v=>v.trim());
+  if(!keys.length||keys.length>4||new Set(keys).size!==keys.length||keys.some(k=>!kinds.includes(k)))throw Error("Invalid parameter");
+  return keys;
+}
+function selection(cache,keys,now){
+  const entries=keys.map(k=>cache.cards[k]);
+  if(entries.some(e=>!e||now-e.at>MAX_STALE))throw Error("No recent widget data");
+  return {version:1,cards:entries.map(e=>e.card),checkedAt:new Date(Math.min(...entries.map(e=>e.at))).toISOString(),
+    stale:entries.some(e=>e.stale||now-e.at>=TTL)};
+}
+async function snapshot(token){
+  const keys=selectedKinds(),now=Date.now(),cache=readCache(token);
+  for(const k of kinds)if(cache.cards[k]&&now-cache.cards[k].at>MAX_STALE)delete cache.cards[k];
+  if(cache.authStopped)throw Error("Connection revoked");
+  if(now-cache.attempt<TTL||now<(cache.nextAttempt||0)){saveCache(cache);return selection(cache,keys,now);}
+  cache.attempt=now;saveCache(cache);
+  const req=new Request(BASE+"/api/widgets?kind=layout&view="+encodeURIComponent(kinds.join(",")));
+  req.headers={Authorization:"Bearer "+token};req.timeoutInterval=12;req.onRedirect=()=>null;
+  try{
+    const data=await req.loadJSON();
+    const status=req.response?.statusCode;
+    if(status===401||status===403){cache.cards={};cache.authStopped=true;throw Error("Connection revoked");}
+    if(status!==200||data?.version!==1||!Array.isArray(data.cards)||data.cards.length!==kinds.length)throw Error("Unable to refresh");
+    if(data.cards.every(card=>card?.headline==="Not connected")){cache.cards={};cache.authStopped=true;throw Error("Connection revoked");}
+    let failed=false;
+    for(let i=0;i<kinds.length;i++){
+      const k=kinds[i],card=data.cards[i];
+      if(card?.state==="ok"||card?.headline==="Not connected")cache.cards[k]={card,at:now,stale:false};
+      else {failed=true;if(cache.cards[k]&&cache.cards[k].card.state==="ok")cache.cards[k].stale=true;
+      else cache.cards[k]={card,at:now,stale:true};}
+    }
+    cache.failures=failed?Math.min((cache.failures||0)+1,5):0;
+  }catch{
+    cache.failures=Math.min((cache.failures||0)+1,5);
+    if([401,403].includes(req.response?.statusCode)){cache.cards={};cache.authStopped=true;}
+    for(const e of Object.values(cache.cards))e.stale=true;
+  }
+  const retryAfter=Number(req.response?.headers?.["Retry-After"]||req.response?.headers?.["retry-after"]||0);
+  cache.nextAttempt=now+Math.max(TTL*Math.pow(2,cache.failures||0)+(cache.failures?Math.random()*60000:0),Number.isFinite(retryAfter)?retryAfter*1000:0);
+  saveCache(cache);
+  return selection(cache,keys,now);
+}
+async function pair(){
+  const a=new Alert();a.title="Connect Our Life Today";a.message="Paste the private widget token from Admin → Connection center → iPhone / Scriptable widgets.";
+  a.addSecureTextField("Private widget token","");a.addAction("Connect");a.addCancelAction("Cancel");
+  if(await a.presentAlert()!==0)return false;
+  const token=a.textFieldValue(0).trim();
+  if(!valid(token)){const e=new Alert();e.title="Invalid widget token";e.addAction("OK");await e.presentAlert();return false;}
+  forgetCache();Keychain.set(KEY,token);return true;
+}
+async function run(){
+  if(!config.runsInWidget){
+    if(Keychain.contains(KEY)){
+      const a=new Alert();a.title="Our Life Today widgets";a.message="Preview any widget parameter from My Studio or manage this device’s connection.";
+      ["Dashboard","Preview parameter","Replace token"].forEach(t=>a.addAction(t));a.addDestructiveAction("Forget token");a.addCancelAction("Cancel");
+      const selection=await a.presentSheet();
+      if(selection===-1)return;
+      if(selection===3){Keychain.remove(KEY);forgetCache();return;}
+      if(selection===2){if(!await pair())return;}
+      if(selection===1){const b=new Alert();b.title="Widget parameter";b.addTextField("From My Studio",view);b.addAction("Preview");b.addCancelAction("Cancel");if(await b.presentAlert()!==0)return;view=b.textFieldValue(0).trim();}
+      if(selection===0)view="dashboard";
+    }else if(!await pair())return;
+  }
+  let w;
+  try{
+    const token=Keychain.contains(KEY)?Keychain.get(KEY):"";
+    w=valid(token)?render(await snapshot(token)):errorWidget("Connect widget","Run this script in Scriptable to pair.");
+  }catch{w=errorWidget("Unable to refresh","Check your parameter and connection in widget settings.");}
+  if(config.runsInWidget)Script.setWidget(w);else await w.presentLarge();
+}
+await run();
+Script.complete();
