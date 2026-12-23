@@ -24,6 +24,17 @@ test('due labels', () => {
   assert.match(dueLabel('2026-12-17', today), /overdue/);
 });
 
+
+test('connection management remains in Admin, not the Reminders screen', () => {
+  const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+  const page = read('src/pages/Reminders.jsx');
+  assert.doesNotMatch(page, /studio_access|Manage AI connections|\/admin\/connections/);
+  assert.match(page, /href="\/apps\/"/);
+  assert.match(page, /from\('personal_reminders'\)/);
+  assert.match(read('src/pages/AllApps.jsx'), /href:\s*'\/admin\/connections'/);
+  assert.match(read('src/App.jsx'), /path="\/admin\/connections"/);
+});
+
 test('reminders show the list before optional sync details and leave connection management in Admin', () => {
   const page = readFileSync(new URL('../src/pages/Reminders.jsx', import.meta.url), 'utf8');
   assert.doesNotMatch(page, /studio_access|Manage AI connections|\/admin\/connections/);
