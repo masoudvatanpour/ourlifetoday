@@ -242,16 +242,16 @@ export default function Counters() {
       </form>
 
       <section className="panel mt-3 p-4 sm:p-5" aria-label="Select a day">
-        <div className="grid items-end gap-2" style={{ gridTemplateColumns:'44px minmax(0, 1fr) 44px' }}>
+        <label htmlFor="counter-date" className="block text-center text-xs font-semibold text-gray-600 mb-1" title="Pacific time">
+          {day === today ? 'Today' : 'Selected day'}
+        </label>
+        <div className="grid items-center gap-2" style={{ gridTemplateColumns:'44px minmax(0, 1fr) 44px' }}>
           <button type="button" className="olt-quiet" style={{ width:44, height:44, padding:0, justifyContent:'center' }}
             aria-label="Previous day" disabled={inFlight || day === '1900-01-01'}
             onClick={() => changeDay(counterDayOffset(day, -1))}><ChevronLeft aria-hidden /></button>
-          <label className="min-w-0 text-center">
-            <span className="block text-xs font-semibold text-gray-600">{day === today ? 'Today' : 'Selected day'} · Pacific time</span>
-            <input aria-label="Counter date" type="date" value={day} min="1900-01-01" max={today} disabled={inFlight}
-              style={{ minHeight:44, minWidth:0, maxWidth:'100%', boxSizing:'border-box' }}
-              className="block w-full mt-1 p-2 text-center font-semibold" onChange={e => changeDay(e.target.value)} />
-          </label>
+          <input id="counter-date" aria-label="Counter date (Pacific time)" type="date" value={day} min="1900-01-01" max={today} disabled={inFlight}
+            style={{ height:44, minWidth:0, maxWidth:'100%', boxSizing:'border-box', appearance:'none', WebkitAppearance:'none' }}
+            className="block w-full px-2 text-center font-semibold" onChange={e => changeDay(e.target.value)} />
           <button type="button" className="olt-quiet" style={{ width:44, height:44, padding:0, justifyContent:'center' }}
             aria-label="Next day" disabled={inFlight || day >= today}
             onClick={() => changeDay(counterDayOffset(day, 1))}><ChevronRight aria-hidden /></button>
@@ -263,7 +263,7 @@ export default function Counters() {
         {(day !== today || missing.length > 0) && <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
           {day !== today && <button type="button" className="olt-quiet" disabled={inFlight} onClick={() => changeDay(today)}>Go to today</button>}
           {missing.length > 0 && <button type="button" className="olt-quiet" onClick={() => insert(missing, true)} disabled={inFlight}>
-            <Copy size={17} aria-hidden /> Copy yesterday's rows ({missing.length})
+            <Copy size={17} aria-hidden /> Copy yesterday ({missing.length})
           </button>}
         </div>}
       </section>
@@ -277,7 +277,6 @@ export default function Counters() {
       {items.length > 0 && <ul className="panel mt-4 divide-y" aria-label="Counters for the selected day">
         {items.map(row => <CounterRow row={row} key={row.id} onSaved={onSaved} onPending={onPending} onRemove={remove} blocked={busy} removalBlocked={inFlight} />)}
       </ul>}
-      <footer className="mt-6 text-center"><a href="/privacy/" className="text-xs text-gray-600 underline">Privacy &amp; help</a></footer>
     </main>
   </>;
 }
