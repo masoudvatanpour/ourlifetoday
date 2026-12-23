@@ -25,6 +25,7 @@ export function countStatus(resource, online = true) {
     text: 'Checking count…', tone:'neutral',
   };
   if (resource.value > 0) return {
+    count: resource.value,
     text: resource.value + (resource.value === 1 ? ' item needs attention' : ' items need attention'),
     tone:'warning',
   };
