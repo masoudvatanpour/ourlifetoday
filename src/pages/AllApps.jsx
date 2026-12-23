@@ -1,14 +1,10 @@
-import { Link } from 'react-router-dom';
 import { useAuth } from '../lib/AuthContext';
 import { supabase } from '../lib/supabase';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Building2, BookOpen, Bell, CalendarDays, Car, ChefHat,
   Dumbbell, Gamepad2, Hash, House, KeyRound, LayoutGrid, LockKeyhole, Search, ShieldCheck, ShoppingCart, Sparkles,
   Piano, Mic, PanelsTopLeft, Target, Wallet, Wrench } from 'lucide-react';
-import AgentPanel from '../components/AgentPanel';
-import { directory } from '../lib/agentApps';
-import { Brand } from '../components/Brand';
-import SignOut from '../components/SignOut';
+import DirectoryHeader from '../components/DirectoryHeader';
 import { sections, workouts } from '../lib/apps';
 import { libraryCountFilter } from '../lib/libraryTracker';
 import { counterToday } from '../lib/counters';
@@ -27,7 +23,6 @@ export default function AllApps() {
 }
 
 const groupLabels = { Public:'Kids & family', 'My apps':'My apps · Parent & family', 'My Studio':'My Studio', 'Admin / Advanced':'Admin / Advanced' };
-const groupTabs = { Public:'Kids', 'My apps':'My apps', 'My Studio':'Studio', 'Admin / Advanced':'Admin' };
 const dateTime = time => new Date(time).toLocaleString([], {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'});
 
 function Directory({ user, sessionLoading, sessionError, retrySession, authConfigured }) {
@@ -152,27 +147,13 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
 
   return (
     <div className="shell directory">
-      <nav className="rail" aria-label="App categories">
-        <Brand />
-        <div className="rail-label">Browse</div>
-        {filters.map(([label, Icon]) => (
-          <button className="nav-item" key={label} aria-pressed={label === current}
-            onClick={() => { setCategory(label); setQuery(''); window.scrollTo(0, 0); }}>
-            <Icon aria-hidden />{groupTabs[label] || label}
-          </button>
-        ))}
-      </nav>
       <div className="workspace">
-        <header className="entry-bar">
-          <Brand />
-          {user
-            ? <div className="flex items-center gap-3">{studio.length > 0 && <AgentPanel app={directory} />}<SignOut /></div>
-            : sessionLoading ? <span role="status" className="text-sm">Checking sign-in…</span>
-              : <Link className="olt-quiet" to="/login">Sign in</Link>}
-        </header>
+        <DirectoryHeader filters={filters} current={current} user={user}
+          sessionLoading={sessionLoading} canAsk={studio.length > 0}
+          onCategoryChange={label => { setCategory(label); setQuery(''); window.scrollTo(0, 0); }} />
         <main className="content">
           <header className="page-head">
-            <div><h1>{groupLabels[current] || current}</h1>{user && <p className="text-sm">{user.email}</p>}</div>
+            <div><h1>{groupLabels[current] || current}</h1></div>
             <label className="search"><Search size={18} aria-hidden />
               <input ref={search} type="search" aria-label="Search apps" placeholder="Search apps" value={query} onChange={e => setQuery(e.target.value)} />
             </label>
