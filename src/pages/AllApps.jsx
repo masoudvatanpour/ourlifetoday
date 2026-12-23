@@ -139,7 +139,7 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
   if (user) filters.push(['Admin / Advanced',KeyRound]);
   const groups = [
     sections[0],
-    { title: 'My apps', apps: (training ? [...sections[1].apps,workouts] : sections[1].apps).filter(app => user || !app.privateOnly) },
+    { title: 'My apps', apps: (training ? [workouts,...sections[1].apps] : sections[1].apps).filter(app => user || !app.privateOnly) },
     { title: 'My Studio', apps: studio },
     ...(user ? [{ title: 'Admin / Advanced', apps: [
       { title:'Connection center', href:'/admin/connections', icon:'ShieldCheck', color:'#d6ed9c', detail:'Pair, inspect and revoke agents, MCP clients and widgets' },
@@ -182,11 +182,9 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
             <button className="olt-quiet" onClick={retrySession}>Try again</button>
           </div>}
           {!authConfigured && <p className="directory-status" data-tone="warning" role="status">Sign-in is unavailable. Public apps are still available.</p>}
-          {user && <div className="directory-status" data-tone={summary.tone}>
+          {user && summary.tone === 'warning' && <div className="directory-status" data-tone="warning">
             <div role="status" aria-live="polite">
               <strong>{summary.text}</strong>
-              <p>{lastChecked === null ? 'No successful checks yet.' : 'Oldest successful check: '+dateTime(lastChecked)}</p>
-              {checked.length > 0 && checked.length < Object.keys(resources).length && <p>Some checks have not succeeded yet.</p>}
               {resources.studio.phase === 'error' && <p>Studio availability could not be verified.</p>}
               {resources.workout.phase === 'error' && <p>Workout preference could not be verified.</p>}
             </div>
@@ -211,6 +209,18 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
             <p>Try a different app name or browse all apps.</p>
             <button className="olt-quiet" onClick={() => { setQuery(''); setCategory('All apps'); search.current.focus(); }}>Clear search</button>
           </div>}
+          {user && <details className="directory-status-details">
+            <summary>App status &amp; refresh</summary>
+            <div className="directory-status" data-tone={summary.tone}>
+              <div role="status" aria-live="polite">
+                <strong>{summary.text}</strong>
+                <p>{lastChecked === null ? 'No successful checks yet.' : 'Oldest successful check: '+dateTime(lastChecked)}</p>
+                {checked.length > 0 && checked.length < Object.keys(resources).length && <p>Some checks have not succeeded yet.</p>}
+              </div>
+              <button className="olt-quiet" disabled={!online || saving || Object.values(resources).some(item=>item.phase==='loading')}
+                onClick={()=>refreshRef.current?.()}><RefreshCw size={16} aria-hidden/>Refresh apps</button>
+            </div>
+          </details>}
           <footer className="site-links"><a href="/privacy/">Privacy &amp; help</a>
             <a href="/privacy/#storage">Cookies &amp; storage</a><a href="/privacy/#terms">Using the site</a>
           </footer>
