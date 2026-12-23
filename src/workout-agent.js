@@ -40,6 +40,10 @@ async function start() {
       document.getElementById('app').replaceChildren();
       document.getElementById('personal').hidden = true;
       document.getElementById('source').hidden = true;
+      document.getElementById('workout-options').hidden = true;
+      document.getElementById('open-workout-options').hidden = true;
+      document.getElementById('source-warning').hidden = true;
+      document.getElementById('personal-warning').hidden = true;
       location.replace('/apps/');
     }
   });
@@ -56,6 +60,15 @@ async function start() {
   let saving = false;
   let personalCheckedAt = null;
   const status = document.getElementById('source');
+  const sourceWarning = document.getElementById('source-warning');
+  const options = document.getElementById('workout-options');
+  const optionsButton = document.getElementById('open-workout-options');
+  options.addEventListener('toggle', () => optionsButton.setAttribute('aria-expanded', String(options.open)));
+  optionsButton.addEventListener('click', () => {
+    options.open = true;
+    options.querySelector('summary').focus({preventScroll:true});
+    options.scrollIntoView({block:'start'});
+  });
   const refreshButton = document.getElementById('refresh-workout');
   const dateTime = value => new Date(value).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   function updateStatus() {
@@ -65,6 +78,10 @@ async function start() {
       importAt: null, checkedAt: null,
     };
     status.dataset.tone = summary.tone;
+    // Routine import metadata lives in Options; never hide degraded freshness.
+    const warning = summary.tone === 'warning' ? summary.message : '';
+    if (sourceWarning.textContent !== warning) sourceWarning.textContent = warning;
+    sourceWarning.hidden = !warning;
     const setText = (selector, text) => {
       const node = status.querySelector(selector);
       if (node.textContent !== text) node.textContent = text;
@@ -127,7 +144,7 @@ async function start() {
     const format = date => ({
       date, dateLabel:formatShort(date), weekday:new Date(date+'T12:00:00').toLocaleDateString('en-US',{weekday:'short'}),
       ...(all.get(date) || { personal:true, title:'No workout available for this day',
-        plan:studio ? 'No imported or personal plan was found for this date. Add your own workout or refresh the gym import.' : 'Add a workout above.' }),
+        plan:studio ? 'No imported or personal plan was found for this date. Open Options to add your own workout or refresh the gym import.' : 'Open Options to add a workout.' }),
     });
     const days = dates.map((date,i)=>({...format(date),label:['Today','Tomorrow'][i] || 'Planned'}));
     const history = [...all.keys()].filter(key=>key<today()).sort().reverse().map(format);
@@ -154,11 +171,20 @@ async function start() {
     } catch (err) { error = err; }
     finally { saving = false; button.disabled=false; }
     form.querySelector('[role=alert]').textContent=error ? 'Couldn’t save. Please try again.' : '';
-    if (!error) { plans.set(item.day,item); panel.open=false; show(item.day); }
+    if (!error) {
+      plans.set(item.day,item);
+      panel.open=false;
+      options.open=false;
+      show(item.day);
+      window.scrollTo({top:0,behavior:'auto'});
+      (document.querySelector('.tab[aria-selected="true"]') || optionsButton).focus({preventScroll:true});
+    }
   };
   panel.hidden=false;
   show(today());
   updateStatus();
+  options.hidden=false;
+  optionsButton.hidden=false;
   const personalWarning = document.getElementById('personal-warning');
   async function refresh() {
     if (refreshing || saving || !navigator.onLine) return;
@@ -177,6 +203,9 @@ async function start() {
           // Access can be revoked independently of the user's sign-in.
           document.getElementById('app').replaceChildren();
           document.getElementById('workout-agent').replaceChildren();
+          options.hidden = true;
+          optionsButton.hidden = true;
+          panel.hidden = true;
           result = { feed:null, source:'unavailable', checkedAt:null };
           location.replace('/apps/');
           return;
@@ -215,6 +244,9 @@ installPullToRefresh({
 });
 start().catch(()=>{
   document.getElementById('source').hidden = true;
+  document.getElementById('workout-options').hidden = true;
+  document.getElementById('open-workout-options').hidden = true;
+  document.getElementById('source-warning').hidden = true;
   document.getElementById('app').innerHTML='<section class="card state" role="alert"><h2>Couldn’t load workouts</h2><p>Your saved workouts have not been changed.</p><button class="state-action" id="retry-workout">Try again</button></section>';
   document.getElementById('retry-workout').addEventListener('click', () => location.reload());
 });
