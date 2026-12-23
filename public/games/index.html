@@ -15,28 +15,30 @@
 <script src="./memory.js" defer></script>
 </head>
 <body>
-<div class="olt-back-bar"><a class="olt-back" href="/apps/">← Back to apps</a><a class="olt-help" href="/privacy/">Privacy &amp; help</a><button class="exit-game" id="menu" type="button" aria-label="Exit game and return to Arcade" hidden>×</button></div>
+<div class="olt-back-bar"><a class="olt-back" href="/apps/">← Back to apps</a><button class="exit-game" id="menu" type="button" aria-label="Exit game and return to Arcade" hidden>×</button></div>
 
   <main class="arcade">
     <section id="welcome" class="welcome" aria-labelledby="title">
       <header class="catalog-heading">
-        <h1 id="title">Arcade</h1>
-        <p class="intro">34 games</p>
+        <div class="catalog-title">
+          <h1 id="title">Arcade</h1>
+          <p class="intro">34 games</p>
+        </div>
+        <details class="category-jump">
+          <summary>Browse categories</summary>
+          <nav class="collection-nav" aria-label="Jump to a category">
+            <a href="#classics">Tabletop classics</a>
+            <a href="#sports">Sports challenges</a>
+            <a href="#outdoors">Real-world skill games</a>
+            <a href="#new">More challenges</a>
+            <a href="#favorites">Family favorites</a>
+            <a href="#adventures">Adventures</a>
+            <a href="#action">Action</a>
+            <a href="#puzzles">Puzzles</a>
+            <a href="#brain">Learning &amp; memory</a>
+          </nav>
+        </details>
       </header>
-      <details class="category-jump">
-        <summary>Browse categories</summary>
-        <nav class="collection-nav" aria-label="Jump to a category">
-          <a href="#classics">Tabletop classics</a>
-          <a href="#sports">Sports challenges</a>
-          <a href="#outdoors">Real-world skill games</a>
-          <a href="#new">More challenges</a>
-          <a href="#favorites">Family favorites</a>
-          <a href="#adventures">Adventures</a>
-          <a href="#action">Action</a>
-          <a href="#puzzles">Puzzles</a>
-          <a href="#brain">Learning &amp; memory</a>
-        </nav>
-      </details>
       <section class="collection" id="classics" aria-labelledby="classics-heading">
         <h2 id="classics-heading">Tabletop classics</h2>
         <div class="collection-grid">
@@ -222,6 +224,9 @@
           </a>
         </div>
       </section>
+      <footer class="catalog-footer">
+        <a href="/privacy/">Privacy &amp; help</a>
+      </footer>
     </section>
 
     <section id="game" class="game" aria-labelledby="game-title" hidden>

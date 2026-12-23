@@ -49,6 +49,7 @@
   color: var(--ink);
   text-align: left;
 }
+.directory .directory-menu .directory-help { align-items:center; border-radius:8px; font-weight:600; }
 .directory-category:hover { background: #edf3ed; }
 .directory-category[aria-pressed="true"] { background: var(--lime); }
 .directory-menu-account {

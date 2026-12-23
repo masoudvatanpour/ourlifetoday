@@ -8,7 +8,7 @@ export const sections = [
     { title: 'Rental Brain', href: '/rentals', icon: 'Building2', color: '#cce5ff', detail: 'Properties, reminders and finances' },
     { title: 'Library Tracker', href: '/library', icon: 'BookOpen', color: '#d4edda', detail: 'Track book due dates and pickup deadlines' },
     { title: 'Benefits Hub', href: '/benefits', icon: 'Wallet', color: '#d7e9df', detail: 'Contributions, coverage and deadlines', privateOnly: true },
-    { title: 'Counters', href: '/counters', icon: 'Hash', color: '#dce8fd', detail: 'Count anything by day and person' },
+    { title: 'Counters', href: '/counters', icon: 'Hash', color: '#dce8fd', detail: 'Daily counters' },
     { title: 'Reminders', href: '/parent/reminders', icon: 'Bell', color: '#ffe0c5', detail: 'To-dos and upcoming deadlines' },
   ] },
 ];

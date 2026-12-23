@@ -75,11 +75,15 @@ export default function Reminders() {
         <button className="primary" disabled={busy}><Plus size={17}/>Add</button>
       </form>
       {error && <p role="alert" className="mt-4">{error} <button className="underline" onClick={refresh}>Reload</button></p>}
-      {checkedAt && <p className="text-sm text-gray-500 mt-3">Last checked: {new Date(checkedAt).toLocaleString()}</p>}
       {!error && !items?.length && <p className="text-gray-500 mt-6">{items ? 'No reminders yet.' : 'Loading…'}</p>}
       {section('Waiting on you',groups.waiting)}
       {section('Upcoming',groups.upcoming)}
       {section('Recently completed',groups.completed)}
+      {checkedAt && <details className="mt-6 text-sm text-gray-600">
+        <summary className="cursor-pointer py-3" style={{minHeight:44}}>Refresh status</summary>
+        <p className="mb-2">Last checked: {new Date(checkedAt).toLocaleString()}</p>
+        <button type="button" className="olt-quiet" style={{minHeight:44}} onClick={refresh}>Refresh reminders</button>
+      </details>}
     </main>
   </>;
 }
