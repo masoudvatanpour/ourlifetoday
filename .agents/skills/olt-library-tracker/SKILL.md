@@ -11,7 +11,7 @@ Read the repository's [AGENTS.md](../../../AGENTS.md) and use the existing [publ
 
 - Start at `src/pages/LibraryTracker.jsx`, `src/lib/libraryTracker.js`, `src/pages/AllApps.jsx` and `supabase/migrations/20261219220950_library_tracker.sql`. `/library` is sign-in protected; `library_tracker_items` is owner-scoped.
 
-- The current integration is a manual tracker, not a live library sync. Distinguish checked-out loans (`loan`), waiting and paused holds, and ready holds (`ready`). Ready holds always need attention; dated records need attention at or before three days out, including overdue. Keep list sorting, deadline labels and `libraryCountFilter` aligned. Use Pacific date-only helpers instead of parsing midnight as a browser-local instant.
+- The current integration is a manual tracker, not a live library sync. Distinguish checked-out loans (`loan`), waiting and paused holds, and ready holds (`ready`). Ready holds always need attention; dated records need attention at or before three days out, including overdue. Keep list sorting, deadline labels and `libraryCountFilter` aligned. Use Pacific date-only helpers instead of parsing midnight as a browser-local instant. `libraryToday` delegates to the shared `dateUtils.today()` helper.
 
 - Never seed or store actual library card numbers, PINs, email bodies or session cookies in this repository, client storage or fixtures. Do not automate sign-in or imply books are renewed/synced unless a separately authorized connector actually confirms it. Keep manual editing and provider links usable if no integration exists.
 

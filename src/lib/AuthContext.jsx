@@ -2,11 +2,13 @@ import { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { supabase } from './supabase';
 import { loadFamilyData, clearLocalData } from './db';
 import { getKids } from './storage';
+import { resumePollingAfterAuth, resumePollingAfterSessionRefresh } from './boundedPolling';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children, loadFamily = false }) {
   const sessionUser = useRef(null);
+  const resumedFor = useRef(null);
   const [supabaseUser, setSupabaseUser] = useState(null);
   const [currentKid, setCurrentKid] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -32,6 +34,18 @@ export function AuthProvider({ children, loadFamily = false }) {
       }
       setSupabaseUser((previous) => previous?.id === next?.id ? previous : next);
       setLoading(false);
+      if (!next) {
+        resumedFor.current = null;
+        return;
+      }
+      // Full resume only on a real sign-in or account change. Token refresh,
+      // USER_UPDATED and pageshow restore keep the same user ID.
+      if (resumedFor.current !== next.id) {
+        resumePollingAfterAuth();
+        resumedFor.current = next.id;
+        return;
+      }
+      resumePollingAfterSessionRefresh();
     };
 
     // The callback must stay synchronous: Supabase may hold an auth lock
@@ -123,6 +137,7 @@ export function AuthProvider({ children, loadFamily = false }) {
       if (error) throw error;
     }
     clearLocalData();
+    resumedFor.current = null;
     setSupabaseUser(null);
     setCurrentKid(null);
     setReadyForUser(null);

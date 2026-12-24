@@ -3,7 +3,6 @@ const KEYS = {
   GOALS: 'olt_goals',
   GOAL_LOGS: 'olt_goal_logs',
   REWARDS: 'olt_rewards',
-  SCHOOL_ITEMS: 'olt_school_items',
 };
 
 // Keep family snapshots in memory. Never persist profiles across Google sessions.
@@ -13,6 +12,14 @@ const get = key => snapshot[key];
 const set = (key, value) => { snapshot[key] = value; };
 
 export const generateId = () => `${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+
+// Daily stars and weekly trophies use the same stable IDs as the server upsert.
+export const stableRewardId = (reward) => {
+  if (reward?.id) return reward.id;
+  const uniquePeriod = reward?.type === 'star' ? reward.forDate
+    : reward?.type === 'trophy' ? reward.forWeek : null;
+  return uniquePeriod ? `reward:${reward.kidId}:${reward.type}:${uniquePeriod}` : generateId();
+};
 
 // Kids
 export const getKids = () => get(KEYS.KIDS) || [];
@@ -29,7 +36,6 @@ export const deleteKid = (kidId) => {
   set(KEYS.GOALS, (get(KEYS.GOALS) || []).filter((g) => g.kidId !== kidId));
   set(KEYS.GOAL_LOGS, (get(KEYS.GOAL_LOGS) || []).filter((l) => l.kidId !== kidId));
   set(KEYS.REWARDS, (get(KEYS.REWARDS) || []).filter((r) => r.kidId !== kidId));
-  set(KEYS.SCHOOL_ITEMS, getSchoolItems().filter((i) => i.kidId !== kidId));
 };
 
 // Goals
@@ -107,7 +113,10 @@ export const getRewards = (kidId) =>
   (get(KEYS.REWARDS) || []).filter((r) => r.kidId === kidId);
 export const addReward = (reward) => {
   const rewards = get(KEYS.REWARDS) || [];
-  const r = { ...reward, id: generateId(), earnedAt: new Date().toISOString() };
+  const id = stableRewardId(reward);
+  const existing = rewards.find((row) => row.id === id);
+  if (existing) return existing;
+  const r = { ...reward, id, earnedAt: reward.earnedAt || new Date().toISOString() };
   rewards.push(r);
   set(KEYS.REWARDS, rewards);
   return r;
@@ -116,17 +125,3 @@ export const hasDailyStarForDate = (kidId, date) =>
   (get(KEYS.REWARDS) || []).some(
     (r) => r.kidId === kidId && r.type === 'star' && r.forDate === date
   );
-
-// School Week items
-export const getSchoolItems = () => get(KEYS.SCHOOL_ITEMS) || [];
-export const saveSchoolItem = (item) => {
-  const items = getSchoolItems();
-  const idx = items.findIndex((i) => i.id === item.id);
-  if (idx >= 0) items[idx] = item;
-  else items.push(item);
-  set(KEYS.SCHOOL_ITEMS, items);
-  return item;
-};
-export const deleteSchoolItem = (itemId) => {
-  set(KEYS.SCHOOL_ITEMS, getSchoolItems().filter((i) => i.id !== itemId));
-};
