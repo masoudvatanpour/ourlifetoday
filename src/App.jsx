@@ -31,6 +31,7 @@ const Benefits = lazy(() => import('./pages/Benefits'));
 const Counters = lazy(() => import('./pages/Counters'));
 const LibraryTracker = lazy(() => import('./pages/LibraryTracker'));
 const FamilyBooks = lazy(() => import('./pages/FamilyBooks'));
+const DiceRoller = lazy(() => import('./pages/DiceRoller'));
 
 function Spinner() {
   return (
@@ -204,6 +205,7 @@ export default function App() {
         <Route path="/studio/:id" element={<Session page="studio" />} />
         <Route path="/rentals/*" element={<Session page="rentals" />} />
         <Route path="/login" element={<Session page="login" />} />
+        <Route path="/dice" element={<DeferredPage><DiceRoller /></DeferredPage>} />
         <Route path="/" element={<AuthProvider><Home /></AuthProvider>} />
         <Route path="/apps" element={<AuthProvider><AllApps /></AuthProvider>} />
         <Route path="*" element={<Navigate to="/apps/" replace />} />
