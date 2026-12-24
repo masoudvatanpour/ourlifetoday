@@ -40,10 +40,17 @@ test('all four connection types have appropriate independent credentials and acc
   assert.match(workerPermissions(row),/Legacy full-list/);
   assert.match(workerPermissions({...row,app:{id:'workout'},actions:true}),/propose actions/);
 });
-test('central admin route keeps legacy links and removes duplicate setup mutations',()=>{
+test('central Studio route keeps legacy links and removes duplicate setup mutations',()=>{
   for(const path of ['/admin/connections','/admin/token-generator','/studio/connections'])assert.equal(returnRoute(path),'/admin/connections');
   const app=readFileSync('src/App.jsx','utf8');
   assert.match(app,/path="\/admin\/connections" element=\{<Session page="connections"/);
+  const connections=readFileSync('src/pages/Connections.jsx','utf8');
+  assert.match(connections,/from\('studio_access'\)\.select\('user_id'\)/);
+  assert.match(connections,/This app is unavailable for this account/);
+  assert.ok(connections.indexOf("access!=='allowed'")<connections.indexOf('<IntegrationOverview'));
+  const directory=readFileSync('src/pages/AllApps.jsx','utf8');
+  assert.match(directory,/title:'Connection center', href:'\/admin\/connections'/);
+  assert.doesNotMatch(directory,/Admin \/ Advanced/);
   for(const path of ['src/pages/Widgets.jsx','src/pages/Reminders.jsx','src/components/AgentPanel.jsx']){
     const source=readFileSync(path,'utf8');
     if(path==='src/pages/Reminders.jsx')assert.doesNotMatch(source,/\/admin\/connections|studio_access/);

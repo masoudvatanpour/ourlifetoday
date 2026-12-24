@@ -136,7 +136,7 @@ function Inbox({ app, user, agent, question, share, setQuestion }) {
       onClick={() => change('ask', { question: question.trim(), context: share ? app.context : null }, () => setQuestion(current => current === question ? '' : current))}>
       Send to {name}</button>
     {connection && <p>{connection?.id && (connection.actions ? 'Replies and suggestions · ' : 'Replies only · ')}{connection?.id && 'Expires '+new Date(connection.expires).toLocaleDateString()+'. '}
-      <a href="/admin/connections#worker">{connection?.id?'Manage this connection in Admin':'Pair '+name+' in Connection center'}</a></p>}
+      <a href="/admin/connections#worker">{connection?.id?'Manage this connection in Connection center':'Pair '+name+' in Connection center'}</a></p>}
     {agent === 'codex' && <div className="ask-row">
       <button disabled={!question.trim()} onClick={copy}>Copy for ChatGPT</button>
       {copied && copied === promptFor(app,question,share) &&
