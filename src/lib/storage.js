@@ -3,7 +3,6 @@ const KEYS = {
   GOALS: 'olt_goals',
   GOAL_LOGS: 'olt_goal_logs',
   REWARDS: 'olt_rewards',
-  SCHOOL_ITEMS: 'olt_school_items',
 };
 
 // Keep family snapshots in memory. Never persist profiles across Google sessions.
@@ -37,7 +36,6 @@ export const deleteKid = (kidId) => {
   set(KEYS.GOALS, (get(KEYS.GOALS) || []).filter((g) => g.kidId !== kidId));
   set(KEYS.GOAL_LOGS, (get(KEYS.GOAL_LOGS) || []).filter((l) => l.kidId !== kidId));
   set(KEYS.REWARDS, (get(KEYS.REWARDS) || []).filter((r) => r.kidId !== kidId));
-  set(KEYS.SCHOOL_ITEMS, getSchoolItems().filter((i) => i.kidId !== kidId));
 };
 
 // Goals
@@ -127,17 +125,3 @@ export const hasDailyStarForDate = (kidId, date) =>
   (get(KEYS.REWARDS) || []).some(
     (r) => r.kidId === kidId && r.type === 'star' && r.forDate === date
   );
-
-// School Week items
-export const getSchoolItems = () => get(KEYS.SCHOOL_ITEMS) || [];
-export const saveSchoolItem = (item) => {
-  const items = getSchoolItems();
-  const idx = items.findIndex((i) => i.id === item.id);
-  if (idx >= 0) items[idx] = item;
-  else items.push(item);
-  set(KEYS.SCHOOL_ITEMS, items);
-  return item;
-};
-export const deleteSchoolItem = (itemId) => {
-  set(KEYS.SCHOOL_ITEMS, getSchoolItems().filter((i) => i.id !== itemId));
-};
