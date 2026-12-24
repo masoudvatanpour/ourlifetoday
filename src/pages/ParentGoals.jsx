@@ -2,7 +2,9 @@ import { useLocation } from 'react-router-dom';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import Editor from '../components/Editor';
 import { useState } from 'react';
-import { getKids, getGoals, generateId } from '../lib/storage';
+import { getKids, getGoals, getRewards, generateId } from '../lib/storage';
+import { getProgress } from '../lib/progress';
+import { today } from '../lib/dateUtils';
 import { saveGoal, deleteGoal } from '../lib/db';
 import { GOAL_ICONS, GOAL_CATEGORIES, CATEGORY_COLORS } from '../lib/themes';
 import { DAY_LABELS, ALL_DAYS, daysLabel } from '../lib/goalsBoard';
@@ -112,6 +114,31 @@ export default function ParentGoals() {
           </div>
         )}
       </div>
+
+      {/* Progress/trends at bottom, per kid */}
+      <section className="pt-6 space-y-3" aria-label="Progress">
+        <h3 className="font-bold text-gray-700 text-sm uppercase tracking-wide">Progress</h3>
+        {kids.map((kid) => {
+          const { days } = getProgress(kid.id, today(), 7);
+          const t = days.at(-1);
+          const rewards = getRewards(kid.id);
+          const stars = rewards.filter((r) => r.type === 'star').length;
+          const trophies = rewards.filter((r) => r.type === 'trophy').length;
+          return (
+            <article key={kid.id} className="panel p-4">
+              <div className="flex justify-between items-center">
+                <strong>{kid.avatar} {kid.name}</strong>
+                <span className="text-sm text-gray-600">Today {t.completed}/{t.total} · ⭐ {stars} · 🏆 {trophies}</span>
+              </div>
+              <div className="flex items-end gap-1 mt-3" aria-hidden>
+                {days.map((d, i) => (
+                  <span key={i} title={d.date} style={{flex:1,height:`${8+Math.round((d.rate||0)*36)}px`,borderRadius:4,background:d.rate>=1?'#2e7d32':d.rate>0?'#a5d6a7':'#e5e0d5'}} />
+                ))}
+              </div>
+            </article>
+          );
+        })}
+      </section>
 
       {/* Edit/Add modal */}
       {editing && (

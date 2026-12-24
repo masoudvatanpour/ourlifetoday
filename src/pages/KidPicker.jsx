@@ -97,7 +97,7 @@ export default function KidPicker() {
       <main className="content family-overview" data-version={version}>
         <header className="page-head">
           <div><h1><a href="/apps/" style={{color:'inherit',textDecoration:'none'}}>Family Goals</a></h1><p>{formatDateDisplay(date)}</p></div>
-          <Link className="primary" to="/parent"><SlidersHorizontal size={18} />Manage</Link>
+          <Link className="primary" to="/parent/goals"><SlidersHorizontal size={18} />Manage</Link>
         </header>
 
         <div className="board-filter" role="group" aria-label="Show goals for">
