@@ -50,8 +50,10 @@ create table if not exists public.goal_logs (
   goal_id text references public.goals(id) on delete cascade not null,
   kid_id text references public.kids(id) on delete cascade not null,
   date date not null,
+  status text not null default 'approved',
   completed_at timestamptz not null default now(),
-  unique(goal_id, date)
+  unique(goal_id, date),
+  constraint goal_logs_status_check check (status in ('claimed', 'approved', 'skipped'))
 );
 alter table public.goal_logs enable row level security;
 create policy "goal_logs_owner" on public.goal_logs

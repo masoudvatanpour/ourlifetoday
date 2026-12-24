@@ -1,10 +1,10 @@
+import { today } from './dateUtils.js';
+
 const DAY = 86400000;
-const pacific = new Intl.DateTimeFormat('en-CA', { timeZone:'America/Los_Angeles', year:'numeric', month:'2-digit', day:'2-digit' });
 
 export const libraryStatuses = { loan:'Checked out', waiting:'Hold waiting', paused:'Hold paused', ready:'Ready to collect or borrow' };
 export function libraryToday(now = new Date()) {
-  const parts = Object.fromEntries(pacific.formatToParts(now).map(x => [x.type,x.value]));
-  return [parts.year, parts.month, parts.day].join('-');
+  return today(now);
 }
 export function dayOffset(date, days) {
   return new Date(Date.parse(date+'T00:00:00Z') + days*DAY).toISOString().slice(0,10);

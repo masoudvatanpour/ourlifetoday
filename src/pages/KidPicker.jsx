@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarDays, Check, ListChecks, Plus, SlidersHorizontal, UsersRound } from 'lucide-react';
+import { Check, ListChecks, Plus, SlidersHorizontal, UsersRound } from 'lucide-react';
 import { getKids, getGoals, getGoalLogs, generateId, hasDailyStarForDate } from '../lib/storage';
 import { setGoalLogStatus, saveGoal, addReward } from '../lib/db';
 import { dayState } from '../lib/goalsBoard';
@@ -187,7 +187,6 @@ export default function KidPicker() {
         <div className="family-links">
           <Link to="/parent/kids"><UsersRound />Profiles</Link>
           <Link to="/parent/goals"><ListChecks />Goals</Link>
-          <Link to="/parent/school"><CalendarDays />School week</Link>
         </div>
       </main>
       <CelebrationModal

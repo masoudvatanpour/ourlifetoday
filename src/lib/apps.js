@@ -2,7 +2,7 @@
 export const sections = [
   { title: 'Public', apps: [
     { title: 'Little Wins Arcade', href: '/games/', icon: 'Gamepad2', color: '#dfd2ff', detail: '35 games for kids and families', id: 'games' },
-    { title: 'Dice Roller', href: '/dice', icon: 'Dices', color: '#fde7c7', detail: 'Roll one die or several, hold dice and keep a session history' },
+    { title: 'Dice Roller', href: '/dice', icon: 'Dices', color: '#fde7c7', detail: 'Roll one die or several, hold dice and see the total' },
   ] },
   { title: 'My apps', apps: [
     { title: 'Family Goals', href: '/goals', icon: 'Target', color: '#ffe99e', detail: 'Daily check-ins and weekly targets' },

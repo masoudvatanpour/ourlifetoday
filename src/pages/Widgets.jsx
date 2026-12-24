@@ -33,7 +33,7 @@ export default function Widgets(){
         </section>
         <section className="panel p-5 grid gap-4 mt-5">
           <h2>2. Connect your account</h2>
-          <p>All widget tokens and app permissions are managed in Admin. Existing Scriptable tokens remain valid.</p>
+          <p>All widget tokens and app permissions are managed in My Studio → Connection center. Existing Scriptable tokens remain valid.</p>
           <a href="/admin/connections#widget" className="primary justify-self-start">Manage widget connection</a>
         </section>
         <section className="panel p-5 grid gap-4 mt-5">

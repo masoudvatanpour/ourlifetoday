@@ -5,20 +5,22 @@ export function fingerprint(token) {
   return createHash('sha256').update(token).digest('hex');
 }
 
-export function createWorker(env, send = fetch, entries = false, now=Date.now) {
+export function createWorker(env, send = fetch, entries = false, now=Date.now, rpc = null) {
   const { OLT_AGENT_TOKEN: token, OLT_SUPABASE_URL: url, OLT_PUBLISHABLE_KEY: key } = env;
   fingerprint(token);
   if (!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(url) || !key?.startsWith('sb_publishable_')) {
     throw Error('Set OLT_SUPABASE_URL and OLT_PUBLISHABLE_KEY');
   }
+  const path = rpc || (entries ? '/rest/v1/rpc/add_entry' : '/rest/v1/rpc/agent_worker');
   let authStopped=false, notBefore=0;
   return async (op, args = {}) => {
     if(authStopped)throw Object.assign(Error('Worker connection stopped'),{status:401});
     if(now()<notBefore)throw Object.assign(Error('Worker is rate limited; wait '+Math.ceil((notBefore-now())/1000)+' seconds'),{status:429,retryAfter:Math.ceil((notBefore-now())/1000)});
-    const response = await send(url + (entries ? '/rest/v1/rpc/add_entry' : '/rest/v1/rpc/agent_worker'), {
+    const payload = path.endsWith('workout_day_status') ? { args: { date: args.date || op } } : { op, args };
+    const response = await send(url + path, {
       method: 'POST', redirect: 'error', signal: AbortSignal.timeout(15000),
       headers: { apikey: key, 'x-agent-token': token, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ op, args }),
+      body: JSON.stringify(payload),
     });
     if (!response.ok) {
       if([401,403].includes(response.status))authStopped=true;
