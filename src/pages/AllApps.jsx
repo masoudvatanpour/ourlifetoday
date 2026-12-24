@@ -24,7 +24,6 @@ export default function AllApps() {
 }
 
 const groupLabels = { Public:'Kids & family', 'My apps':'My apps · Parent & family', 'My Studio':'My Studio', 'Admin / Advanced':'Admin / Advanced' };
-const dateTime = time => new Date(time).toLocaleString([], {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'});
 
 function Directory({ user, sessionLoading, sessionError, retrySession, authConfigured }) {
   const [category, setCategory] = useState('All apps');
@@ -122,8 +121,6 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
   const { personalApps, studioApps } = prioritizePersonalApps({ training, studio, signedIn: !!user });
   const current = category === 'My Studio' && !studio.length ? 'All apps' : category;
   const summary = directoryStatus(resources,online);
-  const checked = Object.values(resources).map(resource=>resource.checkedAt).filter(time=>time!==null);
-  const lastChecked = checked.length ? Math.min(...checked) : null;
 
   async function toggleTraining() {
     if (!user || !online || saving || resources.workout.phase !== 'ready') return;
@@ -207,27 +204,12 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
             <p>Try a different app name or browse all apps.</p>
             <button className="olt-quiet" onClick={() => { setQuery(''); setCategory('All apps'); search.current.focus(); }}>Clear search</button>
           </div>}
-          {user && <details className="directory-status-details">
-            <summary>App settings &amp; status</summary>
-            <div className="directory-status" data-tone={summary.tone}>
-              <div role="status" aria-live="polite">
-                <strong>{summary.text}</strong>
-                <p>{lastChecked === null ? 'No successful checks yet.' : 'Oldest successful check: '+dateTime(lastChecked)}</p>
-                {checked.length > 0 && checked.length < Object.keys(resources).length && <p>Some checks have not succeeded yet.</p>}
-              </div>
-              <button className="olt-quiet" disabled={!online || saving || Object.values(resources).some(item=>item.phase==='loading')}
-                onClick={()=>refreshRef.current?.()}><RefreshCw size={16} aria-hidden/>Refresh apps</button>
-            </div>
-            {training !== null && <div className="directory-status">
-              <div>
-                <strong>Workouts</strong>
-                <p>Controls access to Workouts and its widget. Saved workouts are retained.</p>
-              </div>
-              <button className="olt-quiet" disabled={saving || !online || resources.workout.phase !== 'ready'}
-                onClick={toggleTraining}><Dumbbell size={17} aria-hidden />
-                {saving ? 'Saving…' : training ? 'Disable Workouts' : 'Enable Workouts'}</button>
-            </div>}
-          </details>}
+          {user && training === false && <div className="directory-status">
+            <div><strong>Workouts</strong><p>Workouts are turned off.</p></div>
+            <button className="olt-quiet" disabled={saving || !online || resources.workout.phase !== 'ready'}
+              onClick={toggleTraining}><Dumbbell size={17} aria-hidden />
+              {saving ? 'Saving…' : 'Enable Workouts'}</button>
+          </div>}
           <footer className="site-links"><a href="/privacy/">Privacy &amp; help</a>
             <a href="/privacy/#storage">Cookies &amp; storage</a><a href="/privacy/#terms">Using the site</a>
           </footer>

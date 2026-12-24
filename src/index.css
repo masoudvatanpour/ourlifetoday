@@ -154,7 +154,7 @@ small, .text-gray-400, .text-gray-500 { color: var(--muted); }
 .page-head p, .login-panel p { margin-top: 6px; color: var(--muted); }
 
 /* Directory and entry screens */
-.directory .content { max-width: 1370px; }
+.directory .content { max-width: 1370px; padding-bottom: 16px; }
 .directory section { margin-top: 30px; }
 .directory h2 { margin-bottom: 13px; }
 .search { display: flex; align-items: center; gap: 10px; padding: 0 14px; min-height: 46px; width: min(340px, 100%); color: var(--muted); background: white; border: 1px solid var(--line); border-radius: 10px; }
@@ -287,7 +287,7 @@ body:has(dialog[open]) { overflow: hidden; }
   .directory { display: flex; flex-direction: column; }
   .directory .workspace { display: contents; }
   .directory .entry-bar { order: -1; }
-  .directory .content { width: 100%; }
+  .directory .content { width: 100%; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
   .directory .rail { position: static; padding: 8px var(--gutter); }
   .directory .nav-item { min-height: 40px; padding-inline: 12px; gap: 7px; font-size: 14px; }
 }
