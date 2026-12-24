@@ -67,7 +67,7 @@ last working deployment in Vercel and revert the change through a pull request.
 ## Shared account and rentals
 
 Google SSO identifies the account. Family Goals at `/goals` uses a shared profile picker.
-Anyone signed into that account can manage the family, see school items and use Reminders.
+Anyone signed into that account can manage the family and use Reminders.
 A profile is a view of the account. Sign out before handing a device to someone outside the household.
 
 Rental Brain runs at `/rentals` on this same origin. Each Google account initializes its own
@@ -76,16 +76,6 @@ Rental Brain runs at `/rentals` on this same origin. Each Google account initial
 For a new installation run the base schema, then the rental workspace and shared goals
 migrations. On existing installations apply only pending migrations. Deploy the matching client before applying the retire profile codes
 migration, which removes the two obsolete PIN columns. Clients built around the old PIN columns are incompatible.
-
-## School Week board
-
-Parents get a 🎒 School tab (`/parent/school`): a Monday–Sunday board for
-forms due, outfit themes, lunch plans, pickups, and classes, with a
-"Coming up" strip that flags overdue items. One-off items can be checked
-off; weekly items (pickups, classes) repeat on their weekday.
-
-The signed-in account saves the board in Supabase. Device-only items from
-older versions lack an account identifier and are never automatically uploaded.
 
 ## Reminders and MCP
 

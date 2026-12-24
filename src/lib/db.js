@@ -8,13 +8,11 @@ import {
   setGoalLogStatus as lsSetGoalLogStatus,
   addReward as lsAddReward,
   replaceSnapshot,
-  saveSchoolItem as lsSaveSchoolItem, deleteSchoolItem as lsDeleteSchoolItem,
   generateId,
 } from './storage';
 
 let familyId = null;
 // Purge pre-upgrade copies, including the old plaintext PIN fields.
-// Unsynced school entries predate account scoping and must never auto-upload.
 for (const key of ['olt_kids','olt_goals','olt_goal_logs','olt_rewards','olt_game_unlocks','olt_settings']) {
   try { localStorage.removeItem(key); } catch { /* Browser storage is optional. */ }
 }
@@ -63,8 +61,6 @@ export const loadFamilyData = async (userId, signal) => {
     paginate(() => client.from('rewards').select('*').in('kid_id', kidIds)),
   ]) : [[], [], []];
 
-  const schoolItems = await paginate(() => client.from('school_items').select('*').eq('family_id', family.id));
-
   // Never replace cached family data with a partially loaded snapshot or
   // let a request from a previous session write into the new session.
   if (signal?.aborted) return;
@@ -90,10 +86,6 @@ export const loadFamilyData = async (userId, signal) => {
       reason: r.reason, earnedAt: r.earned_at,
     })),
   };
-  snapshot.olt_school_items = schoolItems.map((i) => ({
-      id: i.id, kidId: i.kid_id, date: i.date, kind: i.kind, title: i.title,
-      detail: i.detail || '', repeatsWeekly: i.repeats_weekly, done: i.done,
-  }));
   replaceSnapshot(snapshot);
   familyId = family.id;
 };
@@ -215,23 +207,4 @@ export const addReward = async (reward) => {
   else unwrap(await client.from('rewards').insert(row));
   if (familyId !== currentFamily) throw new Error('The family session changed.');
   return lsAddReward(reward);
-};
-
-const schoolItemRow = (item, family) => ({
-  id: item.id, family_id: family, kid_id: item.kidId || null,
-  date: item.date, kind: item.kind, title: item.title,
-  detail: item.detail || null, repeats_weekly: !!item.repeatsWeekly,
-  done: !!item.done,
-});
-
-export const saveSchoolItem = async item => {
-  const family = requireFamily();
-  await confirmed(sb().from('school_items').upsert(schoolItemRow(item, family)), family);
-  return lsSaveSchoolItem(item);
-};
-
-export const deleteSchoolItem = async id => {
-  const family = requireFamily();
-  await confirmed(sb().from('school_items').delete().eq('id', id), family);
-  lsDeleteSchoolItem(id);
 };
