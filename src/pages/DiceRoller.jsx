@@ -64,11 +64,6 @@ export default function DiceRoller() {
 
   useEffect(() => () => { timers.current.forEach(clearTimeout); }, []);
 
-  function clearTimers() {
-    timers.current.forEach(clearTimeout);
-    timers.current = [];
-  }
-
   function finishRoll(nextDice) {
     sequence.current += 1;
     setDice(nextDice);
@@ -132,39 +127,17 @@ export default function DiceRoller() {
       <header className="page-head">
         <div>
           <h1>Dice Roller</h1>
-          <p>Roll one die or several. Tap a die to hold it between rolls. Results stay on this page until you leave or clear them.</p>
+          <p>{countLabel} · d{sides}. Tap a die to hold it. Rolls stay on this page until you leave or clear them.</p>
         </div>
       </header>
 
-      <section className="panel p-4 sm:p-5 dice-controls" aria-label="Dice setup">
-        <fieldset className="dice-fieldset">
-          <legend>How many dice</legend>
-          <div className="dice-choice-row" role="group" aria-label="Number of dice">
-            {Array.from({ length: MAX_DICE - MIN_DICE + 1 }, (_, index) => {
-              const value = MIN_DICE + index;
-              return (
-                <button key={value} type="button" className="dice-choice" aria-pressed={count === value}
-                  disabled={rolling} onClick={() => changeCount(value)}>
-                  {value === 1 ? '1 die' : value + ' dice'}
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
-        <fieldset className="dice-fieldset">
-          <legend>Die type</legend>
-          <div className="dice-choice-row" role="group" aria-label="Die type">
-            {DIE_SIDES.map(value => (
-              <button key={value} type="button" className="dice-choice" aria-pressed={sides === value}
-                disabled={rolling} onClick={() => changeSides(value)}>
-                d{value}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-      </section>
-
       <section className="panel dice-stage" aria-label="Dice table">
+        <div className="dice-actions">
+          <button type="button" className="primary dice-roll" onClick={roll} disabled={rolling}>
+            {rolling ? 'Rolling…' : 'Roll dice'}
+          </button>
+        </div>
+
         <div className="dice-tray">
           {dice.map((die, index) => (
             <button key={index} type="button" className={'die ' + (sides === 6 ? 'd6' : 'poly') + (die.held ? ' held' : '') + (rolling && !die.held ? ' rolling' : '')}
@@ -179,23 +152,18 @@ export default function DiceRoller() {
 
         <div className="dice-result">
           {rolled ? <>
-            <p className="dice-ready">{countLabel} · d{sides}</p>
             <p className="dice-total" aria-live="polite">{total}</p>
             {count > 1 && <p className="dice-breakdown">{dice.map(die => die.value).join(' + ')}</p>}
             {callouts.length > 0 && <p className="dice-callouts">{callouts.join(' · ')}</p>}
-          </> : <p className="dice-ready" role="status">Ready to roll {countLabel} · d{sides}.</p>}
+          </> : <p className="dice-ready" role="status">Ready to roll.</p>}
         </div>
-
-        <div className="dice-actions">
-          <button type="button" className="primary" onClick={roll} disabled={rolling}>
-            {rolling ? 'Rolling…' : 'Roll dice'}
-          </button>
-          {heldCount > 0 && (
+        {heldCount > 0 && (
+          <div className="dice-release">
             <button type="button" className="olt-quiet" onClick={() => setDice(current => releaseAll(current))} disabled={rolling}>
               Release all
             </button>
-          )}
-        </div>
+          </div>
+        )}
         <p className="dice-hint"><span className="dice-hint-desktop">Press Space to roll. </span>Tap a die to hold or release it.</p>
       </section>
 
@@ -222,6 +190,34 @@ export default function DiceRoller() {
               </li>
             ))}
           </ol>}
+      </section>
+
+      <section className="panel dice-controls" aria-label="Dice setup">
+        <fieldset className="dice-fieldset">
+          <legend>How many dice</legend>
+          <div className="dice-choice-row" role="group" aria-label="Number of dice">
+            {Array.from({ length: MAX_DICE - MIN_DICE + 1 }, (_, index) => {
+              const value = MIN_DICE + index;
+              return (
+                <button key={value} type="button" className="dice-choice" aria-pressed={count === value}
+                  disabled={rolling} onClick={() => changeCount(value)}>
+                  {value === 1 ? '1 die' : value + ' dice'}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+        <fieldset className="dice-fieldset">
+          <legend>Die type</legend>
+          <div className="dice-choice-row" role="group" aria-label="Die type">
+            {DIE_SIDES.map(value => (
+              <button key={value} type="button" className="dice-choice" aria-pressed={sides === value}
+                disabled={rolling} onClick={() => changeSides(value)}>
+                d{value}
+              </button>
+            ))}
+          </div>
+        </fieldset>
       </section>
 
       <footer className="site-links">

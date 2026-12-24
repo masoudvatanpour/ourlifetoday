@@ -352,3 +352,7 @@ Local evidence and remaining checks per title
 ### 24 December 2026 — Dice Roller
 
 Affected surfaces: All Apps, Privacy & help, and the new signed-out Dice Roller at `/dice` and `/dice/`. Arcade, sign-in, private apps and other public files are unchanged except the directory card and privacy mention. Reassessed checks 1–20 for Dice Roller in the new table column. All Apps gains a public card and search hit; its existing signed-out search, grouping and help links otherwise stand. Privacy & help now names Dice Roller and states that rolls stay in the open page. Dice Roller needs no account, writes no browser storage, makes no vendor call and keeps history only until Clear or leave. Device, screen-reader and host-log checks remain open. No personal data was used.
+
+### 24 December 2026 — Dice Roller layout polish
+
+Affected surface: signed-out Dice Roller at `/dice`. All Apps, Privacy & help, Arcade and private apps are unchanged. Reassessed checks 1–20 for Dice Roller: (1–9, 15–20) same public, in-memory, no-account boundary; (10–14) large Roll dice control sits with the tray at the top, count and die-type settings move below history, default remains 1 die and d6, shared header/panels/buttons retained. Device and screen-reader checks remain open. No personal data was used.
