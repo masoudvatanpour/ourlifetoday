@@ -5,7 +5,9 @@ export const MIN_DICE = 1;
 export const MAX_DICE = 6;
 export const DEFAULT_SIDES = 6;
 export const DEFAULT_COUNT = 1;
-export const HISTORY_LIMIT = 24;
+export const TOSS_MS = 480;
+export const FLICKER_AT = [60, 135, 235, 355];
+export const TOSS_STAGGER_MS = 60;
 
 export function isDieSides(sides) {
   return DIE_SIDES.includes(sides);
@@ -61,6 +63,10 @@ export function releaseAll(dice) {
   return dice.map(die => die.held ? { ...die, held: false } : die);
 }
 
+export function allDiceHeld(dice) {
+  return dice.length > 0 && dice.every(die => die.held);
+}
+
 export function resizeDice(dice, count, sides, random) {
   const nextCount = clampCount(count);
   if (nextCount === dice.length) return dice.map(die => ({ ...die, held: false }));
@@ -94,39 +100,34 @@ export function calloutsFor(sides, values) {
   return notes;
 }
 
-export function sessionStats(history) {
-  if (!history.length) return { rolls: 0, average: null, highest: null, lowest: null };
-  const totals = history.map(entry => entry.total);
-  const sum = totals.reduce((total, value) => total + value, 0);
+export function emptyTally() {
+  return { rolls: 0, sum: 0 };
+}
+
+export function recordTally(tally, total) {
+  const rolls = Number(tally?.rolls) || 0;
+  const sum = Number(tally?.sum) || 0;
+  const value = Number(total);
+  if (!Number.isFinite(value)) return { rolls, sum };
+  return { rolls: rolls + 1, sum: sum + value };
+}
+
+export function tallyAverage(tally) {
+  if (!tally?.rolls) return null;
+  return Math.round((tally.sum / tally.rolls) * 10) / 10;
+}
+
+export function formatTally(tally) {
+  const average = tallyAverage(tally);
+  if (average == null) return '';
+  const noun = tally.rolls === 1 ? 'roll' : 'rolls';
+  return 'Avg ' + average.toFixed(1) + ' · ' + tally.rolls + ' ' + noun;
+}
+
+export function tossMotion(random) {
   return {
-    rolls: history.length,
-    average: Math.round((sum / history.length) * 10) / 10,
-    highest: Math.max(...totals),
-    lowest: Math.min(...totals),
+    delay: randomInt(0, TOSS_STAGGER_MS, random),
+    spin: randomInt(0, 1, random) ? 1 : -1,
+    tilt: randomInt(-25, 25, random) / 10,
   };
-}
-
-export function historyEntry({ sides, dice, at = Date.now(), id }) {
-  const values = dice.map(die => die.value);
-  return {
-    id: id || String(at) + '-' + values.join('-'),
-    sides,
-    count: dice.length,
-    values,
-    held: dice.map(die => die.held),
-    total: values.reduce((sum, value) => sum + value, 0),
-    callouts: calloutsFor(sides, values),
-    at,
-  };
-}
-
-export function pushHistory(history, entry, limit = HISTORY_LIMIT) {
-  return [entry, ...history].slice(0, limit);
-}
-
-export function describeRoll(entry) {
-  const dice = entry.count === 1 ? '1 die' : entry.count + ' dice';
-  const faces = entry.values.join(', ');
-  const extras = entry.callouts.length ? '. ' + entry.callouts.join(', ') : '';
-  return dice + ' · d' + entry.sides + ' · ' + faces + ' · total ' + entry.total + extras;
 }
