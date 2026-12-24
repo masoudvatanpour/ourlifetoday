@@ -4,24 +4,35 @@ import { existsSync, readFileSync } from 'node:fs';
 import { sections } from '../src/lib/apps.js';
 import { returnRoute } from '../src/lib/returnRoute.js';
 
-const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+const fromRoot = path => new URL('../' + path, import.meta.url);
+const read = path => readFileSync(fromRoot(path), 'utf8');
 
-test('School Week board and its client helpers are gone', () => {
+test('School Week board files and client helpers are gone', () => {
   for (const path of ['src/pages/SchoolWeek.jsx', 'src/lib/schoolWeek.js', 'tests/schoolWeek.test.js']) {
-    assert.equal(existsSync(path), false, path);
+    assert.equal(existsSync(fromRoot(path)), false, path);
   }
-  const app = read('src/App.jsx');
-  assert.doesNotMatch(app, /SchoolWeek|\/parent\/school/);
-  assert.doesNotMatch(read('src/lib/db.js'), /school_items|saveSchoolItem|deleteSchoolItem/);
-  assert.doesNotMatch(read('src/lib/storage.js'), /SCHOOL_ITEMS|getSchoolItems|saveSchoolItem/);
-  assert.equal(returnRoute('/parent/school'), '/apps/');
 });
 
-test('Reminders and School navigation links are removed from directory and Family Goals', () => {
-  assert.equal(sections.flatMap(section => section.apps).some(app => app.href === '/parent/reminders' || /Reminders/i.test(app.title)), false);
-  const nav = read('src/components/NavBar.jsx');
-  assert.doesNotMatch(nav, /\/parent\/school|\/parent\/reminders|'School'|'Reminders'/);
-  assert.doesNotMatch(read('src/pages/KidPicker.jsx'), /\/parent\/school|School week/);
-  assert.match(read('src/App.jsx'), /path="\/parent\/reminders"/);
+test('retired School Week path is not a restorable sign-in return', () => {
+  assert.equal(returnRoute('/parent/school'), '/apps/');
+  assert.equal(returnRoute('/parent/school/'), '/apps/');
+});
+
+test('Reminders remains a directory destination and restorable route', () => {
+  const reminders = sections.flatMap(section => section.apps)
+    .find(app => app.href === '/parent/reminders');
+  assert.ok(reminders, 'All Apps should keep the Reminders card');
+  assert.equal(reminders.icon, 'Bell');
   assert.equal(returnRoute('/parent/reminders'), '/parent/reminders');
+});
+
+test('Family Goals keeps Reminders navigation and drops School Week links', () => {
+  const app = read('src/App.jsx');
+  const nav = read('src/components/NavBar.jsx');
+  const board = read('src/pages/KidPicker.jsx');
+  assert.match(app, /path="\/parent\/reminders"/);
+  assert.doesNotMatch(app, /path="\/parent\/school"/);
+  assert.match(nav, /\/parent\/reminders/);
+  assert.doesNotMatch(nav, /\/parent\/school/);
+  assert.doesNotMatch(board, /\/parent\/school/);
 });

@@ -1,7 +1,7 @@
 import { useAuth } from '../lib/AuthContext';
 import { supabase } from '../lib/supabase';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Building2, BookOpen, CalendarDays, Car, ChefHat,
+import { ArrowUpRight, Building2, BookOpen, Bell, CalendarDays, Car, ChefHat,
   Dices, Dumbbell, Gamepad2, Hash, House, KeyRound, LayoutGrid, LockKeyhole, Search, ShieldCheck, ShoppingCart, Sparkles,
   Piano, Mic, PanelsTopLeft, Target, Wallet, Wrench } from 'lucide-react';
 import DirectoryHeader from '../components/DirectoryHeader';
@@ -15,7 +15,7 @@ import { startBoundedPoll, pollPolicies } from '../lib/boundedPolling';
 import { RefreshCw } from 'lucide-react';
 
 const icons = { Wallet, Hash, Piano, Mic, PanelsTopLeft, Gamepad2, Dices, BookOpen, Dumbbell, ShieldCheck, CalendarDays, Target,
-  ChefHat, Building2, ShoppingCart, Car, Sparkles, Wrench, KeyRound };
+  ChefHat, Building2, Bell, ShoppingCart, Car, Sparkles, Wrench, KeyRound };
 
 export default function AllApps() {
   const { supabaseUser, loading, sessionError, retrySession, authConfigured } = useAuth();

@@ -79,8 +79,7 @@ migration, which removes the two obsolete PIN columns. Clients built around the 
 
 ## Reminders and MCP
 
-The signed-in Reminders page at `/parent/reminders` stores individual items in `personal_reminders`.
-The All Apps directory and Family Goals parent navigation no longer link to this page.
+The signed-in Reminders page stores individual items in `personal_reminders`.
 The old full-list sync is independent and unnecessary. Install the agent bridge,
 workspace access, personal reminders, Studio entries and [multi-entry connections](supabase/migrations/20261222034511_multi_entry_connections.sql) migrations in order.
 
