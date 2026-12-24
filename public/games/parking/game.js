@@ -103,6 +103,7 @@ wheel.onpointermove = (e) => {
   );
   hand.angle = a;
   dirty = true;
+  kick();
 };
 wheel.onpointerup =
   wheel.onpointercancel =
@@ -126,6 +127,7 @@ function change(id, key) {
   else held.delete(id);
   for (const b of controls) b.classList.toggle('held', active(b.dataset.key));
   dirty = true;
+  kick();
 }
 function release() {
   hand = null;
@@ -145,6 +147,8 @@ function start(i) {
   if (menu.open) menu.close();
   release();
   last = performance.now();
+  dirty = true;
+  kick();
 }
 function pause(kind) {
   mode = kind;
@@ -197,12 +201,14 @@ function resume() {
   menu.close();
   last = performance.now();
   dirty = true;
+  kick();
 }
 function toggleView() {
   if (fallback) return;
   overhead = !overhead;
   camera.setAttribute('aria-pressed', overhead);
   dirty = snap = true;
+  kick();
 }
 $('primary').onclick = () =>
   mode === 'win' ? (index === levels.length - 1 ? pause('pick') : start(index + 1)) : resume();
@@ -312,10 +318,16 @@ function updateUI(projection) {
   $('status').classList.toggle('warn', !!(p.hit || p.blocked));
   label($('status'), msg);
 }
+let raf = 0;
+function kick() {
+  if (!raf && !document.hidden && !menu.open) raf = requestAnimationFrame(frame);
+}
 function frame(ms) {
+  raf = 0;
+  if (document.hidden || menu.open) return;
   const dt = Math.max(0, Math.min(0.1, (ms - last) / 1000));
   last = ms;
-  if (!menu.open && !document.hidden && (dirty || held.size || still < 1.4)) {
+  if (dirty || held.size || still < 1.4) {
     const keys = input();
     if (moveTime === null && keys.pedal) moveTime = time;
     const moving = held.size || p.v || p.steer || p.hit || p.settled || parked(p, level.goal);
@@ -345,7 +357,7 @@ function frame(ms) {
       pause('win');
     }
   }
-  requestAnimationFrame(frame);
+  if (!document.hidden && !menu.open && (dirty || held.size || still < 1.4)) raf = requestAnimationFrame(frame);
 }
 function usePlan() {
   const replacement = canvas.cloneNode(false);
@@ -381,10 +393,18 @@ async function boot() {
   new ResizeObserver(() => {
     engine.size();
     dirty = true;
+    kick();
   }).observe(document.querySelector('main'));
   if (reduced.matches && !fallback) toggleView();
   start(0);
   actions.forEach((b) => (b.disabled = false));
-  requestAnimationFrame(frame);
+  kick();
 }
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    last = performance.now();
+    dirty = true;
+    kick();
+  }
+});
 boot();

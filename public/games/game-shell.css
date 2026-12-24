@@ -1,12 +1,12 @@
 :root {
   color-scheme: light;
-  --ink: #352348;
-  --plum: #543877;
-  --quiet: #564960;
-  --mint: #dff9e8;
-  --paper: #fffdf9;
-  --lime: #eefbbf;
-  font: 16px/1.5 ui-rounded, "Arial Rounded MT Bold", system-ui, -apple-system, sans-serif;
+  --ink: var(--game-ink-soft);
+  --plum: var(--game-plum);
+  --quiet: var(--game-quiet);
+  --mint: var(--game-mint);
+  --paper: var(--game-paper);
+  --lime: var(--game-lime);
+  font: 16px/1.5 var(--game-font);
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -27,12 +27,12 @@ h2 { font-size:clamp(1.15rem,4.5vw,1.55rem); }
 button, input, textarea { font:inherit; color:inherit; }
 button { touch-action:manipulation; cursor:pointer; }
 button:disabled { cursor:default; opacity:.65; }
-:focus-visible { outline:3px solid #7748ad; outline-offset:3px; }
+:focus-visible { outline:3px solid var(--game-focus-catalog); outline-offset:3px; }
 .game-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.65rem; margin-block: .85rem .2rem; }
-.game-primary, .game-secondary { min-height:46px; padding:.65rem .85rem; border-radius:.85rem; font-weight:800; border:2px solid #543877; }
-.game-primary { background:var(--plum); color:#fff; box-shadow:0 .19rem 0 #39234e; }
-.game-secondary { background:#f4eaff; color:#482e68; }
-.game-primary:active:not(:disabled), .game-secondary:active:not(:disabled) { transform:translateY(2px); }
+.game-primary, .game-secondary { min-height:var(--game-control-h); padding:.65rem .85rem; border-radius:.85rem; font-weight:800; border:2px solid var(--game-plum); }
+.game-primary { background:var(--plum); color:#fff; box-shadow:var(--game-shadow-plum); }
+.game-secondary { background:#f4eaff; color:#482e68; box-shadow:0 var(--game-press-depth-sm) 0 #c9b6dc; }
+.game-primary:active:not(:disabled), .game-secondary:active:not(:disabled) { transform:translateY(var(--game-press-depth-sm)); box-shadow:none; }
 .game-feedback { border-radius:.85rem; background:#eef8ec; color:#284936; padding:.65rem .85rem; font-weight:750; min-height:2.75rem; }
 .game-feedback:empty { display:none; }
 .game-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }

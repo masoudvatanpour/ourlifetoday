@@ -2,8 +2,11 @@
 <html data-game="cloud" lang="en"><head><script>if (location.pathname.endsWith("/cloud")) document.head.append(Object.assign(document.createElement("base"), { href: location.pathname + "/" }));</script><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=theme-color content="#191944"><title>Cloud Hopper · Little Wins Arcade</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#41366c,#181836 65%);color:#fff8e7;font:600 16px system-ui,sans-serif;min-height:100vh}main{width:min(96%,620px);margin:auto;padding:16px 0 28px}a{color:#f1c3ff;text-decoration:none}h1{font-size:clamp(36px,9vw,60px);margin:4px 0 0;letter-spacing:-.06em;line-height:1.04}p{margin:6px 0 12px;color:#f5dbff}.badge{display:flex;justify-content:space-between;gap:6px;margin:10px 0;color:#ffe3ab;font-size:.85rem}.frame{position:relative;overflow:hidden;border:2px solid #a38ee8;border-radius:21px;box-shadow:0 10px 34px #0f103a}.frame canvas{width:100%;display:block}.controls{margin-top:12px;display:flex;gap:8px}.controls>button{flex:1}.controls>button:last-child{flex:1.45;background:#ffbd73;color:#3c2054}.controls button, .overlay button, footer button{min-height:48px;border:0;border-radius:13px;padding:8px 14px;color:#fff;background:#594583;font:800 1rem system-ui;touch-action:none;user-select:none}.controls button:active,.controls button.pressed{filter:brightness(1.25);transform:translateY(2px)}button{cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #fff1a8;outline-offset:3px}.overlay{position:absolute;inset:0;background:#20204fdc;display:grid;place-content:center;text-align:center;padding:16px}.overlay[hidden]{display:none}.overlay h2{font-size:clamp(23px,6vw,40px);margin:0;line-height:1.1}.overlay button{background:#ffcf83;color:#32204b}.overlay p{max-width:300px}footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}footer small{color:#e5d0ed;font-weight:500}footer button{min-height:44px;font-size:.83rem}
-</style><link rel="stylesheet" href="../player.css">
+</style><link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../player.css">
 <script src="../player.js" defer></script>
+<link rel="stylesheet" href="../primitives.css">
+<script src="../loop.js"></script>
 </head>
 <body>
 <a class="exit-game" href="../" aria-label="Exit game and return to Arcade">×</a><main>
@@ -58,5 +61,5 @@ function draw(){let l=levels[n],grad=g.createLinearGradient(0,0,0,345);grad.addC
  const ep=l[3].at(-1),ex=ep[0]+ep[2]*.67,ey=ep[1];ellipse(ex,ey-13,24,26,'#fff0a447');pill(ex-11,ey-28,22,24,8,'#ffca68');pill(ex-15,ey-10,30,6,3,'#ffe49c');ellipse(ex,ey-3,4,4,'#b75c58');star(ex+20,ey-27,6,'#fff1af');
  g.save();g.translate(x,y);g.scale(face,1);ellipse(-8,-7,8,6,'#f6d7ff');ellipse(-3,-29,4,12,'#fff0ee');ellipse(5,-29,4,12,'#fff0ee');ellipse(5,-31,2,7,'#e9a9c5');ellipse(0,-15,12,15,'#fff8ec');ellipse(-4,-1,7,4,'#f3cee7');ellipse(4,-13,11,3,'#f785a9');ellipse(-10,-10,6,3,'#f785a9');ellipse(5,-21,2.2,2.6,'#322346');ellipse(11,-17,2.2,1.8,'#ca658b');g.restore();
 }
-let last=0;function frame(ms){const dt=last?Math.min(.04,(ms-last)/1000):0;last=ms;uiTime+=dt;if(mode==='play')for(let i=0;i<3&&mode==='play';i++)step(dt/3);draw();requestAnimationFrame(frame)}start(0);requestAnimationFrame(frame);
+let last=0,raf=0;function frame(ms){raf=0;if(document.hidden){last=0;return}const dt=last?Math.min(.04,(ms-last)/1000):0;last=ms;uiTime+=dt;if(mode==='play')for(let i=0;i<3&&mode==='play';i++)step(dt/3);draw();raf=requestAnimationFrame(frame)}start(0);raf=requestAnimationFrame(frame);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!raf){last=0;raf=requestAnimationFrame(frame)}});
 </script></body></html>

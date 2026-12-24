@@ -17,8 +17,11 @@ button{min-height:44px;border:1px solid var(--border);border-radius:10px;backgro
 .queue{list-style:none;margin:0;padding:6px;min-height:55px;display:flex;flex-wrap:wrap;align-content:center;gap:4px;background:#191535;border-radius:11px;border:1px dashed var(--border)}.queue li{display:grid;place-items:center;min-width:31px;height:32px;background:#4b3d70;border-radius:6px;font-weight:900}.queue li.empty{background:none;font-size:.85rem;font-weight:650;color:var(--dim)}.queue li.active{background:#ffcb7d;color:#221333}.levels{display:flex;gap:5px;margin-top:12px;flex-wrap:wrap}.levels button{min-width:44px}.levels [aria-current=true]{background:#ffe3a5;color:#2c1e45;border-color:transparent}
 @media(max-width:710px){.layout{grid-template-columns:1fr}.hero{padding-bottom:12px}.layout svg{max-height:245px}}
 </style>
+<link rel="stylesheet" href="../tokens.css">
 <link rel="stylesheet" href="../player.css">
 <script src="../player.js" defer></script>
+<link rel="stylesheet" href="../primitives.css">
+<script src="../loop.js"></script>
 </head>
 <body>
 <a class="exit-game" href="../" aria-label="Exit game and return to Arcade">×</a>

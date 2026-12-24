@@ -36,11 +36,14 @@
   @media (max-width:560px){ .hero-card img{height:120px} }
 </style>
 
+<link rel="stylesheet" href="../tokens.css">
 <link rel="stylesheet" href="../dpad.css">
 <link rel="stylesheet" href="../character-hud.css">
 <script src="../platform-pad.js"></script>
 <link rel="stylesheet" href="../player.css">
 <script src="../player.js" defer></script>
+<link rel="stylesheet" href="../primitives.css">
+<script src="../loop.js"></script>
 </head>
 <body>
 <a class="exit-game" href="../" aria-label="Exit game and return to Arcade">×</a>
@@ -129,10 +132,14 @@ function updateStars() {
 }
 function frame(now) {
   if (!running) return;
+  if (document.hidden) { raf = null; return; }
   step();
   draw(now / 1000);
   raf = requestAnimationFrame(frame);
 }
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && running && !raf) raf = requestAnimationFrame(frame);
+});
 function step() {
   const L = LEVELS[levelIdx];
   const speed = 4.6;

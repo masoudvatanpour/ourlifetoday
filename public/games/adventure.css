@@ -3,7 +3,7 @@
 }
 :root {
   --ink: #102939;
-  --gold: #ffdc67;
+  --gold: var(--game-gold, #ffdc67);
   --top: max(9px, env(safe-area-inset-top));
   --edge: max(12px, env(safe-area-inset-left));
   --end: max(12px, env(safe-area-inset-right));

@@ -1,12 +1,12 @@
 :root {
   color-scheme: light;
-  --ink: #352348;
-  --plum: #543877;
-  --quiet: #564960;
-  --mint: #dff9e8;
-  --paper: #fffdf9;
-  --lime: #eefbbf;
-  font: 16px/1.45 ui-rounded, "Arial Rounded MT Bold", system-ui, -apple-system, sans-serif;
+  --ink: var(--game-ink-soft);
+  --plum: var(--game-plum);
+  --quiet: var(--game-quiet);
+  --mint: var(--game-mint);
+  --paper: var(--game-paper);
+  --lime: var(--game-lime);
+  font: 16px/1.45 var(--game-font);
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -46,11 +46,11 @@ p { margin: .55rem 0; }
 .dot-three { right: 8%; bottom: 17%; background: #b4efcd; }
 .actions { display: grid; gap: .75rem; width: min(100%, 21rem); margin: 1.6rem auto 1rem; }
 button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
-button:focus-visible, [tabindex="-1"]:focus-visible { outline: 3px solid #7a40b8; outline-offset: 3px; }
+button:focus-visible, [tabindex="-1"]:focus-visible { outline: 3px solid var(--game-focus-catalog); outline-offset: 3px; }
 .primary, .secondary { min-height: 3.3rem; border-radius: 1rem; font-weight: 800; padding: .65rem .8rem; border: 2px solid var(--plum); }
-.primary { background: var(--plum); color: white; box-shadow: 0 .24rem 0 #36234d; font-size: 1.22rem; }
-.secondary { background: #f7efff; color: #44285f; }
-.primary:active, .secondary:active { transform: translateY(2px); }
+.primary { background: var(--plum); color: white; box-shadow: var(--game-shadow-plum); font-size: 1.22rem; }
+.secondary { background: #f7efff; color: #44285f; box-shadow: 0 3px 0 #c9b6dc; }
+.primary:active, .secondary:active { transform: translateY(3px); box-shadow: none; }
 .quiet { margin: 1.2rem 0 .1rem; }
 .score { display: flex; justify-content: center; white-space: nowrap; gap: .45rem; margin: 1.1rem auto; }
 .score > div { display:flex; align-items:center; justify-content:center; gap:.3rem; flex: 1 1 0; min-width: 0; padding: .35rem .15rem; border-radius: .8rem; background: #ede4fb; }
@@ -73,4 +73,4 @@ dd { margin: 0; font-weight: 900; font-size:clamp(.8rem,3.55vw,1.2rem); font-var
 }
 @media (prefers-reduced-motion: no-preference) { .card { transition: background-color .14s; } }
 
-a:focus-visible { outline:3px solid #7a40b8; outline-offset:3px; }
+a:focus-visible { outline:3px solid var(--game-focus-catalog); outline-offset:3px; }

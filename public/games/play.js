@@ -90,20 +90,23 @@ export async function startScene(path, fallback, game) {
     console.warn('Plan view', err);
     flat();
   }
+  let raf = 0;
+  function kick() {
+    if (!raf && !document.hidden) raf = requestAnimationFrame(frame);
+  }
+  const markDirty = () => {
+    dirty = true;
+    kick();
+  };
   new ResizeObserver(() => {
     view.size();
-    dirty = true;
+    markDirty();
   }).observe(document.querySelector('main'));
-  game.setup(() => {
-    dirty = true;
-  });
+  game.setup(markDirty);
   const pause = () => {
     if (!sheet.open) game.pause();
   };
   addEventListener('blur', pause);
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) pause();
-  });
   $('retryGame').onclick = () => game.reset();
   $('pause').onclick = pause;
   addEventListener('keydown', (e) => {
@@ -112,9 +115,11 @@ export async function startScene(path, fallback, game) {
     if (e.code === 'KeyR') game.reset();
   });
   function frame(t) {
+    raf = 0;
+    if (document.hidden) return;
     const dt = clamp((t - previous) / 1000, 0, 0.08);
     previous = t;
-    if (!document.hidden && !sheet.open && (dirty || game.active())) {
+    if (!sheet.open && (dirty || game.active())) {
       const state = game.step(dt);
       dirty = false;
       try {
@@ -126,7 +131,20 @@ export async function startScene(path, fallback, game) {
         view.draw(state, dt);
       }
     }
-    requestAnimationFrame(frame);
+    if (!sheet.open && (dirty || game.active())) raf = requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pause();
+    else {
+      previous = performance.now();
+      dirty = true;
+      kick();
+    }
+  });
+  sheet.addEventListener('close', () => {
+    previous = performance.now();
+    dirty = true;
+    kick();
+  });
+  kick();
 }

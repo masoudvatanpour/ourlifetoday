@@ -138,6 +138,7 @@ function start(i) {
   menu.close();
   resetInput();
   last = performance.now();
+  kick();
 }
 function pause() {
   if (menu.open) return;
@@ -183,7 +184,11 @@ function pause() {
 }
 $('#resume').onclick = () => {
   if (s.done) start((s.level + 1) % names.length);
-  else menu.close();
+  else {
+    menu.close();
+    last = performance.now();
+    kick();
+  }
 };
 $('#retry').onclick = () => start(s.level);
 menu.oncancel = (e) => {
@@ -332,11 +337,18 @@ function hud(goal, pos, a) {
     Math.ceil(distance(goal, s.hero)) +
     'm';
 }
+function kick() {
+  if (!raf && !menu.open && !document.hidden) raf = requestAnimationFrame(frame);
+}
 function frame(now) {
+  raf = 0;
+  if (menu.open || document.hidden) {
+    last = now;
+    return;
+  }
   raf = requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
-  if (menu.open || document.hidden) return;
   if (stick?.expires <= s.elapsed) stick = null;
   let x = stick?.x || 0,
     z = stick?.z || 0;
@@ -390,8 +402,14 @@ async function init() {
   } catch {
     fallback();
   }
-  raf = requestAnimationFrame(frame);
+  kick();
 }
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    last = performance.now();
+    kick();
+  }
+});
 window.addEventListener('pagehide', (e) => {
   if (!e.persisted) {
     cancelAnimationFrame(raf);

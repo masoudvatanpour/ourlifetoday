@@ -33,7 +33,8 @@ const html = readFileSync('dist/index.html', 'utf8');
 const assets = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map(match => match[1]);
 assert.ok(assets.some(asset => asset.endsWith('.js')), 'No bundled JavaScript in index.html');
 for (const asset of assets) checkFile(asset);
-for (const asset of ['adventure.js', 'adventure.css', 'quest.js', 'world.js', 'dino/scene.jpg', 'guinea/scene.jpg']) {
+for (const asset of ['adventure.js', 'adventure.css', 'quest.js', 'world.js', 'dino/scene.jpg', 'guinea/scene.jpg',
+  'tokens.css', 'primitives.css', 'loop.js', 'player.css', 'player.js']) {
   checkFile('/games/' + asset);
 }
 console.log(`Verified ${pages.size} rewrite targets and ${assets.length} app assets.`);

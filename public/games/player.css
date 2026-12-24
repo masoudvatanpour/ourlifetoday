@@ -1,3 +1,5 @@
+@import url("./tokens.css");
+
 /* The catalog scrolls normally until a game opens. */
 html.playing, html.playing body {
   overflow: hidden;
@@ -32,7 +34,7 @@ html[data-game], html[data-game] body {
   height: 100dvh;
   max-width: none;
   max-height: none;
-  background: #19182e;
+  background: var(--game-ink);
   overflow: hidden;
 }
 #player iframe { display: block; border: 0; width: 100%; height: 100%; }
@@ -48,17 +50,17 @@ html[data-game], html[data-game] body {
   min-height: 0;
   margin: 0;
   padding: 0;
-  border: 2px solid #19182e;
+  border: 2px solid var(--game-ink);
   border-radius: 50%;
-  background: #ffda57;
-  box-shadow: 0 3px #19182e;
-  color: #19182e;
+  background: var(--game-gold);
+  box-shadow: 0 3px var(--game-ink);
+  color: var(--game-ink);
   text-decoration: none;
   font: 800 32px/1 system-ui, sans-serif;
   cursor: pointer;
   touch-action: manipulation;
 }
-.exit-game:hover { background: #ffe993; }
+.exit-game:hover { background: var(--game-gold-hover); }
 .exit-game:focus-visible { outline: 3px solid white; outline-offset: 3px; }
 html.embedded .exit-game, [data-game] .masthead { display: none; }
 [data-game] .olt-back-bar { display: contents; }
@@ -185,12 +187,12 @@ html[data-game] :is(.control-row > *, #go, #advance, #retry, #reset, #next, #btn
   margin: 0;
   padding: 0 clamp(5px, 1.2vw, 14px);
   min-width: 0;
-  min-height: 44px;
-  border: 1px solid #727799;
-  border-radius: 13px;
-  color: #fafaff;
-  background: linear-gradient(#41476b, #262b4c);
-  box-shadow: inset 0 1px #ffffff30, 0 3px #14172f;
+  min-height: var(--game-control-h);
+  border: 1px solid var(--game-chrome-line);
+  border-radius: var(--game-radius);
+  color: var(--game-hud-ink);
+  background: linear-gradient(var(--game-chrome-top), var(--game-chrome));
+  box-shadow: inset 0 1px #ffffff30, 0 3px var(--game-chrome-edge);
   font: 750 clamp(.86rem, 3.6vw, 1rem)/1.12 system-ui, sans-serif;
   text-decoration: none;
   letter-spacing: normal;
@@ -203,17 +205,17 @@ html[data-game] :is(#go, #advance, #next, #btn-start, #btn-again, #overlay-next,
     #start, #again, #run, #sail, #check, .control-row > a, .control-row .game-primary,
     .cta-row .btn-primary, .rounds [aria-current=true], .levels [aria-current=true],
     [data-control=jump]) {
-  background: linear-gradient(#ffe695, #ffcb48);
-  color: #201933;
+  background: linear-gradient(var(--game-gold-hover), var(--game-gold));
+  color: var(--game-gold-ink);
   border-color: #ebaf32;
-  box-shadow: inset 0 1px #fff7c4, 0 3px #956122;
+  box-shadow: var(--game-shadow-gold);
 }
 html[data-game] :is(.control-row > *, #go, #advance, #btn-start, #retry, #reset, #next,
    .cta-row a, .pad-guide button, .rounds button, .levels button, .gesture button, [data-control]):is(:active,.pressed):not(:disabled) {
-  transform: translateY(2px);
+  transform: translateY(var(--game-press-depth-sm));
   box-shadow: inset 0 2px 5px #15162e55;
 }
-html[data-game] :is(button, a, select):focus-visible { outline: 3px solid #45d9ff; outline-offset: 3px; }
+html[data-game] :is(button, a, select):focus-visible { outline: 3px solid var(--game-focus); outline-offset: 3px; }
 html[data-game] .control-row button:disabled { opacity: .58; cursor: default; }
 html[data-game] select { min-height:44px; border-radius: 12px; font-weight:700; }
 html[data-game] .control-row > :only-child { min-width: 9rem; justify-self: center; }
@@ -259,7 +261,7 @@ html[data-game="cloud"] #retry { flex: none; padding-inline: 12px; }
 html[data-game] .game-privacy {
   position:fixed; z-index:100; top:max(9px, env(safe-area-inset-top));
   right:max(8px, env(safe-area-inset-right)); padding:12px;
-  background:#19182e; color:#fff; border-radius:12px;
+  background:var(--game-ink); color:#fff; border-radius:var(--game-radius-sm);
   font:650 14px/1.3 system-ui,sans-serif; text-underline-offset:3px;
 }
 @media (orientation:landscape) {
@@ -269,4 +271,4 @@ html[data-game] .game-privacy {
 html:is([data-game=four],[data-game=checkers],[data-game=reversi],[data-game=mines],
   [data-game=basketball],[data-game=bowling],[data-game=cloud],[data-game=robot],
   [data-game=detective],[data-game=dragon],[data-game=orbit],[data-game=lander],
-  [data-game=snake]) body { background-color:#19182e; }
+  [data-game=snake]) body { background-color:var(--game-ink); }
