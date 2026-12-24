@@ -3,9 +3,10 @@ import { useAuth } from '../lib/AuthContext';
 import { Link } from 'react-router-dom';
 import { Check, Trophy } from 'lucide-react';
 import {
-  getGoals, isGoalCompleted, getDayCompletion, hasDailyStarForDate, getRewards,
+  getGoals, getGoalLogStatus, getDayCompletion, hasDailyStarForDate, getRewards,
 } from '../lib/storage';
-import { toggleGoalLog, addReward } from '../lib/db';
+import { setGoalLogStatus, addReward } from '../lib/db';
+import { goalAppliesOn } from '../lib/goalsBoard';
 import { today, formatDateDisplay, getWeekDates, getWeekOf, getDayName, formatShort } from '../lib/dateUtils';
 import GoalCheckItem from '../components/GoalCheckItem';
 import CelebrationModal from '../components/CelebrationModal';
@@ -27,10 +28,10 @@ export default function Today() {
 
   const loadData = useCallback(() => {
     if (!currentKid) return;
-    const g = getGoals(currentKid.id).filter((g) => g.active).sort((a, b) => a.order - b.order);
+    const g = getGoals(currentKid.id).filter((g) => goalAppliesOn(g, todayStr)).sort((a, b) => a.order - b.order);
     setGoals(g);
     const map = {};
-    g.forEach((goal) => { map[goal.id] = isGoalCompleted(goal.id, todayStr); });
+    g.forEach((goal) => { map[goal.id] = getGoalLogStatus(goal.id, todayStr); });
     setCompletedMap(map);
     const completion = getDayCompletion(currentKid.id, todayStr);
     setAllDone(completion.total > 0 && completion.completed === completion.total);
@@ -45,7 +46,10 @@ export default function Today() {
     setSaveError('');
     try {
       try {
-        await toggleGoalLog(goalId, currentKid.id, todayStr);
+        // Tap cycles: to-do -> claimed (kid) -> approved (parent) -> cleared.
+        const status = getGoalLogStatus(goalId, todayStr);
+        const next = !status ? 'claimed' : status === 'claimed' ? 'approved' : null;
+        await setGoalLogStatus(goalId, currentKid.id, todayStr, next);
       } catch {
         setSaveError('That check-in didn’t save. Try again when you’re connected.');
         return;
@@ -120,7 +124,7 @@ export default function Today() {
 
   if (!currentKid) return null;
 
-  const completedCount = Object.values(completedMap).filter(Boolean).length;
+  const completedCount = Object.values(completedMap).filter((s) => s === 'approved').length;
   const total = goals.length;
   const progress = total > 0 ? completedCount / total : 0;
 
@@ -166,12 +170,13 @@ export default function Today() {
             </div>
           ) : (
             remainingOnly && allDone ? <p className="p-6">Everything is checked off.</p> :
-            goals.filter(g => !remainingOnly || !completedMap[g.id]).map((goal) => (
+            goals.filter(g => !remainingOnly || completedMap[g.id] !== 'approved').map((goal) => (
               <GoalCheckItem
                 key={goal.id}
                 goal={goal}
                 disabled={pending}
-                completed={completedMap[goal.id] || false}
+                completed={completedMap[goal.id] === 'approved'}
+                status={completedMap[goal.id]}
                 onToggle={() => handleToggle(goal.id)}
               />
             ))

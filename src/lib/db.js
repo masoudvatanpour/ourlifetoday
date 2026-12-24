@@ -5,6 +5,7 @@ import {
   saveKid as lsSaveKid, deleteKid as lsDeleteKid,
   saveGoal as lsSaveGoal, deleteGoal as lsDeleteGoal,
   toggleGoalLog as lsToggleGoalLog, getGoalLogs as lsGetGoalLogs,
+  setGoalLogStatus as lsSetGoalLogStatus,
   addReward as lsAddReward,
   replaceSnapshot,
   saveSchoolItem as lsSaveSchoolItem, deleteSchoolItem as lsDeleteSchoolItem,
@@ -75,10 +76,13 @@ export const loadFamilyData = async (userId, signal) => {
     olt_goals: goals.map((g) => ({
       id: g.id, kidId: g.kid_id, title: g.title, icon: g.icon,
       category: g.category, active: g.active, order: g.order,
+      daysOfWeek: Array.isArray(g.days_of_week) ? g.days_of_week : null,
+      oneOffDate: g.one_off_date || null,
     })),
     olt_goal_logs: logs.map((l) => ({
       id: l.id, goalId: l.goal_id, kidId: l.kid_id,
-      date: l.date, completed: true, completedAt: l.completed_at,
+      date: l.date, status: l.status || 'approved',
+      completed: (l.status || 'approved') === 'approved', completedAt: l.completed_at,
     })),
     olt_rewards: rewards.map((r) => ({
       id: r.id, kidId: r.kid_id, type: r.type, icon: r.icon,
@@ -129,10 +133,21 @@ export const deleteKid = async (kidId) => {
 
 export const saveGoal = async (goal) => {
   const family = requireFamily();
-  await confirmed(sb().from('goals').upsert({
+  const row = {
     id: goal.id, kid_id: goal.kidId, title: goal.title, icon: goal.icon,
     category: goal.category, active: goal.active, order: goal.order,
-  }), family);
+    days_of_week: Array.isArray(goal.daysOfWeek) ? goal.daysOfWeek : null,
+    one_off_date: goal.oneOffDate || null,
+  };
+  try {
+    await confirmed(sb().from('goals').upsert(row), family);
+  } catch (error) {
+    // Pre-migration database: retry without the new columns so existing
+    // goal editing keeps working until the migration runs.
+    if (!/days_of_week|one_off_date|column|schema cache/i.test(error?.message || '')) throw error;
+    const { days_of_week, one_off_date, ...legacy } = row;
+    await confirmed(sb().from('goals').upsert(legacy), family);
+  }
   return lsSaveGoal(goal);
 };
 
@@ -158,6 +173,30 @@ export const toggleGoalLog = async (goalId, kidId, date) => {
   }
   if (familyId !== currentFamily) throw new Error('The family session changed.');
   return lsToggleGoalLog(goalId, kidId, date);
+};
+
+// Claim / approve / skip a goal for a date; status=null clears the log.
+export const setGoalLogStatus = async (goalId, kidId, date, status) => {
+  const client = sb();
+  const currentFamily = familyId;
+  if (!client || !currentFamily) throw new Error('Sign in before changing a goal.');
+  if (!status) {
+    unwrap(await client.from('goal_logs').delete().eq('goal_id', goalId).eq('date', date));
+  } else {
+    const row = { id: generateId(), goal_id: goalId, kid_id: kidId, date, status };
+    const { error } = await client.from('goal_logs')
+      .upsert(row, { onConflict: 'goal_id,date' });
+    if (error) {
+      // Pre-migration database has no status column: fall back to a plain
+      // log row (counts as approved) so check-off still works.
+      if (!/status|column|schema cache/i.test(error.message || '')) throw error;
+      const { status: _status, ...legacy } = row;
+      unwrap(await client.from('goal_logs')
+        .upsert(legacy, { onConflict: 'goal_id,date', ignoreDuplicates: true }));
+    }
+  }
+  if (familyId !== currentFamily) throw new Error('The family session changed.');
+  return lsSetGoalLogStatus(goalId, kidId, date, status);
 };
 
 export const addReward = async (reward) => {

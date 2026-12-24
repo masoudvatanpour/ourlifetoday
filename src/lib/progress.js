@@ -11,21 +11,30 @@ export function getProgress(kidId, end, length = 30) {
 }
 
 export function summarizeProgress(dates, goals, logs) {
+  const applies = (goal, date) => goal.oneOffDate ? goal.oneOffDate === date
+    : !Array.isArray(goal.daysOfWeek) || goal.daysOfWeek.includes(new Date(date + 'T12:00:00').getDay());
   const byDay = new Map(dates.map(date => [date, new Set()]));
+  const skippedByDay = new Map(dates.map(date => [date, new Set()]));
   const counts = new Map(goals.map(goal => [goal.id, 0]));
-  for (const { goalId, date } of logs) {
+  const goalById = new Map(goals.map(goal => [goal.id, goal]));
+  for (const { goalId, date, status } of logs) {
     const day = byDay.get(date);
-    if (!day || day.has(goalId) || !counts.has(goalId)) continue;
+    const goal = goalById.get(goalId);
+    if (!day || !goal || !applies(goal, date)) continue;
+    if (status === 'skipped') { skippedByDay.get(date).add(goalId); continue; }
+    // Claimed is not done; only approved (or legacy status-less) counts.
+    if (status && status !== 'approved') continue;
+    if (day.has(goalId)) continue;
     day.add(goalId);
     counts.set(goalId, counts.get(goalId) + 1);
   }
 
   const days = dates.map(date => {
     const completed = byDay.get(date).size;
-    const total = goals.length;
+    const total = goals.filter(goal => applies(goal, date) && !skippedByDay.get(date).has(goal.id)).length;
     return { date, completed, total, rate: total ? completed / total : null };
   });
-  const totalDays = goals.length ? dates.length : 0;
+  const totalDays = days.filter(day => day.total > 0).length;
   let perfectDays = 0, streak = 0, bestStreak = 0;
   for (const day of days) {
     if (day.rate === 1) {

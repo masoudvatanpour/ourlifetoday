@@ -5,8 +5,9 @@ import { useState } from 'react';
 import { getKids, getGoals, generateId } from '../lib/storage';
 import { saveGoal, deleteGoal } from '../lib/db';
 import { GOAL_ICONS, GOAL_CATEGORIES, CATEGORY_COLORS } from '../lib/themes';
+import { DAY_LABELS, ALL_DAYS, daysLabel } from '../lib/goalsBoard';
 
-const BLANK_GOAL = { title: '', icon: '⭐', category: 'chore', active: true };
+const BLANK_GOAL = { title: '', icon: '⭐', category: 'chore', active: true, daysOfWeek: ALL_DAYS, oneOffDate: null };
 
 export default function ParentGoals() {
   const { state } = useLocation();
@@ -38,7 +39,7 @@ export default function ParentGoals() {
   const switchKid = (id) => { setSelectedKidId(id); setError(''); reload(id); setEditing(null); };
 
   const startAdd = () => { setEditing('new'); setForm({ ...BLANK_GOAL, kidId: selectedKidId }); setError(''); };
-  const startEdit = (goal) => { setEditing(goal.id); setForm({ ...goal }); setError(''); };
+  const startEdit = (goal) => { setEditing(goal.id); setForm({ ...goal, daysOfWeek: Array.isArray(goal.daysOfWeek) ? goal.daysOfWeek : ALL_DAYS }); setError(''); };
 
   const handleSave = () => {
     if (!form.title.trim()) { setError('Title is required'); return; }
@@ -157,6 +158,26 @@ export default function ParentGoals() {
               ))}
             </div>
           </div>
+
+          <div>
+            <label className="text-sm font-bold text-gray-700 mb-2 block">Days (default schedule)</label>
+            <div className="flex flex-wrap gap-2">
+              {DAY_LABELS.map((label, day) => {
+                const on = (form.daysOfWeek || ALL_DAYS).includes(day);
+                return (
+                  <button key={label} type="button" aria-pressed={on}
+                    onClick={() => setForm((f) => {
+                      const days = Array.isArray(f.daysOfWeek) ? f.daysOfWeek : ALL_DAYS;
+                      return { ...f, daysOfWeek: on ? days.filter((d) => d !== day) : [...days, day].sort((a, b) => a - b) };
+                    })}
+                    className={`px-3 py-1.5 rounded-full text-sm font-semibold ${on ? 'bg-emerald-800 text-white' : 'bg-white text-gray-500 border border-gray-200'}`}>
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-xs text-gray-500 mt-2">Today’s board shows this goal only on the selected days. Skipping a day on the board doesn’t change this default.</p>
+          </div>
         </Editor>
       )}
     </>
@@ -169,7 +190,8 @@ function GoalRow({ goal, inactive, busy, onEdit, onToggle, onDelete }) {
       <span className="text-3xl">{goal.icon}</span>
       <div className="flex-1 min-w-0">
         <p className="font-bold text-gray-800 break-words">{goal.title}</p>
-        <span className={`text-xs px-2 py-0.5 rounded-full capitalize ${CATEGORY_COLORS[goal.category]}`}>{goal.category}</span>
+        <span className={`text-xs px-2 py-0.5 rounded-full capitalize ${CATEGORY_COLORS[goal.category]}`}>{goal.category}</span>{' '}
+        <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">{daysLabel(goal)}</span>
       </div>
       <button disabled={busy} aria-label={goal.active ? "Pause goal" : "Resume goal"} onClick={onToggle} className={`text-sm px-2 py-1 rounded-lg font-semibold ${goal.active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
         {goal.active ? '✓ On' : 'Off'}

@@ -71,17 +71,35 @@ export const toggleGoalLog = (goalId, kidId, date) => {
   set(KEYS.GOAL_LOGS, logs);
   return logs;
 };
-export const isGoalCompleted = (goalId, date) => {
-  return (get(KEYS.GOAL_LOGS) || []).some((l) => l.goalId === goalId && l.date === date);
+export const getGoalLogStatus = (goalId, date) => {
+  const log = (get(KEYS.GOAL_LOGS) || []).find((l) => l.goalId === goalId && l.date === date);
+  return log ? (log.status || 'approved') : null;
+};
+export const isGoalCompleted = (goalId, date) => getGoalLogStatus(goalId, date) === 'approved';
+
+// Set (or clear, with status=null) a goal log's claim/approve/skip status.
+export const setGoalLogStatus = (goalId, kidId, date, status) => {
+  const logs = (get(KEYS.GOAL_LOGS) || []).filter((l) => !(l.goalId === goalId && l.date === date));
+  if (status) logs.push({ id: generateId(), goalId, kidId, date, status, completed: status === 'approved', completedAt: new Date().toISOString() });
+  set(KEYS.GOAL_LOGS, logs);
+  return logs;
 };
 
 // Get completion data for a specific day
 export const getDayCompletion = (kidId, date) => {
-  const goals = getGoals(kidId).filter((g) => g.active);
-  if (goals.length === 0) return { total: 0, completed: 0, rate: 0 };
+  // Inline applicability (kept dependency-free): active, one-off date match,
+  // or weekday defaults include the day; legacy goals apply every day.
+  const dow = new Date(date + 'T12:00:00').getDay();
+  const goals = getGoals(kidId).filter((g) => g.active
+    && (g.oneOffDate ? g.oneOffDate === date
+      : !Array.isArray(g.daysOfWeek) || g.daysOfWeek.includes(dow)));
   const logs = getGoalLogs(kidId, date, date);
-  const completed = logs.filter((l) => goals.some((g) => g.id === l.goalId)).length;
-  return { total: goals.length, completed, rate: completed / goals.length };
+  const statusOf = (id) => { const l = logs.find((x) => x.goalId === id); return l ? (l.status || 'approved') : null; };
+  const due = goals.filter((g) => statusOf(g.id) !== 'skipped');
+  const completed = due.filter((g) => statusOf(g.id) === 'approved').length;
+  const claimed = due.filter((g) => statusOf(g.id) === 'claimed').length;
+  if (due.length === 0) return { total: 0, completed: 0, claimed: 0, rate: 0 };
+  return { total: due.length, completed, claimed, rate: completed / due.length };
 };
 
 // Rewards
