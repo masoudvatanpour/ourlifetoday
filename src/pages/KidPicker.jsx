@@ -55,7 +55,7 @@ export default function KidPicker() {
     }
     setCelebration({
       icon: '📺', label: `${kid.name} unlocked cartoons!`,
-      detail: 'All of today’s goals are approved. Cartoon time!',
+      detail: 'Cartoon time!',
     });
   };
 
@@ -96,8 +96,8 @@ export default function KidPicker() {
       <BackButton />
       <main className="content family-overview" data-version={version}>
         <header className="page-head">
-          <div><h1>Family Goals</h1><p>{formatDateDisplay(date)}</p></div>
-          <Link className="primary" to="/parent"><SlidersHorizontal size={18} />Manage family</Link>
+          <div><h1><a href="/apps/" style={{color:'inherit',textDecoration:'none'}}>Family Goals</a></h1><p>{formatDateDisplay(date)}</p></div>
+          <Link className="primary" to="/parent"><SlidersHorizontal size={18} />Manage</Link>
         </header>
 
         <div className="board-filter" role="group" aria-label="Show goals for">
@@ -120,14 +120,12 @@ export default function KidPicker() {
                   <span className="avatar" aria-hidden>{kid.avatar}</span>
                   <div>
                     <h2>{kid.name}</h2>
-                    <p>{state.total ? `${state.approved} of ${state.total} approved` : 'No goals due today'}</p>
+                    <p>{state.total ? `${state.approved}/${state.total}` : 'Nothing today'}</p>
                   </div>
                 </header>
-                <div className={`cartoon-banner ${state.unlocked ? 'unlocked' : ''}`} role="status">
-                  {state.unlocked
-                    ? <>📺 Cartoon time! {kid.name} unlocked cartoons.</>
-                    : <>🔒 Finish today’s goals to unlock cartoons</>}
-                </div>
+                {state.unlocked && (
+                  <div className="cartoon-banner unlocked" role="status">📺 Cartoon time!</div>
+                )}
                 <progress aria-label={`${kid.name} progress`} value={state.approved} max={state.total || 1} />
                 <div className="board-items">
                   {state.items.map(({ goal, status }) => (
@@ -136,10 +134,10 @@ export default function KidPicker() {
                       <span className="board-item-title">
                         <strong>{goal.title}</strong>
                         <small>
-                          {status === 'approved' ? 'Approved ✓'
-                            : status === 'claimed' ? 'Done — waiting for approval'
-                            : status === 'skipped' ? 'Skipped today'
-                            : 'Tap when done'}
+                          {status === 'approved' ? '✓'
+                            : status === 'claimed' ? 'Waiting'
+                            : status === 'skipped' ? 'Skipped'
+                            : ''}
                         </small>
                       </span>
                       {status === 'approved' && (
@@ -159,7 +157,7 @@ export default function KidPicker() {
                       {!status && (
                         <>
                           <button className="board-btn claim" disabled={pending} onClick={() => claim(kid, goal)}>I did it!</button>
-                          <button className="board-btn" disabled={pending} onClick={() => skip(kid, goal)}>Skip today</button>
+                          <button className="board-btn" disabled={pending} onClick={() => skip(kid, goal)}>Skip</button>
                         </>
                       )}
                     </div>
@@ -173,7 +171,7 @@ export default function KidPicker() {
                   </button>
                 )}
                 <form className="board-oneoff" onSubmit={(e) => { e.preventDefault(); addOneOff(kid); }}>
-                  <input aria-label={`Add a goal for ${kid.name} today`} placeholder="Add for today only…"
+                  <input aria-label={`Add a goal for ${kid.name} today`} placeholder="Add today…"
                     value={oneOff[kid.id] || ''}
                     onChange={(e) => setOneOff((o) => ({ ...o, [kid.id]: e.target.value }))} />
                   <button type="submit" disabled={pending}><Plus size={16} /> Add</button>
@@ -186,7 +184,7 @@ export default function KidPicker() {
 
         <div className="family-links">
           <Link to="/parent/kids"><UsersRound />Profiles</Link>
-          <Link to="/parent/goals"><ListChecks />Manage goals &amp; defaults</Link>
+          <Link to="/parent/goals"><ListChecks />Goals</Link>
           <Link to="/parent/school"><CalendarDays />School week</Link>
         </div>
       </main>

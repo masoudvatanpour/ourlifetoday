@@ -12,14 +12,13 @@ export default function ParentHome() {
   const todayStr = today();
   const kidStats = useMemo(() => {
     return kids.map((kid) => {
-      const { days, goalStats, perfectDays } = getProgress(kid.id, todayStr, 7);
+      const { days } = getProgress(kid.id, todayStr, 7);
       const todayComp = days.at(-1);
       const rewards = getRewards(kid.id);
       const stars = rewards.filter((r) => r.type === 'star').length;
       const trophies = rewards.filter((r) => r.type === 'trophy').length;
 
-      const goalIssues = goalStats.filter(goal => goal.rate < 0.5);
-      return { ...kid, todayComp, perfectDays7: perfectDays, stars, trophies, goalIssues };
+      return { ...kid, todayComp, stars, trophies };
     });
   }, [todayStr]);
 
@@ -44,16 +43,9 @@ export default function ParentHome() {
             </div>
             <progress aria-label={`${kid.name} today`} value={kid.todayComp.rate ?? 0} max="1" />
             <dl>
-              <div><dt>Perfect days</dt><dd>{kid.perfectDays7} / 7</dd></div>
               <div><dt>Stars</dt><dd>{kid.stars}</dd></div>
               <div><dt>Trophies</dt><dd>{kid.trophies}</dd></div>
             </dl>
-            {kid.goalIssues.length > 0 && (
-              <div className="attention">
-                <strong>Under 50% in the last 7 days</strong>
-                <p>{kid.goalIssues.map(g => g.title).join(' · ')}</p>
-              </div>
-            )}
             <button onClick={() => navigate('/parent/goals', { state: { kidId: kid.id } })}>
               Manage goals <ArrowRight size={16} />
             </button>

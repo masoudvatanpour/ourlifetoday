@@ -498,8 +498,8 @@ body:has(dialog[open]) { overflow: hidden; }
 }
 
 /* Family Goals single-screen board */
-.board-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 18px; }
-.board-filter button { padding: 10px 18px; border-radius: 999px; font-weight: 800; font-size: 16px; background: white; border: 2px solid var(--line); color: var(--muted); }
+.board-filter { display: flex; flex-wrap: nowrap; gap: 6px; margin: 4px 0 18px; }
+.board-filter button { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 10px 6px; border-radius: 999px; font-weight: 800; font-size: clamp(13px, 4vw, 16px); background: white; border: 2px solid var(--line); color: var(--muted); }
 .board-filter button[aria-pressed=true] { background: var(--green); border-color: var(--green); color: white; }
 .board-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); align-items: start; }
 .board-kid { padding: clamp(16px, 2vw, 24px); }
