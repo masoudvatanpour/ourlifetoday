@@ -2,10 +2,10 @@
 // Pure helpers so the rules are testable without Supabase or React.
 
 export const DEFAULT_GOALS = [
-  { title: 'Homework', icon: '📚', category: 'learning' },
-  { title: 'Math', icon: '🔢', category: 'learning' },
-  { title: 'Reading', icon: '📖', category: 'learning' },
-  { title: 'Piano', icon: '🎹', category: 'learning' },
+  { title: 'Homework', icon: '🎒✨', category: 'learning' },
+  { title: 'Math', icon: '🧮💡', category: 'learning' },
+  { title: 'Reading', icon: '🦉📖', category: 'learning' },
+  { title: 'Piano', icon: '🎹🎶', category: 'learning' },
 ];
 
 export const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];

@@ -509,14 +509,16 @@ body:has(dialog[open]) { overflow: hidden; }
 .cartoon-banner { margin-top: 14px; padding: 14px 16px; border-radius: 14px; font-weight: 800; font-size: 17px; background: #f3efe4; color: #7a6a35; text-align: center; }
 .cartoon-banner.unlocked { background: #e2f4e4; color: #1d6b3a; }
 .board-items { margin-top: 8px; }
-.board-item { display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--line); padding: 14px 2px; flex-wrap: wrap; }
-.board-item-title { flex: 1; min-width: 130px; }
-.board-item-title strong { font-size: 19px; display: block; }
+.board-item { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding: 10px 2px; flex-wrap: nowrap; }
+.board-item .goal-icon { flex: 0 0 auto; width: 52px; height: 52px; font-size: 27px; letter-spacing: -6px; padding-right: 6px; border-radius: 16px; background: linear-gradient(135deg, #ffe9a8, #ffc7e3 55%, #b8e6ff); box-shadow: inset 0 0 0 2px #ffffff88, 0 2px 6px #0001; }
+.board-item-title { flex: 1 1 auto; min-width: 0; }
+.board-item-actions { display: flex; gap: 6px; margin-left: auto; flex: 0 0 auto; }
+.board-item-title strong { font-size: 18px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .board-item-title small { color: var(--muted); font-size: 13px; }
 .board-item.status-approved .board-item-title strong { text-decoration: line-through; color: var(--muted); }
 .board-item.status-skipped { opacity: .55; }
-.board-btn { padding: 10px 14px; border-radius: 12px; font-weight: 800; font-size: 15px; background: var(--paper); color: var(--muted); display: inline-flex; align-items: center; gap: 5px; }
-.board-btn.claim { background: var(--lime); color: var(--ink); font-size: 16px; padding: 12px 18px; }
+.board-btn { padding: 10px 11px; min-height: 44px; white-space: nowrap; border-radius: 12px; font-weight: 800; font-size: 14px; background: var(--paper); color: var(--muted); display: inline-flex; align-items: center; gap: 5px; }
+.board-btn.claim { background: var(--lime); color: var(--ink); font-size: 15px; padding: 11px 13px; }
 .board-btn.approve { background: var(--green); color: white; }
 .board-approve-all { width: 100%; justify-content: center; margin-top: 14px; padding: 14px; font-size: 16px; }
 .board-oneoff { display: flex; gap: 8px; margin-top: 14px; }

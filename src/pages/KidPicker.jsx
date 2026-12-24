@@ -140,6 +140,7 @@ export default function KidPicker() {
                             : ''}
                         </small>
                       </span>
+                      <span className="board-item-actions">
                       {status === 'approved' && (
                         <button className="board-btn" disabled={pending} onClick={() => unclaim(kid, goal)}>Undo</button>
                       )}
@@ -160,6 +161,7 @@ export default function KidPicker() {
                           <button className="board-btn" disabled={pending} onClick={() => skip(kid, goal)}>Skip</button>
                         </>
                       )}
+                      </span>
                     </div>
                   ))}
                   {state.total === 0 && <p className="board-empty">Nothing due today. 🎉</p>}

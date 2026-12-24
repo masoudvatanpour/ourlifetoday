@@ -109,7 +109,7 @@ export const AVATARS = ['🦋', '🦁', '🐸', '🦊', '🐼', '🦄', '🐯', 
 
 export const COLOR_OPTIONS = Object.keys(themes);
 
-export const GOAL_ICONS = ['🦷', '🛏️', '📚', '🏃', '🍽️', '💝', '🧸', '✏️', '🥦', '🧹', '🎨', '🎵', '🚿', '🌿', '🧘', '⚽', '🎮', '🍎', '💧', '🌟'];
+export const GOAL_ICONS = ['🎒✨', '🧮💡', '🦉📖', '🎹🎶', '🚀🌟', '🌈🎨', '⚽🔥', '🏊💦', '🚴💨', '🦷✨', '🛏️🌙', '🍎💪', '🥦🥕', '🧹🫧', '🎸🎵', '🧘🌸', '🎮🏆', '💧💙', '🐶❤️', '🌟🎉'];
 
 export const GOAL_CATEGORIES = ['chore', 'learning', 'health', 'kindness', 'creative', 'other'];
 
