@@ -34,4 +34,12 @@ Run `npm run verify` on Node 24, update the public review record if evidence or 
 - Bounded cadence: schedule captured with twice-daily pull; claim checks ~every 10 min 5 AM–9 PM PT with backoff and hard stop on 429/auth failure. Freshness labeled; stale >24h warn, >48h disable Reserve actions.
 - Movement tiles: picture LEFT, description RIGHT at every width (no wrap to picture-top on phones).
 
+## Skip-marking and Muse auto-log (Dec 24, 2026)
+
+- Reserve and Log tabs: one-tap **Skip this day** on a reserved day; **Undo skip** until class start. No PIN. Inside the 30-minute late-cancel window, still allow skip, surface **too late to withdraw**, never block skip. Skipping does **not** delete the reservation row.
+- Migration `20261224153000_workout_skip_autolog.sql` adds `skipped_at`, `status = 'skipped'`, `status_before_skip`, `withdraw_state`, `auto_logged`, `correction_needed`. Production must run this SQL. Un-skip restores status and re-enrolls (`requested`) if Muse already withdrew.
+- Muse read: paired workout RPC `workout_day_status` (Studio-gated on connection owner, existing 12/min and 360/day meter). CLI: `scripts/agent` `workout-day` with `{"date":"YYYY-MM-DD"}`. Returns `{ reserved, skipped, class_start, class_end, result_sent, pending_withdraw, too_late_to_withdraw, auto_logged, correction_needed, ... }`. **Check `skipped` FIRST:** `skipped = true` means no log, no auto-fill, withdraw if `pending_withdraw`.
+- Idempotency: `workout_log_worker` `mark_auto_logged` is blocked when `result_sent` or `auto_logged`. A real result after auto-log sets `correction_needed` and preserves division plus mixed loads verbatim. `mark_correction_done` clears the flag after Muse corrects PushPress.
+- Muse still owns the 3 result-queue checks (30 min after class end, then hourly) and the PushPress Scaled auto-log.
+
 - Personal workout date control: preserve the native date picker and Pacific day value. Keep the single-column form track shrinkable, labels at min-width zero, and controls border-box with min/max widths; normalize iOS date appearance without clipping the focus outline.

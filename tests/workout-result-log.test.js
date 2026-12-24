@@ -28,4 +28,6 @@ test('log tab, prompt timing, keyboard dictation, Rx/scaled', () => {
   assert.match(page, /My 1RMs/);
   assert.match(agent, /submit_result_log/);
   assert.match(agent, /answer_result_clarification/);
+  assert.match(page, /Skip this day/);
+  assert.match(page, /Undo skip/);
 });
