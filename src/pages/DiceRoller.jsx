@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import AppHeader from '../components/AppHeader';
 import Button from '../components/ui/Button';
 import {
-  DEFAULT_COUNT, DEFAULT_SIDES, DIE_SIDES, FLICKER_AT, MAX_DICE, MIN_DICE, TOSS_MS,
+  DEFAULT_COUNT, DEFAULT_SIDES, DIE_SIDES, FLICKER_AT, MAX_DICE, MIN_DICE, TOSS_MS, TOSS_STAGGER_MS,
   allDiceHeld, calloutsFor, createDice, emptyTally, formatTally, recordTally,
   releaseAll, resizeDice, rollDice, rollFace, toggleHold, tossMotion, totalOf,
 } from '../lib/dice';
@@ -128,6 +128,7 @@ export default function DiceRoller() {
   const timers = useRef([]);
   const diceRef = useRef(dice);
   const sidesRef = useRef(sides);
+  const rollButtonRef = useRef(null);
   diceRef.current = dice;
   sidesRef.current = sides;
   const heldCount = dice.filter(die => die.held).length;
@@ -172,7 +173,7 @@ export default function DiceRoller() {
     FLICKER_AT.forEach(delay => {
       timers.current.push(setTimeout(flicker, delay));
     });
-    timers.current.push(setTimeout(() => finishRoll(rollDice(diceRef.current, sidesRef.current)), TOSS_MS));
+    timers.current.push(setTimeout(() => finishRoll(rollDice(diceRef.current, sidesRef.current)), TOSS_MS + TOSS_STAGGER_MS));
   }
 
   useEffect(() => {
@@ -225,16 +226,16 @@ export default function DiceRoller() {
             const motion = toss[index] || { delay: 0, spin: 1, tilt: 0 };
             return (
               <button
-                key={index + '-' + tossNonce}
+                key={index}
                 type="button"
-                className={'die ' + (sides === 6 ? 'd6' : 'poly') + (die.held ? ' held' : '') + (rolling && !die.held ? ' rolling' : '')}
+                className={'die ' + (sides === 6 ? 'd6' : 'poly') + (die.held ? ' held' : '') + (rolling && !die.held ? ' rolling toss-' + (tossNonce % 2) : '')}
                 style={{
                   '--die-tilt': motion.tilt + 'deg',
                   '--die-spin': motion.spin,
                   '--die-delay': motion.delay + 'ms',
                 }}
                 aria-pressed={die.held}
-                disabled={rolling}
+                aria-disabled={rolling}
                 aria-label={(die.held ? 'Held die ' : 'Die ') + (index + 1) + ' of ' + dice.length + ', showing ' + die.value + (die.held ? '. Activate to release.' : '. Activate to hold.')}
                 onClick={event => {
                   event.stopPropagation();
@@ -266,6 +267,7 @@ export default function DiceRoller() {
               <button type="button" className="dice-tally-reset" onClick={event => {
                 event.stopPropagation();
                 setTally(emptyTally());
+                rollButtonRef.current?.focus();
               }}>
                 Reset
               </button>
@@ -275,7 +277,7 @@ export default function DiceRoller() {
       </section>
 
       <div className="dice-actions">
-        <Button className="dice-roll" onClick={roll} disabled={locked}>
+        <Button ref={rollButtonRef} className="dice-roll" onClick={roll} disabled={locked}>
           {locked ? 'All dice held' : 'Roll'}
         </Button>
         <div className="dice-release-slot">
@@ -283,8 +285,8 @@ export default function DiceRoller() {
             <Button
               variant="quiet"
               className={'dice-release' + (locked ? ' is-needed' : '')}
-              onClick={() => setDice(current => releaseAll(current))}
-              disabled={rolling}
+              onClick={() => { if (!rolling) setDice(current => releaseAll(current)); }}
+              aria-disabled={rolling}
             >
               Release all
             </Button>

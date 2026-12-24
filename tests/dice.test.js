@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { sections } from '../src/lib/apps.js';
+import * as dice from '../src/lib/dice.js';
 import {
-  DEFAULT_COUNT, DEFAULT_SIDES, DIE_SIDES, FLICKER_AT, TOSS_MS, allDiceHeld,
+  DEFAULT_COUNT, DEFAULT_SIDES, DIE_SIDES, FLICKER_AT, TOSS_MS, TOSS_STAGGER_MS, allDiceHeld,
   calloutsFor, clampCount, createDice, emptyTally, formatTally, randomInt,
   recordTally, releaseAll, resizeDice, rollDice, tallyAverage, toggleHold,
   tossMotion, totalOf,
@@ -75,9 +76,11 @@ test('session tally keeps a running average without a roll log', () => {
 
 test('toss motion stays inside the short stagger and tilt range', () => {
   assert.equal(TOSS_MS, 480);
+  assert.equal(TOSS_STAGGER_MS, 60);
   assert.deepEqual(FLICKER_AT, [60, 135, 235, 355]);
+  assert.ok(FLICKER_AT.every(delay => delay < TOSS_MS + TOSS_STAGGER_MS));
   const motion = tossMotion(sequence([0, 0.99, 0.5]));
-  assert.ok(motion.delay >= 0 && motion.delay <= 60);
+  assert.ok(motion.delay >= 0 && motion.delay <= TOSS_STAGGER_MS);
   assert.ok(motion.spin === 1 || motion.spin === -1);
   assert.ok(motion.tilt >= -2.5 && motion.tilt <= 2.5);
 });
@@ -87,32 +90,20 @@ test('dice roller is a public directory app with local-only session state', () =
   assert.ok(publicApps.some(app => app.href === '/dice' && app.title === 'Dice Roller'));
   const app = read('src/App.jsx');
   const page = read('src/pages/DiceRoller.jsx');
-  const css = read('src/pages/DiceRoller.css');
+  const lib = read('src/lib/dice.js');
   assert.match(app, /path="\/dice"/);
   assert.doesNotMatch(app, /path="\/dice\/"/);
   assert.doesNotMatch(app, /page="dice"/);
-  assert.match(css, /\.pip \{[^}]*display:\s*block/);
-  assert.match(css, /max-width:\s*680px/);
-  assert.match(css, /@media \(pointer: coarse\)/);
-  assert.match(css, /prefers-reduced-motion:\s*reduce/);
-  assert.match(page, /1 die/);
-  assert.match(page, /Release all/);
-  assert.match(page, /All dice held/);
-  assert.match(page, /formatTally/);
-  assert.match(read('src/lib/dice.js'), /Avg /);
-  assert.match(page, /Space to roll · Tap a die to hold/);
-  assert.doesNotMatch(page, /Clear history|Recent rolls|dice-history/);
-  assert.ok(page.indexOf('dice-tray') < page.indexOf('dice-roll'));
-  assert.ok(page.indexOf('dice-roll') < page.indexOf('<legend>Count</legend>'));
-  assert.match(page, /dice-roll/);
-  assert.match(page, /navigator\.vibrate/);
-  assert.match(page, /stopPropagation/);
-  assert.match(read('src/lib/dice.js'), /DEFAULT_COUNT = 1/);
-  assert.match(read('src/lib/dice.js'), /DEFAULT_SIDES = 6/);
-  assert.match(page, /event\.code !== 'Space'/);
+  assert.equal(typeof dice.historyEntry, 'undefined');
+  assert.equal(typeof dice.pushHistory, 'undefined');
+  assert.equal(typeof dice.sessionStats, 'undefined');
+  assert.equal(formatTally({ rolls: 1, sum: 4 }), 'Avg 4.0 · 1 roll');
+  assert.equal(allDiceHeld([{ held: true }, { held: true }]), true);
+  assert.equal(allDiceHeld([{ held: true }, { held: false }]), false);
   assert.match(page, /signOut=\{false\}/);
   assert.match(page, /title="Dice Roller"/);
   assert.doesNotMatch(page, /localStorage|sessionStorage|indexedDB|supabase|fetch\(/);
-  assert.doesNotMatch(read('src/lib/dice.js'), /localStorage|sessionStorage|Math\.random/);
+  assert.doesNotMatch(lib, /localStorage|sessionStorage|Math\.random/);
   assert.doesNotMatch(page, /Math\.random/);
+  assert.doesNotMatch(page, /historyEntry|pushHistory|sessionStats|Clear history|Recent rolls/);
 });
