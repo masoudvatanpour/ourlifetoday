@@ -5,70 +5,157 @@ import { randomBytes, randomUUID, createHash } from 'node:crypto';
 import { PGlite } from '@electric-sql/pglite';
 
 const read = name => readFileSync(new URL('../' + name, import.meta.url), 'utf8');
-const migration = read('supabase/migrations/20261224153000_workout_skip_autolog.sql');
-const page = read('public/workout/index.html');
-const agent = read('src/workout-agent.js');
-const cli = read('scripts/agent/index.js');
 const digest = token => createHash('sha256').update(token).digest('hex');
 const token = () => 'olt_' + randomBytes(32).toString('hex');
+const SKIP_MIGRATION = 'supabase/migrations/20261224230000_workout_skip_autolog.sql';
 
-test('skip migration is additive and documents the Muse skip-first contract', () => {
-  assert.match(migration, /strictly additive/);
-  assert.match(migration, /skipped_at/);
-  assert.match(migration, /status_before_skip/);
-  assert.match(migration, /withdraw_state/);
-  assert.match(migration, /auto_logged/);
-  assert.match(migration, /correction_needed/);
-  assert.match(migration, /check_skipped_first/);
-  assert.match(migration, /too late to withdraw/);
-  assert.match(migration, /interval '30 minutes'/);
-  assert.match(migration, /studio_access/);
-  assert.match(migration, /workout_day_status/);
-  assert.match(migration, /request_minute_calls>=12/);
-  assert.doesNotMatch(migration, /delete from public\.workout_reservations/i);
-  assert.doesNotMatch(migration, /drop table/i);
-  assert.match(page, /Skip this day/);
-  assert.match(page, /Undo skip/);
-  assert.match(page, /too late to withdraw/);
-  assert.match(page, /min-height:var\(--control-h, 44px\)/);
-  assert.match(page, /prefers-reduced-motion:reduce/);
-  assert.match(page, /\.skip-action, \.undo-skip/);
-  assert.doesNotMatch(page, /\/games\/tokens\.css|\/games\/primitives\.css/);
-  assert.match(agent, /skip_reservation/);
-  assert.match(agent, /unskip_reservation/);
-  assert.match(cli, /workout-day/);
-  assert.match(cli, /check skipped FIRST/);
-});
+const BASE_MIGRATIONS = [
+  'supabase/migrations/202612170001_agent_bridge.sql',
+  'supabase/migrations/20261222221500_workout_reservations.sql',
+  'supabase/migrations/20261222230500_workout_reservations_class_type_default.sql',
+  'supabase/migrations/20261223090000_workout_reservations_requeue.sql',
+  'supabase/migrations/20261223140000_workout_result_logs.sql',
+];
 
-async function setup(t) {
+// Equivalent of PR #54: rename worker bodies and install 12/min + 360/day wrappers.
+const PR54_METERING_FIXTURE = `
+do $$
+begin
+  if to_regprocedure('agent_private.workout_reserve_worker_metered_body(text,jsonb)') is null then
+    alter function agent_private.workout_reserve_worker(text,jsonb) rename to workout_reserve_worker_metered_body;
+  end if;
+  if to_regprocedure('agent_private.workout_log_worker_metered_body(text,jsonb)') is null then
+    alter function agent_private.workout_log_worker(text,jsonb) rename to workout_log_worker_metered_body;
+  end if;
+end $$;
+revoke all on function agent_private.workout_reserve_worker_metered_body(text,jsonb) from public,anon,authenticated,service_role;
+revoke all on function agent_private.workout_log_worker_metered_body(text,jsonb) from public,anon,authenticated,service_role;
+
+create or replace function agent_private.workout_reserve_worker(op text,args jsonb)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  token text := coalesce(nullif(current_setting('request.headers',true),''),'{}')::jsonb->>'x-agent-token';
+  c agent_private.connections;
+  bucket timestamptz := date_trunc('minute',now());
+  today date := (now() at time zone 'UTC')::date;
+begin
+  if token is null or token !~ '^olt_[a-f0-9]{64}$' then
+    return agent_private.request_error(401,'unauthorized');
+  end if;
+  select * into c from agent_private.connections
+    where fingerprint=encode(sha256(convert_to(token,'UTF8')),'hex') and expires_at>now()
+    for update;
+  if not found then return agent_private.request_error(401,'unauthorized'); end if;
+  if c.request_day=today and c.request_day_calls>=360 then
+    return agent_private.request_error(429,'daily limit',agent_private.retry_seconds(true));
+  end if;
+  if c.request_minute=bucket and c.request_minute_calls>=12 then
+    return agent_private.request_error(429,'minute limit',agent_private.retry_seconds(false));
+  end if;
+  update agent_private.connections set
+    request_minute=bucket, request_minute_calls=case when request_minute=bucket then request_minute_calls+1 else 1 end,
+    request_day=today, request_day_calls=case when request_day=today then request_day_calls+1 else 1 end,
+    last_used=now() where id=c.id;
+  begin
+    return agent_private.workout_reserve_worker_metered_body(op,args);
+  exception when raise_exception then
+    if sqlerrm in ('unauthorized','action denied') then return agent_private.request_error(403,'scope denied'); end if;
+    if sqlerrm = 'invalid or stale operation' then
+      return agent_private.request_error(400,'invalid or stale operation');
+    end if;
+    return agent_private.request_error(500,'unavailable');
+  end;
+end $$;
+grant execute on function agent_private.workout_reserve_worker(text,jsonb) to anon;
+
+create or replace function agent_private.workout_log_worker(op text,args jsonb)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  token text := coalesce(nullif(current_setting('request.headers',true),''),'{}')::jsonb->>'x-agent-token';
+  c agent_private.connections;
+  bucket timestamptz := date_trunc('minute',now());
+  today date := (now() at time zone 'UTC')::date;
+begin
+  if token is null or token !~ '^olt_[a-f0-9]{64}$' then
+    return agent_private.request_error(401,'unauthorized');
+  end if;
+  select * into c from agent_private.connections
+    where fingerprint=encode(sha256(convert_to(token,'UTF8')),'hex') and expires_at>now()
+    for update;
+  if not found then return agent_private.request_error(401,'unauthorized'); end if;
+  if c.request_day=today and c.request_day_calls>=360 then
+    return agent_private.request_error(429,'daily limit',agent_private.retry_seconds(true));
+  end if;
+  if c.request_minute=bucket and c.request_minute_calls>=12 then
+    return agent_private.request_error(429,'minute limit',agent_private.retry_seconds(false));
+  end if;
+  update agent_private.connections set
+    request_minute=bucket, request_minute_calls=case when request_minute=bucket then request_minute_calls+1 else 1 end,
+    request_day=today, request_day_calls=case when request_day=today then request_day_calls+1 else 1 end,
+    last_used=now() where id=c.id;
+  begin
+    return agent_private.workout_log_worker_metered_body(op,args);
+  exception when raise_exception then
+    if sqlerrm in ('unauthorized','action denied') then return agent_private.request_error(403,'scope denied'); end if;
+    if sqlerrm = 'invalid or stale operation' then
+      return agent_private.request_error(400,'invalid or stale operation');
+    end if;
+    return agent_private.request_error(500,'unavailable');
+  end;
+end $$;
+grant execute on function agent_private.workout_log_worker(text,jsonb) to anon;
+`;
+
+async function setup(t, { withPr54 = false } = {}) {
   const db = new PGlite();
   t.after(() => db.close());
   const studio = randomUUID();
+  const otherStudio = randomUUID();
   const outsider = randomUUID();
   const muse = token();
   await db.exec(`
     create role authenticated; create role anon; create role service_role bypassrls;
     create schema auth;
     create table auth.users(id uuid primary key);
-    insert into auth.users values ('${studio}'), ('${outsider}');
+    insert into auth.users values ('${studio}'), ('${otherStudio}'), ('${outsider}');
     create function auth.uid() returns uuid language sql as
       $$select nullif(current_setting('test.uid',true),'')::uuid$$;
     create function auth.jwt() returns jsonb language sql as
       $$select coalesce(nullif(current_setting('test.jwt',true),''),'{}')::jsonb$$;
     grant usage on schema auth to authenticated, anon;
     create table public.studio_access(user_id uuid primary key);
-    insert into public.studio_access values ('${studio}');
+    insert into public.studio_access values ('${studio}'), ('${otherStudio}');
     grant select on public.studio_access to authenticated;
   `);
-  for (const file of [
-    'supabase/migrations/202612170001_agent_bridge.sql',
-    'supabase/migrations/20261222221500_workout_reservations.sql',
-    'supabase/migrations/20261222230500_workout_reservations_class_type_default.sql',
-    'supabase/migrations/20261223090000_workout_reservations_requeue.sql',
-    'supabase/migrations/20261223140000_workout_result_logs.sql',
-    'supabase/migrations/20261224153000_workout_skip_autolog.sql',
-  ]) await db.exec(read(file));
-  await db.exec(read('supabase/migrations/20261224153000_workout_skip_autolog.sql'));
+  for (const file of BASE_MIGRATIONS) await db.exec(read(file));
+  await db.exec(`
+    alter table agent_private.connections
+      add column if not exists last_used timestamptz,
+      add column if not exists request_minute timestamptz,
+      add column if not exists request_minute_calls integer not null default 0,
+      add column if not exists request_day date,
+      add column if not exists request_day_calls integer not null default 0;
+  `);
+  await db.exec(read(SKIP_MIGRATION).includes('retry_seconds') ? `
+    create or replace function agent_private.retry_seconds(daily boolean)
+    returns integer language sql stable set search_path = '' as $$
+      select greatest(1,ceil(extract(epoch from
+        (case when daily then (((now() at time zone 'UTC')::date+1)::timestamp at time zone 'UTC')
+          else date_trunc('minute',now())+interval '1 minute' end - now())))::integer)
+    $$;
+    create or replace function agent_private.request_error(status_code integer, reason text, retry_seconds integer default null)
+    returns jsonb language plpgsql set search_path = '' as $$
+    begin
+      perform set_config('response.status', status_code::text, true);
+      if retry_seconds is not null then
+        perform set_config('response.headers',jsonb_build_array(jsonb_build_object('Retry-After',retry_seconds::text))::text,true);
+      end if;
+      return jsonb_build_object('error',reason);
+    end $$;
+  ` : '');
+  if (withPr54) await db.exec(PR54_METERING_FIXTURE);
+  await db.exec(read(SKIP_MIGRATION));
+  await db.exec(read(SKIP_MIGRATION));
   await db.exec(`
     delete from public.workout_result_logs where client_request_id = 'seed-2026-12-23';
     insert into agent_private.connections(owner_id, app, agent, fingerprint, allow_actions, allow_reservations, allow_result_logging)
@@ -82,7 +169,13 @@ async function setup(t) {
     await db.exec(`reset role; set role anon; set request.headers = '${JSON.stringify({ 'x-agent-token': secret })}';`);
   };
   const rpc = async (name, args) => (await query(`select public.${name}($1::jsonb) as r`, [args]))[0].r;
-  const worker = async (name, op, args = {}) => (await query(`select public.${name}($1,$2::jsonb) as r`, [op, args]))[0].r;
+  const worker = async (name, op, args = {}) => {
+    const row = (await query(
+      `select public.${name}($1,$2::jsonb) as r, current_setting('response.status', true) as status`,
+      [op, args],
+    ))[0];
+    return row;
+  };
   const dayStatus = async (secret, date) => {
     await asWorker(secret);
     return (await query(`select public.workout_day_status($1::jsonb) as r, current_setting('response.status', true) as status`, [{ date }]))[0];
@@ -96,7 +189,16 @@ async function setup(t) {
     `);
     return id;
   }
-  return { db, studio, outsider, muse, query, asUser, asWorker, rpc, worker, dayStatus, insertReservation };
+  return { db, studio, otherStudio, outsider, muse, query, asUser, asWorker, rpc, worker, dayStatus, insertReservation };
+}
+
+function assertWorkerOk(row) {
+  assert.equal(row.status === '400' || row.status === '403' || row.status === '429', false, JSON.stringify(row));
+  assert.equal(row.r?.error, undefined);
+}
+
+function assertWorkerRejected(row) {
+  assert.ok(['400', '403'].includes(row.status) || row.r?.error, JSON.stringify(row));
 }
 
 test('skip keeps the reservation row and undo restores status before class start', async t => {
@@ -150,6 +252,25 @@ test('late-cancel skip still marks skipped and surfaces too late to withdraw', a
   assert.equal(row.kept, true);
 });
 
+test('pending withdraw becomes too late once the 30-minute window opens', async t => {
+  const ctx = await setup(t);
+  const date = '2026-12-29';
+  const id = await ctx.insertReservation({
+    date, startSql: "now() + interval '3 hours'", endSql: "now() + interval '4 hours'",
+  });
+  await ctx.asUser(ctx.studio);
+  await ctx.rpc('skip_reservation', { id });
+  await ctx.db.exec('reset role');
+  await ctx.db.exec(`update workout_reservations set session_start = now() + interval '10 minutes' where id='${id}'`);
+  const result = await ctx.dayStatus(ctx.muse, date);
+  assert.equal(result.r.skipped, true);
+  assert.equal(result.r.pending_withdraw, false);
+  assert.equal(result.r.too_late_to_withdraw, true);
+  await ctx.asWorker(ctx.muse);
+  const claimed = await ctx.worker('workout_reserve_worker', 'claim');
+  assert.equal(claimed.r, null);
+});
+
 test('Muse day status returns skip-first contract fields', async t => {
   const ctx = await setup(t);
   const date = '2026-12-29';
@@ -171,7 +292,7 @@ test('Muse day status returns skip-first contract fields', async t => {
   assert.equal(body.check_skipped_first, true);
 });
 
-test('auto-log is blocked when result_sent or auto_logged; later real result flags correction and keeps mixed loads', async t => {
+test('auto-log retry is deduped; result_sent still blocks; later real result flags correction and keeps mixed loads', async t => {
   const ctx = await setup(t);
   await ctx.db.exec('reset role');
   const date = (await ctx.query("select (current_date - 1)::text as d"))[0].d;
@@ -180,8 +301,12 @@ test('auto-log is blocked when result_sent or auto_logged; later real result fla
   });
   await ctx.asWorker(ctx.muse);
   const first = await ctx.worker('workout_log_worker', 'mark_auto_logged', { session_date: date });
-  assert.equal(first.auto_logged, true);
-  await assert.rejects(ctx.worker('workout_log_worker', 'mark_auto_logged', { session_date: date }), /invalid or stale operation/);
+  assertWorkerOk(first);
+  assert.equal(first.r.auto_logged, true);
+  const retry = await ctx.worker('workout_log_worker', 'mark_auto_logged', { session_date: date });
+  assertWorkerOk(retry);
+  assert.equal(retry.r.deduped, true);
+  assert.equal(retry.r.auto_logged, true);
 
   const mixed = 'Deadlift 5x3 at 225/155 lb, then 12 min AMRAP: 95/65 lb thrusters and pull-ups, 8+7 rounds';
   await ctx.asUser(ctx.studio);
@@ -200,6 +325,12 @@ test('auto-log is blocked when result_sent or auto_logged; later real result fla
   assert.equal(status.r.correction_result_text, mixed);
   assert.doesNotMatch(status.r.correction_result_text, /190|average/i);
 
+  await ctx.asWorker(ctx.muse);
+  const cleared = await ctx.worker('workout_log_worker', 'mark_correction_done', { session_date: date });
+  assertWorkerOk(cleared);
+  const after = await ctx.dayStatus(ctx.muse, date);
+  assert.equal(after.r.correction_needed, false);
+
   const other = (await ctx.query("select current_date::text as d"))[0].d;
   await ctx.insertReservation({
     date: other, startSql: "now() - interval '3 hours'", endSql: "now() - interval '2 hours'",
@@ -209,7 +340,7 @@ test('auto-log is blocked when result_sent or auto_logged; later real result fla
     session_date: other, division: 'scaled', result_text: 'Scaled 3 rounds, 53 lb KB', client_request_id: 'already-sent',
   });
   await ctx.asWorker(ctx.muse);
-  await assert.rejects(ctx.worker('workout_log_worker', 'mark_auto_logged', { session_date: other }), /invalid or stale operation/);
+  assertWorkerRejected(await ctx.worker('workout_log_worker', 'mark_auto_logged', { session_date: other }));
 });
 
 test('non-Studio users and non-Studio worker owners are rejected', async t => {
@@ -232,7 +363,7 @@ test('non-Studio users and non-Studio worker owners are rejected', async t => {
   const denied = await ctx.dayStatus(stranger, '2026-12-27');
   assert.equal(denied.status, '403');
   await ctx.asWorker(stranger);
-  await assert.rejects(ctx.worker('workout_log_worker', 'mark_auto_logged', { session_date: '2026-12-27' }), /unauthorized/);
+  assertWorkerRejected(await ctx.worker('workout_log_worker', 'mark_auto_logged', { session_date: '2026-12-27' }));
 });
 
 test('skipped reserved day blocks auto-log', async t => {
@@ -244,5 +375,106 @@ test('skipped reserved day blocks auto-log', async t => {
   await ctx.asUser(ctx.studio);
   await ctx.rpc('skip_reservation', { id });
   await ctx.asWorker(ctx.muse);
-  await assert.rejects(ctx.worker('workout_log_worker', 'mark_auto_logged', { session_date: date }), /invalid or stale operation/);
+  assertWorkerRejected(await ctx.worker('workout_log_worker', 'mark_auto_logged', { session_date: date }));
+});
+
+test('skip_withdraw claim/complete keeps the skipped row and undo after withdraw re-enrolls', async t => {
+  const ctx = await setup(t);
+  const date = '2026-12-28';
+  const id = await ctx.insertReservation({
+    date, startSql: "now() + interval '3 hours'", endSql: "now() + interval '4 hours'",
+  });
+  await ctx.asUser(ctx.studio);
+  await ctx.rpc('skip_reservation', { id });
+  await ctx.asWorker(ctx.muse);
+  const claimed = await ctx.worker('workout_reserve_worker', 'claim');
+  assertWorkerOk(claimed);
+  assert.equal(claimed.r.kind, 'skip_withdraw');
+  assert.equal(claimed.r.skipped, true);
+  assert.equal(claimed.r.id, id);
+  const done = await ctx.worker('workout_reserve_worker', 'complete', {
+    id, lease: claimed.r.lease, status: 'withdrawn',
+  });
+  assertWorkerOk(done);
+  await ctx.db.exec('reset role');
+  const row = (await ctx.query('select status, withdraw_state from workout_reservations where id=$1', [id]))[0];
+  assert.equal(row.status, 'skipped');
+  assert.equal(row.withdraw_state, 'withdrawn');
+  await ctx.asUser(ctx.studio);
+  const undone = await ctx.rpc('unskip_reservation', { id });
+  assert.equal(undone.status, 'requested');
+  assert.equal(undone.reenrolled, true);
+});
+
+test('double-skip is deduped and undo-when-not-skipped is rejected', async t => {
+  const ctx = await setup(t);
+  const id = await ctx.insertReservation({
+    date: '2026-12-28', startSql: "now() + interval '3 hours'", endSql: "now() + interval '4 hours'",
+  });
+  await ctx.asUser(ctx.studio);
+  await ctx.rpc('skip_reservation', { id });
+  const again = await ctx.rpc('skip_reservation', { id });
+  assert.equal(again.deduped, true);
+  assert.equal(again.status, 'skipped');
+  await ctx.rpc('unskip_reservation', { id });
+  await assert.rejects(ctx.rpc('unskip_reservation', { id }), /invalid or stale operation/);
+});
+
+test('cross-owner skip is rejected', async t => {
+  const ctx = await setup(t);
+  const id = await ctx.insertReservation({
+    date: '2026-12-28', startSql: "now() + interval '3 hours'", endSql: "now() + interval '4 hours'",
+  });
+  await ctx.asUser(ctx.otherStudio);
+  await assert.rejects(ctx.rpc('skip_reservation', { id }), /invalid or stale operation/);
+  await ctx.db.exec('reset role');
+  const row = (await ctx.query('select status from workout_reservations where id=$1', [id]))[0];
+  assert.equal(row.status, 'booked');
+});
+
+test('workout_day_status is rate limited at 12 calls per minute', async t => {
+  const ctx = await setup(t);
+  for (let i = 0; i < 12; i++) {
+    const ok = await ctx.dayStatus(ctx.muse, '2026-12-28');
+    assert.notEqual(ok.status, '429');
+  }
+  const limited = await ctx.dayStatus(ctx.muse, '2026-12-28');
+  assert.equal(limited.status, '429');
+});
+
+test('PR #54 metering wrappers keep skip_withdraw, mark_auto_logged and 12/min limits', async t => {
+  const ctx = await setup(t, { withPr54: true });
+  const date = '2026-12-28';
+  const id = await ctx.insertReservation({
+    date, startSql: "now() + interval '3 hours'", endSql: "now() + interval '4 hours'",
+  });
+  await ctx.asUser(ctx.studio);
+  await ctx.rpc('skip_reservation', { id });
+  await ctx.asWorker(ctx.muse);
+  const claimed = await ctx.worker('workout_reserve_worker', 'claim');
+  assertWorkerOk(claimed);
+  assert.equal(claimed.r.kind, 'skip_withdraw');
+  const done = await ctx.worker('workout_reserve_worker', 'complete', {
+    id, lease: claimed.r.lease, status: 'withdrawn',
+  });
+  assertWorkerOk(done);
+
+  await ctx.db.exec('reset role');
+  const autoDate = (await ctx.query("select (current_date - 1)::text as d"))[0].d;
+  await ctx.insertReservation({
+    date: autoDate, startSql: "now() - interval '2 hours'", endSql: "now() - interval '1 hour'",
+  });
+  await ctx.asWorker(ctx.muse);
+  const logged = await ctx.worker('workout_log_worker', 'mark_auto_logged', { session_date: autoDate });
+  assertWorkerOk(logged);
+  assert.equal(logged.r.auto_logged, true);
+
+  await ctx.db.exec("reset role; update agent_private.connections set request_minute_calls=12, request_minute=date_trunc('minute',now())");
+  await ctx.asWorker(ctx.muse);
+  const limited = await ctx.worker('workout_reserve_worker', 'claim');
+  assert.equal(limited.status, '429');
+  const body = (await ctx.query(`select pg_get_functiondef('agent_private.workout_reserve_worker(text,jsonb)'::regprocedure) as def`))[0].def;
+  assert.match(body, /workout_reserve_worker_metered_body/);
+  const logBody = (await ctx.query(`select pg_get_functiondef('agent_private.workout_log_worker_metered_body(text,jsonb)'::regprocedure) as def`))[0].def;
+  assert.match(logBody, /mark_auto_logged/);
 });

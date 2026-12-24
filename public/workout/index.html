@@ -238,6 +238,9 @@ function historyHtml() {
 }
 
 
+function pacificToday() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date());
+}
 function reservationFor(date) {
   return (window.reserveState?.reservations || []).find(r => r.session_date === date && ["requested","booking","booked","waitlisted","cancel_requested","verifying","skipped"].includes(r.status));
 }
@@ -245,15 +248,21 @@ function canUndoSkip(row) {
   return row?.status === "skipped" && row.session_start && Date.now() < new Date(row.session_start).getTime();
 }
 function skipControlsHtml(row) {
-  if (!row) return "";
+  if (!row || row.status === "cancel_requested") return "";
   const skipped = row.status === "skipped";
-  const tooLate = row.withdraw_state === "too_late" || row.detail === "too late to withdraw";
+  const lateWindow = row.session_start && Date.now() >= new Date(row.session_start).getTime() - 30*60000;
+  const tooLate = row.withdraw_state === "too_late" || row.detail === "too late to withdraw"
+    || (skipped && row.withdraw_state === "pending" && lateWindow);
   let html = `<div class="skip-row">`;
   if (!skipped) html += `<button type="button" class="skip-action" data-reserve-skip="${esc(row.id)}">Skip this day</button>`;
   else if (canUndoSkip(row)) html += `<button type="button" class="undo-skip" data-reserve-unskip="${esc(row.id)}">Undo skip</button>`;
   if (tooLate) html += `<span class="too-late" role="status">too late to withdraw</span>`;
   html += `</div>`;
   return html;
+}
+function reserveActionErrorHtml() {
+  const msg = window.reserveState?.actionError;
+  return msg ? `<p class="reserve-note" role="alert">${esc(msg)}</p>` : "";
 }
 function reserveHtml() {
   const st = window.reserveState || { sessions: [], reservations: [] };
@@ -266,6 +275,7 @@ function reserveHtml() {
   const staleH = checked ? (Date.now() - checked) / 36e5 : 999;
   let html = tabsHtml() + `<p class="reserve-note">CrossFit only. Weekdays default 11:30 AM, Saturday 8:30 AM — Muse books a week ahead and joins the waitlist if full. Change any day below; the default is withdrawn and your pick booked instead. Skip this day if you will not attend — Muse will not auto-log a skipped day.</p>`;
   if (st.error) html += `<p class="reserve-note" role="alert">${esc(st.error)}</p>`;
+  html += reserveActionErrorHtml();
   if (!dates.length) html += `<section class="card state"><p>No schedule captured yet. Muse refreshes it with the twice-daily workout pull.</p></section>`;
   if (staleH > 24) html += `<p class="reserve-note">Schedule checked ${checked ? esc(checked.toLocaleString()) : "unknown"} — spots can change; Muse confirms when booking.</p>`;
   for (const date of dates) {
@@ -291,7 +301,7 @@ function reserveHtml() {
 
 function logPromptHtml() {
   const st = window.logState; if (!st?.enabled) return "";
-  const todayStr = new Date().toLocaleDateString("en-CA");
+  const todayStr = pacificToday();
   const mine = (st.logs || []).filter(l => l.session_date === todayStr);
   const need = mine.find(l => l.status === "needs_clarification");
   if (need) return `<section class="card log-card"><h3>Muse needs one detail</h3>
@@ -316,7 +326,7 @@ function logFormHtml(dateStr, heading) {
     <span class="reserve-note">Send, then ping Muse — Muse enters it in PushPress same day, notes prefaced [Masoud's Muse].</span></div></section>`;
 }
 function logSkipHtml() {
-  const todayStr = new Date().toLocaleDateString("en-CA");
+  const todayStr = pacificToday();
   const row = reservationFor(todayStr);
   if (!row || !["booked","waitlisted","verifying","requested","booking","skipped"].includes(row.status)) return "";
   return `<section class="card log-card"><h3>Today’s reservation</h3>
@@ -327,8 +337,9 @@ function logHtml() {
   const st = window.logState || { logs: [], records: [] };
   let html = tabsHtml();
   if (st.error) html += `<p class="reserve-note" role="alert">${esc(st.error)}</p>`;
+  html += reserveActionErrorHtml();
   html += logSkipHtml();
-  html += logPromptHtml() || logFormHtml(new Date().toLocaleDateString("en-CA"), "Log a result");
+  html += logPromptHtml() || logFormHtml(pacificToday(), "Log a result");
   if ((st.records || []).length) {
     html += `<section class="card log-card"><h3>My 1RMs</h3>` +
       st.records.map(r => `<p class="reserve-status">${esc(r.movement)} — ${esc(r.record_lb)} lb</p>${r.note ? `<p class="reserve-note">${esc(r.note)}</p>` : ""}`).join("") + `</section>`;

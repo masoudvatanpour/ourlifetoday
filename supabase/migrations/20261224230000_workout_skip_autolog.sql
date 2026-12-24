@@ -6,9 +6,12 @@
 -- existing reservation and result rows are not rewritten or deleted.
 --
 -- Production: Masoud must run this file in the Supabase SQL editor:
---   supabase/migrations/20261224153000_workout_skip_autolog.sql
--- Running it is the consent step for skip / auto-log worker ops on the
--- existing Muse workout pairing. Idempotent: safe to re-run.
+--   supabase/migrations/20261224230000_workout_skip_autolog.sql
+-- Apply after 20261224220000_studio_connection_center_gate.sql when that
+-- file is present. Skip-aware worker bodies are installed on
+-- *_metered_body when those functions exist, so PR #54 metering wrappers
+-- stay in place. If this file runs first, it installs the same 12/min +
+-- 360/day wrappers itself. Idempotent: safe to re-run.
 --
 -- Muse contract (check skipped FIRST):
 --   skipped = true  → no log, no auto-fill; withdraw in PushPress if
@@ -327,8 +330,9 @@ begin
        where owner_id = uid and session_date = day and correction_needed));
 end $$;
 
--- Reserve worker: skip withdrawals, never clobber skipped, keep rolling defaults.
-create or replace function agent_private.workout_reserve_worker(op text, args jsonb)
+-- Reserve worker body: skip withdrawals, never clobber skipped, keep rolling defaults.
+-- Target *_metered_body so a later or earlier metering wrapper is preserved.
+create or replace function agent_private.workout_reserve_worker_metered_body(op text, args jsonb)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
   token text := coalesce(nullif(current_setting('request.headers',true),''),'{}')::jsonb->>'x-agent-token';
@@ -404,7 +408,8 @@ begin
           (status in ('requested','cancel_requested')
              or (status = 'booking' and leased_until <= now()))
           and session_start <= now() + interval '7 days'
-          or (status = 'skipped' and withdraw_state = 'pending')
+          or (status = 'skipped' and withdraw_state = 'pending'
+              and not agent_private.workout_late_cancel(session_start))
         )
         and (leased_until is null or leased_until <= now())
       order by session_start limit 1 for update skip locked)
@@ -462,11 +467,10 @@ begin
 
   raise exception 'invalid or stale operation';
 end $$;
-revoke all on function agent_private.workout_reserve_worker(text,jsonb) from public, anon, authenticated;
-grant execute on function agent_private.workout_reserve_worker(text,jsonb) to anon;
+revoke all on function agent_private.workout_reserve_worker_metered_body(text,jsonb) from public, anon, authenticated, service_role;
 
--- Log worker: auto-log idempotency + correction flags. Existing claim/complete stay.
-create or replace function agent_private.workout_log_worker(op text, args jsonb)
+-- Log worker body: auto-log idempotency + correction flags. Existing claim/complete stay.
+create or replace function agent_private.workout_log_worker_metered_body(op text, args jsonb)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
   token text := coalesce(nullif(current_setting('request.headers',true),''),'{}')::jsonb->>'x-agent-token';
@@ -537,8 +541,11 @@ begin
       raise exception 'invalid or stale operation';
     end if;
     sent := agent_private.workout_result_sent(c.owner_id, day);
-    if sent or res.auto_logged then
+    if sent then
       raise exception 'invalid or stale operation';
+    end if;
+    if res.auto_logged then
+      return jsonb_build_object('ok', true, 'auto_logged', true, 'deduped', true, 'session_date', day);
     end if;
     update public.workout_reservations set
       auto_logged = true, auto_logged_at = now(), updated_at = now()
@@ -557,8 +564,111 @@ begin
 
   raise exception 'invalid or stale operation';
 end $$;
-revoke all on function agent_private.workout_log_worker(text,jsonb) from public, anon, authenticated;
+revoke all on function agent_private.workout_log_worker_metered_body(text,jsonb) from public, anon, authenticated, service_role;
+
+-- Metering wrappers: keep PR #54 wrappers when present; install them when
+-- this migration runs first so reserve/log worker RPCs stay rate-limited.
+create or replace function agent_private.workout_reserve_worker(op text,args jsonb)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  token text := coalesce(nullif(current_setting('request.headers',true),''),'{}')::jsonb->>'x-agent-token';
+  c agent_private.connections;
+  bucket timestamptz := date_trunc('minute',now());
+  today date := (now() at time zone 'UTC')::date;
+begin
+  if token is null or token !~ '^olt_[a-f0-9]{64}$' then
+    return agent_private.request_error(401,'unauthorized');
+  end if;
+  select * into c from agent_private.connections
+    where fingerprint=encode(sha256(convert_to(token,'UTF8')),'hex') and expires_at>now()
+    for update;
+  if not found then return agent_private.request_error(401,'unauthorized'); end if;
+  if c.request_day=today and c.request_day_calls>=360 then
+    return agent_private.request_error(429,'daily limit',agent_private.retry_seconds(true));
+  end if;
+  if c.request_minute=bucket and c.request_minute_calls>=12 then
+    return agent_private.request_error(429,'minute limit',agent_private.retry_seconds(false));
+  end if;
+  update agent_private.connections set
+    request_minute=bucket, request_minute_calls=case when request_minute=bucket then request_minute_calls+1 else 1 end,
+    request_day=today, request_day_calls=case when request_day=today then request_day_calls+1 else 1 end,
+    last_used=now() where id=c.id;
+  begin
+    return agent_private.workout_reserve_worker_metered_body(op,args);
+  exception when raise_exception then
+    if sqlerrm in ('unauthorized','action denied') then return agent_private.request_error(403,'scope denied'); end if;
+    if sqlerrm in ('daily limit','daily limit reached') then
+      return agent_private.request_error(429,'daily limit',agent_private.retry_seconds(true));
+    end if;
+    if sqlerrm in ('invalid or stale operation','invalid fields','date required','invalid amount') then
+      return agent_private.request_error(400,'invalid or stale operation');
+    end if;
+    return agent_private.request_error(500,'unavailable');
+  when data_exception or integrity_constraint_violation then
+    return agent_private.request_error(400,'invalid or stale operation');
+  when others then
+    return agent_private.request_error(500,'unavailable');
+  end;
+end $$;
+revoke all on function agent_private.workout_reserve_worker(text,jsonb) from public,anon,authenticated,service_role;
+grant execute on function agent_private.workout_reserve_worker(text,jsonb) to anon;
+create or replace function public.workout_reserve_worker(op text, args jsonb)
+returns jsonb language sql security invoker set search_path = '' as $$
+  select agent_private.workout_reserve_worker(op, args)
+$$;
+revoke all on function public.workout_reserve_worker(text,jsonb) from public,anon,authenticated,service_role;
+grant execute on function public.workout_reserve_worker(text,jsonb) to anon;
+
+create or replace function agent_private.workout_log_worker(op text,args jsonb)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  token text := coalesce(nullif(current_setting('request.headers',true),''),'{}')::jsonb->>'x-agent-token';
+  c agent_private.connections;
+  bucket timestamptz := date_trunc('minute',now());
+  today date := (now() at time zone 'UTC')::date;
+begin
+  if token is null or token !~ '^olt_[a-f0-9]{64}$' then
+    return agent_private.request_error(401,'unauthorized');
+  end if;
+  select * into c from agent_private.connections
+    where fingerprint=encode(sha256(convert_to(token,'UTF8')),'hex') and expires_at>now()
+    for update;
+  if not found then return agent_private.request_error(401,'unauthorized'); end if;
+  if c.request_day=today and c.request_day_calls>=360 then
+    return agent_private.request_error(429,'daily limit',agent_private.retry_seconds(true));
+  end if;
+  if c.request_minute=bucket and c.request_minute_calls>=12 then
+    return agent_private.request_error(429,'minute limit',agent_private.retry_seconds(false));
+  end if;
+  update agent_private.connections set
+    request_minute=bucket, request_minute_calls=case when request_minute=bucket then request_minute_calls+1 else 1 end,
+    request_day=today, request_day_calls=case when request_day=today then request_day_calls+1 else 1 end,
+    last_used=now() where id=c.id;
+  begin
+    return agent_private.workout_log_worker_metered_body(op,args);
+  exception when raise_exception then
+    if sqlerrm in ('unauthorized','action denied') then return agent_private.request_error(403,'scope denied'); end if;
+    if sqlerrm in ('daily limit','daily limit reached') then
+      return agent_private.request_error(429,'daily limit',agent_private.retry_seconds(true));
+    end if;
+    if sqlerrm in ('invalid or stale operation','invalid fields','date required','invalid amount') then
+      return agent_private.request_error(400,'invalid or stale operation');
+    end if;
+    return agent_private.request_error(500,'unavailable');
+  when data_exception or integrity_constraint_violation then
+    return agent_private.request_error(400,'invalid or stale operation');
+  when others then
+    return agent_private.request_error(500,'unavailable');
+  end;
+end $$;
+revoke all on function agent_private.workout_log_worker(text,jsonb) from public,anon,authenticated,service_role;
 grant execute on function agent_private.workout_log_worker(text,jsonb) to anon;
+create or replace function public.workout_log_worker(op text, args jsonb)
+returns jsonb language sql security invoker set search_path = '' as $$
+  select agent_private.workout_log_worker(op, args)
+$$;
+revoke all on function public.workout_log_worker(text,jsonb) from public,anon,authenticated,service_role;
+grant execute on function public.workout_log_worker(text,jsonb) to anon;
 
 -- Bounded Muse read for one date. Check skipped FIRST.
 create or replace function agent_private.workout_day_status_body(args jsonb)
@@ -571,6 +681,9 @@ declare
   log public.workout_result_logs;
   reserved boolean := false;
   skipped boolean := false;
+  late boolean := false;
+  pending boolean := false;
+  withdraw text := 'none';
 begin
   if token is null or token !~ '^olt_[a-f0-9]{64}$' then raise exception 'unauthorized'; end if;
   select * into c from agent_private.connections
@@ -595,6 +708,13 @@ begin
     where owner_id = c.owner_id and session_date = day
       and status in ('pending','logging','logged','needs_clarification','verifying')
     order by created_at desc limit 1;
+  late := r.id is not null and agent_private.workout_late_cancel(r.session_start);
+  withdraw := coalesce(r.withdraw_state, 'none');
+  -- A pending withdraw that entered the 30-minute window is too late.
+  if withdraw = 'pending' and late then
+    withdraw := 'too_late';
+  end if;
+  pending := withdraw = 'pending';
   return jsonb_build_object(
     'date', day,
     'reserved', reserved,
@@ -602,9 +722,9 @@ begin
     'class_start', r.session_start,
     'class_end', r.session_end,
     'result_sent', log.id is not null,
-    'pending_withdraw', coalesce(r.withdraw_state,'none') = 'pending',
-    'too_late_to_withdraw', coalesce(r.withdraw_state,'none') = 'too_late',
-    'withdraw_state', coalesce(r.withdraw_state, 'none'),
+    'pending_withdraw', pending,
+    'too_late_to_withdraw', withdraw = 'too_late',
+    'withdraw_state', withdraw,
     'auto_logged', coalesce(r.auto_logged, false),
     'correction_needed', coalesce(r.correction_needed, false),
     'correction_division', case when r.correction_needed then log.division else null end,

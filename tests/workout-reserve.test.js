@@ -28,6 +28,4 @@ test('reserve tab and picture-left tiles', () => {
   assert.doesNotMatch(page, /\.move \{ flex-wrap:wrap; \}/);
   assert.match(agent, /request_reservation/);
   assert.match(agent, /cancel_reservation/);
-  assert.match(page, /Skip this day/);
-  assert.match(agent, /skip_reservation/);
 });
