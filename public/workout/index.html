@@ -273,7 +273,7 @@ function logFormHtml(dateStr, heading) {
     <span class="reserve-note">Tip: use your keyboard mic 🎙 to dictate</span></div>
     <textarea id="log-text" rows="4" placeholder="Type your full result — loads, time/rounds, what you finished or modified"></textarea>
     <div class="log-row"><button type="button" class="state-action" data-log-submit="${esc(dateStr)}">Send to Muse</button>
-    <span class="reserve-note">Muse enters it in PushPress next morning, notes prefaced [Masoud's Muse].</span></div></section>`;
+    <span class="reserve-note">Send, then ping Muse — Muse enters it in PushPress same day, notes prefaced [Masoud's Muse].</span></div></section>`;
 }
 function logHtml() {
   const st = window.logState || { logs: [], records: [] };
