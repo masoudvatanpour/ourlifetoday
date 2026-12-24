@@ -3,7 +3,8 @@
 .finglish h1{font-size:clamp(2rem,6vw,2.6rem);letter-spacing:-.045em}
 .fg-panel{padding:clamp(16px,4vw,25px);display:grid;gap:12px;margin-bottom:14px}
 .fg-voice{display:grid;justify-items:center;gap:10px;text-align:center;padding:8px 0}
-.fg-record{border:0;border-radius:24px;min-height:126px;width:min(100%,320px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#205e46;color:white;font-weight:750;font-size:1.05rem;cursor:pointer}
+.fg-record{border:0;border-radius:24px;min-height:126px;width:min(100%,320px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--green);color:white;font-weight:750;font-size:1.05rem;cursor:pointer;box-shadow:0 5px 0 var(--press-edge);transition:transform var(--motion-fast) var(--ease-spring),box-shadow var(--motion-fast) var(--ease-spring)}
+.fg-record:active:not(:disabled){transform:translateY(5px);box-shadow:none}
 .fg-record:disabled{opacity:.6;cursor:default}
 .fg-record.recording{background:#9a332e}
 .fg-time{font-variant-numeric:tabular-nums;color:#9a332e;font-weight:700}
@@ -28,4 +29,4 @@
 .fg-row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .finglish button:not(.fg-record){min-height:44px}
 .fg-error{color:#9a332e;font-weight:600}
-.finglish :focus-visible{outline:3px solid #2563eb;outline-offset:3px}
+.finglish :focus-visible{outline:3px solid var(--focus);outline-offset:3px}

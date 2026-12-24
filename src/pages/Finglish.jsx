@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, BookOpen, Check, Copy, Mic, Square, Trash2, X } from 'lucide-react';
+import { BookOpen, Check, Copy, Mic, Square, Trash2, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../lib/AuthContext';
-import { Brand } from '../components/Brand';
-import SignOut from '../components/SignOut';
+import AppHeader from '../components/AppHeader';
 import { MAX_SECONDS, recordingToWav } from '../lib/finglishAudio';
 import { cleanPair, MAX_PAIRS, readDictionary, writeDictionary } from '../lib/finglishDictionary';
 import './Finglish.css';
@@ -245,7 +244,7 @@ export default function Finglish() {
     return ()=>controller.abort();
   },[supabaseUser.id,revision]);
   return <>
-    <header className="entry-bar"><Brand/><div className="flex items-center gap-2"><a href="/apps/"><ArrowLeft aria-hidden/>All apps</a><SignOut/></div></header>
+    <AppHeader title="Finglish" />
     {access==='allowed' ? <Composer key={supabaseUser.id} owner={supabaseUser.id}/> : <main className="content" role="status">
       {access===null?'Opening…':access==='error'?<><p>Couldn’t check access.</p><button className="olt-quiet" onClick={()=>{setAccess(null);setRevision(r=>r+1);}}>Try again</button></>:'This app is unavailable for this account.'}
     </main>}

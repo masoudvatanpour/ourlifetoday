@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { studioFile } from '../lib/studio';
+import AppHeader from '../components/AppHeader';
 
 export default function Studio() {
   const { id } = useParams();
@@ -19,6 +20,6 @@ export default function Studio() {
     return () => controller.abort();
   }, [id]);
   if (page) return <iframe title={id === 'classic-stories' ? 'Classic Storybooks' : 'My Studio'} className="w-full h-dvh block" srcDoc={page} />;
-  return <main className="content"><a className="olt-quiet" href="/apps/">All apps</a>
-    <p role="status" className="mt-5">{page === null ? 'Opening…' : 'This app is unavailable for this account.'}</p></main>;
+  return <><AppHeader title="My Studio" /><main className="content">
+    <p role="status" className="mt-5">{page === null ? 'Opening…' : 'This app is unavailable for this account.'}</p></main></>;
 }

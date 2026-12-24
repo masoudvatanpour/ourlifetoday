@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Check, ChevronDown, Headphones, KeyboardMusic, Mic, Piano as PianoIcon, RotateCcw, Square } from 'lucide-react';
+import { Check, ChevronDown, Headphones, KeyboardMusic, Mic, RotateCcw, Square } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import AppHeader from '../components/AppHeader';
 import { lessons, label, play, start, summary } from '../lib/piano';
 import { createPianoAudio } from '../lib/pianoAudio';
 import './Piano.css';
@@ -187,10 +188,7 @@ export default function Piano() {
     return ()=>controller.abort();
   },[]);
   return <>
-    <header className="entry-bar">
-      <div className="brand"><span><PianoIcon size={22}/></span>{access ? 'Piano Coach' : 'Our Life Today'}</div>
-      <a className="olt-quiet" href="/apps/"><ArrowLeft/>All apps</a>
-    </header>
+    <AppHeader title={access ? 'Piano Coach' : 'Our Life Today'} />
     {access ? <Practice /> : <main className="content" role="status">{access===null?'Opening…':'This app is unavailable for this account.'}</main>}
   </>;
 }

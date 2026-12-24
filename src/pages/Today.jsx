@@ -158,7 +158,7 @@ export default function Today() {
           </header>
           {saveError && <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-900">{saveError}</p>}
           {retryReward && (
-            <button type="button" onClick={retryRewardSave} disabled={pending} className="rounded-xl bg-emerald-800 px-4 py-3 font-bold text-white">
+            <button type="button" onClick={retryRewardSave} disabled={pending} className="primary">
               Retry saving reward
             </button>
           )}

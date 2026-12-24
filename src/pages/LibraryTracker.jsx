@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, BookOpen, CalendarDays, Clock, Library, Plus, RefreshCw, ExternalLink } from 'lucide-react';
+import { BookOpen, CalendarDays, Clock, Library, Plus, RefreshCw, ExternalLink } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { libraryStatuses, libraryToday, daysUntil, needsAttention, libraryDeadlineLabel, sortLibrary } from '../lib/libraryTracker';
-import { Brand } from '../components/Brand';
-import SignOut from '../components/SignOut';
+import AppHeader from '../components/AppHeader';
 import { useAuth } from '../lib/AuthContext';
 import { startBoundedPoll, pollPolicies } from '../lib/boundedPolling';
 
@@ -92,7 +91,7 @@ export default function LibraryTracker() {
     waiting:selected.filter(i=>i.status==='waiting'||i.status==='paused').length};
   const visible=sortLibrary(selected.filter(i=>filter==='all'||(filter==='attention'?needsAttention(i,today):filter==='due'?i.status==='loan'&&needsAttention(i,today):filter==='pending'?['waiting','paused'].includes(i.status):i.status===filter)));
   return <>
-    <header className="entry-bar"><Brand/><div className="flex items-center gap-2"><a href="/apps/"><ArrowLeft aria-hidden/>All apps</a><SignOut/></div></header>
+    <AppHeader title="Library Tracker" />
     <main className="content pb-12" style={{maxWidth:900}}>
       <header className="page-head flex-wrap gap-3">
         <div><p className="text-sm font-semibold text-emerald-800">King County Library System</p><h1>Library Tracker</h1><p>Keep track of family checkouts and holds.</p></div>

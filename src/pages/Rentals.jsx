@@ -9,6 +9,7 @@ import { today, formatDateDisplay } from '../lib/dateUtils';
 import { Brand } from '../components/Brand';
 import Editor from '../components/Editor';
 import SignOut from '../components/SignOut';
+import AppHeader from '../components/AppHeader';
 import './Rentals.css';
 
 const navigation = [
@@ -57,15 +58,15 @@ export default function Rentals() {
     return () => controller.abort();
   }, [supabaseUser.id, attempt]);
 
-  if (!data || typeof data === 'string') return (
+  if (!data || typeof data === 'string') return (<>
+    <AppHeader title="Rental Brain" />
     <main className="content">
-      <a className="olt-quiet" href="/apps/"><ArrowLeft size={16} />All apps</a>
       <h1 className="mt-6">Rental Brain</h1>
       {!data && <p role="status">Loading portfolio…</p>}
       {data === 'restricted' && <div className="space-y-4 mt-3"><p>This Google account doesn’t have rental access.</p><SignOut /></div>}
       {data === 'error' && <button className="primary mt-4" onClick={() => { setData(null); setAttempt(n => n + 1); }}>Retry loading portfolio</button>}
     </main>
-  );
+  </>);
   return <Portfolio data={data} setData={setData} account={supabaseUser.email} />;
 }
 
@@ -183,7 +184,7 @@ function Portfolio({ data, setData, account }) {
       </nav>
       <div className="workspace">
         <header className="entry-bar">
-          <a href="/apps/"><ArrowLeft />All apps</a>
+          <a className="olt-quiet" href="/apps/"><ArrowLeft />All apps</a>
           <div className="flex gap-3 items-center"><small>{account}</small><SignOut /></div>
         </header>
         <main className="content">

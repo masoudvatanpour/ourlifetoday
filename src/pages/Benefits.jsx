@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, CalendarDays, Check, CircleAlert, LockKeyhole, Plus, RefreshCw, Wallet, Trash2 } from 'lucide-react';
-import { Brand } from '../components/Brand';
-import SignOut from '../components/SignOut';
+import { CalendarDays, Check, CircleAlert, LockKeyhole, Plus, RefreshCw, Wallet, Trash2 } from 'lucide-react';
+import AppHeader from '../components/AppHeader';
 import { supabase } from '../lib/supabase';
 import { counterToday } from '../lib/counters';
 import { LIMITS, SOURCES, amount, attentionTasks, emptyEmployer, emptyYear, money, maxRetirementRate, summarizeBenefits, taskOrder } from '../lib/benefits';
@@ -173,7 +172,7 @@ export default function Benefits() {
   const planFields=(key,label,opts={})=><NumberInput key={key} label={label} value={draft[key]} onChange={v=>update(key,v)} {...opts}/>;
   const years=[...new Set([currentYear()-1,currentYear(),currentYear()+1,...Object.keys(LIMITS).map(Number),...(rows||[]).map(r=>r.tax_year)])].sort((a,b)=>b-a);
   return <>
-    <header className="entry-bar"><Brand/><div className="flex items-center gap-3"><a href="/apps/"><ArrowLeft size={17} aria-hidden/> All apps</a><SignOut/></div></header>
+    <AppHeader title="Benefits Hub" />
     <main className="content benefits">
       <header className="benefit-heading"><div><p className="benefit-eyebrow"><LockKeyhole size={15} aria-hidden/> Private · employment &amp; tax planning</p><h1>Benefits Hub</h1><p>One place to keep contributions, coverage and deadlines under control.</p></div><button className="olt-quiet" onClick={refresh} disabled={busy}><RefreshCw size={17} aria-hidden/> Refresh</button></header>
       <p className="benefit-hint">Manual tracker · No payroll or brokerage connection. Only use your own Google login. Do not enter account numbers, credentials or medical information. <a href="/privacy/">Privacy &amp; help</a></p>

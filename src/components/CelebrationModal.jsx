@@ -6,7 +6,7 @@ const CONFETTI_COUNT = 60;
 function ConfettiPiece({ color, style }) {
   return (
     <div
-      className="absolute w-3 h-3 rounded-sm pointer-events-none"
+      className="absolute w-3 h-3 rounded-sm pointer-events-none animate-confetti-fall"
       style={{ backgroundColor: color, top: '-20px', ...style }}
     />
   );
@@ -60,7 +60,7 @@ export default function CelebrationModal({ show, onClose, title, subtitle, rewar
 
         <button
           onClick={onClose}
-          className="w-full py-4 rounded-2xl bg-emerald-800 text-white text-xl font-bold active:scale-95 transition-transform"
+          className="primary w-full py-4 text-xl"
         >
           Awesome! 🎉
         </button>

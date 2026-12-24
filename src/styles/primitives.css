@@ -1,0 +1,175 @@
+/* Shared app primitives. Existing class names stay the public API so pages
+   can adopt the system without a full rewrite. */
+
+:where(button, a, input, select, textarea, summary):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+button:disabled { cursor: wait; }
+
+h1, h2, .brand, .app-card strong, .profile strong, dd {
+  font-family: var(--font-display);
+  letter-spacing: -.035em;
+  font-weight: 800;
+}
+
+.panel, .content .bg-white.shadow-sm, .ui-panel {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-panel);
+}
+
+.ui-press,
+.primary, .olt-quiet, .google, .board-btn, .board-filter button,
+.filter-toggle, .fb-button, .fb-quiet, .fg-record, .ask-launch,
+.entry-bar :is(a, button:not(dialog button)),
+.directory-category, .nav-item, .app-card, .profile, .goal-item,
+.board-approve-all, .icon-options button {
+  touch-action: manipulation;
+}
+
+.primary, .olt-quiet, .entry-bar :is(a, button:not(dialog button)), .google, .summary button,
+.ui-btn {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-h);
+  padding: 9px 16px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 700;
+  border: 0;
+  cursor: pointer;
+  transition: transform var(--motion-fast) var(--ease-spring),
+    box-shadow var(--motion-fast) var(--ease-spring),
+    background var(--motion-fast) ease,
+    filter var(--motion-fast) ease;
+}
+
+.primary, .ui-btn-primary {
+  color: white;
+  background: var(--green);
+  box-shadow: 0 var(--press-depth) 0 var(--press-edge);
+}
+.primary:hover, .ui-btn-primary:hover { background: var(--green-hover); }
+
+.olt-quiet, .google, .ui-btn-quiet {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 var(--press-depth) 0 var(--quiet-edge);
+}
+.olt-quiet:hover, .google:hover, .entry-bar a:hover, .ui-btn-quiet:hover {
+  background: var(--quiet-hover);
+}
+
+.ui-btn-danger {
+  color: white;
+  background: var(--danger);
+  box-shadow: 0 var(--press-depth) 0 var(--danger-edge);
+}
+
+.primary:active:not(:disabled),
+.olt-quiet:active:not(:disabled),
+.google:active:not(:disabled),
+.ui-btn:active:not(:disabled),
+.board-btn:active:not(:disabled),
+.board-filter button:active:not(:disabled),
+.filter-toggle:active:not(:disabled),
+.fb-button:active:not(:disabled),
+.fg-record:active:not(:disabled),
+.ask-launch:active:not(:disabled),
+.entry-bar :is(a, button:not(dialog button)):active,
+.directory-category:active,
+.nav-item:active,
+.board-approve-all:active:not(:disabled) {
+  transform: translateY(var(--press-depth));
+  box-shadow: 0 0 0 transparent;
+}
+
+.app-card:active, .profile:active, .goal-item:active, .fb-book-card:active {
+  transform: translateY(2px) scale(.985);
+}
+
+@media (hover: hover) {
+  .primary:hover, .olt-quiet:hover, .google:hover, .ui-btn:hover,
+  .board-btn:hover, .fb-button:hover, .fg-record:hover {
+    transform: translateY(-1px);
+  }
+  .app-card:hover, .profile:hover {
+    transform: translateY(-3px);
+    border-color: #95ad9f;
+    box-shadow: var(--shadow-lift);
+  }
+}
+
+.primary:disabled, .olt-quiet:disabled, .ui-btn:disabled, .board-btn:disabled,
+.fg-record:disabled, .fb-button:disabled {
+  opacity: .55;
+  cursor: default;
+  transform: none;
+  box-shadow: none;
+}
+
+.ui-pill, .board-filter button, .filter-toggle {
+  min-height: var(--control-h);
+  border-radius: var(--radius-pill);
+  font-weight: 800;
+}
+
+.ui-field, .content :is(input, select, textarea), .editor input, .list-text {
+  min-width: 0;
+  min-height: var(--control-h);
+  border: 1px solid #cbd5cf;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.content :is(input, select):focus, .editor input:focus, .ui-field:focus {
+  outline: 2px solid var(--green);
+}
+
+.ui-banner, .directory-status, .attention {
+  border-radius: var(--radius-md);
+}
+
+.ui-empty {
+  padding: var(--space-4);
+  text-align: center;
+  color: var(--muted);
+}
+
+.editor, .ask-box, dialog.ui-dialog {
+  border-radius: var(--radius-xl);
+}
+
+.page-enter {
+  animation: ui-rise var(--motion-med) var(--ease-spring);
+}
+
+@keyframes ui-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes confettiFall {
+  0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+  .primary, .olt-quiet, .google, .ui-btn, .board-btn, .board-filter button,
+  .filter-toggle, .fb-button, .fb-quiet, .fg-record, .ask-launch,
+  .entry-bar :is(a, button), .directory-category, .nav-item,
+  .app-card, .profile, .goal-item, .fb-book-card, .board-approve-all {
+    transform: none !important;
+  }
+}

@@ -1,4 +1,4 @@
-.benefits{max-width:1100px;padding-bottom:5rem;color:#162c28}
+.benefits{max-width:1100px;padding-bottom:5rem;color:var(--ink)}
 .benefits h2{font-size:1.3rem;font-weight:750;margin:0}.benefits h3{font-size:1rem;font-weight:750}
 .benefit-heading{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin:1rem 0}
 .benefit-heading h1{font-size:clamp(2rem,4vw,2.8rem);font-weight:800;letter-spacing:-.045em;line-height:1.1;margin:.3rem 0 .5rem}
@@ -18,7 +18,7 @@
 .benefit-year-row{margin:1.6rem 0 .8rem}
 .benefit-year-row select{padding:.5rem;margin-left:.5rem;border:1px solid #bdcbc3;border-radius:.4rem}
 .benefit-meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:1rem}
-.benefit-meter{padding:1rem;border-radius:1.1rem;background:#fff;border:1px solid #dce4df;min-width:0}
+.benefit-meter{padding:1rem;border-radius:var(--radius-lg);background:var(--surface);border:1px solid var(--line);min-width:0;box-shadow:var(--shadow-panel)}
 .benefit-danger{border-color:#ad2727;background:#fff9f8}
 .benefit-amount{font-weight:800;font-size:1.7rem;letter-spacing:-.04em;margin:1rem 0 .7rem;line-height:1.1;overflow-wrap:anywhere}
 .benefit-amount small{font-size:.74rem;letter-spacing:0;font-weight:600;display:block;color:#596b62;margin-top:.3rem}
@@ -36,7 +36,7 @@
 .benefit-espp-grid strong{display:block;margin-bottom:.4rem}
 .benefit-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:.9rem;margin:.8rem 0}
 .benefit-field{display:grid;gap:.35rem;font-size:.85rem;font-weight:650;align-content:start;min-width:0;overflow-wrap:anywhere}
-.benefit-field input,.benefit-field select,.benefit-field textarea{display:block;width:100%;padding:.7rem;border:1px solid #bacac0;border-radius:.55rem;font-size:1rem;font-weight:400;background:#fff;color:#162c28}
+.benefit-field input,.benefit-field select,.benefit-field textarea{display:block;width:100%;padding:.7rem;border:1px solid var(--line);border-radius:var(--radius-sm);font-size:1rem;font-weight:400;background:var(--surface);color:var(--ink);min-height:var(--control-h)}
 .benefit-field small{font-size:.76rem;font-weight:400;color:#53655a}.benefit-field textarea{resize:vertical}
 .benefit-employer{margin:.9rem 0;overflow:hidden}
 .benefit-employer summary{cursor:pointer;padding:1.1rem;font-size:1.1rem;font-weight:800;background:#edf4ef;overflow-wrap:anywhere}

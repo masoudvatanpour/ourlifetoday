@@ -27,11 +27,12 @@ export default function Login() {
   };
 
   return (
+    <>
+    <header className="entry-bar">
+      <Brand />
+      <Link className="olt-quiet" to="/apps/" replace><ArrowLeft size={16} aria-hidden />All apps</Link>
+    </header>
     <main className="login">
-      <header className="flex items-center justify-between">
-        <Brand />
-        <Link className="olt-quiet" to="/apps/" replace><ArrowLeft size={16} aria-hidden />All apps</Link>
-      </header>
       <div className="login-panel panel">
         <AppGarden />
         <section>
@@ -77,5 +78,6 @@ export default function Login() {
         </section>
       </div>
     </main>
+    </>
   );
 }

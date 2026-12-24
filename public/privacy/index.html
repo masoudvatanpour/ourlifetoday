@@ -4,19 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy &amp; help · Our Life Today</title>
+<link rel="stylesheet" href="/app-ui.css">
 <style>
   *{box-sizing:border-box}
-  body{margin:0;background:#f5f7f4;color:#182621;font:1rem/1.6 system-ui,sans-serif}
+  body{margin:0;background:var(--paper, #f5f7f4);color:var(--ink, #182621);font:1rem/1.6 var(--font-body, system-ui,sans-serif)}
   header,main,footer{max-width:48rem;margin:auto;padding:1.25rem}
   header,nav,footer{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:center}
   header{justify-content:space-between}
-  a{color:#185541;text-underline-offset:.2em;font-weight:650;padding:.55rem 0}
-  :focus-visible{outline:3px solid #174fba;outline-offset:3px}
+  a{color:var(--green, #185541);text-underline-offset:.2em;font-weight:650;padding:.55rem 0}
+  :focus-visible{outline:3px solid var(--focus, #418779);outline-offset:3px}
+  header a{display:inline-flex;align-items:center;min-height:var(--control-h, 44px);padding:9px 16px;border:1px solid var(--line, #dfe6e1);border-radius:var(--radius-md, 12px);background:var(--surface, #fff);text-decoration:none;box-shadow:0 var(--press-depth, 3px) 0 var(--quiet-edge, #c5d2cb)}
+  header a:active{transform:translateY(var(--press-depth, 3px));box-shadow:none}
   strong,h1,h2{letter-spacing:-.02em}
   h1,h2{line-height:1.18;margin:0 0 .75rem}
   h1{font-size:clamp(2rem,6vw,3rem)}
   h2{font-size:1.35rem}
-  section{margin-top:1rem;border:1px solid #dbe3df;border-radius:1.25rem;background:white;padding:clamp(1rem,4vw,1.75rem);scroll-margin-top:1rem}
+  section{margin-top:1rem;border:1px solid var(--line, #dbe3df);border-radius:var(--radius-lg, 16px);background:var(--surface, #fff);padding:clamp(1rem,4vw,1.75rem);scroll-margin-top:1rem}
   section:first-of-type{background:#e7f1e1}
   p:last-child{margin-bottom:0}
   small{color:#486055}

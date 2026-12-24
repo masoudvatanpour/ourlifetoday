@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Check, Plus } from 'lucide-react';
+import { Check, Plus } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { groupReminders, dueLabel } from '../lib/reminders';
-import { Brand } from '../components/Brand';
-import SignOut from '../components/SignOut';
+import AppHeader from '../components/AppHeader';
 import { useAuth } from '../lib/AuthContext';
 import { startBoundedPoll, pollPolicies } from '../lib/boundedPolling';
 
@@ -63,8 +62,7 @@ export default function Reminders() {
     </section>;
   }
   return <>
-    <header className="entry-bar"><Brand /><div className="flex items-center gap-2">
-      <a href="/apps/"><ArrowLeft />All apps</a><SignOut /></div></header>
+    <AppHeader title="Reminders" />
     <main className="content" style={{maxWidth:760}}>
       <header className="page-head"><h1>Reminders</h1></header>
       <form className="panel p-4 reminder-add-form" onSubmit={save}>
@@ -74,8 +72,8 @@ export default function Reminders() {
           <input type="date" name="date" className="block mt-2 p-3 w-full font-normal text-base" /></label>
         <button className="primary" disabled={busy}><Plus size={17}/>Add</button>
       </form>
-      {error && <p role="alert" className="mt-4">{error} <button className="underline" onClick={refresh}>Reload</button></p>}
-      {!error && !items?.length && <p className="text-gray-500 mt-6">{items ? 'No reminders yet.' : 'Loading…'}</p>}
+      {error && <p role="alert" className="ui-banner mt-4 text-red-800 font-semibold">{error} <button className="underline" onClick={refresh}>Reload</button></p>}
+      {!error && !items?.length && <p className="ui-empty panel mt-6">{items ? 'No reminders yet. Add one above.' : 'Loading…'}</p>}
       {section('Waiting on you',groups.waiting)}
       {section('Upcoming',groups.upcoming)}
       {section('Recently completed',groups.completed)}
