@@ -1,0 +1,233 @@
+/* Shared game UI primitives. Loaded last so chrome stays consistent while
+   each game keeps its own canvas, board and personality. */
+
+:where(button, a, input, select, textarea, summary):focus-visible {
+  outline: 3px solid var(--game-focus-catalog);
+  outline-offset: 3px;
+}
+html[data-game] :where(button, a, input, select, textarea, summary):focus-visible {
+  outline-color: var(--game-focus);
+}
+
+.collection-card,
+.memory-modes button,
+.olt-back,
+.exit-game,
+.game-primary,
+.game-secondary,
+.primary,
+.secondary,
+.big-btn,
+.action,
+html[data-game] :is(
+  .control-row > *,
+  .actions button,
+  .p-actions button,
+  .toolbar button,
+  .bar button,
+  .buttons button,
+  dialog button,
+  .hud button,
+  .overlay button,
+  #start, #pause, #go, #again, #retry, #reset, #next, #kick, #shoot, #sail,
+  #advance, #resume, #hint, #undo, #sound, #new, #friend, #check
+) {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Catalog */
+.arcade .welcome,
+.arcade .game,
+.arcade .result {
+  border-radius: var(--game-radius-xl);
+}
+.collection-card {
+  border-radius: var(--game-radius-lg);
+  box-shadow: var(--game-shadow-card);
+  transition:
+    transform var(--game-motion-fast) var(--game-ease-spring),
+    box-shadow var(--game-motion-fast) var(--game-ease-spring);
+}
+a.collection-card:active,
+.collection-card:active {
+  transform: translateY(var(--game-press-depth-sm)) scale(.985);
+  box-shadow: 0 1px 0 var(--game-card-edge);
+}
+@media (hover: hover) {
+  a.collection-card:hover:not(:active),
+  .collection-card:hover:not(:active) {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 0 var(--game-card-edge), 0 14px 28px #57397722;
+  }
+}
+.memory-modes button,
+.olt-back-bar > .olt-back {
+  min-height: var(--game-control-h);
+  border-radius: var(--game-radius);
+  font-weight: 800;
+  box-shadow: var(--game-shadow-gold);
+  transition:
+    transform var(--game-motion-fast) var(--game-ease-spring),
+    box-shadow var(--game-motion-fast) var(--game-ease-spring),
+    background var(--game-motion-fast) ease;
+}
+.memory-modes button:first-child {
+  box-shadow: var(--game-shadow-plum);
+}
+.memory-modes button:active,
+.olt-back-bar > .olt-back:active {
+  transform: translateY(var(--game-press-depth-sm));
+  box-shadow: none;
+}
+
+/* Player chrome */
+.exit-game {
+  width: var(--game-control-h);
+  height: var(--game-control-h);
+  border-radius: 50%;
+  background: var(--game-gold);
+  color: var(--game-ink);
+  box-shadow: 0 var(--game-press-depth-sm) 0 var(--game-ink);
+  transition:
+    transform var(--game-motion-fast) var(--game-ease-spring),
+    box-shadow var(--game-motion-fast) var(--game-ease-spring),
+    background var(--game-motion-fast) ease;
+}
+.exit-game:hover { background: var(--game-gold-hover); }
+.exit-game:active {
+  transform: translateY(var(--game-press-depth-sm)) scale(.96);
+  box-shadow: none;
+}
+
+html[data-game] :is(
+  .control-row > *,
+  .game-primary, .game-secondary,
+  .actions button, .p-actions button, .toolbar .action, .toolbar button,
+  .bar > button, .buttons button, dialog button, .hud button, .overlay button,
+  .big-btn, #start, #pause, #go, #again, #retry, #reset, #next, #kick,
+  #shoot, #sail, #advance, #resume, #hint, #undo, #sound, #new, #friend, #check
+):not(.tile):not(.card):not(.cell):not(.letter):not(.hero-card) {
+  min-height: var(--game-control-h);
+  border-radius: var(--game-radius);
+  font-weight: 800;
+  transition:
+    transform var(--game-motion-fast) var(--game-ease-spring),
+    box-shadow var(--game-motion-fast) var(--game-ease-spring),
+    filter var(--game-motion-fast) ease,
+    background var(--game-motion-fast) ease;
+}
+
+html[data-game] :is(
+  .control-row > *,
+  #go, #advance, #next, #btn-start, #btn-again, #overlay-next, #start, #again,
+  #run, #sail, #check, .control-row .game-primary, .cta-row .btn-primary,
+  .game-primary, .primary, .big-btn:not(.alt)
+) {
+  background: linear-gradient(var(--game-gold-hover), var(--game-gold));
+  color: var(--game-gold-ink);
+  border-color: #ebaf32;
+  box-shadow: var(--game-shadow-gold);
+}
+
+html[data-game] :is(
+  .control-row > *,
+  .actions button, .p-actions button, .bar > button, dialog button,
+  .hud button, .overlay button, .game-secondary, .secondary, .big-btn.alt,
+  #pause, #retry, #reset, #hint, #undo, #sound, #new
+):not(.primary):not(.game-primary):not(#start):not(#go):not(#next):not(#again):not(#advance) {
+  box-shadow: var(--game-shadow-press);
+}
+
+html[data-game] :is(
+  .control-row > *,
+  .actions button, .p-actions button, .toolbar button, .bar > button,
+  dialog button, .hud button, .overlay button, .big-btn, .game-primary,
+  .game-secondary, .primary, .secondary, #start, #pause, #go, #again,
+  #retry, #reset, #next, #kick, #shoot, #sail, #advance, #resume
+):is(:active, .pressed, .held):not(:disabled) {
+  transform: translateY(var(--game-press-depth-sm)) scale(.98);
+  box-shadow: inset 0 2px 5px #15162e55;
+}
+
+@media (hover: hover) {
+  html[data-game] :is(
+    .control-row > *,
+    .actions button, .p-actions button, dialog button, .hud button,
+    .big-btn, .game-primary, .primary, #start, #go, #next
+  ):hover:not(:active):not(:disabled) {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+  }
+}
+
+html[data-game] :is(button, .control-row > *):disabled {
+  opacity: .55;
+  cursor: default;
+  transform: none;
+  box-shadow: none;
+}
+
+/* HUD, overlays, dialogs */
+html[data-game] :is(.hud, .readout, .club-hud, .score, .stats, .badge) {
+  font-variant-numeric: tabular-nums;
+}
+html[data-game] :is(.hud .pill, .score, #status, #goal, #stage, #score) {
+  border-radius: var(--game-radius-pill);
+}
+dialog {
+  border-radius: var(--game-radius-xl);
+  box-shadow: var(--game-shadow-modal);
+}
+dialog[open] {
+  animation: game-modal-in var(--game-motion-med) var(--game-ease-spring);
+}
+dialog::backdrop {
+  animation: game-fade-in var(--game-motion-med) var(--game-ease-out);
+}
+.overlay:not([hidden]),
+.win-overlay.show,
+.arcade .result:not([hidden]),
+.arcade .game:not([hidden]) {
+  animation: game-pop var(--game-motion-med) var(--game-ease-spring);
+}
+
+@keyframes game-pop {
+  from { opacity: 0; transform: translateY(10px) scale(.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes game-modal-in {
+  from { opacity: 0; transform: translateY(16px) scale(.92); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes game-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* D-pad press */
+.dpad {
+  box-shadow: 0 var(--game-press-depth) 0 #0d1023, 0 7px 14px #08092438;
+}
+.dpad button:is(:active, .active, .held) {
+  transform: scale(.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+  .collection-card,
+  .collection-card:hover,
+  .collection-card:active,
+  .exit-game,
+  .exit-game:active,
+  .memory-modes button,
+  .olt-back-bar > .olt-back,
+  .dpad button,
+  html[data-game] button,
+  html[data-game] .control-row > * {
+    transform: none !important;
+  }
+}

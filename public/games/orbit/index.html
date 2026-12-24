@@ -23,9 +23,12 @@ button:disabled{opacity:.45;cursor:default}
 #notice{min-height:2.9em;margin:.55rem 0 0}
 @media(max-width:350px){.actions{justify-content:flex-start}h1{font-size:2.1rem}}
 </style>
+<link rel="stylesheet" href="../tokens.css">
 <link rel="stylesheet" href="../dpad.css">
 <link rel="stylesheet" href="../player.css">
 <script src="../player.js" defer></script>
+<link rel="stylesheet" href="../primitives.css">
+<script src="../loop.js"></script>
 </head>
 <body>
 <a class="exit-game" href="../" aria-label="Exit game and return to Arcade">×</a>
@@ -62,13 +65,13 @@ function refresh(){for(const e of document.querySelectorAll('[data-key]'))e.clas
 function clearKeys(){held.clear();pointerKeys.clear();refresh();}
 function setPhase(p){phase=p;$('pause').disabled=!['play','pause'].includes(p);$('pause').textContent=p==='pause'?'Resume':'Pause';$('start').textContent=p==='ready'?'Start':p==='done'?'Play again':'Restart';}
 function finish(msg){status(msg);setPhase('done');clearKeys();$('start').focus({preventScroll:true});}
-function start(){mode=$('difficulty').value;clearKeys();elapsed=0;reset();setPhase('play');status('Playing · '+names[mode]);}
-function pause(){if(phase==='play'){setPhase('pause');clearKeys();status('Paused. Resume whenever you’re ready.');}else if(phase==='pause'){setPhase('play');status('Playing · '+names[mode]);}}
+function start(){mode=$('difficulty').value;clearKeys();elapsed=0;reset();setPhase('play');status('Playing · '+names[mode]);kickLoop();}
+function pause(){if(phase==='play'){setPhase('pause');clearKeys();status('Paused. Resume whenever you’re ready.');}else if(phase==='pause'){setPhase('play');status('Playing · '+names[mode]);kickLoop();}}
 const keyMap={ArrowLeft:'Left',ArrowRight:'Right',ArrowUp:'Up',ArrowDown:'Down',' ':'Thrust',a:'Left',d:'Right',w:'Up',s:'Down'};
 window.addEventListener('keydown',e=>{if(phase!=='play'||e.altKey||e.ctrlKey||e.metaKey||e.target.matches?.('button,select,a'))return;const k=keyMap[e.key];if(k){e.preventDefault();held.add(k);if(!e.repeat)press(k);refresh();}});
 window.addEventListener('keyup',e=>{held.delete(keyMap[e.key]);refresh();});
 window.addEventListener('blur',()=>{if(phase==='play')pause();else clearKeys();});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='play')pause();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='play')pause();else if(!document.hidden)kickLoop();});
 for(const e of document.querySelectorAll('[data-key]')){
   e.addEventListener('pointerdown',ev=>{if(phase!=='play')return;ev.preventDefault();e.setPointerCapture(ev.pointerId);pointerKeys.set(ev.pointerId,e.dataset.key);press(e.dataset.key);refresh();});
   const release=ev=>{pointerKeys.delete(ev.pointerId);refresh();};
@@ -78,7 +81,7 @@ for(const e of document.querySelectorAll('[data-key]')){
 $('start').addEventListener('click',()=>{start();$('hud').scrollIntoView({block:'nearest'});$('field').focus({preventScroll:true});});
 $('pause').addEventListener('click',()=>{pause();if(phase==='play')$('field').focus({preventScroll:true});});
 $('difficulty').addEventListener('change',()=>{if(phase==='ready'){mode=$('difficulty').value;reset();}else status('Difficulty changes when you start a new game.');});
-function loop(now){const dt=Math.min((now-last)/1000,.038); last=now;visual+=dt;if(phase==='play'){elapsed+=dt;step(dt);}draw();if(phase==='pause'){c.fillStyle='#070916a8';c.fillRect(0,0,w,h);text(180,189,'Paused',31,accent);}requestAnimationFrame(loop);}
+let looping=false;function kickLoop(){if(looping||document.hidden)return;looping=true;last=performance.now();requestAnimationFrame(loop);}function loop(now){looping=false;if(document.hidden){last=0;return}const dt=Math.min((now-last)/1000,.038); last=now;visual+=dt;if(phase==='play'){elapsed+=dt;step(dt);}draw();if(phase==='pause'){c.fillStyle='#070916a8';c.fillRect(0,0,w,h);text(180,189,'Paused',31,accent);return}looping=true;requestAnimationFrame(loop);}
 
 
 const game='orbit';
@@ -131,5 +134,5 @@ function draw(){
   if(phase==='ready'){text(180,140,'The crew is counting on you',19,accent);text(180,168,'Slide the ship · Green pods only',13,'#d8d7ff');}
 }
 
-reset();requestAnimationFrame(t=>{last=t;loop(t);});
+reset();kickLoop();
 })();</script></body></html>

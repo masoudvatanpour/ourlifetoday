@@ -4,7 +4,7 @@
 :root {
   color-scheme: dark;
   --mint: #81ffcb;
-  --ink: #0a1925;
+  --ink: var(--game-ink, #0a1925);
   --edge: clamp(12px, 2.5vw, 40px);
   --bottom: max(18px, env(safe-area-inset-bottom));
   --top: max(10px, env(safe-area-inset-top));

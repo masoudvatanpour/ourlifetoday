@@ -34,12 +34,13 @@
   }
   function start(){
     if(phase==="running"){state("pause","Paused. Resume when ready.");return;}
-    if(phase==="pause"){state("running","Bounce the light into the prisms.");return;}
-    if(phase==="over"||phase==="win"){reset();return;}
-    if(phase==="between"){wave++;scoreboard();bricks=layout();ready("New wave! Launch when ready.");return;}
+    if(phase==="pause"){state("running","Bounce the light into the prisms.");kick();return;}
+    if(phase==="over"||phase==="win"){reset();kick();return;}
+    if(phase==="between"){wave++;scoreboard();bricks=layout();ready("New wave! Launch when ready.");kick();return;}
     const speed=(hard()?350:272)+(wave-1)*34;
     dx=speed*.36;dy=-Math.sqrt(speed*speed-dx*dx);
     state("running","Bounce the light into the prisms.");
+    kick();
   }
   function burst(b){
     if(reduced)return;
@@ -113,13 +114,19 @@
       ctx.fillText({pause:"Paused",win:"Glassworks complete!",over:"Try again",between:"Wave clear!"}[phase],W/2,259);
     }
   }
+  let raf=0;
+  function kick(){if(!raf&&!document.hidden&&phase!=="pause"){prev=undefined;raf=requestAnimationFrame(frame);}}
   function frame(at){
+    raf=0;
+    if(document.hidden)return;
     const dt=Math.min((at-(prev??at))/1000,.032);
     prev=at;
     for(let i=0;i<4;i++)update(dt/4);
     sparks=sparks.filter((s)=>s.t>0);
     for(const s of sparks){s.t-=dt;s.x+=s.dx*dt;s.y+=s.dy*dt;}
-    render();requestAnimationFrame(frame);
+    render();
+    if(phase==="pause")return;
+    raf=requestAnimationFrame(frame);
   }
   function aim(e){
     if(e.type==="pointermove"&&e.pointerType!=="mouse"&&!cvs.hasPointerCapture(e.pointerId))return;
@@ -147,6 +154,7 @@
   });
   window.addEventListener("keyup",(e)=>{if(e.key==="ArrowLeft")left=false;if(e.key==="ArrowRight")right=false;});
   window.addEventListener("blur",()=>{left=right=false;if(phase==="running")state("pause","Paused while you were away.");});
-  $("go").addEventListener("click",start);$("reset").addEventListener("click",reset);$("mode").addEventListener("change",reset);
-  reset();requestAnimationFrame(frame);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden){if(phase==="running")state("pause","Paused while you were away.");}else kick();});
+  $("go").addEventListener("click",()=>{start();kick();});$("reset").addEventListener("click",()=>{reset();kick();});$("mode").addEventListener("change",()=>{reset();kick();});
+  reset();kick();
 })();

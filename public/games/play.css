@@ -4,8 +4,8 @@
 :root {
   color-scheme: dark;
   --ink: #111829;
-  --gold: #ffce73;
-  --panel: #0a1426e8;
+  --gold: var(--game-gold, #ffce73);
+  --panel: var(--game-hud, #0a1426e8);
   --top: max(10px, env(safe-area-inset-top));
   --left: max(9px, env(safe-area-inset-left));
   --right: max(10px, env(safe-area-inset-right));
@@ -80,7 +80,7 @@ button:is(:active, .held),
   border-color: #ffffff6b;
 }
 button:is(:active, .held) {
-  transform: translateY(2px);
+  transform: translateY(var(--game-press-depth-sm, 3px)) scale(.98);
   filter: brightness(1.14);
 }
 button:disabled {

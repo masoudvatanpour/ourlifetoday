@@ -10,7 +10,7 @@
   border-radius: 50%;
   overflow: hidden;
   background: #171932;
-  box-shadow: 0 4px 0 #0d1023, 0 7px 14px #08092438;
+  box-shadow: 0 var(--game-press-depth, 4px) 0 #0d1023, 0 7px 14px #08092438;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;

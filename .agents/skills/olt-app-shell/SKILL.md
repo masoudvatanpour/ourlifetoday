@@ -9,7 +9,7 @@ Read the repository's [AGENTS.md](../../../AGENTS.md) and use the existing [publ
 
 ## Maintenance workflow
 
-- Start at `src/lib/apps.js`, `src/pages/AllApps.jsx`, `src/App.jsx`, `src/lib/returnRoute.js`, `src/lib/AuthContext.jsx`, `src/pages/Login.jsx`, `src/lib/supabase.js`, `vercel.json` and `vite.config.js`. App visual tokens live in `src/styles/tokens.css`; shared controls, panels, focus and reduced-motion live in `src/styles/primitives.css`. Static app pages load `public/app-ui.css`. Games keep a separate system under `public/games/`.
+- Start at `src/lib/apps.js`, `src/pages/AllApps.jsx`, `src/App.jsx`, `src/lib/returnRoute.js`, `src/lib/AuthContext.jsx`, `src/pages/Login.jsx`, `src/lib/supabase.js`, `vercel.json` and `vite.config.js`. App visual tokens live in `src/styles/tokens.css`; shared controls, panels, focus and reduced-motion live in `src/styles/primitives.css`. Static app pages load `public/app-ui.css`. Games keep a separate system under `public/games/tokens.css` and `public/games/primitives.css`.
 
 - Keep the landing experience public; `/apps/` is usable with no session. Generic sign-in links may be public, but `privateOnly` cards, Studio names, personal counts and private content must not leak in signed-out renders or shipped bundles. Load Studio's catalog only on authorized access. A session gate is UX, not a substitute for RLS.
 

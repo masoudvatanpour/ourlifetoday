@@ -1,0 +1,57 @@
+/* Game design tokens. Change a value here to restyle Little Wins Arcade
+   and every game chrome surface. App pages keep src/styles/tokens.css. */
+:root {
+  --game-ink: #19182e;
+  --game-ink-soft: #352348;
+  --game-plum: #543877;
+  --game-plum-hover: #684694;
+  --game-plum-press: #39234e;
+  --game-quiet: #564960;
+  --game-mint: #dff9e8;
+  --game-paper: #fffdf9;
+  --game-lime: #eefbbf;
+  --game-gold: #ffda57;
+  --game-gold-hover: #ffe993;
+  --game-gold-press: #ffc62e;
+  --game-gold-edge: #956122;
+  --game-gold-ink: #201933;
+  --game-hud: #0a1426e8;
+  --game-hud-ink: #fafaff;
+  --game-panel: #101c2c;
+  --game-focus: #45d9ff;
+  --game-focus-catalog: #7a40b8;
+  --game-line: #ded3e9;
+  --game-card: #ffffff;
+  --game-card-edge: #c9b6dc;
+  --game-chrome: #262b4c;
+  --game-chrome-top: #41476b;
+  --game-chrome-edge: #14172f;
+  --game-chrome-line: #727799;
+  --game-danger: #9a332e;
+
+  --game-font: ui-rounded, "Arial Rounded MT Bold", system-ui, -apple-system, sans-serif;
+  --game-font-play: system-ui, sans-serif;
+
+  --game-radius-sm: 12px;
+  --game-radius: 14px;
+  --game-radius-lg: 22px;
+  --game-radius-xl: 28px;
+  --game-radius-pill: 999px;
+
+  --game-control-h: 44px;
+  --game-press-depth: 4px;
+  --game-press-depth-sm: 3px;
+
+  --game-motion-fast: 120ms;
+  --game-motion-med: 220ms;
+  --game-motion-slow: 320ms;
+  --game-ease-spring: cubic-bezier(.2, 1.55, .32, 1);
+  --game-ease-out: cubic-bezier(.16, 1, .3, 1);
+
+  --game-shadow-hud: 0 4px 16px #020a1733, inset 0 1px #ffffff12;
+  --game-shadow-card: 0 4px 0 var(--game-card-edge), 0 10px 24px #57397718;
+  --game-shadow-modal: 0 22px 90px #0006;
+  --game-shadow-press: 0 var(--game-press-depth) 0 var(--game-chrome-edge);
+  --game-shadow-gold: inset 0 1px #fff7c4, 0 var(--game-press-depth-sm) 0 var(--game-gold-edge);
+  --game-shadow-plum: 0 var(--game-press-depth-sm) 0 var(--game-plum-press);
+}
