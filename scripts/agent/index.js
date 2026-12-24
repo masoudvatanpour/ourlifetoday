@@ -12,6 +12,44 @@ async function main(op) {
     const { serveEntries } = await import('./entries.js');
     return serveEntries(createWorker(process.env, fetch, true));
   }
+  if (op === 'workout-day') {
+    const call = createWorker(process.env, fetch, false, Date.now, '/rest/v1/rpc/workout_day_status');
+    let input = '';
+    process.stdin.setEncoding('utf8');
+    for await (const chunk of process.stdin) input += chunk;
+    const args = input ? JSON.parse(input) : {};
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(args.date || '')) throw Error('Expected {"date":"YYYY-MM-DD"}');
+    const status = await call(args.date, args);
+    // Muse must check skipped FIRST: skipped=true means no log, no auto-fill,
+    // and withdraw in PushPress when pending_withdraw is true.
+    return console.log(JSON.stringify(status));
+  }
+  if (op === 'workout-log') {
+    const call = createWorker(process.env, fetch, false, Date.now, '/rest/v1/rpc/workout_log_worker');
+    const logOp = process.argv[3];
+    if (!['claim','complete','upsert_record','mark_auto_logged','mark_correction_done'].includes(logOp)) {
+      throw Error('Expected claim, complete, upsert_record, mark_auto_logged or mark_correction_done');
+    }
+    let input = '';
+    if (logOp !== 'claim') {
+      process.stdin.setEncoding('utf8');
+      for await (const chunk of process.stdin) input += chunk;
+    }
+    return console.log(JSON.stringify(await call(logOp, input ? JSON.parse(input) : {})));
+  }
+  if (op === 'workout-reserve') {
+    const call = createWorker(process.env, fetch, false, Date.now, '/rest/v1/rpc/workout_reserve_worker');
+    const reserveOp = process.argv[3];
+    if (!['schedule_sync','claim','complete'].includes(reserveOp)) {
+      throw Error('Expected schedule_sync, claim or complete');
+    }
+    let input = '';
+    if (reserveOp !== 'claim') {
+      process.stdin.setEncoding('utf8');
+      for await (const chunk of process.stdin) input += chunk;
+    }
+    return console.log(JSON.stringify(await call(reserveOp, input ? JSON.parse(input) : {})));
+  }
   const call = createWorker(process.env);
   if (op === 'once') {
     const { execFile } = await import('node:child_process');
@@ -35,7 +73,7 @@ async function main(op) {
     return serve(call);
   }
   if (!['claim','reply','suggest','receipt'].includes(op)) {
-    throw Error('Expected generate, fingerprint, mcp, entries, once, claim, reply, suggest or receipt');
+    throw Error('Expected generate, fingerprint, mcp, entries, once, claim, reply, suggest, receipt, workout-day, workout-log or workout-reserve');
   }
   let input = '';
   if (op !== 'claim') {
