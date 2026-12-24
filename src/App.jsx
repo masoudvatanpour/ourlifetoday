@@ -17,7 +17,6 @@ import ParentHome from './pages/ParentHome';
 import ParentKids from './pages/ParentKids';
 import ParentGoals from './pages/ParentGoals';
 import ParentReport from './pages/ParentReport';
-import SchoolWeek from './pages/SchoolWeek';
 
 const Shopping = lazy(() => import('./pages/Shopping'));
 const Connections = lazy(() => import('./pages/Connections'));
@@ -186,7 +185,6 @@ export default function App() {
             <Route path="/parent/kids" element={<ParentKids />} />
             <Route path="/parent/goals" element={<ParentGoals />} />
             <Route path="/parent/report" element={<ParentReport />} />
-            <Route path="/parent/school" element={<SchoolWeek />} />
           </Route>
         </Route>
         <Route path="/parent/reminders" element={<Session page="reminders" />} />

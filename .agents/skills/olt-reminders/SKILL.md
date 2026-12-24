@@ -9,7 +9,7 @@ Read the repository's [AGENTS.md](../../../AGENTS.md) and use the existing [publ
 
 ## Maintenance workflow
 
-- Start at `src/pages/Reminders.jsx`, `src/lib/reminders.js`, `supabase/migrations/20261218172000_personal_reminders.sql` and `supabase/migrations/20261218173000_studio_entries.sql`. `/parent/reminders` is an independent signed-in page; do not require loading the Family Goals snapshot.
+- Start at `src/pages/Reminders.jsx`, `src/lib/reminders.js`, `supabase/migrations/20261218172000_personal_reminders.sql` and `supabase/migrations/20261218173000_studio_entries.sql`. `/parent/reminders` is an independent signed-in page; do not require loading the Family Goals snapshot. The All Apps directory and Family Goals parent navigation no longer link to Reminders; keep the signed-in route, widgets, pairing and MCP behavior unless a later change removes the page itself.
 
 - The visible list is `personal_reminders`, not the older paired-worker full-replacement `reminders` table from `supabase/migrations/202612180001_reminders.sql`. Do not use a wholesale sync to update user-created rows. Write one item, await a confirmed row, refresh on focus; preserve completed/active status and due-date semantics. Treat missing due date as undated rather than overdue.
 

@@ -93,9 +93,9 @@ The Google sign-in column applies to these entry points. This is a boundary revi
 | Family Storybooks · `/studio/family-books` | Sign-in required. Account-owned manuscript and illustrations fetched only after authentication. Legacy URL redirects here. No personal contents in the static build. |
 | Classic collection · `/studio/classic-stories` | Sign-in and Studio owner key required; authenticated ciphertext, not plaintext public files. |
 | Library Tracker · `/library` | Source gate requires sign-in; generic directory card only. Verify signed-out route and DB data access before release. |
-| Family Goals · `/goals` | Sign-in required. Review child profiles and school data separately before collecting more fields. |
+| Family Goals · `/goals` | Sign-in required. Review child profiles separately before collecting more fields. The School Week board is no longer in the app. |
 | Rental Brain · `/rentals` | Sign-in required. Keep tenant, address and financial details out of public pages, logs and test evidence. |
-| Reminders · `/parent/reminders` | Sign-in required. Studio members may pair multiple explicitly scoped add-only clients. No private connection list appears signed out; source gate and synthetic role tests checked, hosted browser verification pending. |
+| Reminders · `/parent/reminders` | Sign-in required. The directory and Family Goals parent navigation no longer link here. Studio members may pair multiple explicitly scoped add-only clients. No private connection list appears signed out; source gate and synthetic role tests checked, hosted browser verification pending. |
 | Today's Workout · `/workout/` | The static shell can load before sign-in. Verify the feed and individual entries remain protected. Review health data rules before adding tracking. |
 | Shopping list · `/studio/list` | Signed-out gate. Recheck image processing, AI vendors and user review before broadening access. |
 | Piano Coach · `/studio/piano` | Signed-out gate. Recheck microphone permission, local processing, MIDI and song rights before a public launch. |
@@ -185,7 +185,7 @@ Production verification: a clean signed-out session at `/library` redirects to G
 
 ### December 20 · Mobile pull-to-refresh
 
-Scope: the shared React app (directory, sign-in, Family Goals and its child/parent/report/school routes, Reminders, Rental Brain, Library Tracker, Shopping list, Connections, Family Storybooks and other Studio pages) and the separate Workout shell. The standalone Arcade and games, retired story URL, privacy page and separate homepage do not import the gesture. Piano practice and token generation are explicitly excluded to avoid interrupting a session. Existing authentication and Studio authorization remain unchanged.
+Scope: the shared React app (directory, sign-in, Family Goals and its child/parent/report routes, Reminders, Rental Brain, Library Tracker, Shopping list, Connections, Family Storybooks and other Studio pages) and the separate Workout shell. The standalone Arcade and games, retired story URL, privacy page and separate homepage do not import the gesture. Piano practice and token generation are explicitly excluded to avoid interrupting a session. Existing authentication and Studio authorization remain unchanged.
 
 For each affected surface, the existing 20-point review and signed-out entrance findings remain applicable. Source reassessment: (1) no new personal collection or notice purposes, (2) no change to use rules, (3) no added cookie or storage, (4) no new consent purpose, (5) no payments, (6) no input submission or permission request, (7) touch positions remain ephemeral and local, (8) no tracking, (9) no new provider or embed, (10) status is text and announced without animation; normal scroll, zoom, horizontal gestures and nested scroll remain supported, (11) no imagery, (12) white text on dark green, (13) native browser reload remains available for keyboard users, (14) pull/release/refresh status is explicit, (15) no reviews, (16) no expanded claims, (17) unchanged operator and support verification, (18) no new assets or dependencies, (19) unchanged jurisdiction and consent questions, (20) existing access checks and read paths only; potential draft changes prompt before refresh and modal/editor controls are excluded. Family Goals refreshes through its existing authenticated loader and retains the selected profile if it still exists; other supported routes reload the current document. Workout reloads its existing authenticated feed and personal plan reads. No new server or write API is introduced.
 
@@ -360,3 +360,30 @@ Affected surfaces: All Apps, Privacy & help, and the new signed-out Dice Roller 
 ### 24 December 2026 — Dice Roller layout polish
 
 Affected surface: signed-out Dice Roller at `/dice`. All Apps, Privacy & help, Arcade and private apps are unchanged. Reassessed checks 1–20 for Dice Roller: (1–9, 15–20) same public, in-memory, no-account boundary; (10–14) large Roll dice control sits with the tray at the top, count and die-type settings move below history, default remains 1 die and d6, shared header/panels/buttons retained. Device and screen-reader checks remain open. No personal data was used.
+
+### 24 December 2026 — School Week board and Reminders/School navigation removal
+
+Affected surfaces: All Apps directory, Google sign-in return paths, Family Goals including `/goals` and parent chrome, the retired `/parent/school` URL, and Reminders at `/parent/reminders`. Dice Roller, Arcade, Privacy & help, Rental Brain, widgets, pairing and other private apps keep their previous routes. Reassessed all 20 checks separately for All Apps, Google sign-in, Family Goals and Reminders:
+
+1. Privacy policy — Observed · Shared notice still covers sign-in and stored family/reminder records. The School Week form is gone, so the app no longer collects new school-board titles from the UI. Existing `school_items` rows, if any, remain under owner RLS until a later deletion decision.
+2. Terms and conditions — Verify · Existing family-account and age review remains. No new terms.
+3. Cookie policy — Observed · No new browser storage. Family Goals no longer loads school items into the in-memory snapshot.
+4. Cookie consent — Verify · No new optional tracker. Host settings remain a separate check.
+5. Refund policy — N/A · No sale.
+6. Form consent — Observed · School Week add/edit/delete controls are removed. Reminders keeps its existing signed-in form if opened directly. Directory search remains local.
+7. Only necessary data — Observed · Family Goals no longer reads or writes `school_items`. Owner RLS on that table is unchanged. Reminders data access is unchanged; the directory card is gone.
+8. Analytics tracking — Verify · No new analytics in source. Host logs remain unverified.
+9. Third-party embeds — Observed · No new vendors or embeds.
+10. Accessibility — Verify · Parent navigation has fewer items; remaining links stay labeled. Device and screen-reader checks remain.
+11. Alt text — Observed · Removed School/Reminders nav icons were decorative beside text labels. Directory Reminders card is gone.
+12. Color contrast — Verify · Remaining directory and parent nav use existing styles. Rendered contrast still needs a device check.
+13. Keyboard-friendly forms — Observed · Remaining Family Goals links and parent nav items stay native. School Week form is gone.
+14. Clear button labels — Observed · Remaining directory and parent labels name their destinations. School and Reminders labels are no longer in those nav surfaces.
+15. Remove fake reviews — N/A · No reviews.
+16. Unsupported claims — Observed · Directory no longer advertises a Reminders card. README no longer describes the School Week board.
+17. Business details — Action · Existing operator/contact review remains.
+18. Image copyright — N/A · No new assets.
+19. Applicable local laws — Verify · Child privacy and jurisdiction review remains, including leftover school-board records.
+20. Other legal risks — Observed · `/parent/school` now falls through to All Apps. `/parent/reminders` remains a signed-in deep link. No migration was added; draft PRs 11 and 17 were left untouched.
+
+Signed-out `/parent/school` and `/parent/reminders` still require the existing login gate or redirect. Physical devices, assistive technology and hosted account checks remain open. No personal data was used.

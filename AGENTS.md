@@ -15,7 +15,7 @@ Use the applicable skill(s) below **in addition to** the public-app-review skill
 | Area | Skill |
 |---|---|
 | Directory, Google login, route return, badges, mobile refresh | [olt-app-shell](.agents/skills/olt-app-shell/SKILL.md) |
-| Family Goals, progress, rewards, parent tools, School Week | [olt-family-goals](.agents/skills/olt-family-goals/SKILL.md) |
+| Family Goals, progress, rewards, parent tools | [olt-family-goals](.agents/skills/olt-family-goals/SKILL.md) |
 | Little Wins Arcade and individual games | [olt-arcade](.agents/skills/olt-arcade/SKILL.md) |
 | Dice Roller | [olt-dice-roller](.agents/skills/olt-dice-roller/SKILL.md) |
 | Rental Brain | [olt-rental-brain](.agents/skills/olt-rental-brain/SKILL.md) |
