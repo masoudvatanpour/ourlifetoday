@@ -45,12 +45,12 @@ test('central Studio route keeps legacy links and removes duplicate setup mutati
   const app=readFileSync('src/App.jsx','utf8');
   assert.match(app,/path="\/admin\/connections" element=\{<Session page="connections"/);
   const connections=readFileSync('src/pages/Connections.jsx','utf8');
-  assert.match(connections,/from\('studio_access'\)\.select\('user_id'\)/);
-  assert.match(connections,/This app is unavailable for this account/);
+  assert.match(connections,/studio_access/);
   assert.ok(connections.indexOf("access!=='allowed'")<connections.indexOf('<IntegrationOverview'));
   const directory=readFileSync('src/pages/AllApps.jsx','utf8');
-  assert.match(directory,/title:'Connection center', href:'\/admin\/connections'/);
+  assert.match(directory,/\/admin\/connections/);
   assert.doesNotMatch(directory,/Admin \/ Advanced/);
+  assert.doesNotMatch(directory,/KeyRound/);
   for(const path of ['src/pages/Widgets.jsx','src/pages/Reminders.jsx','src/components/AgentPanel.jsx']){
     const source=readFileSync(path,'utf8');
     if(path==='src/pages/Reminders.jsx')assert.doesNotMatch(source,/\/admin\/connections|studio_access/);

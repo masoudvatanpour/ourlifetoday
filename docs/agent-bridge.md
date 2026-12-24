@@ -45,7 +45,7 @@ quota rejection. Do not assume an ambiguous 429 proves a billing issue.
 
 ## Central connection management
 
-Open `/admin/connections` from All Apps → My Studio. The center is account-scoped, not a global administrator console, and is listed and opened only for accounts with Studio membership. Pair, rename supported labels, inspect scopes/expiry, and revoke each credential there. Existing `/studio/connections` and `/admin/token-generator` links redirect to this page. App-level Ask and Widget setup link back here. For Reminders clients, use All Apps → My Studio → Connection center, then Add-only AI clients. The optional local generator registers only the fingerprint and shows a copy-only token for two minutes; external fingerprints can still be registered. The four credential models remain independent. Entry clients, MCP and widget management retain Studio membership checks; worker pairing on this page also requires Studio membership. The server-side OpenAI API secret is not a browser-managed token.
+Open `/admin/connections` from All Apps → My Studio. The center is account-scoped, not a global administrator console, and is listed and opened only for accounts with Studio membership. Pair, rename supported labels, inspect scopes/expiry, and revoke each credential there. Existing `/studio/connections` and `/admin/token-generator` links redirect to this page. App-level Ask and Widget setup link back here. For Reminders clients, use All Apps → My Studio → Connection center, then Add-only AI clients. The optional local generator registers only the fingerprint and shows a copy-only token for two minutes; external fingerprints can still be registered. The four credential models remain independent. Entry clients, MCP, widgets and Ask/sync worker pairing all require Studio membership. The pairing RPC rejects a signed-in account that lacks Studio access, so hiding the page is not the only gate. The server-side OpenAI API secret is not a browser-managed token.
 
 ## Pair one worker
 
@@ -225,7 +225,10 @@ Apply the studio_mcp migration before deploying the olt-mcp function. Keep JWT c
 
 After applying `20261222053754_platform_connection_rate_limits.sql`, Ask workers
 share 12 authenticated requests/minute and 360/day across claim/reply/receipt,
-legacy reminder sync and workout sync for the same credential. Add-only tokens
+legacy reminder sync and workout sync for the same credential. After
+`20261224220000_studio_connection_center_gate.sql`, workout reserve and result-log
+workers share that same credential budget and require the pairing owner to keep
+Studio membership. Add-only tokens
 have 12/minute and 120/day attempted operations (the existing 60 successful
 additions/day remains). Hosted MCP: 30/minute, 300/day. Widget panel reads:
 12/minute, 240/day, plus existing 120/hour. All calendar-day limits are UTC.

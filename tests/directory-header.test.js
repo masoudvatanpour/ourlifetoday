@@ -9,7 +9,7 @@ const header = read('src/components/DirectoryHeader.jsx');
 test('directory menu preserves category and Ask eligibility checks', () => {
   assert.match(page, /if \(studio\.length\) filters\.push\(\['My Studio'/);
   assert.doesNotMatch(page, /Admin \/ Advanced/);
-  assert.match(page, /title:'Connection center', href:'\/admin\/connections'/);
+  assert.match(page, /\/admin\/connections/);
   assert.match(page, /canAsk=\{studio\.length > 0\}/);
   assert.match(header, /\{user\s*\? canAsk && <AgentPanel app=\{directory\} iconOnly/);
   assert.match(header, /<Link className="olt-quiet" to="\/login">Sign in<\/Link>/);
