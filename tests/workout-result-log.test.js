@@ -19,10 +19,11 @@ test('result log migration: queue, clarification, records, grants', () => {
   assert.match(migration, /\(owner_id, movement, record_lb, note, recorded_on\)/);
 });
 
-test('log tab, prompt timing, voice, Rx/scaled', () => {
+test('log tab, prompt timing, keyboard dictation, Rx/scaled', () => {
   assert.match(page, /data-day="log"/);
   assert.match(page, /90\*60000/);
-  assert.match(page, /SpeechRecognition/);
+  assert.doesNotMatch(page, /SpeechRecognition|data-log-mic/);
+  assert.match(page, /keyboard mic/);
   assert.match(page, /<option value="rx">Rx<\/option>/);
   assert.match(page, /My 1RMs/);
   assert.match(agent, /submit_result_log/);

@@ -257,7 +257,7 @@ function logPromptHtml() {
   const need = mine.find(l => l.status === "needs_clarification");
   if (need) return `<section class="card log-card"><h3>Muse needs one detail</h3>
     <p>${esc(need.clarification_question || "Can you clarify your result?")}</p>
-    <textarea id="log-answer" rows="2" placeholder="Voice or type your answer"></textarea>
+    <textarea id="log-answer" rows="2" placeholder="Type your answer — tip: use your keyboard mic 🎙 to dictate"></textarea>
     <div class="log-row"><button type="button" class="state-action" data-log-answer="${esc(need.id)}">Send answer</button></div></section>`;
   if (mine.length) return "";
   // Prompt ~30-60 min after session end (start+90m), client-side only.
@@ -270,8 +270,8 @@ function logFormHtml(dateStr, heading) {
   return `<section class="card log-card"><h3>${esc(heading)}</h3>
     <div class="log-row"><label class="reserve-note" for="log-division">Division</label>
     <select id="log-division"><option value="rx">Rx</option><option value="scaled">Scaled</option></select>
-    <button type="button" class="options-button" data-log-mic>🎙 Voice</button></div>
-    <textarea id="log-text" rows="4" placeholder="Voice or type your full result — loads, time/rounds, what you finished or modified"></textarea>
+    <span class="reserve-note">Tip: use your keyboard mic 🎙 to dictate</span></div>
+    <textarea id="log-text" rows="4" placeholder="Type your full result — loads, time/rounds, what you finished or modified"></textarea>
     <div class="log-row"><button type="button" class="state-action" data-log-submit="${esc(dateStr)}">Send to Muse</button>
     <span class="reserve-note">Muse enters it in PushPress next morning, notes prefaced [Masoud's Muse].</span></div></section>`;
 }
@@ -288,7 +288,7 @@ function logHtml() {
     html += `<section class="card log-card"><p class="reserve-status">${esc(l.session_date)} · ${esc(l.division)} · ${esc(l.status.replaceAll("_"," "))}</p>
       <p>${esc(l.result_text)}</p>
       ${l.status === "needs_clarification" ? `<p><strong>Muse asks:</strong> ${esc(l.clarification_question || "")}</p>
-        <textarea id="log-answer-${esc(l.id)}" rows="2" placeholder="Voice or type your answer"></textarea>
+        <textarea id="log-answer-${esc(l.id)}" rows="2" placeholder="Type your answer — tip: use your keyboard mic 🎙 to dictate"></textarea>
         <div class="log-row"><button type="button" class="state-action" data-log-answer="${esc(l.id)}">Send answer</button></div>` : ""}
       ${l.detail ? `<p class="reserve-note">${esc(l.detail)}</p>` : ""}</section>`;
   }
@@ -326,14 +326,6 @@ document.addEventListener("click", e => {
   const answer = e.target.closest("[data-log-answer]");
   if (answer && window.logAction) window.logAction("answer", answer.dataset.logAnswer, null,
     (document.getElementById("log-answer") || document.getElementById("log-answer-" + answer.dataset.logAnswer))?.value);
-  if (e.target.closest("[data-log-mic]")) {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const box = document.getElementById("log-text");
-    if (!SR || !box) { if (box) box.placeholder = "Use your keyboard mic to dictate here"; return; }
-    const rec = new SR(); rec.lang = "en-US"; rec.interimResults = false;
-    rec.onresult = ev => { box.value = (box.value + " " + ev.results[0][0].transcript).trim(); };
-    rec.start();
-  }
 });
 window.setWorkout = (payload, index) => { data = payload; if (index !== undefined) active = index; render(); };
 </script>
