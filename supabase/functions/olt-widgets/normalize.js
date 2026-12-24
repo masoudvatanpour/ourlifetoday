@@ -13,11 +13,12 @@ export function normalizeWorkout(record){
         .filter(Boolean).map(line=>text(line,120))
     };
   }).filter(p=>p.name||p.detail);
-  return {kind:'workout',date:record.date,state:'planned',title:parts[0]?.name||'Today’s workout',summary:text(d.summary,280),parts,source:'Gym workout'};
+  const label=['Today','Tomorrow','Monday'].includes(record.day_label)?record.day_label:'Today';
+  return {kind:'workout',date:record.date,day_label:label,state:'planned',title:parts[0]?.name||label+'’s workout',summary:text(d.summary,280),parts,source:'Gym workout'};
 }
 export function bundledWorkout(record,feed){
   if(record?.kind!=='workout'||record.state!=='fallback')return record;
   const entries=[...(Array.isArray(feed?.history)?feed.history:[]),...(Array.isArray(feed?.days)?feed.days:[])];
   const entry=entries.findLast(d=>d?.date===record.date);
-  return entry?normalizeWorkout({...record,state:'imported',entry}):{kind:'workout',date:record.date,state:'empty'};
+  return entry?normalizeWorkout({...record,state:'imported',entry}):{kind:'workout',date:record.date,day_label:record.day_label,state:'empty'};
 }

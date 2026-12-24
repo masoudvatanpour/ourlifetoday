@@ -179,3 +179,21 @@ test('large dashboard uses a double-height workout tile, native shortcut links a
   api.family('small');api.view('workout');
   assert.equal(api.render({...data,cards:[cards[1]]}).url,base+'/workout/');
 });
+
+test('widget workout title rolls to Tomorrow/Monday from day_label or future date',()=>{
+  assert.equal(widgetCard('workout',{state:'planned',title:'Strength',day_label:'Tomorrow'}).title,'Tomorrow’s workout');
+  assert.equal(widgetCard('workout',{state:'empty',day_label:'Monday'}).title,'Monday’s workout');
+  assert.equal(widgetCard('workout',{state:'planned',title:'Strength',day_label:'Today'}).title,'Today’s workout');
+  const tomorrow=new Date(Date.now()+86400000);
+  const iso=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(tomorrow);
+  // Only assert derivation when tomorrow PT is indeed the next PT date.
+  const todayIso=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date());
+  if(Math.round((Date.parse(iso)-Date.parse(todayIso))/86400000)===1)
+    assert.equal(widgetCard('workout',{state:'planned',title:'Strength',date:iso}).title,'Tomorrow’s workout');
+  const normalized=normalizeWorkout({kind:'workout',date:iso,day_label:'Tomorrow',state:'imported',entry:{summary:'x',parts:[]}});
+  assert.equal(normalized.day_label,'Tomorrow');assert.equal(normalized.title,'Tomorrow’s workout');
+  const migration=readFileSync(new URL('../supabase/migrations/20261223213000_widget_workout_rollover.sql',import.meta.url),'utf8');
+  assert.match(migration,/workout_result_logs/);assert.match(migration,/workout_reservations/);
+  assert.match(migration,/interval '60 minutes'/);assert.match(migration,/day_label/);
+  assert.match(migration,/create or replace function public\.olt_widget_read/);
+});

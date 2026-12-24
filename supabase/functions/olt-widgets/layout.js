@@ -32,7 +32,21 @@ export function widgetCard(kind,r,status=200){
     const items=(Array.isArray(r.items)?r.items:[]).slice(0,8).map(x=>({label:[clean(x.person,40),clean(x.label,60)].filter(Boolean).join(' · '),value:String(num(x.total))}));
     return {...meta,state:'ok',headline:items.length?'':'No counters today',rows:items,total:num(r.count)};
   }
-  if(kind==='workout')return {...meta,state:'ok',headline:r.state==='planned'?clean(r.title)||'Today’s plan':r.state==='disabled'?'Workouts off':'No workout posted',detail:r.state==='planned'?clean(r.summary,280):'',extra:r.state==='planned'?(Array.isArray(r.parts)?r.parts.slice(1,3).map(p=>clean(p.name,75)).filter(Boolean).join(' · '):''):'',workoutSections:r.state==='planned'?workoutSections(r):[]};
+  if(kind==='workout'){
+    // Dynamic title: server day_label wins; else derive from record date vs
+    // today in Los Angeles so an older edge normalizer still labels right.
+    let label=['Today','Tomorrow','Monday'].includes(r.day_label)?r.day_label:null;
+    if(!label&&typeof r.date==='string'){
+      const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date());
+      if(r.date===today)label='Today';
+      else if(r.date>today){
+        const diff=Math.round((Date.parse(r.date)-Date.parse(today))/86400000);
+        label=diff===1?'Tomorrow':new Intl.DateTimeFormat('en-US',{weekday:'long',timeZone:'UTC'}).format(new Date(r.date+'T12:00:00Z'));
+      }
+    }
+    label=label||'Today';
+    return {...meta,title:label+'’s workout',state:'ok',headline:r.state==='planned'?clean(r.title)||label+'’s plan':r.state==='disabled'?'Workouts off':'No workout posted',detail:r.state==='planned'?clean(r.summary,280):'',extra:r.state==='planned'?(Array.isArray(r.parts)?r.parts.slice(1,3).map(p=>clean(p.name,75)).filter(Boolean).join(' · '):''):'',workoutSections:r.state==='planned'?workoutSections(r):[]};
+  }
   if(kind==='reminders')return {...meta,state:'ok',headline:String(num(r.today)+num(r.overdue))+' due or overdue',detail:num(r.overdue)+' overdue · '+num(r.active)+' open'};
   return {...meta,state:'ok',headline:num(r.attention)+' need attention',detail:num(r.ready)+' ready · '+num(r.overdue)+' overdue · '+num(r.soon)+' due soon'};
 }
