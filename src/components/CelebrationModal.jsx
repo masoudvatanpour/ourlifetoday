@@ -22,6 +22,11 @@ export default function CelebrationModal({ show, onClose, title, subtitle, rewar
 
   useEffect(() => {
     if (!show) return;
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) {
+      setPieces([]);
+      return;
+    }
     const newPieces = Array.from({ length: CONFETTI_COUNT }, (_, i) => ({
       id: i,
       color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],

@@ -28,7 +28,6 @@ button:disabled{opacity:.45;cursor:default}
 <link rel="stylesheet" href="../player.css">
 <script src="../player.js" defer></script>
 <link rel="stylesheet" href="../primitives.css">
-<script src="../loop.js"></script>
 </head>
 <body>
 <a class="exit-game" href="../" aria-label="Exit game and return to Arcade">×</a>
@@ -51,6 +50,8 @@ const $=id=>document.getElementById(id), c=$('field').getContext('2d'), w=360,h=
 c.scale(2,2);
 const rnd=(a,b)=>a+Math.random()*(b-a), clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const stars=Array.from({length:105},()=>[rnd(0,w),rnd(0,h),rnd(.35,1.5),rnd(.12,.8)]);
+const motionQuery=matchMedia('(prefers-reduced-motion: reduce)');
+function reducedMotion(){return motionQuery.matches;}
 const accent=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
 let phase='ready', last=0, mode='normal', elapsed=0, visual=0;
 const names={normal:'Standard',easy:'Relaxed',hard:'Expert'};
@@ -119,7 +120,7 @@ function step(dt){
   else if(shields<=0)finish(`Shield down. You rescued ${score} crew pods. Try another mission!`);
 }
 function draw(){
-  backdrop('#070c25','#201649',visual*27);
+  backdrop('#070c25','#201649',reducedMotion()?0:visual*27);
   glow(245,104,146,'#8b49c45c');glow(68,258,190,'#1b68cc31');
   c.strokeStyle='#93aff028';c.setLineDash([3,8]);for(let i=1;i<5;i++){c.beginPath();c.moveTo(72*i,0);c.lineTo(72*i,h);c.stroke();}c.setLineDash([]);
   for(const o of objects){c.save();c.translate(o.x,o.y);c.rotate(o.rot);
@@ -127,10 +128,10 @@ function draw(){
     else{glow(0,0,o.r+12,'#f67d3d38');c.fillStyle='#a54d3c';c.strokeStyle='#ffad77';c.lineWidth=2;c.beginPath();for(let i=0;i<9;i++){const a=i*Math.PI*2/9,r=o.r*(i%2?.83:1);c.lineTo(Math.cos(a)*r,Math.sin(a)*r);}c.closePath();c.fill();c.stroke();circle(-3,-3,4,'#70384b');circle(5,5,3,'#773545');}
     c.restore();
   }
-  for(let i=trail.length-1;i>=0;i--){c.globalAlpha=(20-i)/80;circle(trail[i].x,trail[i].y+15+i*1.6,Math.max(1,8-i*.27),'#74ffd9');}c.globalAlpha=1;
+  if(!reducedMotion()){for(let i=trail.length-1;i>=0;i--){c.globalAlpha=(20-i)/80;circle(trail[i].x,trail[i].y+15+i*1.6,Math.max(1,8-i*.27),'#74ffd9');}c.globalAlpha=1;}
   c.save();c.translate(x,y);if(grace>0&&Math.floor(grace*13)%2)c.globalAlpha=.46;
   glow(0,5,38,'#6ff4dc60');c.fillStyle='#a2fff2';c.beginPath();c.moveTo(0,-20);c.quadraticCurveTo(13,-5,18,15);c.lineTo(3,10);c.lineTo(0,14);c.lineTo(-3,10);c.lineTo(-18,15);c.quadraticCurveTo(-13,-5,0,-20);c.fill();circle(0,-2,6,'#286d98');circle(-1,-3,2,'#e6fff6');c.restore();
-  for(const b of burst){c.globalAlpha=1-b.t/.75;glow(b.x,b.y,25,b.color+'80');text(b.x,b.y-b.t*38,b.label,19,b.color);}c.globalAlpha=1;
+  for(const b of burst){c.globalAlpha=reducedMotion()?1:1-b.t/.75;glow(b.x,b.y,25,b.color+'80');text(b.x,reducedMotion()?b.y:b.y-b.t*38,b.label,19,b.color);}c.globalAlpha=1;
   if(phase==='ready'){text(180,140,'The crew is counting on you',19,accent);text(180,168,'Slide the ship · Green pods only',13,'#d8d7ff');}
 }
 

@@ -1,4 +1,4 @@
-/* Shared by the site and the standalone arcade. Keep anchor targets below the bar. */
+/* Shared by static apps and the standalone arcade. Keep anchor targets below the bar. */
 :root {
   --olt-bar-height: calc(60px + env(safe-area-inset-top, 0px));
   scroll-padding-top: var(--olt-bar-height);

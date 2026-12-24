@@ -17,7 +17,10 @@ let canvas = $('canvas');
 const pad = $('.dpad'),
   menu = $('dialog'),
   marker = $('#marker'),
-  reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
+function reducedMotion() {
+  return motionQuery.matches;
+}
 let s = create(cafe, 0),
   view,
   plan = false,
@@ -84,6 +87,8 @@ function mapMode(on) {
   );
   $('#map').hidden = !view;
   $('#map').setAttribute('aria-pressed', String(plan));
+  const motionNote = $('#motion-note');
+  if (motionNote) motionNote.hidden = !(plan && reducedMotion());
   resetInput();
 }
 function drawMap(goal) {
@@ -380,7 +385,7 @@ function frame(now) {
         yaw,
         moving: dx || dz ? Math.atan2(dx, dz) : null,
         dt,
-        reduced,
+        reduced: reducedMotion(),
       });
     } catch (error) {
       console.warn(error);
@@ -398,7 +403,7 @@ async function init() {
     const { renderer } = await import('./world.js');
     view = renderer(canvas);
     bindCanvas();
-    mapMode(reduced);
+    mapMode(reducedMotion());
   } catch {
     fallback();
   }
@@ -409,6 +414,9 @@ document.addEventListener('visibilitychange', () => {
     last = performance.now();
     kick();
   }
+});
+motionQuery.addEventListener('change', () => {
+  if (reducedMotion()) mapMode(true);
 });
 window.addEventListener('pagehide', (e) => {
   if (!e.persisted) {

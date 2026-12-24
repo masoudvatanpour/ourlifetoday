@@ -98,7 +98,9 @@ html[data-game] .game-privacy {
   transform: translateX(-50%);
   border-radius: 10px 10px 0 0;
   font-size: 12px;
-  padding: 6px 15px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 10px 15px;
   writing-mode: horizontal-tb;
   background: var(--panel);
 }

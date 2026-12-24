@@ -164,12 +164,14 @@ h1, h2, .brand, .app-card strong, .profile strong, dd {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: .01ms !important;
+    animation-delay: 0s !important;
     transition-duration: .01ms !important;
   }
   .primary, .olt-quiet, .google, .ui-btn, .board-btn, .board-filter button,
   .filter-toggle, .fb-button, .fb-quiet, .fg-record, .ask-launch,
   .entry-bar :is(a, button), .directory-category, .nav-item,
-  .app-card, .profile, .goal-item, .fb-book-card, .board-approve-all {
+  .app-card, .profile, .goal-item, .fb-book-card, .board-approve-all,
+  .ask-box button, .property-grid a, .dice-choice, .active\:scale-90 {
     transform: none !important;
   }
 }

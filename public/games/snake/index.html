@@ -31,7 +31,6 @@ main .actions .settings label{display:grid;gap:4px;min-width:0;grid-template-col
 <link rel="stylesheet" href="../player.css">
 <script src="../player.js" defer></script>
 <link rel="stylesheet" href="../primitives.css">
-<script src="../loop.js"></script>
 </head>
 <body>
 <a class="exit-game" href="../" aria-label="Exit game and return to Arcade">×</a>
@@ -67,6 +66,8 @@ const $=id=>document.getElementById(id), c=$('field').getContext('2d'), w=360,h=
 c.scale(2,2);
 const rnd=(a,b)=>a+Math.random()*(b-a), clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const stars=Array.from({length:105},()=>[rnd(0,w),rnd(0,h),rnd(.35,1.5),rnd(.12,.8)]);
+const motionQuery=matchMedia('(prefers-reduced-motion: reduce)');
+function reducedMotion(){return motionQuery.matches;}
 const accent=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
 let phase='ready', last=0, mode='normal', elapsed=0, visual=0;
 const names={normal:'Standard',easy:'Relaxed',hard:'Expert'};
@@ -150,7 +151,7 @@ function draw(){
    c.fillStyle='#f68148'; c.fillRect(x+3,y+5,10,7);
  }
  const fx=padX+food[0]*cell+cell/2,fy=padY+food[1]*cell+cell/2;
- glow(fx,fy,27,'#e78bff8a');circle(fx,fy,5.2+Math.sin(visual*6), '#f6abff');circle(fx-1.8,fy-1.7,1.6,'#fff5ff');
+ glow(fx,fy,27,'#e78bff8a');circle(fx,fy,reducedMotion()?5.2:5.2+Math.sin(visual*6), '#f6abff');circle(fx-1.8,fy-1.7,1.6,'#fff5ff');
  for(let i=body.length-1;i>=0;i--){
    const [a,b]=body[i],x=padX+a*cell,y=padY+b*cell;
    c.fillStyle=i===0?'#cdff8b':`hsl(${126-i*1.5} 75% ${Math.max(37,61-i)}%)`;c.beginPath();c.roundRect(x+1,y+1,cell-2,cell-2,4);c.fill();

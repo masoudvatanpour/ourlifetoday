@@ -13,6 +13,12 @@ function gamePages() {
   return pages;
 }
 
+function reducedMotionBlock(css) {
+  const start = css.search(/@media\s*\(\s*prefers-reduced-motion:\s*reduce\s*\)/);
+  assert.ok(start >= 0, 'missing reduced-motion block');
+  return css.slice(start);
+}
+
 test('game styling tokens and primitives are the shared source of truth', () => {
   const tokens = read('public/games/tokens.css');
   const primitives = read('public/games/primitives.css');
@@ -30,8 +36,7 @@ test('game styling tokens and primitives are the shared source of truth', () => 
   assert.match(primitives, /translateY\(var\(--game-press-depth-sm\)\)/);
   assert.match(primitives, /\.collection-card/);
   assert.match(primitives, /\.exit-game/);
-  assert.match(read('public/games/loop.js'), /oltHoldLoop/);
-  assert.match(read('public/games/loop.js'), /document\.hidden/);
+  assert.match(primitives, /min-width:\s*var\(--game-control-h\)/);
 });
 
 test('catalog and every game load the shared game UI stylesheets', () => {
@@ -41,12 +46,16 @@ test('catalog and every game load the shared game UI stylesheets', () => {
     assert.ok(html.includes(`href="${prefix}tokens.css"`), page + ' tokens');
     assert.ok(html.includes(`href="${prefix}primitives.css"`), page + ' primitives');
     assert.doesNotMatch(html, /app-ui\.css/);
-    if (page !== 'index.html') {
-      assert.ok(html.includes(`src="${prefix}loop.js"`), page + ' loop');
-    }
+    assert.doesNotMatch(html, /loop\.js/);
   }
   assert.doesNotMatch(read('public/games/index.html'), /app-ui\.css/);
   assert.doesNotMatch(read('public/workout/index.html'), /games\/tokens\.css|games\/primitives\.css/);
+});
+
+test('unused loop helper is gone because each game already pauses its own frames', () => {
+  assert.equal(existsSync(new URL('../public/games/loop.js', import.meta.url)), false);
+  assert.equal(existsSync(new URL('../public/games/back.css', import.meta.url)), false);
+  assert.equal(existsSync(new URL('../public/back-bar.css', import.meta.url)), true);
 });
 
 test('unused generic mascot files are gone and referenced mascots remain', () => {
@@ -82,4 +91,61 @@ test('animation loops stop while the page is hidden or a game is paused', () => 
   assert.match(read('public/games/play.js'), /sheet\.open/);
   assert.match(read('public/games/parking/game.js'), /menu\.open/);
   assert.match(read('public/games/adventure.js'), /menu\.open \|\| document\.hidden/);
+});
+
+test('decorative canvas motion and adventure preference stay live under reduced motion', () => {
+  for (const path of ['public/games/snake/index.html', 'public/games/orbit/index.html', 'public/games/lander/index.html']) {
+    const html = read(path);
+    assert.match(html, /matchMedia\('\(prefers-reduced-motion: reduce\)'\)/, path);
+    assert.match(html, /function reducedMotion\(\)/, path);
+    assert.match(html, /reducedMotion\(\)/, path);
+  }
+  const adventure = read('public/games/adventure.js');
+  assert.match(adventure, /motionQuery = matchMedia\('\(prefers-reduced-motion: reduce\)'\)/);
+  assert.match(adventure, /function reducedMotion\(\)/);
+  assert.match(adventure, /reduced: reducedMotion\(\)/);
+  assert.match(adventure, /mapMode\(reducedMotion\(\)\)/);
+  assert.doesNotMatch(adventure, /matchMedia\('\(prefers-reduced-motion: reduce\)'\)\.matches/);
+  const math = read('public/games/math/index.html');
+  const scrolls = [...math.matchAll(/scrollIntoView\(\{\s*behavior:\s*([^}]+)\}\)/g)];
+  assert.ok(scrolls.length >= 2);
+  for (const [, behavior] of scrolls) {
+    assert.match(behavior, /prefers-reduced-motion: reduce/);
+    assert.match(behavior, /'auto'/);
+  }
+});
+
+test('four droppers, privacy chips and parking exit use shared chrome', () => {
+  const primitives = read('public/games/primitives.css');
+  const player = read('public/games/player.css');
+  const parking = read('public/games/parking/parking.css');
+  assert.match(primitives, /\.droppers button/);
+  assert.match(primitives, /\.droppers button[\s\S]*transition:/);
+  assert.match(read('public/games/four/index.html'), /class="droppers"/);
+  assert.match(player, /\.game-privacy \{[\s\S]*min-height:\s*44px/);
+  assert.match(read('public/games/adventure.css'), /\.game-privacy \{[\s\S]*min-height:\s*44px/);
+  assert.match(parking, /\.game-privacy \{[\s\S]*min-height:\s*44px/);
+  assert.doesNotMatch(parking, /html\[data-game='parking'\] \.exit-game,\s*html\[data-game='parking'\] \.game-privacy/);
+  assert.match(read('public/games/player.css'), /\.exit-game \{[\s\S]*background: var\(--game-gold\)/);
+});
+
+test('adventure reduced-motion map mode is labeled', () => {
+  for (const path of ['public/games/dino/index.html', 'public/games/guinea/index.html']) {
+    assert.match(read(path), /id="motion-note"/);
+    assert.match(read(path), /flat 2D map/);
+  }
+  assert.match(read('public/games/adventure.js'), /motionNote\.hidden = !\(plan && reducedMotion\(\)\)/);
+});
+
+test('hero focus rings stay visible and catalog hover lift needs a hover pointer', () => {
+  for (const path of ['public/games/heroes/index.html', 'public/games/math/index.html']) {
+    const html = read(path);
+    assert.doesNotMatch(html, /:focus-visible[^{]*\{[^}]*outline:\s*none/);
+    assert.match(html, /\.hero-card:focus-visible/);
+  }
+  const collection = read('public/games/collection.css');
+  const hoverBlock = collection.match(/@media \(hover: hover\) \{[\s\S]*?\}/);
+  assert.ok(hoverBlock, 'collection hover lift should sit in a hover media query');
+  assert.match(hoverBlock[0], /collection-card:hover/);
+  assert.match(reducedMotionBlock(read('public/games/primitives.css')), /transform: none !important/);
 });

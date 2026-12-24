@@ -19,7 +19,7 @@
   .group-shot { display:block; width:min(520px,92vw); margin:0 auto 16px; border-radius:24px; box-shadow:0 14px 34px -18px #34214688; }
   .heroes { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; max-width:720px; margin:0 auto; }
   .hero-card { background:#fff; border:3px solid #d9ecd2; border-radius:22px; padding:12px 8px 10px; cursor:pointer; text-align:center; font:inherit; transition:transform .12s, border-color .12s; }
-  .hero-card:hover, .hero-card:focus-visible { transform:translateY(-3px); border-color:#7ac74f; outline:none; }
+  .hero-card:hover, .hero-card:focus-visible { transform:translateY(-3px); border-color:#7ac74f; }
   .hero-card img { height:160px; max-width:100%; object-fit:contain; }
   .hero-card strong { display:block; font-size:1.25rem; margin-top:4px; }
   .hero-card small { color:#625971; font-weight:700; }
@@ -61,7 +61,6 @@
 <link rel="stylesheet" href="../player.css">
 <script src="../player.js" defer></script>
 <link rel="stylesheet" href="../primitives.css">
-<script src="../loop.js"></script>
 </head>
 <body>
 <a class="exit-game" href="../" aria-label="Exit game and return to Arcade">×</a>
@@ -216,7 +215,7 @@ function finish() {
   document.getElementById('overlay-text').textContent =
     `You earned ${score} of ${TOTAL} stars. Sprout did a happy dinosaur dance!`;
   document.getElementById('overlay').style.display = 'block';
-  document.getElementById('overlay').scrollIntoView({ behavior: 'smooth' });
+  document.getElementById('overlay').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 
 function startGame() {
@@ -227,7 +226,7 @@ function startGame() {
   document.getElementById('picker').style.display = 'none';
   document.getElementById('game-screen').style.display = 'block';
   nextQuestion();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 
 document.querySelectorAll('.hero-card').forEach(card => {
@@ -237,7 +236,7 @@ document.querySelectorAll('.hero-card').forEach(card => {
     document.getElementById('modes').hidden = false;
     document.querySelectorAll('.mode-btn').forEach(b =>
       b.style.borderColor = b.dataset.mode === mode ? '#7ac74f' : '');
-    document.getElementById('modes').scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('modes').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   });
 });
 document.querySelectorAll('.mode-btn').forEach(btn => {

@@ -81,7 +81,7 @@ export default function ParentGoals() {
             <button
               key={kid.id}
               aria-pressed={active} disabled={busy} onClick={() => switchKid(kid.id)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-full font-bold text-sm flex-shrink-0 transition-all ${
+              className={`flex items-center gap-2 min-h-11 px-4 py-2 rounded-full font-bold text-sm flex-shrink-0 transition-all ${
                 active ? 'bg-emerald-800 text-white' : 'bg-white text-gray-600 border border-gray-200'
               }`}
             >
@@ -161,7 +161,7 @@ export default function ParentGoals() {
                 <button
                   key={icon} aria-pressed={form.icon === icon}
                   onClick={() => setForm((f) => ({ ...f, icon }))}
-                  className={`text-3xl p-1 rounded-xl ${form.icon === icon ? 'bg-gray-200 ring-2 ring-gray-400' : ''}`}
+                  className={`text-3xl min-h-11 min-w-11 p-1 rounded-xl ${form.icon === icon ? 'bg-gray-200 ring-2 ring-gray-400' : ''}`}
                 >
                   {icon}
                 </button>
@@ -176,7 +176,7 @@ export default function ParentGoals() {
                 <button
                   key={cat} aria-pressed={form.category === cat}
                   onClick={() => setForm((f) => ({ ...f, category: cat }))}
-                  className={`px-3 py-1.5 rounded-full text-sm font-semibold capitalize transition-all ${
+                  className={`min-h-11 px-3 py-1.5 rounded-full text-sm font-semibold capitalize transition-all ${
                     form.category === cat ? 'ring-2 ring-offset-1 ring-gray-500 ' : 'opacity-70'
                   } ${CATEGORY_COLORS[cat]}`}
                 >
@@ -197,7 +197,7 @@ export default function ParentGoals() {
                       const days = Array.isArray(f.daysOfWeek) ? f.daysOfWeek : ALL_DAYS;
                       return { ...f, daysOfWeek: on ? days.filter((d) => d !== day) : [...days, day].sort((a, b) => a - b) };
                     })}
-                    className={`px-3 py-1.5 rounded-full text-sm font-semibold ${on ? 'bg-emerald-800 text-white' : 'bg-white text-gray-500 border border-gray-200'}`}>
+                    className={`min-h-11 px-3 py-1.5 rounded-full text-sm font-semibold ${on ? 'bg-emerald-800 text-white' : 'bg-white text-gray-500 border border-gray-200'}`}>
                     {label}
                   </button>
                 );
@@ -220,11 +220,11 @@ function GoalRow({ goal, inactive, busy, onEdit, onToggle, onDelete }) {
         <span className={`text-xs px-2 py-0.5 rounded-full capitalize ${CATEGORY_COLORS[goal.category]}`}>{goal.category}</span>{' '}
         <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">{daysLabel(goal)}</span>
       </div>
-      <button disabled={busy} aria-label={goal.active ? "Pause goal" : "Resume goal"} onClick={onToggle} className={`text-sm px-2 py-1 rounded-lg font-semibold ${goal.active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
+      <button disabled={busy} aria-label={goal.active ? "Pause goal" : "Resume goal"} onClick={onToggle} className={`text-sm min-h-11 px-3 py-2 rounded-lg font-semibold ${goal.active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
         {goal.active ? '✓ On' : 'Off'}
       </button>
-      <button disabled={busy} aria-label="Edit goal" onClick={onEdit} className="p-2 rounded-xl bg-gray-100 text-gray-600 active:scale-90"><Pencil size={18} /></button>
-      <button disabled={busy} aria-label="Delete goal" onClick={onDelete} className="p-2 rounded-xl bg-red-50 text-red-500 active:scale-90"><Trash2 size={18} /></button>
+      <button disabled={busy} aria-label="Edit goal" onClick={onEdit} className="inline-flex items-center justify-center min-h-11 min-w-11 p-2 rounded-xl bg-gray-100 text-gray-600 active:scale-90"><Pencil size={18} /></button>
+      <button disabled={busy} aria-label="Delete goal" onClick={onDelete} className="inline-flex items-center justify-center min-h-11 min-w-11 p-2 rounded-xl bg-red-50 text-red-500 active:scale-90"><Trash2 size={18} /></button>
     </div>
   );
 }

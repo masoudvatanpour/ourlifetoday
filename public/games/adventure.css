@@ -123,6 +123,23 @@ small {
   max-width: 94%;
   font-size: 14px;
 }
+#motion-note {
+  position: absolute;
+  top: calc(var(--top) + 98px);
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #102939e6;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  width: max-content;
+  max-width: 94%;
+  z-index: 2;
+}
 #marker {
   position: absolute;
   pointer-events: none;
@@ -139,7 +156,7 @@ small {
   position: absolute;
   left: var(--edge);
   right: var(--end);
-  bottom: max(12px, env(safe-area-inset-bottom));
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 48px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -179,7 +196,9 @@ html[data-game] .game-privacy {
   right: 50%;
   transform: translateX(50%);
   writing-mode: horizontal-tb;
-  padding: 7px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 10px 14px;
   font-size: 12px;
 }
 dialog {
@@ -248,7 +267,7 @@ nav [aria-current='true'] {
     padding: 5px 10px;
   }
   .thumbs {
-    bottom: 6px;
+    bottom: calc(6px + 48px);
   }
 }
 #act.ready {
