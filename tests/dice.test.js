@@ -3,9 +3,10 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { sections } from '../src/lib/apps.js';
 import {
-  DEFAULT_COUNT, DEFAULT_SIDES, DIE_SIDES, calloutsFor, clampCount, createDice,
-  historyEntry, pushHistory, randomInt, releaseAll, resizeDice, rollDice,
-  sessionStats, toggleHold, totalOf,
+  DEFAULT_COUNT, DEFAULT_SIDES, DIE_SIDES, FLICKER_AT, TOSS_MS, allDiceHeld,
+  calloutsFor, clampCount, createDice, emptyTally, formatTally, randomInt,
+  recordTally, releaseAll, resizeDice, rollDice, tallyAverage, toggleHold,
+  tossMotion, totalOf,
 } from '../src/lib/dice.js';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
@@ -45,6 +46,8 @@ test('rolls stay inside each die range and held dice keep their faces', () => {
   assert.equal(rolled[1].held, true);
   assert.equal(rolled[0].held, false);
   assert.equal(releaseAll(rolled).every(die => !die.held), true);
+  assert.equal(allDiceHeld(toggleHold(toggleHold(toggleHold(start, 0), 1), 2)), true);
+  assert.equal(allDiceHeld(held), false);
   assert.equal(totalOf([{ value: 2 }, { value: 5 }]), 7);
 });
 
@@ -58,16 +61,25 @@ test('single-die and multi-dice callouts cover the requested table moments', () 
   assert.deepEqual(calloutsFor(6, [2, 5]), []);
 });
 
-test('session history keeps newest rolls, stats and a bounded list', () => {
-  const first = historyEntry({ sides: 6, dice: [{ value: 2, held: false }], id: 'a', at: 1 });
-  const second = historyEntry({ sides: 6, dice: [{ value: 4, held: false }, { value: 4, held: true }], id: 'b', at: 2 });
-  const history = pushHistory(pushHistory([], first), second);
-  assert.equal(history[0].id, 'b');
-  assert.deepEqual(sessionStats(history), { rolls: 2, average: 5, highest: 8, lowest: 2 });
-  assert.equal(pushHistory(history, first, 1).length, 1);
-  const resized = resizeDice(second.values.map((value, index) => ({ value, held: second.held[index] })), 1, 6);
+test('session tally keeps a running average without a roll log', () => {
+  const first = recordTally(emptyTally(), 2);
+  const second = recordTally(first, 8);
+  assert.deepEqual(second, { rolls: 2, sum: 10 });
+  assert.equal(tallyAverage(second), 5);
+  assert.equal(formatTally(second), 'Avg 5.0 · 2 rolls');
+  assert.equal(formatTally(emptyTally()), '');
+  const resized = resizeDice([{ value: 4, held: true }, { value: 4, held: false }], 1, 6);
   assert.equal(resized.length, 1);
   assert.equal(resized[0].held, false);
+});
+
+test('toss motion stays inside the short stagger and tilt range', () => {
+  assert.equal(TOSS_MS, 480);
+  assert.deepEqual(FLICKER_AT, [60, 135, 235, 355]);
+  const motion = tossMotion(sequence([0, 0.99, 0.5]));
+  assert.ok(motion.delay >= 0 && motion.delay <= 60);
+  assert.ok(motion.spin === 1 || motion.spin === -1);
+  assert.ok(motion.tilt >= -2.5 && motion.tilt <= 2.5);
 });
 
 test('dice roller is a public directory app with local-only session state', () => {
@@ -75,20 +87,32 @@ test('dice roller is a public directory app with local-only session state', () =
   assert.ok(publicApps.some(app => app.href === '/dice' && app.title === 'Dice Roller'));
   const app = read('src/App.jsx');
   const page = read('src/pages/DiceRoller.jsx');
+  const css = read('src/pages/DiceRoller.css');
   assert.match(app, /path="\/dice"/);
   assert.doesNotMatch(app, /path="\/dice\/"/);
   assert.doesNotMatch(app, /page="dice"/);
-  assert.match(read('src/pages/DiceRoller.css'), /\.pip \{[^}]*display:\s*block/);
+  assert.match(css, /\.pip \{[^}]*display:\s*block/);
+  assert.match(css, /max-width:\s*680px/);
+  assert.match(css, /@media \(pointer: coarse\)/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.match(page, /1 die/);
   assert.match(page, /Release all/);
-  assert.match(page, /Clear history/);
-  assert.ok(page.indexOf('Roll dice') < page.indexOf('How many dice'));
-  assert.ok(page.indexOf('dice-tray') < page.indexOf('How many dice'));
+  assert.match(page, /All dice held/);
+  assert.match(page, /formatTally/);
+  assert.match(read('src/lib/dice.js'), /Avg /);
+  assert.match(page, /Space to roll · Tap a die to hold/);
+  assert.doesNotMatch(page, /Clear history|Recent rolls|dice-history/);
+  assert.ok(page.indexOf('dice-tray') < page.indexOf('dice-roll'));
+  assert.ok(page.indexOf('dice-roll') < page.indexOf('<legend>Count</legend>'));
   assert.match(page, /dice-roll/);
+  assert.match(page, /navigator\.vibrate/);
+  assert.match(page, /stopPropagation/);
   assert.match(read('src/lib/dice.js'), /DEFAULT_COUNT = 1/);
   assert.match(read('src/lib/dice.js'), /DEFAULT_SIDES = 6/);
   assert.match(page, /event\.code !== 'Space'/);
   assert.match(page, /signOut=\{false\}/);
+  assert.match(page, /title="Dice Roller"/);
   assert.doesNotMatch(page, /localStorage|sessionStorage|indexedDB|supabase|fetch\(/);
   assert.doesNotMatch(read('src/lib/dice.js'), /localStorage|sessionStorage|Math\.random/);
+  assert.doesNotMatch(page, /Math\.random/);
 });
