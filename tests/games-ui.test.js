@@ -125,6 +125,9 @@ test('four droppers, privacy chips and parking exit use shared chrome', () => {
   assert.match(player, /\.game-privacy \{[\s\S]*min-height:\s*44px/);
   assert.match(read('public/games/adventure.css'), /\.game-privacy \{[\s\S]*min-height:\s*44px/);
   assert.match(parking, /\.game-privacy \{[\s\S]*min-height:\s*44px/);
+  assert.match(read('public/games/play.css'), /html\[data-game='basketball'\]:not\(\.embedded\) #shoot/);
+  assert.match(read('public/games/play.css'), /html:is\(\[data-game='chess'\], \[data-game='checkers'\]\):not\(\.embedded\) #bar/);
+  assert.match(read('public/games/play.css'), /52px \+ env\(safe-area-inset-bottom/);
   assert.doesNotMatch(parking, /html\[data-game='parking'\] \.exit-game,\s*html\[data-game='parking'\] \.game-privacy/);
   assert.match(read('public/games/player.css'), /\.exit-game \{[\s\S]*background: var\(--game-gold\)/);
 });

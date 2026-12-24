@@ -104,6 +104,7 @@ test('login privacy link and privacy header keep 44px shell targets', () => {
   assert.match(privacy, /class="app-brand"/);
   assert.match(privacy, /class="app-back"/);
   assert.match(privacy, /Our Life Today/);
+  assert.match(privacy, /nav\[aria-label="On this page"\] a\{[^}]*min-height:\s*44px/);
 });
 
 test('shared app header keeps All apps and sign-out on utility pages', () => {
