@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {startBoundedPoll,pollPolicies,retryAfterMs,resumePollingAfterAuth} from '../src/lib/boundedPolling.js';
+import {startBoundedPoll,pollPolicies,retryAfterMs,resumePollingAfterAuth,resumePollingAfterSessionRefresh} from '../src/lib/boundedPolling.js';
 const day=86_400_000;
 let sequence=0;
 function harness(policy,read,options={}){
@@ -69,6 +69,25 @@ test('remount after sign-in recovery is allowed; remount while signed out stays 
   resumePollingAfterAuth();await h.advance(5_000);assert.equal(h.calls.length,2);
   h.remount();await h.advance(100_000);assert.equal(h.calls.length,2);
   h.stop();
+});
+test('token refresh resumes 401-halted pollers but not persistent 403s',async()=>{
+  const forbidden=harness(pollPolicies.library,()=>{throw {status:403};});
+  await forbidden.advance(0);assert.equal(forbidden.calls.length,1);
+  resumePollingAfterSessionRefresh();forbidden.refresh();forbidden.win.dispatchEvent(new Event('focus'));
+  await forbidden.advance(100_000);assert.equal(forbidden.calls.length,1);
+  forbidden.remount();await forbidden.advance(100_000);assert.equal(forbidden.calls.length,1);
+  resumePollingAfterAuth();await forbidden.advance(5_000);assert.equal(forbidden.calls.length,2);
+  forbidden.stop();
+
+  const denied=harness(pollPolicies.reminders,()=>{throw {status:401,code:'42501'};});
+  await denied.advance(0);resumePollingAfterSessionRefresh();await denied.advance(5_000);
+  assert.equal(denied.calls.length,1);denied.stop();
+
+  let expired=true;
+  const session=harness(pollPolicies.inbox,()=>{if(expired)throw {status:401};return {};});
+  await session.advance(0);assert.equal(session.calls.length,1);
+  expired=false;resumePollingAfterSessionRefresh();await session.advance(5_000);
+  assert.equal(session.calls.length,2);session.stop();
 });
 test('empty result backs off exponentially with additive jitter and retry-after is respected',async()=>{
   const h=harness({interval:1000,cap:100},()=>({empty:true}));await h.advance(10000);

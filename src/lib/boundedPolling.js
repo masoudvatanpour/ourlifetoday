@@ -12,20 +12,34 @@ export function isAuthFailure(error) {
   return [401,403,'401','403','42501','PGRST301','PGRST302','PGRST303'].includes(error?.status)
     || ['42501','PGRST301','PGRST302','PGRST303'].includes(error?.code);
 }
+export function isForbiddenFailure(error) {
+  return [403,'403','42501'].includes(error?.status) || ['42501'].includes(error?.code);
+}
 export function retryAfterMs(value, now=Date.now()) {
   if (value == null || value === '') return 0;
   const seconds = Number(value);
   return Number.isFinite(seconds) ? Math.max(0,seconds*1000) : Math.max(0,Date.parse(value)-now || 0);
 }
 const memory = new Map();
-const authFailures = new Set();
+const authFailures = new Map();
 const authResumers = new Set();
-// After a successful sign-in or session restore, drop the tab-wide auth halt
+function haltKind(error) {
+  return isForbiddenFailure(error) ? 'forbidden' : 'session';
+}
+// After a real sign-in or account change, drop every tab-wide auth halt
 // and let still-mounted pollers try again. Callers must not invoke this while
 // signed out, or unauthenticated reads would resume.
 export function resumePollingAfterAuth() {
   authFailures.clear();
-  for (const resume of [...authResumers]) resume();
+  for (const resume of [...authResumers]) resume('all');
+}
+// Token refresh or same-user restore may recover an expired session (401).
+// Persistent 403/42501 halts stay until sign-out and a later sign-in.
+export function resumePollingAfterSessionRefresh() {
+  for (const [key, kind] of [...authFailures]) {
+    if (kind === 'session') authFailures.delete(key);
+  }
+  for (const resume of [...authResumers]) resume('session');
 }
 export function makeBudget(key, storage, now) {
   const name = 'olt.poll.v1.'+key;
@@ -53,7 +67,7 @@ export function startBoundedPoll({
   doc=globalThis.document, win=globalThis.window, storage=(() => {try{return globalThis.sessionStorage;}catch{return null;}})(),
 }) {
   const budget=makeBudget(key,storage,now);
-  let timer, controller, requested=false, stopped=false, authStopped=authFailures.has(authKey), failures=0, empty=0, retryAt=0, wanted=true;
+  let timer, controller, requested=false, stopped=false, authStopped=authFailures.has(authKey), authHalt=authFailures.get(authKey), failures=0, empty=0, retryAt=0, wanted=true;
   const usable=()=>!doc?.hidden&&win?.navigator?.onLine!==false;
   function clear(){if(timer!==undefined)cancel(timer);timer=undefined;}
   function plan(at){
@@ -87,7 +101,7 @@ export function startBoundedPoll({
     }catch(error){
       if(stopped||!usable())return;
       if(isAuthFailure(error)){
-        authStopped=true;authFailures.add(authKey);onError(error,'auth');return;
+        authStopped=true;authHalt=haltKind(error);authFailures.set(authKey,authHalt);onError(error,'auth');return;
       }
       failures++;
       const serverDelay=retryAfterMs(error?.retryAfter,now());
@@ -114,9 +128,10 @@ export function startBoundedPoll({
     if(authStopped){onError({status:401},'auth');return;}
     wanted=true;requested=true;failures=0;return run();
   }
-  function resumeAuth(){
+  function resumeAuth(scope='all'){
     if(stopped||!authStopped)return;
-    authStopped=false;wanted=true;requested=true;failures=0;
+    if(scope==='session'&&authHalt!=='session')return;
+    authStopped=false;authHalt=undefined;wanted=true;requested=true;failures=0;
     if(!usable()||controller)return;
     plan(earliest());
   }
