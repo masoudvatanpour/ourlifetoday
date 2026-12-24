@@ -1,0 +1,160 @@
+.dice-page { max-width: 880px; }
+.dice-page .page-head p { max-width: 38rem; }
+
+.dice-controls { display: grid; gap: 16px; }
+.dice-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.dice-fieldset legend { font-weight: 800; margin-bottom: 8px; }
+.dice-choice-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.dice-choice {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 800;
+  box-shadow: 0 var(--press-depth) 0 var(--quiet-edge);
+}
+.dice-choice[aria-pressed='true'] {
+  background: var(--green);
+  border-color: var(--green);
+  color: white;
+  box-shadow: 0 var(--press-depth) 0 var(--press-edge);
+}
+.dice-choice:active:not(:disabled) {
+  transform: translateY(var(--press-depth));
+  box-shadow: none;
+}
+
+.dice-stage { margin-top: 16px; padding: clamp(16px, 3vw, 28px); }
+.dice-tray {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  min-height: 8.5rem;
+}
+.die {
+  position: relative;
+  width: clamp(76px, 22vw, 108px);
+  min-height: clamp(76px, 22vw, 108px);
+  padding: 10px 8px 8px;
+  border: 2px solid #c5d2cb;
+  background: #fffdf8;
+  color: var(--ink);
+  box-shadow: 0 4px 0 #c5d2cb, var(--shadow-panel);
+  display: grid;
+  grid-template-rows: 1fr auto;
+  place-items: center;
+  gap: 4px;
+}
+.die.d6 { border-radius: 18px; }
+.die.poly { border-radius: 22px; background: #f7fbf8; }
+.die.held {
+  border-color: var(--green);
+  box-shadow: 0 4px 0 var(--press-edge), 0 0 0 3px #d6ed9c;
+}
+.die.rolling { animation: dice-tumble 420ms var(--ease-spring); }
+.die:disabled { cursor: default; opacity: 1; }
+.die-held-flag {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--green);
+  line-height: 1;
+}
+
+.pip-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  width: 62%;
+  height: 62%;
+}
+.pip-grid > span {
+  display: grid;
+  place-items: center;
+}
+.pip {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.poly-face { width: 78%; height: 78%; }
+.poly-face text {
+  font-family: var(--font-display);
+  font-weight: 800;
+  fill: var(--ink);
+}
+
+.dice-result { margin-top: 18px; text-align: center; }
+.dice-total {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 8vw, 3.6rem);
+  font-weight: 800;
+  letter-spacing: -.04em;
+  line-height: 1;
+}
+.dice-breakdown, .dice-callouts, .dice-ready { margin-top: 8px; color: var(--muted); }
+.dice-callouts { color: var(--green); font-weight: 800; }
+.dice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+.dice-hint { margin-top: 10px; text-align: center; color: var(--muted); font-size: 14px; }
+@media (hover: none), (pointer: coarse) {
+  .dice-hint-desktop { display: none; }
+}
+
+.dice-history { margin-top: 16px; padding: clamp(16px, 3vw, 24px); }
+.dice-history header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.dice-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0;
+}
+.dice-stats div {
+  padding: 10px 8px;
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  text-align: center;
+}
+.dice-stats dt { color: var(--muted); font-size: 12px; font-weight: 700; }
+.dice-stats dd { margin: 4px 0 0; font-weight: 800; font-variant-numeric: tabular-nums; }
+.dice-history ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.dice-history li {
+  display: grid;
+  gap: 2px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.dice-history li strong { font-variant-numeric: tabular-nums; }
+.dice-empty { color: var(--muted); margin: 8px 0 0; }
+
+@keyframes dice-tumble {
+  0% { transform: rotate(-12deg) translateY(6px) scale(.96); }
+  40% { transform: rotate(10deg) translateY(-8px) scale(1.04); }
+  100% { transform: rotate(0) translateY(0) scale(1); }
+}
+
+@media (max-width: 520px) {
+  .dice-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .die.rolling { animation: none; }
+}
