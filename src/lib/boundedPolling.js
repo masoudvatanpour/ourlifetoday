@@ -19,6 +19,14 @@ export function retryAfterMs(value, now=Date.now()) {
 }
 const memory = new Map();
 const authFailures = new Set();
+const authResumers = new Set();
+// After a successful sign-in or session restore, drop the tab-wide auth halt
+// and let still-mounted pollers try again. Callers must not invoke this while
+// signed out, or unauthenticated reads would resume.
+export function resumePollingAfterAuth() {
+  authFailures.clear();
+  for (const resume of [...authResumers]) resume();
+}
 export function makeBudget(key, storage, now) {
   const name = 'olt.poll.v1.'+key;
   function get() {
@@ -106,11 +114,18 @@ export function startBoundedPoll({
     if(authStopped){onError({status:401},'auth');return;}
     wanted=true;requested=true;failures=0;return run();
   }
+  function resumeAuth(){
+    if(stopped||!authStopped)return;
+    authStopped=false;wanted=true;requested=true;failures=0;
+    if(!usable()||controller)return;
+    plan(earliest());
+  }
+  authResumers.add(resumeAuth);
   doc?.addEventListener('visibilitychange',wake);
   win?.addEventListener('online',wake);
   win?.addEventListener('offline',wake);
   win?.addEventListener('focus',wake);
   if(authStopped)onError({status:401},'auth');else {requested=true;plan(earliest());}
-  return {refresh,stop(){stopped=true;clear();controller?.abort();doc?.removeEventListener('visibilitychange',wake);
+  return {refresh,stop(){stopped=true;authResumers.delete(resumeAuth);clear();controller?.abort();doc?.removeEventListener('visibilitychange',wake);
     for(const event of ['online','offline','focus'])win?.removeEventListener(event,wake);}};
 }

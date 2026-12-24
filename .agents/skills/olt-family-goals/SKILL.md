@@ -15,7 +15,7 @@ Read the repository's [AGENTS.md](../../../AGENTS.md) and use the existing [publ
 
 - Supabase is authoritative. The in-memory snapshot updates only after confirmed writes. Preserve ID relationships and owner RLS; never upload old unscoped device data, seed real child data, or use browser storage as authorization. Keep daily goal log uniqueness and reward idempotency. Progress uses the current active goals throughout the requested window; unfinished today need not erase yesterday's streak.
 
-- School Week one-offs occur on the exact date and can be completed; weekly items recur on their weekday starting on the original date and are not checkable one-offs. Preserve overdue flags, date-only semantics, profile/all-family choices and timezone boundaries.
+- School Week one-offs occur on the exact date and can be completed; weekly items recur on their weekday starting on the original date and are not checkable one-offs. Preserve overdue flags, date-only semantics, profile/all-family choices and timezone boundaries. Compute "today" with the shared `dateUtils.today()` helper (`America/Los_Angeles`), matching Counters, Library and Benefits. Daily stars and weekly trophies must keep the stable `reward:{kidId}:{type}:{period}` IDs in both `storage.addReward` and `db.addReward`.
 
 - Run `node --test tests/progress.test.js tests/dateUtils.test.js tests/schoolWeek.test.js tests/rental.test.js`. Verify two families cannot access each other, profile switching, duplicate taps, failed write/reload and recurrence across month/year boundaries. Use synthetic names only.
 

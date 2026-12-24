@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {startBoundedPoll,pollPolicies,retryAfterMs} from '../src/lib/boundedPolling.js';
+import {startBoundedPoll,pollPolicies,retryAfterMs,resumePollingAfterAuth} from '../src/lib/boundedPolling.js';
 const day=86_400_000;
 let sequence=0;
 function harness(policy,read,options={}){
@@ -47,6 +47,28 @@ test('auth failures halt immediately including remount and manual refresh',async
   const h=harness(pollPolicies.inbox,()=>{throw {status:401};});await h.advance(100_000);
   h.remount();h.refresh();h.win.dispatchEvent(new Event('online'));await h.advance(100_000);
   assert.equal(h.calls.length,1);assert.ok(h.errors.every(e=>e==='auth'));h.stop();
+});
+test('polling recovers after sign-in without remount or unauthenticated spam',async()=>{
+  let signedIn=false;
+  const h=harness(pollPolicies.inbox,()=>{if(!signedIn)throw {status:401};return {};});
+  await h.advance(100_000);
+  h.refresh();h.win.dispatchEvent(new Event('focus'));await h.advance(100_000);
+  assert.equal(h.calls.length,1);assert.ok(h.errors.includes('auth'));
+  signedIn=true;resumePollingAfterAuth();await h.advance(1);
+  assert.equal(h.calls.length,2);
+  await h.advance(20_000);assert.ok(h.calls.length>=3);
+  signedIn=false;await h.advance(20_000);
+  const halted=h.calls.length;h.refresh();h.win.dispatchEvent(new Event('online'));await h.advance(100_000);
+  assert.equal(h.calls.length,halted);
+  signedIn=true;resumePollingAfterAuth();await h.advance(5_000);assert.equal(h.calls.length,halted+1);
+  h.stop();
+});
+test('remount after sign-in recovery is allowed; remount while signed out stays halted',async()=>{
+  const h=harness(pollPolicies.library,()=>{throw {status:403};});await h.advance(0);
+  h.remount();await h.advance(100_000);assert.equal(h.calls.length,1);
+  resumePollingAfterAuth();await h.advance(5_000);assert.equal(h.calls.length,2);
+  h.remount();await h.advance(100_000);assert.equal(h.calls.length,2);
+  h.stop();
 });
 test('empty result backs off exponentially with additive jitter and retry-after is respected',async()=>{
   const h=harness({interval:1000,cap:100},()=>({empty:true}));await h.advance(10000);

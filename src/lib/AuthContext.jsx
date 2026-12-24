@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { supabase } from './supabase';
 import { loadFamilyData, clearLocalData } from './db';
 import { getKids } from './storage';
+import { resumePollingAfterAuth } from './boundedPolling';
 
 const AuthContext = createContext(null);
 
@@ -32,6 +33,7 @@ export function AuthProvider({ children, loadFamily = false }) {
       }
       setSupabaseUser((previous) => previous?.id === next?.id ? previous : next);
       setLoading(false);
+      if (next) resumePollingAfterAuth();
     };
 
     // The callback must stay synchronous: Supabase may hold an auth lock

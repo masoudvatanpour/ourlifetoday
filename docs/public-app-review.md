@@ -360,3 +360,15 @@ Affected surfaces: All Apps, Privacy & help, and the new signed-out Dice Roller 
 ### 24 December 2026 — Dice Roller layout polish
 
 Affected surface: signed-out Dice Roller at `/dice`. All Apps, Privacy & help, Arcade and private apps are unchanged. Reassessed checks 1–20 for Dice Roller: (1–9, 15–20) same public, in-memory, no-account boundary; (10–14) large Roll dice control sits with the tray at the top, count and die-type settings move below history, default remains 1 die and d6, shared header/panels/buttons retained. Device and screen-reader checks remain open. No personal data was used.
+
+### 24 December 2026 — Shared Pacific day, polling recovery and reward IDs
+
+Affected surfaces: Family Goals (`/goals` and child/parent/school routes), Counters, Library Tracker, Benefits Hub, All Apps directory counts, Google sign-in session restore, and signed-in Reminders/Ask inbox polling. Arcade, Dice Roller, Privacy & help, Workout shell and public static files are unchanged. Reminders “Waiting on you” / attention-column behavior was left untouched.
+
+Reassessed checks 1–20 separately for each affected surface:
+- Family Goals: (1–9, 15–20) still sign-in required; no new fields, vendors, storage or public records. Calendar “today” now uses the shared `America/Los_Angeles` helper so evening dates match Counters, Library and Benefits. Local reward IDs now match the existing server upsert IDs. Fresh `schema.sql` includes `goal_logs.status`. (10–14) no layout or control changes.
+- Counters, Library Tracker, Benefits Hub: (1–9, 15–20) already used Pacific date-only keys; they now call the shared helper. No new collection, badges rules or public exposure. Directory Library/Benefits counts continue to use that same day. (10–14) no UI change.
+- All Apps and Google sign-in: (1–9) signed-out directory still does not read private counts. After a 401/403 poll halt, polling resumes only when AuthContext applies a signed-in session; signed-out visitors still do not poll. No new cookies or vendors. (10–14) existing retry/status text remains. (15–20) prior operator and jurisdiction items remain open.
+- Reminders and Ask inbox: polling recovery only; reminder list semantics and attention labels were not changed.
+
+No personal data was added to this record. Device timezone checks used synthetic instants in unit tests; live evening use on a non-Pacific phone remains a human check.

@@ -9,7 +9,7 @@ import {
   addReward as lsAddReward,
   replaceSnapshot,
   saveSchoolItem as lsSaveSchoolItem, deleteSchoolItem as lsDeleteSchoolItem,
-  generateId,
+  generateId, stableRewardId,
 } from './storage';
 
 let familyId = null;
@@ -206,7 +206,7 @@ export const addReward = async (reward) => {
   const uniquePeriod = reward.type === 'star' ? reward.forDate
     : reward.type === 'trophy' ? reward.forWeek : null;
   const row = {
-    id: uniquePeriod ? `reward:${reward.kidId}:${reward.type}:${uniquePeriod}` : generateId(),
+    id: stableRewardId(reward),
     kid_id: reward.kidId, type: reward.type, icon: reward.icon,
     name: reward.name, for_date: reward.forDate || null, for_week: reward.forWeek || null,
     reason: reward.reason,
@@ -214,7 +214,7 @@ export const addReward = async (reward) => {
   if (uniquePeriod) unwrap(await client.from('rewards').upsert(row, { onConflict: 'id', ignoreDuplicates: true }));
   else unwrap(await client.from('rewards').insert(row));
   if (familyId !== currentFamily) throw new Error('The family session changed.');
-  return lsAddReward(reward);
+  return lsAddReward({ ...reward, id: row.id });
 };
 
 const schoolItemRow = (item, family) => ({
