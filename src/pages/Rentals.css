@@ -19,7 +19,7 @@
 .lease-details dd { font-size: 16px; }
 .rental-row { display: flex; align-items: center; gap: 14px; padding: 0 18px; }
 .rental-row + .rental-row { border-top: 1px solid var(--line); }
-.rental-check { width: 25px; height: 25px; border-radius: 7px; border: 1px solid #93a79b; display: grid; place-items: center; flex: none; }
+.rental-check { width: 44px; height: 44px; min-width: 44px; min-height: 44px; border-radius: 7px; border: 1px solid #93a79b; display: grid; place-items: center; flex: none; }
 .rental-check[aria-pressed=true] { background: var(--green); color: white; }
 .entry-detail { flex: 1; text-align: left; min-width: 0; padding: 17px 0; }
 .entry-detail span:first-child { flex: 1; }

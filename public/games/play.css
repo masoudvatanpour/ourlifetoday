@@ -98,9 +98,20 @@ html[data-game] .game-privacy {
   transform: translateX(-50%);
   border-radius: 10px 10px 0 0;
   font-size: 12px;
-  padding: 6px 15px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 10px 15px;
   writing-mode: horizontal-tb;
   background: var(--panel);
+}
+/* Direct URLs add a 44px Privacy chip. Keep bottom actions above it with a gap. */
+html[data-game='basketball']:not(.embedded) #shoot {
+  bottom: max(var(--bottom), calc(52px + env(safe-area-inset-bottom, 0px)));
+}
+@media not ((orientation: landscape) and (max-height: 580px)) {
+  html:is([data-game='chess'], [data-game='checkers']):not(.embedded) #bar {
+    bottom: max(var(--bottom), calc(52px + env(safe-area-inset-bottom, 0px)));
+  }
 }
 svg {
   width: 23px;

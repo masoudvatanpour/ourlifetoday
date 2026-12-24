@@ -28,7 +28,6 @@ button:disabled{opacity:.45;cursor:default}
 <link rel="stylesheet" href="../player.css">
 <script src="../player.js" defer></script>
 <link rel="stylesheet" href="../primitives.css">
-<script src="../loop.js"></script>
 </head>
 <body>
 <a class="exit-game" href="../" aria-label="Exit game and return to Arcade">×</a>
@@ -51,6 +50,8 @@ const $=id=>document.getElementById(id), c=$('field').getContext('2d'), w=360,h=
 c.scale(2,2);
 const rnd=(a,b)=>a+Math.random()*(b-a), clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const stars=Array.from({length:105},()=>[rnd(0,w),rnd(0,h),rnd(.35,1.5),rnd(.12,.8)]);
+const motionQuery=matchMedia('(prefers-reduced-motion: reduce)');
+function reducedMotion(){return motionQuery.matches;}
 const accent=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
 let phase='ready', last=0, mode='normal', elapsed=0, visual=0;
 const names={normal:'Standard',easy:'Relaxed',hard:'Expert'};
@@ -136,9 +137,9 @@ function draw(){
  glow(pad.cx,pad.y,48,'#ffc1814b');
  c.fillStyle='#9afadf15';c.beginPath();c.moveTo(a,pad.y);c.lineTo(b,pad.y);c.lineTo(b-18,pad.y-100);c.lineTo(a+18,pad.y-100);c.fill();
  c.strokeStyle='#ffd48f';c.lineWidth=4;c.beginPath();c.moveTo(a,pad.y);c.lineTo(b,pad.y);c.stroke();
- for(const xx of [a,b])circle(xx,pad.y-2,3+Math.sin(visual*6)*.55,'#fdf0a8');
+ for(const xx of [a,b])circle(xx,pad.y-2,reducedMotion()?3:3+Math.sin(visual*6)*.55,'#fdf0a8');
  c.save();c.translate(x,y);
- if(phase==='play'&&!settled&&(down('Thrust')||down('Up'))&&fuel>0){glow(0,15,23,'#ff943c87');trace([[-6,7],[0,22+Math.sin(visual*60)*5],[6,7]]);c.fillStyle='#ffb85c';c.fill();}
+ if(phase==='play'&&!settled&&(down('Thrust')||down('Up'))&&fuel>0){glow(0,15,23,'#ff943c87');trace([[-6,7],[0,reducedMotion()?22:22+Math.sin(visual*60)*5],[6,7]]);c.fillStyle='#ffb85c';c.fill();}
  c.strokeStyle='#ffdb9e';c.lineWidth=2;trace([[-10,12],[-6,3],[6,3],[10,12]]);c.stroke();c.fillStyle='#ffe6b9';c.beginPath();c.roundRect(-8,-10,16,17,3);c.fill();circle(0,-3,4,'#374974');c.fillStyle='#e9bcb3';c.fillRect(-12,11,5,2);c.fillRect(7,11,5,2);c.restore();
  if(phase==='ready'){text(180,151,'Soft landing challenge',23,accent);text(180,174,'Three glowing pads. One careful pilot.',13,'#fff1df');}
 }

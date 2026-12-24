@@ -15,7 +15,9 @@
 .collection h2{margin:0 0 .7rem;font-size:clamp(1.24rem,5vw,1.7rem);letter-spacing:-.035em;line-height:1.05}
 .collection-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.62rem}
 .collection-card{display:flex;min-width:0;flex-direction:column;text-decoration:none;color:var(--ink);border:1px solid var(--game-line);border-radius:var(--game-radius-lg);overflow:hidden;background:var(--game-card);transition:transform var(--game-motion-fast) var(--game-ease-spring),box-shadow var(--game-motion-fast) var(--game-ease-spring)}
-a.collection-card:hover:not(:active){transform:translateY(-3px);box-shadow:0 .6rem .8rem #57397720}
+@media (hover: hover) {
+  a.collection-card:hover:not(:active){transform:translateY(-3px);box-shadow:0 .6rem .8rem #57397720}
+}
 a.collection-card:active{transform:translateY(3px) scale(.985);box-shadow:0 1px 0 var(--game-card-edge)}
 .collection-art{background:radial-gradient(ellipse at 35% 22%,#ffffff24,transparent 56%),radial-gradient(circle at 78% 80%,#fff3 0 2px,transparent 3px),var(--art);display:grid;place-items:center}
 .collection-art svg{display:block;width:min(100%,10rem);height:auto;aspect-ratio:144/86}

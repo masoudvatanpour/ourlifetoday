@@ -29,6 +29,7 @@ html[data-game] :is(
   dialog button,
   .hud button,
   .overlay button,
+  .droppers button,
   #start, #pause, #go, #again, #retry, #reset, #next, #kick, #shoot, #sail,
   #advance, #resume, #hint, #undo, #sound, #new, #friend, #check
 ) {
@@ -109,8 +110,21 @@ html[data-game] :is(
   #shoot, #sail, #advance, #resume, #hint, #undo, #sound, #new, #friend, #check
 ):not(.tile):not(.card):not(.cell):not(.letter):not(.hero-card) {
   min-height: var(--game-control-h);
+  min-width: var(--game-control-h);
   border-radius: var(--game-radius);
   font-weight: 800;
+  transition:
+    transform var(--game-motion-fast) var(--game-ease-spring),
+    box-shadow var(--game-motion-fast) var(--game-ease-spring),
+    filter var(--game-motion-fast) ease,
+    background var(--game-motion-fast) ease;
+}
+
+html[data-game] .droppers button {
+  min-height: var(--game-control-h);
+  border-radius: var(--game-radius);
+  font-weight: 800;
+  box-shadow: var(--game-shadow-press);
   transition:
     transform var(--game-motion-fast) var(--game-ease-spring),
     box-shadow var(--game-motion-fast) var(--game-ease-spring),
@@ -144,7 +158,8 @@ html[data-game] :is(
   .actions button, .p-actions button, .toolbar button, .bar > button,
   dialog button, .hud button, .overlay button, .big-btn, .game-primary,
   .game-secondary, .primary, .secondary, #start, #pause, #go, #again,
-  #retry, #reset, #next, #kick, #shoot, #sail, #advance, #resume
+  #retry, #reset, #next, #kick, #shoot, #sail, #advance, #resume,
+  .droppers button
 ):is(:active, .pressed, .held):not(:disabled) {
   transform: translateY(var(--game-press-depth-sm)) scale(.98);
   box-shadow: inset 0 2px 5px #15162e55;
@@ -154,7 +169,7 @@ html[data-game] :is(
   html[data-game] :is(
     .control-row > *,
     .actions button, .p-actions button, dialog button, .hud button,
-    .big-btn, .game-primary, .primary, #start, #go, #next
+    .big-btn, .game-primary, .primary, #start, #go, #next, .droppers button
   ):hover:not(:active):not(:disabled) {
     transform: translateY(-1px);
     filter: brightness(1.06);
@@ -227,7 +242,8 @@ dialog::backdrop {
   .olt-back-bar > .olt-back,
   .dpad button,
   html[data-game] button,
-  html[data-game] .control-row > * {
+  html[data-game] .control-row > *,
+  html[data-game] .droppers button {
     transform: none !important;
   }
 }

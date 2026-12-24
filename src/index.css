@@ -305,6 +305,7 @@ body:has(dialog[open]) { overflow: hidden; }
 .site-links { display:flex; flex-wrap:wrap; gap:0 1.25rem; margin-top:2rem; }
 .site-links a, .sign-in-note a { color:#185541; font-weight:650; text-decoration:underline; text-underline-offset:3px; }
 .site-links a { padding:.7rem 0; font-size:.9rem; }
+.sign-in-note a { display:inline-flex; align-items:center; min-height:var(--control-h, 44px); padding:.55rem 0; }
 .login-panel .sign-in-note { margin-top:1rem; font-size:.9rem; line-height:1.55; }
 
 /* Directory uses the parent theme; keep navigation controls comfortably tappable. */
