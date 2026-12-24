@@ -138,7 +138,7 @@ export default function IntegrationOverview({ accountId }) {
     setLoading(true);setMeters(null);
     const rows=async query=>{const {data,error}=await query.abortSignal(signal);if(error)throw error;return data;};
     async function read(){
-      // Worker pairings have their original signed-in account boundary, independent of Studio membership.
+      // Connection Center, including Ask worker pairings, is limited to Studio members.
       const workers=Promise.all(PAIRING_APPS.flatMap(app=>agents.map(async agent=>{
         const data=await rows(supabase.rpc('agent_account',{op:'status',target:app.id,assistant:agent,args:{account:accountId}}));
         if(!data?.id)return null;

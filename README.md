@@ -84,7 +84,7 @@ The old full-list sync is independent and unnecessary. Install the agent bridge,
 workspace access, personal reminders, Studio entries and [multi-entry connections](supabase/migrations/20261222034511_multi_entry_connections.sql) migrations in order.
 
 For an optional add-only MCP client, follow the vault setup in
-[the agent guide](docs/agent-bridge.md) with a fresh token. Open Admin → Connection center → Add-only AI clients,
+[the agent guide](docs/agent-bridge.md) with a fresh token. Open My Studio → Connection center → Add-only AI clients,
 choose Add a connection (or Add another connection),
 enter a label and its fingerprint, and grant only the
 desired scopes. Start the MCP server with `node scripts/agent/index.js entries`
@@ -175,7 +175,7 @@ other client code in this repository, the algorithm and exercises are public.
 
 ## iPhone Home Screen widgets
 
-Open Admin → Connection center → iPhone / Scriptable widgets to pair and manage the read-only Scriptable client. Choose the desired scopes (Counters, Workout, Reminders and/or Library). Open My Studio → iPhone widgets to copy the script and configure the dashboard or app parameters. The widget token is separate from Google or MCP credentials and expires after 90 days. Revoke the selected connection from Admin. The script requests a refresh after 30 minutes; iOS determines actual scheduling. Widget displays can be visible to others. The server reports Pacific dates and honors the workout setting. With no live feed, the protected bundled workout fallback is used only for the matching date; missing plans show empty. Deploy the iphone_widget_connections migration and olt-widgets edge function with its own scoped token verification before publishing the Vercel app.
+Open My Studio → Connection center → iPhone / Scriptable widgets to pair and manage the read-only Scriptable client. Choose the desired scopes (Counters, Workout, Reminders and/or Library). Open My Studio → iPhone widgets to copy the script and configure the dashboard or app parameters. The widget token is separate from Google or MCP credentials and expires after 90 days. Revoke the selected connection from My Studio → Connection center. The script requests a refresh after 30 minutes; iOS determines actual scheduling. Widget displays can be visible to others. The server reports Pacific dates and honors the workout setting. With no live feed, the protected bundled workout fallback is used only for the matching date; missing plans show empty. Deploy the iphone_widget_connections migration and olt-widgets edge function with its own scoped token verification before publishing the Vercel app.
 
 ## Counters
 

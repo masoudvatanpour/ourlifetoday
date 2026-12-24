@@ -103,11 +103,23 @@
   .reserve-row select { font:inherit; font-weight:700; min-height:44px; border:1px solid #cbd5cf; border-radius:.625rem; padding:.5rem; background:#fff; flex:1 1 12rem; }
   .reserve-status { font-weight:800; text-transform:capitalize; }
   .reserve-note { color:var(--quiet); font-size:.9rem; }
+  .skip-row { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin-top:.7rem; }
+  .skip-action, .undo-skip {
+    display:inline-flex; align-items:center; justify-content:center;
+    min-height:var(--control-h, 44px); min-width:44px; padding:.55rem .9rem;
+    border-radius:var(--radius-md, .625rem); font:inherit; font-weight:700; cursor:pointer;
+    box-shadow:0 var(--press-depth, 3px) 0 var(--press-edge, #0d3328);
+    transition:transform var(--motion-fast, 120ms) var(--ease-spring, ease), box-shadow var(--motion-fast, 120ms) ease;
+  }
+  .skip-action { background:#164e3d; color:#fff; border:0; }
+  .undo-skip { background:#fff; color:#164e3d; border:1px solid #cbd5cf; box-shadow:0 var(--press-depth, 3px) 0 var(--quiet-edge, #c5d2cb); }
+  .skip-action:active, .undo-skip:active { transform:translateY(var(--press-depth, 3px)); box-shadow:none; }
+  .too-late { color:#713b12; font-weight:800; }
   .log-card { padding:1rem; margin-top:.8rem; }
   .log-card textarea { width:100%; font:inherit; border:1px solid #cbd5cf; border-radius:.625rem; padding:.6rem; box-sizing:border-box; }
   .log-row { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin:.6rem 0; }
   .log-row select { font:inherit; font-weight:700; min-height:44px; border:1px solid #cbd5cf; border-radius:.625rem; padding:.5rem; background:#fff; }
-  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } .tab, .state-action, .olt-back { transform:none !important; } }
+  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } .tab, .state-action, .skip-action, .undo-skip, .olt-back { transform:none !important; } }
 
 </style>
 </head>
@@ -226,17 +238,44 @@ function historyHtml() {
 }
 
 
+function pacificToday() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date());
+}
+function reservationFor(date) {
+  return (window.reserveState?.reservations || []).find(r => r.session_date === date && ["requested","booking","booked","waitlisted","cancel_requested","verifying","skipped"].includes(r.status));
+}
+function canUndoSkip(row) {
+  return row?.status === "skipped" && row.session_start && Date.now() < new Date(row.session_start).getTime();
+}
+function skipControlsHtml(row) {
+  if (!row || row.status === "cancel_requested") return "";
+  const skipped = row.status === "skipped";
+  const lateWindow = row.session_start && Date.now() >= new Date(row.session_start).getTime() - 30*60000;
+  const tooLate = row.withdraw_state === "too_late" || row.detail === "too late to withdraw"
+    || (skipped && row.withdraw_state === "pending" && lateWindow);
+  let html = `<div class="skip-row">`;
+  if (!skipped) html += `<button type="button" class="skip-action" data-reserve-skip="${esc(row.id)}">Skip this day</button>`;
+  else if (canUndoSkip(row)) html += `<button type="button" class="undo-skip" data-reserve-unskip="${esc(row.id)}">Undo skip</button>`;
+  if (tooLate) html += `<span class="too-late" role="status">too late to withdraw</span>`;
+  html += `</div>`;
+  return html;
+}
+function reserveActionErrorHtml() {
+  const msg = window.reserveState?.actionError;
+  return msg ? `<p class="reserve-note" role="alert">${esc(msg)}</p>` : "";
+}
 function reserveHtml() {
   const st = window.reserveState || { sessions: [], reservations: [] };
   const byDate = {};
   for (const s of st.sessions || []) (byDate[s.date] ||= []).push(s);
   const mine = {};
-  for (const r of st.reservations || []) if (["requested","booking","booked","waitlisted","cancel_requested","verifying"].includes(r.status)) mine[r.session_date] = r;
+  for (const r of st.reservations || []) if (["requested","booking","booked","waitlisted","cancel_requested","verifying","skipped"].includes(r.status)) mine[r.session_date] = r;
   const dates = Object.keys(byDate).sort().slice(0, 8);
   const checked = st.checkedAt ? new Date(st.checkedAt) : null;
   const staleH = checked ? (Date.now() - checked) / 36e5 : 999;
-  let html = tabsHtml() + `<p class="reserve-note">CrossFit only. Weekdays default 11:30 AM, Saturday 8:30 AM — Muse books a week ahead and joins the waitlist if full. Change any day below; the default is withdrawn and your pick booked instead.</p>`;
+  let html = tabsHtml() + `<p class="reserve-note">CrossFit only. Weekdays default 11:30 AM, Saturday 8:30 AM — Muse books a week ahead and joins the waitlist if full. Change any day below; the default is withdrawn and your pick booked instead. Skip this day if you will not attend — Muse will not auto-log a skipped day.</p>`;
   if (st.error) html += `<p class="reserve-note" role="alert">${esc(st.error)}</p>`;
+  html += reserveActionErrorHtml();
   if (!dates.length) html += `<section class="card state"><p>No schedule captured yet. Muse refreshes it with the twice-daily workout pull.</p></section>`;
   if (staleH > 24) html += `<p class="reserve-note">Schedule checked ${checked ? esc(checked.toLocaleString()) : "unknown"} — spots can change; Muse confirms when booking.</p>`;
   for (const date of dates) {
@@ -247,21 +286,22 @@ function reserveHtml() {
     const selected = cur ? sessions.find(s => new Date(s.starts_at).getTime() === new Date(cur.session_start).getTime()) : def;
     const label = new Date(date+"T12:00:00").toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"});
     html += `<section class="card reserve-day"><h3>${esc(label)}</h3>`;
-    if (cur) html += `<p class="reserve-status">${esc(cur.status.replace("_"," "))} · ${esc(new Date(cur.session_start).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}))}${cur.source==="default" ? " (default)" : ""}</p>${cur.detail ? `<p class="reserve-note">${esc(cur.detail)}</p>` : ""}`;
-    html += `<div class="reserve-row"><label class="reserve-note" for="rs-${date}">Time</label>
+    if (cur) html += `<p class="reserve-status">${esc(cur.status.replace("_"," "))} · ${esc(new Date(cur.session_start).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}))}${cur.source==="default" ? " (default)" : ""}</p>${cur.detail && cur.detail !== "too late to withdraw" ? `<p class="reserve-note">${esc(cur.detail)}</p>` : ""}`;
+    if (cur?.status !== "skipped") html += `<div class="reserve-row"><label class="reserve-note" for="rs-${date}">Time</label>
       <select id="rs-${date}" data-reserve-date="${date}" ${staleH > 48 ? "disabled" : ""}>
       ${sessions.map(s=>`<option value="${esc(s.starts_at)}" ${selected && s.starts_at===selected.starts_at ? "selected" : ""}>${esc(s.time_label || s.local_time)}${s.coach ? " · "+esc(s.coach) : ""}${s.spots_left != null ? " · "+esc(s.spots_left)+" spots" : ""}</option>`).join("")}
       </select>
       <button type="button" class="state-action" data-reserve-book="${date}" ${staleH > 48 ? "disabled" : ""}>${cur ? "Change to this time" : "Reserve"}</button>
       ${cur ? `<button type="button" class="options-button" data-reserve-cancel="${esc(cur.id)}">Cancel</button>` : ""}
-      </div></section>`;
+      </div>`;
+    html += `${skipControlsHtml(cur)}</section>`;
   }
   return html;
 }
 
 function logPromptHtml() {
   const st = window.logState; if (!st?.enabled) return "";
-  const todayStr = new Date().toLocaleDateString("en-CA");
+  const todayStr = pacificToday();
   const mine = (st.logs || []).filter(l => l.session_date === todayStr);
   const need = mine.find(l => l.status === "needs_clarification");
   if (need) return `<section class="card log-card"><h3>Muse needs one detail</h3>
@@ -271,6 +311,7 @@ function logPromptHtml() {
   if (mine.length) return "";
   // Prompt ~30-60 min after session end (start+90m), client-side only.
   const res = (window.reserveState?.reservations || []).find(r => r.session_date === todayStr && ["booked","waitlisted"].includes(r.status));
+  if ((window.reserveState?.reservations || []).some(r => r.session_date === todayStr && r.status === "skipped")) return "";
   const start = res ? new Date(res.session_start) : null;
   if (start && Date.now() < start.getTime() + 90*60000) return "";
   return logFormHtml(todayStr, "How did today's workout go?");
@@ -284,11 +325,21 @@ function logFormHtml(dateStr, heading) {
     <div class="log-row"><button type="button" class="state-action" data-log-submit="${esc(dateStr)}">Send to Muse</button>
     <span class="reserve-note">Send, then ping Muse — Muse enters it in PushPress same day, notes prefaced [Masoud's Muse].</span></div></section>`;
 }
+function logSkipHtml() {
+  const todayStr = pacificToday();
+  const row = reservationFor(todayStr);
+  if (!row || !["booked","waitlisted","verifying","requested","booking","skipped"].includes(row.status)) return "";
+  return `<section class="card log-card"><h3>Today’s reservation</h3>
+    <p class="reserve-note">Skip this day if you will not attend. Muse checks skipped first and will not auto-log a skipped reserved day.</p>
+    ${skipControlsHtml(row)}</section>`;
+}
 function logHtml() {
   const st = window.logState || { logs: [], records: [] };
   let html = tabsHtml();
   if (st.error) html += `<p class="reserve-note" role="alert">${esc(st.error)}</p>`;
-  html += logPromptHtml() || logFormHtml(new Date().toLocaleDateString("en-CA"), "Log a result");
+  html += reserveActionErrorHtml();
+  html += logSkipHtml();
+  html += logPromptHtml() || logFormHtml(pacificToday(), "Log a result");
   if ((st.records || []).length) {
     html += `<section class="card log-card"><h3>My 1RMs</h3>` +
       st.records.map(r => `<p class="reserve-status">${esc(r.movement)} — ${esc(r.record_lb)} lb</p>${r.note ? `<p class="reserve-note">${esc(r.note)}</p>` : ""}`).join("") + `</section>`;
@@ -329,6 +380,10 @@ document.addEventListener("click", e => {
     if (sel && window.reserveAction) window.reserveAction("book", sel.value);
   }
   if (cancel && window.reserveAction) window.reserveAction("cancel", cancel.dataset.reserveCancel);
+  const skip = e.target.closest("[data-reserve-skip]");
+  if (skip && window.reserveAction) window.reserveAction("skip", skip.dataset.reserveSkip);
+  const unskip = e.target.closest("[data-reserve-unskip]");
+  if (unskip && window.reserveAction) window.reserveAction("unskip", unskip.dataset.reserveUnskip);
   const submit = e.target.closest("[data-log-submit]");
   if (submit && window.logAction) window.logAction("submit", submit.dataset.logSubmit,
     document.getElementById("log-division")?.value, document.getElementById("log-text")?.value);
