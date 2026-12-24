@@ -15,8 +15,8 @@ export default function BackButton({ profiles = false }) {
     <header className="entry-bar">
       <Brand title="Family Goals" />
       <div className="flex gap-3 items-center">
-        {profiles ? <button onClick={back}><ArrowLeft />Profiles</button> :
-          <a href="/apps/"><ArrowLeft />All apps</a>}
+        {profiles ? <button className="olt-quiet" onClick={back}><ArrowLeft />Profiles</button> :
+          <a className="olt-quiet" href="/apps/"><ArrowLeft />All apps</a>}
         {!profiles && <SignOut />}
       </div>
     </header>

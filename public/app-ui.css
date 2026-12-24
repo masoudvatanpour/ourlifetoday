@@ -1,0 +1,69 @@
+/* Static app pages (Workout, Privacy, Stories) share these tokens with the SPA.
+   Keep values aligned with src/styles/tokens.css. Games do not load this file. */
+:root {
+  --ink: #172420;
+  --green: #164e3d;
+  --green-hover: #21654f;
+  --lime: #d6ed9c;
+  --muted: #5c6c65;
+  --line: #dfe6e1;
+  --paper: #f4f6f4;
+  --surface: #ffffff;
+  --focus: #418779;
+  --control-h: 44px;
+  --press-depth: 3px;
+  --press-edge: #0d3328;
+  --quiet-edge: #c5d2cb;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --motion-fast: 120ms;
+  --ease-spring: cubic-bezier(.2, 1.4, .3, 1);
+  --font-body: "DM Sans", system-ui, sans-serif;
+}
+
+.app-static {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font: 1rem/1.6 var(--font-body);
+}
+
+.app-static :focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.app-static a.app-back,
+.app-static .app-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-h);
+  padding: 9px 16px;
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 var(--press-depth) 0 var(--quiet-edge);
+  transition: transform var(--motion-fast) var(--ease-spring), box-shadow var(--motion-fast) var(--ease-spring);
+}
+
+.app-static a.app-back:active,
+.app-static .app-btn:active {
+  transform: translateY(var(--press-depth));
+  box-shadow: none;
+}
+
+.app-static section.app-panel {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-static *, .app-static *::before, .app-static *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+  .app-static a.app-back, .app-static .app-btn,
+  .app-static header a, .app-static main a { transform: none !important; }
+}

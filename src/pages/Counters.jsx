@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ChevronLeft, ChevronRight, Copy, Hash, Minus, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Copy, Hash, Minus, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { Brand } from '../components/Brand';
-import SignOut from '../components/SignOut';
+import AppHeader from '../components/AppHeader';
 import { MAX_COUNT, counterToday, counterDayOffset, previewCount, copyCounters, displayCounters } from '../lib/counters';
 
 const fields = 'id,day,person,label,total';
@@ -216,10 +215,7 @@ export default function Counters() {
   const total = rows?.reduce((sum, row) => sum + row.total, 0);
 
   return <>
-    <header className="entry-bar">
-      <Brand />
-      <div className="flex items-center gap-2"><a href="/apps/"><ArrowLeft aria-hidden />All apps</a><SignOut /></div>
-    </header>
+    <AppHeader title="Counters" />
     <main className="content pb-12" style={{ maxWidth: 820 }}>
       <header className="page-head gap-2">
         <h1>Counters</h1>

@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {Brand} from '../components/Brand';
+import AppHeader from '../components/AppHeader';
 import {supabase} from '../lib/supabase';
 import script from '../widgets/our-life-today.js.txt?raw';
 const choices={
@@ -21,7 +21,7 @@ export default function Widgets(){
   },[]);
   async function copy(text,success){try{await navigator.clipboard.writeText(text);setMessage(success);}catch{setMessage('Clipboard unavailable. Open the page in Safari and try again.');}}
   return <>
-    <header className="entry-bar"><Brand/><a href="/apps/">← All apps</a></header>
+    <AppHeader title="iPhone widgets" />
     <main className="content" style={{maxWidth:740}}>
       <header className="page-head"><div><h1>iPhone widgets</h1><p>Combine counters, workout, reminders and other apps on your Home Screen.</p></div></header>
       {ready&&<>

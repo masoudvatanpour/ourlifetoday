@@ -1,0 +1,54 @@
+/* App design tokens. Change a value here to restyle every Our Life Today app.
+   Games keep a separate system under public/games/. */
+:root {
+  --ink: #172420;
+  --green: #164e3d;
+  --green-hover: #21654f;
+  --green-press: #0f3b2d;
+  --lime: #d6ed9c;
+  --lime-press: #c3dc86;
+  --muted: #5c6c65;
+  --line: #dfe6e1;
+  --paper: #f4f6f4;
+  --surface: #ffffff;
+  --focus: #418779;
+  --danger: #9a332e;
+  --danger-press: #7a2824;
+  --warning: #854714;
+  --warning-bg: #fff6e7;
+  --quiet-hover: #edf3ed;
+  --rail: 232px;
+  --gutter: clamp(16px, 3.5vw, 48px);
+
+  --font-body: 'DM Sans', sans-serif;
+  --font-display: Manrope, sans-serif;
+
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --radius-pill: 999px;
+
+  --space-1: 8px;
+  --space-2: 12px;
+  --space-3: 16px;
+  --space-4: 24px;
+
+  --control-h: 44px;
+  --press-depth: 3px;
+  --press-edge: #0d3328;
+  --quiet-edge: #c5d2cb;
+  --lime-edge: #9bb56a;
+  --danger-edge: #6e221f;
+
+  --motion-fast: 120ms;
+  --motion-med: 180ms;
+  --ease-spring: cubic-bezier(.2, 1.4, .3, 1);
+  --shadow-panel: 0 2px 3px #17242008;
+  --shadow-lift: 0 8px 20px #17242014;
+
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}

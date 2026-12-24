@@ -108,7 +108,7 @@ export default function FamilyBooks() {
   const image = art?.page === page && art?.bookId === book?.id ? art : null;
   return <main className="family-books">
     <header className="fb-top">
-      <a href="/apps/"><ArrowLeft size={18} aria-hidden /> All apps</a>
+      <a className="olt-quiet" href="/apps/"><ArrowLeft size={18} aria-hidden /> All apps</a>
       <span><LockKeyhole size={15} aria-hidden /> Private family shelf</span>
       <SignOut />
     </header>

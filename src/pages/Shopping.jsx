@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Camera, Check, ListPlus, ShoppingBasket, Sparkles, X } from 'lucide-react';
+import { Camera, Check, ListPlus, ShoppingBasket, Sparkles, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { Brand } from '../components/Brand';
-import SignOut from '../components/SignOut';
+import AppHeader from '../components/AppHeader';
 
 async function prepareImage(file) {
   if (!file.type.startsWith('image/') || file.size>20000000) throw Error('Choose an image under 20 MB.');
@@ -127,8 +126,7 @@ export default function Shopping() {
     </label></li>;
   }
   return <>
-    <header className="entry-bar"><Brand /><div className="flex items-center gap-2">
-      <a href="/apps/"><ArrowLeft />All apps</a><SignOut /></div></header>
+    <AppHeader title="Shopping list" />
     <main className="content" style={{maxWidth:840}}>
       {!access ? <p role="status">{access===null?'Opening…':'This app is unavailable for this account.'}</p> : <>
         <header className="page-head"><h1>Shopping list</h1><ShoppingBasket aria-hidden /></header>
@@ -187,7 +185,8 @@ export default function Shopping() {
           {(busy || message) && <p role="status">{busy?'Working…':message}</p>}
         </section>
         <h2 className="mt-7 mb-3">To buy · {pending.length}</h2>
-        {pending.length>0 && <ul className="panel divide-y">{pending.map(row)}</ul>}
+        {pending.length>0 ? <ul className="panel divide-y">{pending.map(row)}</ul>
+          : <p className="ui-empty panel">Nothing to buy yet. Add items above.</p>}
         {completed.length>0 && <details className="mt-5"><summary className="cursor-pointer font-bold">Bought · {completed.length}</summary>
           <ul className="panel mt-2 divide-y">{completed.map(row)}</ul></details>}
         {usage && <footer className="mt-8"><small>Today (UTC) · {usage.count} AI list requests · estimated ${usage.estimate.toFixed(4)}<br/>

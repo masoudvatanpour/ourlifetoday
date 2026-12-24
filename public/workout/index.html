@@ -8,6 +8,7 @@
 <meta name="description" content="Your workout plan and history.">
 <title>Today's Workout | Our Life Today</title>
 <link rel="stylesheet" href="/games/back.css">
+<link rel="stylesheet" href="/app-ui.css">
 <style>
   @font-face { font-family: "DM Sans"; font-weight:400; font-display:swap; src:url('/vendor/font-0.ttf') format('truetype'); }
   @font-face { font-family: "DM Sans"; font-weight:700; font-display:swap; src:url('/vendor/font-3.ttf') format('truetype'); }
@@ -31,10 +32,12 @@
   .day-label { margin: .2rem .2rem 0; }
   .tabs { display: flex; gap: .6rem; margin: 0 0 .2rem; }
   .tab {
-    flex: 1; font: inherit; font-weight: 800; cursor: pointer; min-height: 3.1rem;
-    border-radius: .625rem; border: 1px solid #cbd5cf; background: #fff; color: var(--plum);
-    padding: .5rem .4rem; line-height: 1.15;
+    flex: 1; font: inherit; font-weight: 800; cursor: pointer; min-height: var(--control-h, 44px);
+    border-radius: var(--radius-md, .625rem); border: 1px solid #cbd5cf; background: #fff; color: var(--plum);
+    padding: .5rem .4rem; line-height: 1.15; box-shadow: 0 var(--press-depth, 3px) 0 var(--quiet-edge, #c5d2cb);
+    transition: transform var(--motion-fast, 120ms) var(--ease-spring, ease), box-shadow var(--motion-fast, 120ms) ease;
   }
+  .tab:active { transform: translateY(var(--press-depth, 3px)); box-shadow: none; }
   .tab small { display: block; font-weight: 700; opacity: .75; font-size: .8rem; }
   .tab[aria-selected="true"] { background: var(--plum); color: #fff; box-shadow: none; }
   .tab:focus-visible { outline: 3px solid #164e3d; outline-offset: 3px; }
@@ -73,7 +76,7 @@
   .state { text-align: center; padding: 2.5rem 1.2rem; color: var(--quiet); font-weight: 700; }
   .notes { padding:1rem; white-space:pre-wrap; overflow-wrap:anywhere; }
   .olt-back-bar { background:#fff; border-bottom:1px solid #dfe6e1; box-shadow:none; flex-wrap:wrap; gap:.5rem; }
-  .olt-back-bar > .olt-back { background:#fff; color:#164e3d; border:1px solid #dfe6e1; border-radius:.625rem; font:700 0.9375rem/1.3 "DM Sans", system-ui,sans-serif; }
+  .olt-back-bar > .olt-back { background:#fff; color:#164e3d; border:1px solid #dfe6e1; border-radius:var(--radius-md, .625rem); font:700 0.9375rem/1.3 "DM Sans", system-ui,sans-serif; min-height:var(--control-h, 44px); box-shadow:0 var(--press-depth, 3px) 0 var(--quiet-edge, #c5d2cb); }
   .olt-back-bar > .olt-back:hover { background:#edf3ed; }
   .olt-back-bar > .olt-back:focus-visible { outline-color:#164e3d; }
   .options-button { min-height:44px; padding:.5rem .75rem; color:var(--plum); background:transparent; border:1px solid #cbd5cf; border-radius:.625rem; font:inherit; font-weight:700; cursor:pointer; }
@@ -86,7 +89,8 @@
   .sync-card strong { display:block; line-height:1.35; }
   .sync-card p { font-size:.875rem; margin:.25rem 0 0; }
   .sync-card p:empty { display:none; }
-  .state-action { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:.55rem .9rem; background:#164e3d; color:white; border:0; border-radius:.625rem; font:inherit; font-weight:700; cursor:pointer; text-decoration:none; }
+  .state-action { display:inline-flex; align-items:center; justify-content:center; min-height:var(--control-h, 44px); padding:.55rem .9rem; background:#164e3d; color:white; border:0; border-radius:var(--radius-md, .625rem); font:inherit; font-weight:700; cursor:pointer; text-decoration:none; box-shadow:0 var(--press-depth, 3px) 0 var(--press-edge, #0d3328); }
+  .state-action:active { transform:translateY(var(--press-depth, 3px)); box-shadow:none; }
   .state-action:disabled { opacity:.7; cursor:default; }
   :where(button, a, input, textarea, summary):focus-visible { outline:3px solid #164e3d; outline-offset:3px; }
   .skeleton { display:grid; gap:.7rem; margin:1rem; }
@@ -103,7 +107,7 @@
   .log-card textarea { width:100%; font:inherit; border:1px solid #cbd5cf; border-radius:.625rem; padding:.6rem; box-sizing:border-box; }
   .log-row { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin:.6rem 0; }
   .log-row select { font:inherit; font-weight:700; min-height:44px; border:1px solid #cbd5cf; border-radius:.625rem; padding:.5rem; background:#fff; }
-  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } }
+  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } .tab, .state-action, .olt-back { transform:none !important; } }
 
 </style>
 </head>
