@@ -11,7 +11,7 @@ Read the repository's [AGENTS.md](../../../AGENTS.md) and use the existing [publ
 
 - Start at `src/pages/DiceRoller.jsx`, `src/pages/DiceRoller.css`, `src/lib/dice.js`, `src/lib/apps.js` and the public `/dice` route in `src/App.jsx`. Dice Roller is a signed-out family tool in the Public directory group. Do not put it behind Google login, Studio access or Arcade's static game player.
 
-- Keep **1 die** as a first-class choice beside 2–6 dice. Support d4, d6, d8, d10, d12, d20 and d100, defaulting to one d6. Render pip faces for d6 and numbered geometric faces for the other dice. Animate rolls unless the visitor prefers reduced motion. Space rolls on desktop when focus is not already on a control.
+- Keep **1 die** as a first-class choice beside 2–6 dice. Support d4, d6, d8, d10, d12, d20 and d100, defaulting to one d6. Put the large **Roll dice** control with the dice tray at the top of the page, and keep the count and die-type settings below the tray and history. Render pip faces for d6 and numbered geometric faces for the other dice. Animate rolls unless the visitor prefers reduced motion. Space rolls on desktop when focus is not already on a control. Use the shared app header, panels, primary/quiet buttons and tokens.
 
 - Let each die be held or released by tap, click or keyboard, and show **Release all** only while a die is held. Held dice keep their faces on the next roll. Show the live total, a breakdown when more than one die is in play, and callouts such as Doubles, Snake eyes, Boxcars, Natural 20 and Natural 1.
 

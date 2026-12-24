@@ -82,6 +82,11 @@ test('dice roller is a public directory app with local-only session state', () =
   assert.match(page, /1 die/);
   assert.match(page, /Release all/);
   assert.match(page, /Clear history/);
+  assert.ok(page.indexOf('Roll dice') < page.indexOf('How many dice'));
+  assert.ok(page.indexOf('dice-tray') < page.indexOf('How many dice'));
+  assert.match(page, /dice-roll/);
+  assert.match(read('src/lib/dice.js'), /DEFAULT_COUNT = 1/);
+  assert.match(read('src/lib/dice.js'), /DEFAULT_SIDES = 6/);
   assert.match(page, /event\.code !== 'Space'/);
   assert.match(page, /signOut=\{false\}/);
   assert.doesNotMatch(page, /localStorage|sessionStorage|indexedDB|supabase|fetch\(/);
