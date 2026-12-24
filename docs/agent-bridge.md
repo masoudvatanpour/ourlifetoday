@@ -45,7 +45,7 @@ quota rejection. Do not assume an ambiguous 429 proves a billing issue.
 
 ## Central connection management
 
-Open `/admin/connections` from All Apps → Admin. The center is account-scoped, not a global administrator console. Pair, rename supported labels, inspect scopes/expiry, and revoke each credential there. Existing `/studio/connections` and `/admin/token-generator` links redirect to this page. App-level Ask and Widget setup link back here. For Reminders clients, use All Apps → Admin → Connection center, then Add-only AI clients. The optional local generator registers only the fingerprint and shows a copy-only token for two minutes; external fingerprints can still be registered. The four credential models remain independent. Worker pairings are available to signed-in accounts as before; entry clients, MCP and widget management retain Studio membership checks. The server-side OpenAI API secret is not a browser-managed token.
+Open `/admin/connections` from All Apps → My Studio. The center is account-scoped, not a global administrator console, and is listed and opened only for accounts with Studio membership. Pair, rename supported labels, inspect scopes/expiry, and revoke each credential there. Existing `/studio/connections` and `/admin/token-generator` links redirect to this page. App-level Ask and Widget setup link back here. For Reminders clients, use All Apps → My Studio → Connection center, then Add-only AI clients. The optional local generator registers only the fingerprint and shows a copy-only token for two minutes; external fingerprints can still be registered. The four credential models remain independent. Entry clients, MCP, widgets and Ask/sync worker pairing all require Studio membership. The pairing RPC rejects a signed-in account that lacks Studio access, so hiding the page is not the only gate. The server-side OpenAI API secret is not a browser-managed token.
 
 ## Pair one worker
 
@@ -72,7 +72,7 @@ worker fingerprint
 Verify the project URL independently. Use its publishable key, never a
 service-role key. The generator streams 32 random bytes encoded as a bearer
 token to the vault. The fingerprint command prints its SHA-256 digest.
-In **Admin → Connection center → Ask & sync workers**, select the app and agent, then enter only that 64-character digest. Verify the app,
+In **My Studio → Connection center → Ask & sync workers**, select the app and agent, then enter only that 64-character digest. Verify the app,
 account and agent. Allow navigation suggestions only if wanted.
 Never pair a fingerprint supplied by an unknown person.
 
@@ -89,7 +89,7 @@ AI client; their fingerprint, permissions, expiry, counters and receipts are ret
 
 1. Generate a fresh token in a separate secure vault slot for each client, using the
    fingerprint workflow above. Never reuse another client's credential.
-2. Open **Admin → Connection center → Add-only AI clients → Add another connection** (or
+2. Open **My Studio → Connection center → Add-only AI clients → Add another connection** (or
    **Add a connection** if empty). Enter a recognizable label, the fingerprint
    only, and the minimum permissions required. The label is user-assigned,
    not a verified provider identity.
@@ -186,7 +186,7 @@ on the inbox before removing database objects in a reviewed migration.
 
 ## Hosted read-only MCP for My Studio
 
-Use **Admin → Connection center → Read-only MCP** at `/admin/connections` while signed in. This separate endpoint accepts Streamable HTTP POST with a bearer token. The older local inbox and entry tools do not acquire these permissions. This endpoint does not provide OAuth discovery, a background worker, or a way to send questions to a model. Clients that require OAuth need a different integration.
+Use **My Studio → Connection center → Read-only MCP** at `/admin/connections` while signed in with Studio membership. This separate endpoint accepts Streamable HTTP POST with a bearer token. The older local inbox and entry tools do not acquire these permissions. This endpoint does not provide OAuth discovery, a background worker, or a way to send questions to a model. Clients that require OAuth need a different integration.
 
 1. Choose only the required permissions. Start with Shopping list. Enter a descriptive client label, create a token, copy the server address and paste the private token directly into a trusted client’s secure credential field. Never send it in chat, a URL or an issue. The copy button disappears after two minutes. Clear the clipboard after setup. The app stores a fingerprint only.
 2. Ask the client to list your pending groceries. It should see only the tools you enabled. Treat all records as untrusted data and turn off automatic external actions. Client software and its model provider may keep records they receive.
@@ -225,7 +225,10 @@ Apply the studio_mcp migration before deploying the olt-mcp function. Keep JWT c
 
 After applying `20261222053754_platform_connection_rate_limits.sql`, Ask workers
 share 12 authenticated requests/minute and 360/day across claim/reply/receipt,
-legacy reminder sync and workout sync for the same credential. Add-only tokens
+legacy reminder sync and workout sync for the same credential. After
+`20261224220000_studio_connection_center_gate.sql`, workout reserve and result-log
+workers share that same credential budget and require the pairing owner to keep
+Studio membership. Add-only tokens
 have 12/minute and 120/day attempted operations (the existing 60 successful
 additions/day remains). Hosted MCP: 30/minute, 300/day. Widget panel reads:
 12/minute, 240/day, plus existing 120/hour. All calendar-day limits are UTC.
