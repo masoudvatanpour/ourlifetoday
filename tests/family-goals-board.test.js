@@ -62,8 +62,10 @@ test('defaults seed homework/math/reading/piano without duplicating', () => {
 
 test('migration is idempotent and seeds Ava/Amy defaults only when missing', () => {
   const sql = readFileSync(new URL('../supabase/migrations/20261223173000_family_goals_board.sql', import.meta.url), 'utf8');
+  const schema = readFileSync(new URL('../supabase/schema.sql', import.meta.url), 'utf8');
   assert.match(sql, /add column if not exists days_of_week/);
   assert.match(sql, /add column if not exists status text not null default 'approved'/);
+  assert.match(schema, /status text not null default 'approved'/);
   assert.match(sql, /lower\(k\.name\) in \('ava', 'amy'\)/);
   assert.match(sql, /not exists/);
   assert.match(sql, /on conflict \(id\) do nothing/);

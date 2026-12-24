@@ -15,7 +15,7 @@ Read the repository's [AGENTS.md](../../../AGENTS.md) and use the existing [publ
 
 - Supabase is authoritative. The in-memory snapshot updates only after confirmed writes. Preserve ID relationships and owner RLS; never upload old unscoped device data, seed real child data, or use browser storage as authorization. Keep daily goal log uniqueness and reward idempotency. Progress uses the current active goals throughout the requested window; unfinished today need not erase yesterday's streak.
 
-- The School Week board is retired from the app. Do not restore `/parent/school`, School navigation, or client reads/writes of `school_items` unless a later change explicitly reintroduces that feature. Existing table RLS stays in place.
+- The School Week board is retired from the app. Do not restore `/parent/school`, School navigation, or client reads/writes of `school_items` unless a later change explicitly reintroduces that feature. Existing table RLS stays in place. Compute "today" with the shared `dateUtils.today()` helper (`America/Los_Angeles`), matching Counters, Library and Benefits. Daily stars and weekly trophies must keep the stable `reward:{kidId}:{type}:{period}` IDs in both `storage.addReward` and `db.addReward`.
 
 - Run `node --test tests/progress.test.js tests/dateUtils.test.js tests/rental.test.js tests/removed-nav.test.js`. Verify two families cannot access each other, profile switching, duplicate taps, failed write/reload and month/year boundaries. Use synthetic names only.
 

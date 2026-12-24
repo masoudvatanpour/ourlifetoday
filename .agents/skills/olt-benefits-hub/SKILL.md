@@ -15,7 +15,7 @@ Read the repository's [AGENTS.md](../../../AGENTS.md) and use the existing [publ
 
 - Keep ESPP cash deductions separate from grant-date purchase-rights value; only group employers explicitly marked related. Verify any new tax-year federal limits/correction deadlines against current authoritative IRS/statutory sources and explain limitations; do not extrapolate unknown years or assume plan-specific rules. The app provides tracking/estimates, not payroll changes or filing instructions.
 
-- Keep all employer-specific amounts, dates, notes and account details user-entered in private records, never seeded or exposed through Ask, public cards, widgets, or generic notifications. Match attention badge criteria to incomplete urgent tasks or tasks due on/before the Pacific date, across years. Preserve dirty-form refresh confirmation and failed-save messaging.
+- Keep all employer-specific amounts, dates, notes and account details user-entered in private records, never seeded or exposed through Ask, public cards, widgets, or generic notifications. Match attention badge criteria to incomplete urgent tasks or tasks due on/before the Pacific date, across years. Benefits uses `counterToday`, which shares `dateUtils.today()` with Family Goals, Counters and Library. Preserve dirty-form refresh confirmation and failed-save messaging.
 
 - Run `node --test tests/benefits.test.js tests/benefits-rls.test.js`; cover incomplete inputs, known excess, concurrent revisions, multi-employer grouping, HSA months, filing status, tax-year rollover, urgent/overdue tasks and signed-out/cross-account access.
 

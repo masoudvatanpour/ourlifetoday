@@ -1,10 +1,8 @@
-const pacific = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit',
-});
+import { today } from './dateUtils.js';
+
 export const MAX_COUNT = 1_000_000_000;
 export function counterToday(now = new Date()) {
-  const parts = Object.fromEntries(pacific.formatToParts(now).map(part => [part.type, part.value]));
-  return [parts.year, parts.month, parts.day].join('-');
+  return today(now);
 }
 export function counterDayOffset(date, days) {
   return new Date(Date.parse(date + 'T00:00:00Z') + days * 86400000).toISOString().slice(0, 10);

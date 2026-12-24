@@ -409,3 +409,15 @@ Affected surfaces: All Apps directory (signed-out `/parent/school` now lands her
 20. Other legal risks — Observed · Signed-out `/parent/school` falls through to All Apps. `/parent/reminders` remains a signed-in deep link from the directory and parent navigation. No migration was added; draft PRs 11 and 17 were left untouched.
 
 Signed-out `/parent/school` falls through to All Apps. Signed-out `/parent/reminders` still requires the existing login gate. Physical devices, assistive technology and hosted account checks remain open. No personal data was used.
+
+### 24 December 2026 — Shared Pacific day, polling recovery and reward IDs
+
+Affected surfaces: Family Goals (`/goals` and child/parent routes), Counters, Library Tracker, Benefits Hub, All Apps directory counts, Google sign-in session restore, and signed-in Reminders/Ask inbox polling. Arcade, Dice Roller, Privacy & help, Workout shell and public static files are unchanged. Reminders “Waiting on you” / attention-column behavior was left untouched. School Week remains retired.
+
+Reassessed checks 1–20 separately for each affected surface:
+- Family Goals: (1–9, 15–20) still sign-in required; no new fields, vendors, storage or public records. Calendar “today” now uses the shared `America/Los_Angeles` helper so evening dates match Counters, Library and Benefits. Local reward IDs now match the existing server upsert IDs. Fresh `schema.sql` includes `goal_logs.status`. (10–14) no layout or control changes.
+- Counters, Library Tracker, Benefits Hub: (1–9, 15–20) already used Pacific date-only keys; they now call the shared helper. No new collection, badges rules or public exposure. Directory Library/Benefits counts continue to use that same day. (10–14) no UI change.
+- All Apps and Google sign-in: (1–9) signed-out directory still does not read private counts. After a 401 poll halt, a same-user token refresh may retry; a persistent 403/42501 halt stays until sign-out and a later sign-in. Signed-out visitors still do not poll. No new cookies or vendors. (10–14) existing retry/status text remains. (15–20) prior operator and jurisdiction items remain open.
+- Reminders and Ask inbox: polling recovery only; reminder list semantics and attention labels were not changed.
+
+No personal data was added to this record. Device timezone checks used synthetic instants in unit tests; live evening use on a non-Pacific phone remains a human check.
