@@ -35,6 +35,14 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
   const [resources, setResources] = useState(() => Object.fromEntries(
     ['library','benefits','studio','workout'].map(key => [key,emptyResource()])));
   const [saving, setSaving] = useState(false);
+  const [gateExpired, setGateExpired] = useState(false);
+  // Loading gate: hold the grid until session + workout/studio checks settle
+  // so cards never prepend/shift after first paint. A timeout (and any
+  // error phase) releases the gate so a failed check never blanks the page.
+  useEffect(() => {
+    const timer = setTimeout(() => setGateExpired(true), 4000);
+    return () => clearTimeout(timer);
+  }, []);
   const refreshRef = useRef(null);
   const changeInProgress = useRef(false);
 
@@ -143,6 +151,9 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
       { title:'Connection center', href:'/admin/connections', icon:'ShieldCheck', color:'#d6ed9c', detail:'Pair, inspect and revoke agents, MCP clients and widgets' },
     ] }] : []),
   ];
+  const initialChecksPending = !!user && ['studio','workout'].some(key =>
+    resources[key].phase === 'loading' && resources[key].checkedAt === null);
+  const showSkeleton = !gateExpired && (sessionLoading || initialChecksPending);
   const results = groups.filter(s => current === 'All apps' || current === s.title)
     .map(s => ({ ...s, apps: s.apps.filter(app =>
       [s.title, groupLabels[s.title], app.title, app.detail].join(' ').toLowerCase().includes(query.trim().toLowerCase())) }))
@@ -178,7 +189,13 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
           {error && <p className="directory-status" data-tone="warning" role="alert">{error}</p>}
           <span className="sr-only" role="status">{query && results.length > 0
             ? `Matching apps: ${results.reduce((count, group) => count + group.apps.length, 0)}` : ''}</span>
-          {results.map(({ title, apps }) => (
+          {showSkeleton && <div aria-busy="true">
+            <span className="sr-only" role="status">Loading apps…</span>
+            <div className="app-grid" aria-hidden="true">
+              {Array.from({length:8},(_,i) => <div key={i} className="app-card panel" />)}
+            </div>
+          </div>}
+          {!showSkeleton && results.map(({ title, apps }) => (
             <section key={title} aria-label={groupLabels[title] || title}>
               {current !== title && <h2>{groupLabels[title] || title}</h2>}
               <div className={'app-grid' + (title === 'Public' ? ' public-apps' : '')}>
@@ -186,7 +203,7 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
               </div>
             </section>
           ))}
-          {!results.length && <div className="panel directory-empty" role="status"><h2>{user && summary.tone!=='ok' ? 'No matching loaded apps' : 'No matching apps'}</h2>
+          {!showSkeleton && !results.length && <div className="panel directory-empty" role="status"><h2>{user && summary.tone!=='ok' ? 'No matching loaded apps' : 'No matching apps'}</h2>
             <p>Try a different app name or browse all apps.</p>
             <button className="olt-quiet" onClick={() => { setQuery(''); setCategory('All apps'); search.current.focus(); }}>Clear search</button>
           </div>}

@@ -89,7 +89,8 @@ function Home() {
   });
   if (pending && loading) return <Spinner />;
   if (pending && supabaseUser) return <ReturnFromGoogle />;
-  return <Navigate to="/apps/" replace />;
+  // Root renders All apps directly — no redirect hop or landing flash.
+  return <AllApps />;
 }
 
 function ReturnFromGoogle() {
