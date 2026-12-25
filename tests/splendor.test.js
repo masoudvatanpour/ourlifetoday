@@ -16,6 +16,7 @@ import {
   viewFor,
 } from '../src/games/splendor/engine.js';
 import { chooseAction, playTurn } from '../src/games/splendor/ai.js';
+import { readFileSync } from 'node:fs';
 
 function give(state, seat, tokens) {
   Object.assign(state.players[seat].tokens, tokens);
@@ -361,6 +362,12 @@ test('owner can inspect and buy a deck-reserved card, and AI buys its own blind 
   assert.equal(applyAction(ai, move).ok, true);
 });
 
+test('host Start match closes the room sheet before the table opens', () => {
+  const play = readFileSync(new URL('../src/games/splendor/play.js', import.meta.url), 'utf8');
+  assert.match(play, /'Start match'[\s\S]*closeSheet\(\);[\s\S]*startLocal\(/);
+  assert.match(play, /function startLocal[\s\S]*closeSheet\(\);/);
+});
+
 test('buy log survives a single automatic noble visit', () => {
   const g = createGame({ playerCount: 2, seed: 33 });
   g.nobles = [{ id: 'n0', points: 3, need: { diamond: 1, sapphire: 0, emerald: 0, ruby: 0, onyx: 0 } }];
@@ -389,6 +396,40 @@ test('buy log survives a single automatic noble visit', () => {
   const chosen = applyAction(waiting.state, { type: 'noble', id: 'n0' });
   assert.equal(chosen.state.log.filter((e) => e.type === 'buy' && e.card === card.id).length, 1);
   assert.equal(chosen.state.log.some((e) => e.type === 'noble' && e.id === 'n0'), true);
+});
+
+test('two consecutive buys still log the second buy when it triggers an automatic noble', () => {
+  const g = createGame({ playerCount: 2, seed: 35 });
+  g.nobles = [{ id: 'n0', points: 3, need: { diamond: 2, sapphire: 0, emerald: 0, ruby: 0, onyx: 0 } }];
+  const first = {
+    id: 'buy-one',
+    tier: 1,
+    bonus: 'diamond',
+    points: 0,
+    cost: { diamond: 0, sapphire: 0, emerald: 0, ruby: 0, onyx: 0 },
+  };
+  const second = {
+    id: 'buy-two',
+    tier: 1,
+    bonus: 'diamond',
+    points: 0,
+    cost: { diamond: 0, sapphire: 0, emerald: 0, ruby: 0, onyx: 0 },
+  };
+  forceCard(g, first);
+  const boughtFirst = applyAction(g, { type: 'buy', source: 'market', cardId: first.id });
+  assert.equal(boughtFirst.ok, true, boughtFirst.error);
+  assert.equal(boughtFirst.state.players[0].nobles.length, 0);
+  assert.equal(boughtFirst.state.log.filter((e) => e.type === 'buy').length, 1);
+
+  const opponent = applyAction(boughtFirst.state, { type: 'take3', colors: ['sapphire', 'emerald', 'ruby'] });
+  assert.equal(opponent.ok, true, opponent.error);
+  forceCard(opponent.state, second);
+  const boughtSecond = applyAction(opponent.state, { type: 'buy', source: 'market', cardId: second.id });
+  assert.equal(boughtSecond.ok, true, boughtSecond.error);
+  assert.equal(boughtSecond.state.players[0].nobles[0].id, 'n0');
+  assert.equal(boughtSecond.state.log.filter((e) => e.type === 'buy' && e.card === first.id).length, 1);
+  assert.equal(boughtSecond.state.log.filter((e) => e.type === 'buy' && e.card === second.id).length, 1);
+  assert.equal(boughtSecond.state.log.some((e) => e.type === 'noble' && e.id === 'n0'), true);
 });
 
 test('compact 4-player late-game broadcast stays under the relay cap and reconstructs seat views', () => {

@@ -31,7 +31,8 @@ html[data-game] :is(
   .overlay button,
   .droppers button,
   #start, #pause, #go, #again, #retry, #reset, #next, #kick, #shoot, #sail,
-  #advance, #resume, #hint, #undo, #sound, #new, #friend, #check
+  #advance, #resume, #hint, #undo, #sound, #new, #friend, #check,
+  #host, #join, #confirm, #clear, .gems button, .dock-actions button
 ) {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -107,7 +108,8 @@ html[data-game] :is(
   .actions button, .p-actions button, .toolbar .action, .toolbar button,
   .bar > button, .buttons button, dialog button, .hud button, .overlay button,
   .big-btn, #start, #pause, #go, #again, #retry, #reset, #next, #kick,
-  #shoot, #sail, #advance, #resume, #hint, #undo, #sound, #new, #friend, #check
+  #shoot, #sail, #advance, #resume, #hint, #undo, #sound, #new, #friend, #check,
+  #host, #join, #confirm, #clear, .gems button, .dock-actions button
 ):not(.tile):not(.card):not(.cell):not(.letter):not(.hero-card) {
   min-height: var(--game-control-h);
   min-width: var(--game-control-h);
@@ -148,7 +150,8 @@ html[data-game] :is(
   .control-row > *,
   .actions button, .p-actions button, .bar > button, dialog button,
   .hud button, .overlay button, .game-secondary, .secondary, .big-btn.alt,
-  #pause, #retry, #reset, #hint, #undo, #sound, #new
+  #pause, #retry, #reset, #hint, #undo, #sound, #new,
+  #host, #join, #clear, .gems button
 ):not(.primary):not(.game-primary):not(#start):not(#go):not(#next):not(#again):not(#advance) {
   box-shadow: var(--game-shadow-press);
 }
@@ -159,6 +162,7 @@ html[data-game] :is(
   dialog button, .hud button, .overlay button, .big-btn, .game-primary,
   .game-secondary, .primary, .secondary, #start, #pause, #go, #again,
   #retry, #reset, #next, #kick, #shoot, #sail, #advance, #resume,
+  #host, #join, #confirm, #clear, .gems button, .dock-actions button,
   .droppers button
 ):is(:active, .pressed, .held):not(:disabled) {
   transform: translateY(var(--game-press-depth-sm)) scale(.98);
@@ -169,7 +173,8 @@ html[data-game] :is(
   html[data-game] :is(
     .control-row > *,
     .actions button, .p-actions button, dialog button, .hud button,
-    .big-btn, .game-primary, .primary, #start, #go, #next, .droppers button
+    .big-btn, .game-primary, .primary, #start, #go, #next, .droppers button,
+    #host, #join, #confirm, #clear, .gems button, .dock-actions button
   ):hover:not(:active):not(:disabled) {
     transform: translateY(-1px);
     filter: brightness(1.06);

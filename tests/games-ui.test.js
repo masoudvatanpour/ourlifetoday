@@ -132,6 +132,21 @@ test('four droppers, privacy chips and parking exit use shared chrome', () => {
   assert.match(read('public/games/player.css'), /\.exit-game \{[\s\S]*background: var\(--game-gold\)/);
 });
 
+test('Splendor dock and online setup controls use shared press physics', () => {
+  const primitives = read('public/games/primitives.css');
+  const splendor = read('public/games/splendor/splendor.css');
+  const player = read('public/games/player.js');
+  for (const token of ['#host', '#confirm', '#clear', '.gems button']) {
+    assert.match(primitives, new RegExp(token.replace('.', '\\.')));
+  }
+  assert.match(primitives, /#host, #join, #confirm, #clear, \.gems button, \.dock-actions button/);
+  assert.match(reducedMotionBlock(primitives), /transform: none !important/);
+  assert.match(splendor, /min-height:\s*44px/);
+  assert.match(splendor, /\.mine \{[\s\S]*white-space:\s*normal/);
+  assert.match(player, /dataset\.game === 'splendor'/);
+  assert.match(player, /#setup/);
+});
+
 test('adventure reduced-motion map mode is labeled', () => {
   for (const path of ['public/games/dino/index.html', 'public/games/guinea/index.html']) {
     assert.match(read(path), /id="motion-note"/);
