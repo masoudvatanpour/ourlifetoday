@@ -22,6 +22,9 @@ for (const asset of ['game.js', 'drive.js', 'map.js', 'view.js', 'parking.css', 
 for (const game of ['chess', 'checkers', 'sailing', 'basketball']) {
   checkFile('/games/' + game + '/cover.jpg');
 }
+for (const asset of ['play.js', 'splendor.css', 'three-license.txt']) {
+  checkFile('/games/splendor/' + asset);
+}
 for (const asset of ['board.js', 'rules.js', 'play.js', 'play.css', 'table.js', 'invite.js',
   'chess/engine.js', 'chess/license.txt', 'basketball/game.js', 'basketball/physics.js',
   'basketball/view.js', 'sailing/game.js', 'sailing/course.js', 'sailing/view.js']) {

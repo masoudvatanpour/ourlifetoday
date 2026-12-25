@@ -113,6 +113,16 @@
 <path d="M37 14h16l-2 14H35Zm32 0h16l1 14H69Zm-34 14h16l-2 14H32Zm16 0h18v14H49Zm35 0h24l3 14H87ZM32 42h17l-2 15H29Zm37 0h18l2 15H69ZM47 57h22v15H45Zm42 0h26l3 15H90" fill="#714841"/>
 <g stroke-width="2"><ellipse cx="82" cy="54" rx="11" ry="7" fill="#a4313e" stroke="#ffd0a3"/><ellipse cx="60" cy="31" rx="11" ry="7" fill="#3b2830" stroke="#a5776b"/><ellipse cx="52" cy="64" rx="11" ry="7" fill="#a4313e" stroke="#ffd0a3"/></g><path d="m77 52 3 2 2-4 2 4 3-2-1 5h-8z" fill="#ffc570"/>
 </symbol>
+<symbol id="splendor" viewBox="0 0 144 86">
+<rect x="18" y="14" width="108" height="60" rx="10" fill="#1d4a38" stroke="#d4b06a" stroke-width="3"/>
+<g stroke="#f4e2b0" stroke-width="1.4">
+<circle cx="40" cy="58" r="9" fill="#f4f7ff"/><circle cx="58" cy="58" r="9" fill="#2f6dff"/><circle cx="76" cy="58" r="9" fill="#1fbf78"/><circle cx="94" cy="58" r="9" fill="#e23b4a"/><circle cx="112" cy="58" r="9" fill="#2a2d36"/>
+</g>
+<rect x="34" y="22" width="22" height="30" rx="3" fill="#f6efe2" stroke="#c4a574"/>
+<rect x="61" y="20" width="22" height="30" rx="3" fill="#f6efe2" stroke="#c4a574"/>
+<rect x="88" y="22" width="22" height="30" rx="3" fill="#f6efe2" stroke="#c4a574"/>
+<circle cx="50" cy="30" r="4" fill="#e6c15a"/>
+</symbol>
 <symbol id="mines" viewBox="0 0 144 86">
 <rect x="37" y="9" width="70" height="68" rx="5" fill="#bdb6a7" stroke="#efe9d9" stroke-width="3"/><path fill="#8a9793" d="M45 18h54v51H45z"/><path d="M63 18v51m18-51v51M45 35h54M45 52h54" stroke="#dfdfd3" stroke-width="2"/>
 <path fill="#e4e1cf" d="M64 36h16v15H64zM82 53h16v15H82z"/><text x="72" y="48" fill="#3b5b92" font-size="12" text-anchor="middle" font-family="sans-serif" font-weight="bold">2</text><path d="M52 46h8m-4 0V29l9 4-9 4" stroke="#513d37" stroke-width="2.5" fill="#ee7955"/><path d="M85 60h9m-4.5-5v10m-4-9 8 8m0-8-8 8" stroke="#545451" stroke-width="1.5"/><circle cx="89.5" cy="60" r="3.5" fill="#545451"/>

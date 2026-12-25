@@ -1,0 +1,73 @@
+<!doctype html>
+<html data-game="splendor" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Splendor | Little Wins Arcade</title>
+  <script>if(location.pathname.endsWith('/splendor'))document.head.append(Object.assign(document.createElement('base'),{href:location.pathname+'/'}));</script>
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="../player.css">
+  <link rel="stylesheet" href="./splendor.css">
+  <script src="../player.js" defer></script>
+  <script type="module" src="./play.js"></script>
+  <link rel="stylesheet" href="../primitives.css">
+</head>
+<body>
+  <a class="exit-game" href="../" aria-label="Exit game and return to Arcade">×</a>
+  <main class="merchant">
+    <h1 class="sr">Splendor</h1>
+    <section id="setup" class="setup" aria-labelledby="setup-title">
+      <p class="kicker">Little Wins Arcade · Tabletop classics</p>
+      <h2 id="setup-title">Splendor</h2>
+      <p>Collect gem bonuses, reserve developments and invite nobles. First merchant to 15 prestige starts the final round.</p>
+      <label>Players
+        <select id="count">
+          <option value="2">2 players</option>
+          <option value="3">3 players</option>
+          <option value="4">4 players</option>
+        </select>
+      </label>
+      <div id="seatrow0" class="seat-row"><label>Seat 1 name <input id="name0" maxlength="18" value="Player 1"></label><label>Seat 1 <select id="seat0"><option value="human">Human</option><option value="ai">AI</option></select></label></div>
+      <div id="seatrow1" class="seat-row"><label>Seat 2 name <input id="name1" maxlength="18" value="Merchant AI 2"></label><label>Seat 2 <select id="seat1"><option value="ai">AI</option><option value="human">Human</option></select></label></div>
+      <div id="seatrow2" class="seat-row" hidden><label>Seat 3 name <input id="name2" maxlength="18" value="Merchant AI 3"></label><label>Seat 3 <select id="seat2"><option value="ai">AI</option><option value="human">Human</option></select></label></div>
+      <div id="seatrow3" class="seat-row" hidden><label>Seat 4 name <input id="name3" maxlength="18" value="Merchant AI 4"></label><label>Seat 4 <select id="seat3"><option value="ai">AI</option><option value="human">Human</option></select></label></div>
+      <div class="setup-actions">
+        <button id="start" class="hot" type="button">Start table</button>
+        <button id="host" type="button">Create online room</button>
+      </div>
+      <div class="join-row">
+        <label>Room code <input id="joincode" maxlength="6" inputmode="text" autocomplete="off" spellcheck="false" aria-label="Room code"></label>
+        <button id="join" type="button">Join room</button>
+      </div>
+      <p id="status" role="status">Play solo against AI, pass the device, or share a room code.</p>
+      <p class="note">Online rooms use an optional encrypted relay. Local play stays on this device. Leave names and private details out of the table.</p>
+    </section>
+    <section id="table" hidden>
+      <div class="hud">
+        <strong class="name">Splendor</strong>
+        <button id="cam-table" type="button" aria-pressed="true">Table</button>
+        <button id="cam-market" type="button" aria-pressed="false">Market</button>
+        <button id="cam-hand" type="button" aria-pressed="false">My Hand</button>
+        <button id="mute" type="button" aria-pressed="false">Sound on</button>
+        <button id="menu" type="button" aria-label="Table settings">Menu</button>
+      </div>
+      <p id="scoreline" class="scoreline" role="status">Preparing the table…</p>
+      <p id="mine" class="mine"></p>
+      <div id="players" class="players" aria-label="Merchant scores"></div>
+      <canvas id="field" role="img" aria-label="Splendor jewel market table" aria-describedby="scoreline hint"></canvas>
+      <div class="dock">
+        <p id="hint">Tap gems or cards on the table.</p>
+        <div id="gems" class="gems" role="group" aria-label="Gem tokens"></div>
+        <div class="dock-actions">
+          <button id="confirm" class="hot" type="button" disabled>Take selected</button>
+          <button id="clear" type="button" disabled>Clear gems</button>
+        </div>
+        <p id="roomcode" class="roomcode"></p>
+        <input id="invite" hidden readonly aria-label="Invitation link">
+      </div>
+    </section>
+    <dialog id="sheet" aria-labelledby="heading"><h2 id="heading"></h2><p id="info"></p><div id="actions"></div></dialog>
+    <noscript>Enable JavaScript to play Splendor.</noscript>
+  </main>
+</body>
+</html>
