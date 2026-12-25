@@ -264,9 +264,9 @@ html[data-game='splendor'] .gems button:disabled {
   }
 }
 @media (max-width: 380px) {
-  .scoreline { top: calc(160px + env(safe-area-inset-top, 0px)); }
-  .mine { top: calc(180px + env(safe-area-inset-top, 0px)); }
-  .players { top: calc(208px + env(safe-area-inset-top, 0px)); }
+  .scoreline { top: calc(176px + env(safe-area-inset-top, 0px)); }
+  .mine { top: calc(200px + env(safe-area-inset-top, 0px)); }
+  .players { top: calc(228px + env(safe-area-inset-top, 0px)); }
   .seat { min-width: 8.2rem; padding: 4px 6px; font-size: 0.72rem; }
   #hint { display: none; }
   .dock { padding: 5px; }

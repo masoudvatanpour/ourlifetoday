@@ -453,11 +453,11 @@ export function createSplendorView(canvas, gl) {
   function setPreset(name) {
     preset = name;
     if (portrait() && name === 'table') {
-      camera.position.set(0, 21.2, 12.4);
-      controls.target.set(0, 0.1, -2.85);
+      camera.position.set(0, 22.8, 13.8);
+      controls.target.set(0, 0.08, -2.95);
     } else if (portrait() && name === 'hand') {
-      camera.position.set(0, 20.8, 17.6);
-      controls.target.set(0, 0.02, -0.15);
+      camera.position.set(0, 22.6, 18.4);
+      controls.target.set(0, 0.04, -1.15);
     } else {
       const p = PRESETS[name] || PRESETS.table;
       camera.position.set(...p.pos);

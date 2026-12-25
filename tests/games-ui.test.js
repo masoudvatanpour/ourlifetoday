@@ -136,10 +136,12 @@ test('Splendor dock and online setup controls use shared press physics', () => {
   const primitives = read('public/games/primitives.css');
   const splendor = read('public/games/splendor/splendor.css');
   const player = read('public/games/player.js');
-  for (const token of ['#host', '#confirm', '#clear', '.gems button']) {
+  for (const token of ['#host', '#confirm', '.gems button']) {
     assert.match(primitives, new RegExp(token.replace('.', '\\.')));
   }
-  assert.match(primitives, /#host, #join, #confirm, #clear, \.gems button, \.dock-actions button/);
+  assert.match(primitives, /html\[data-game='splendor'\] #clear/);
+  assert.match(primitives, /#host, #join, #confirm, \.gems button, \.dock-actions button/);
+  assert.doesNotMatch(primitives, /#confirm, #clear/);
   assert.match(reducedMotionBlock(primitives), /transform: none !important/);
   assert.match(splendor, /min-height:\s*44px/);
   assert.match(splendor, /\.mine \{[\s\S]*white-space:\s*normal/);
