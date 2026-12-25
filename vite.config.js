@@ -9,7 +9,8 @@ const gameEntries = {
   'sailing/view.js': 'arcade/regatta.js',
   'table.js': 'arcade/table.js',
   'invite.js': 'arcade/invite.js',
-  'chess/engine.js': 'arcade/chess.js'
+  'chess/engine.js': 'arcade/chess.js',
+  'splendor/play.js': 'games/splendor/play.js'
 };
 
 export default defineConfig({
@@ -57,7 +58,7 @@ export default defineConfig({
         const name = path.slice('/games/'.length);
         if (path.startsWith('/games/') && Object.hasOwn(gameEntries, name)) {
           req.url = '/src/' + gameEntries[name] + req.url.slice(path.length);
-        } else if (/^\/games\/(parking|basketball|sailing|chess|checkers)\/?$/.test(path)) {
+        } else if (/^\/games\/(parking|basketball|sailing|chess|checkers|splendor)\/?$/.test(path)) {
           req.url = path.replace(/\/$/, '') + '/index.html' + req.url.slice(path.length);
         }
         next();

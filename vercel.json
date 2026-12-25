@@ -293,6 +293,14 @@
       "destination": "/games/sailing/index.html"
     },
     {
+      "source": "/games/splendor",
+      "destination": "/games/splendor/index.html"
+    },
+    {
+      "source": "/games/splendor/",
+      "destination": "/games/splendor/index.html"
+    },
+    {
       "source": "/games/fishing",
       "destination": "/games/fishing/index.html"
     },

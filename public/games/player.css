@@ -273,4 +273,4 @@ html[data-game] .game-privacy {
 html:is([data-game=four],[data-game=checkers],[data-game=reversi],[data-game=mines],
   [data-game=basketball],[data-game=bowling],[data-game=cloud],[data-game=robot],
   [data-game=detective],[data-game=dragon],[data-game=orbit],[data-game=lander],
-  [data-game=snake]) body { background-color:var(--game-ink); }
+  [data-game=snake],[data-game=splendor]) body { background-color:var(--game-ink); }
