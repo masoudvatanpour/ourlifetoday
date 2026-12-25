@@ -30,7 +30,7 @@ function nobleNeed(state, player) {
 }
 
 function cardValue(state, player, card) {
-  if (!card || card.hidden) return 0;
+  if (!card || !card.cost) return 0;
   const { noble, bonus } = nobleNeed(state, player);
   const pay = paymentFor(player, card);
   const gold = pay ? pay.gold : 9;
@@ -47,7 +47,7 @@ function wantedColors(state, player) {
   const bonus = bonusOf(player);
   const targets = [];
   for (const tier of [1, 2, 3]) for (const card of state.market[tier]) if (card) targets.push(card);
-  for (const card of player.reserved) if (!card.hidden) targets.push(card);
+  for (const card of player.reserved) if (card.cost) targets.push(card);
   targets.sort((a, b) => cardValue(state, player, b) - cardValue(state, player, a));
   for (const card of targets.slice(0, 5)) {
     for (const gem of GEMS) {

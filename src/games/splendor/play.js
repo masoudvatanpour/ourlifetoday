@@ -7,6 +7,8 @@ import {
   createGame,
   paymentFor,
   prestigeOf,
+  packBroadcast,
+  unpackBroadcast,
   viewFor,
 } from './engine.js';
 import { chooseAction, playTurn } from './ai.js';
@@ -118,8 +120,7 @@ function canAct() {
 
 function visibleState() {
   if (!state) return null;
-  if (mode === 'pass' || online) return viewFor(state, currentHumanSeat());
-  return state;
+  return viewFor(state, currentHumanSeat());
 }
 
 function setStatus(text) {
@@ -181,7 +182,7 @@ function paintHud() {
 function commit(action, remote = false) {
   if (!state) return false;
   if (online && !remote && online.host === false) {
-    room?.send({ kind: 'action', action, seat: online.seat });
+    room?.send({ kind: 'action', action, seat: online.seat, seq: state.seq || 0 });
     return true;
   }
   const next = applyAction(state, action);
@@ -250,10 +251,14 @@ function maybeAi() {
     const turn = playTurn(state);
     if (turn.ok) {
       state = turn.state;
-      foley('card');
+      foley(state.phase === 'over' ? 'win' : 'card');
       afterMove();
       if (online?.host) broadcastState();
+      return;
     }
+    const fallback = chooseAction(state);
+    if (fallback) commit(fallback, true);
+    else setStatus(turn.error || 'The AI could not move.');
   }, reducedMotion() ? 40 : 520);
 }
 
@@ -311,10 +316,11 @@ function showNobles() {
 function showInspect(pick) {
   if (!state) return;
   const seat = currentHumanSeat();
-  const player = state.players[seat];
+  const shown = visibleState();
+  const player = shown.players[seat];
   let card = null;
   if (pick.source === 'reserved') card = player.reserved.find((c) => c.id === pick.cardId);
-  else card = cardById(pick.cardId) || state.market[pick.tier]?.[pick.index];
+  else card = cardById(pick.cardId) || shown.market[pick.tier]?.[pick.index];
   if (!card || card.hidden) {
     dialog('Reserved card', 'This reserved development is hidden from other merchants.', [['Close', closeSheet, 'hot']]);
     return;
@@ -520,17 +526,39 @@ async function openOnline(code, host) {
       heartbeat() {
         if (!online || !room) return;
         if (online.host) {
-          room.send({ kind: 'lobby', lobby: online.lobby, peers: online.peers, state: state && viewFor(state, 0) });
+          room.send({ kind: 'lobby', lobby: online.lobby, peers: online.peers });
+          if (state) broadcastState();
         } else room.send({ kind: 'hello', name: $('name0').value.trim() || 'Guest' });
       },
       receive(msg) {
         if (!online) return;
         if (msg.kind === 'leave') {
-          setStatus('A merchant left the table.');
+          if (online.host && Object.hasOwn(online.peers, msg.id)) {
+            const seat = online.peers[msg.id];
+            delete online.peers[msg.id];
+            if (state?.players[seat]) {
+              state.players[seat].seat = 'ai';
+              setStatus(state.players[seat].name + ' left. AI is playing that seat.');
+              maybeAi();
+              broadcastState();
+            } else if (online.lobby?.seats) {
+              online.lobby.seats[seat] = 'ai';
+              room.send({ kind: 'lobby', lobby: online.lobby, peers: online.peers });
+            }
+          } else setStatus('A merchant left the table.');
           return;
         }
         if (online.host) {
           if (msg.kind === 'hello') {
+            if (Object.hasOwn(online.peers, msg.id)) {
+              room.send({ kind: 'lobby', lobby: online.lobby, peers: online.peers });
+              if (state) broadcastState();
+              return;
+            }
+            if (online.lobby?.started) {
+              if (state) broadcastState();
+              return;
+            }
             const taken = new Set(Object.values(online.peers));
             let seat = online.lobby.seats.findIndex((s, i) => s === 'human' && i !== 0 && !taken.has(i));
             if (seat < 0) seat = online.lobby.seats.findIndex((s, i) => i !== 0 && !taken.has(i));
@@ -542,21 +570,16 @@ async function openOnline(code, host) {
             room.send({ kind: 'lobby', lobby: online.lobby, peers: online.peers });
           }
           if (msg.kind === 'action' && state && online.peers[msg.id] === state.turn) {
+            if (msg.seq != null && msg.seq !== (state.seq || 0)) return;
+            if (msg.seat != null && msg.seat !== state.turn) return;
             commit(msg.action, true);
           }
-          if (msg.kind === 'hello' && state) broadcastState();
         } else {
           if (msg.kind === 'lobby') {
             online.lobby = msg.lobby;
             const mine = msg.peers?.[room.id];
             if (Number.isInteger(mine)) online.seat = mine;
-            if (msg.lobby?.started && msg.state) {
-              state = msg.state;
-              $('setup').hidden = true;
-              $('table').hidden = false;
-              closeSheet();
-              paintHud();
-            } else {
+            if (!msg.lobby?.started) {
               dialog(
                 'Room ' + code,
                 'Waiting for the host to start. Your seat: ' + (online.seat >= 0 ? online.seat + 1 : 'pending'),
@@ -564,14 +587,24 @@ async function openOnline(code, host) {
               );
             }
           }
-          if (msg.kind === 'state' && msg.views) {
-            const mine = online.seat >= 0 ? msg.views[online.seat] : msg.views[0];
+          if (msg.kind === 'state' && msg.pub) {
+            const mine = unpackBroadcast(msg, online.seat >= 0 ? online.seat : 0);
             if (mine) {
+              const first = $('table').hidden;
               state = mine;
+              if (first) {
+                $('setup').hidden = true;
+                $('table').hidden = false;
+                closeSheet();
+                view?.resize();
+                kick();
+              }
               paintHud();
-              if (state.phase === 'discard' && canAct()) showDiscard();
-              if (state.phase === 'noble' && canAct()) showNobles();
-              if (state.phase === 'over') afterMove();
+              if (first || !$('sheet').open) {
+                if (state.phase === 'discard' && canAct()) showDiscard();
+                if (state.phase === 'noble' && canAct()) showNobles();
+                if (state.phase === 'over') afterMove();
+              }
             }
           }
         }
@@ -635,8 +668,7 @@ async function openOnline(code, host) {
 
 function broadcastState() {
   if (!room || !online?.host || !state) return;
-  const views = state.players.map((_, i) => viewFor(state, i));
-  room.send({ kind: 'state', views, lobby: online.lobby });
+  room.send({ kind: 'state', ...packBroadcast(state), lobby: online.lobby });
 }
 
 function loop(now) {
@@ -644,8 +676,7 @@ function loop(now) {
   if (document.hidden) return;
   const dt = Math.min(0.08, (now - previous) / 1000 || 0.016);
   previous = now;
-  if (view && !$('setup').hidden === false) view.tick(dt);
-  else if (view && !$('table').hidden) view.tick(dt);
+  if (view && !$('table').hidden) view.tick(dt);
   if (view && !$('table').hidden) raf = requestAnimationFrame(loop);
 }
 
@@ -703,6 +734,7 @@ async function boot() {
     if (pick) onPick(pick);
   });
   canvas.addEventListener('pointermove', (e) => view?.setHover(e.clientX, e.clientY));
+  canvas.addEventListener('pointerleave', () => view?.setHover());
   try {
     const gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
     if (!gl) throw Error('WebGL 2 required');
@@ -722,11 +754,11 @@ async function boot() {
       raf = 0;
     } else kick();
   });
+  showSetup();
   if (hashRoom) {
     $('joincode').value = hashRoom;
     joinOnline();
   }
-  showSetup();
 }
 
 boot();

@@ -10,6 +10,9 @@ import {
   legalActions,
   paymentFor,
   prestigeOf,
+  packBroadcast,
+  payloadHexLength,
+  unpackBroadcast,
   viewFor,
 } from '../src/games/splendor/engine.js';
 import { chooseAction, playTurn } from '../src/games/splendor/ai.js';
@@ -292,9 +295,11 @@ test('hidden view conceals decks and opponent reserved cards', () => {
   assert.equal(view.decks[1].every((c) => c.hidden), true);
   assert.equal(view.players[0].reserved[0].hidden, true);
   assert.equal(view.players[0].reserved[0].cost, undefined);
+  assert.equal(view.players[0].reserved[0].id, undefined);
   const own = viewFor(g, 0);
   assert.equal(own.players[0].reserved[0].hidden, false);
   assert.ok(own.players[0].reserved[0].cost);
+  assert.ok(own.players[0].reserved[0].id);
 });
 
 test('AI only plays legal moves and finishes full 2–4 player games', () => {
@@ -328,6 +333,84 @@ test('playTurn completes an AI seat through discard and noble phases', () => {
   const turn = playTurn(g);
   assert.equal(turn.ok, true);
   assert.equal(turn.state.turn, 1);
+});
+
+test('owner can inspect and buy a deck-reserved card, and AI buys its own blind reserve', () => {
+  let g = createGame({ playerCount: 2, seed: 31, seats: ['human', 'ai'] });
+  g = applyAction(g, { type: 'reserve', source: 'deck', tier: 1 }).state;
+  const own = viewFor(g, 0);
+  assert.equal(own.players[0].reserved[0].hidden, false);
+  assert.ok(own.players[0].reserved[0].cost);
+  const reserved = g.players[0].reserved[0];
+  g.turn = 0;
+  g.phase = 'act';
+  give(g, 0, { diamond: 7, sapphire: 7, emerald: 7, ruby: 7, onyx: 7, gold: 5 });
+  const bought = applyAction(g, { type: 'buy', source: 'reserved', cardId: reserved.id });
+  assert.equal(bought.ok, true, bought.error);
+  assert.equal(bought.state.players[0].cards.at(-1).id, reserved.id);
+
+  let ai = createGame({ playerCount: 2, seed: 32, seats: ['ai', 'human'] });
+  ai = applyAction(ai, { type: 'reserve', source: 'deck', tier: 1 }).state;
+  ai.turn = 0;
+  ai.phase = 'act';
+  give(ai, 0, { diamond: 7, sapphire: 7, emerald: 7, ruby: 7, onyx: 7, gold: 5 });
+  for (const tier of [1, 2, 3]) ai.market[tier] = [null, null, null, null];
+  const move = chooseAction(ai);
+  assert.equal(move.type, 'buy');
+  assert.equal(move.source, 'reserved');
+  assert.equal(applyAction(ai, move).ok, true);
+});
+
+test('buy log survives a single automatic noble visit', () => {
+  const g = createGame({ playerCount: 2, seed: 33 });
+  g.nobles = [{ id: 'n0', points: 3, need: { diamond: 1, sapphire: 0, emerald: 0, ruby: 0, onyx: 0 } }];
+  const card = {
+    id: 'noble-buy',
+    tier: 1,
+    bonus: 'diamond',
+    points: 0,
+    cost: { diamond: 0, sapphire: 0, emerald: 0, ruby: 0, onyx: 0 },
+  };
+  forceCard(g, card);
+  const next = applyAction(g, { type: 'buy', source: 'market', cardId: card.id });
+  assert.equal(next.ok, true);
+  assert.equal(next.state.players[0].nobles[0].id, 'n0');
+  assert.equal(next.state.log.some((e) => e.type === 'buy' && e.card === card.id), true);
+  assert.equal(next.state.log.some((e) => e.type === 'noble' && e.id === 'n0'), true);
+});
+
+test('compact 4-player late-game broadcast stays under the relay cap and reconstructs seat views', () => {
+  let g = createGame({
+    playerCount: 4,
+    seed: 44,
+    seats: ['human', 'human', 'ai', 'ai'],
+    names: ['A', 'B', 'C', 'D'],
+  });
+  g = applyAction(g, { type: 'reserve', source: 'deck', tier: 2 }).state;
+  g = applyAction(g, { type: 'reserve', source: 'deck', tier: 3 }).state;
+  let turns = 0;
+  while (g.phase !== 'over' && turns < 240) {
+    const action = chooseAction(g);
+    const next = applyAction(g, action);
+    assert.equal(next.ok, true, next.error);
+    g = next.state;
+    turns++;
+    if (turns >= 20) {
+      const packet = packBroadcast(g);
+      assert.ok(payloadHexLength(packet) < 48000, 'payload hex ' + payloadHexLength(packet));
+      const view = unpackBroadcast(packet, 0);
+      assert.equal(view.players[0].reserved.every((c) => !c.hidden && c.cost && c.id), true);
+      for (let seat = 1; seat < 4; seat++) {
+        for (const card of view.players[seat].reserved) {
+          assert.equal(card.hidden, true);
+          assert.equal(card.id, undefined);
+          assert.equal(card.cost, undefined);
+        }
+      }
+    }
+  }
+  assert.ok(turns >= 20);
+  assert.equal(g.phase, 'over');
 });
 
 function sameMove(a, b) {

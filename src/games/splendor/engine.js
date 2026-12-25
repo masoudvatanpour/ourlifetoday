@@ -157,6 +157,7 @@ function takeNoble(state, id) {
   const [noble] = state.nobles.splice(i, 1);
   state.players[state.turn].nobles.push(noble);
   state.pendingNobles = [];
+  if (state.last?.type === 'buy') state.log.push(state.last);
   state.last = { type: 'noble', id, player: state.turn };
   finishTurn(state);
   return null;
@@ -223,6 +224,7 @@ export function createGame({ playerCount = 2, seed = 1, names, seats } = {}) {
     result: '',
     last: null,
     log: [],
+    seq: 0,
   };
 }
 
@@ -232,6 +234,11 @@ export function cloneGame(state) {
 
 function fail(error) {
   return { ok: false, error };
+}
+
+function succeed(next) {
+  next.seq = (next.seq || 0) + 1;
+  return { ok: true, state: next };
 }
 
 export function applyAction(state, action) {
@@ -260,7 +267,7 @@ export function applyAction(state, action) {
     next.last = { type: 'discard', tokens: { ...emptyTokens(), ...give }, player: next.turn };
     afterDiscard(next);
     next.log.push(next.last);
-    return { ok: true, state: next };
+    return succeed(next);
   }
 
   if (next.phase === 'noble') {
@@ -269,7 +276,7 @@ export function applyAction(state, action) {
     const err = takeNoble(next, action.id);
     if (err) return fail(err);
     next.log.push(next.last);
-    return { ok: true, state: next };
+    return succeed(next);
   }
 
   if (next.phase !== 'act') return fail('Wait for the current step to finish.');
@@ -289,7 +296,7 @@ export function applyAction(state, action) {
     next.last = { type: 'take3', colors, player: next.turn };
     afterGain(next);
     next.log.push(next.last);
-    return { ok: true, state: next };
+    return succeed(next);
   }
 
   if (action.type === 'take2') {
@@ -301,7 +308,7 @@ export function applyAction(state, action) {
     next.last = { type: 'take2', color, player: next.turn };
     afterGain(next);
     next.log.push(next.last);
-    return { ok: true, state: next };
+    return succeed(next);
   }
 
   if (action.type === 'reserve') {
@@ -330,7 +337,7 @@ export function applyAction(state, action) {
     next.last = { type: 'reserve', card: card.id, source: action.source, gold, player: next.turn };
     afterGain(next);
     next.log.push(next.last);
-    return { ok: true, state: next };
+    return succeed(next);
   }
 
   if (action.type === 'buy') {
@@ -344,7 +351,7 @@ export function applyAction(state, action) {
         return fail(err);
       }
       next.log.push(next.last);
-      return { ok: true, state: next };
+      return succeed(next);
     }
     const found = action.cardId
       ? findMarket(next, action.cardId)
@@ -361,7 +368,7 @@ export function applyAction(state, action) {
     }
     refill(next, found.tier, found.index);
     next.log.push(next.last);
-    return { ok: true, state: next };
+    return succeed(next);
   }
 
   return fail('Unknown action.');
@@ -422,10 +429,55 @@ export function viewFor(state, seat) {
       p.reserved = p.reserved.map((c) => ({ ...c, hidden: false }));
       return p;
     }
-    p.reserved = p.reserved.map((c) => ({ id: c.id, tier: c.tier, hidden: true }));
+    p.reserved = p.reserved.map((c) => ({ tier: c.tier, hidden: true }));
     return p;
   });
   return view;
+}
+
+function hiddenReserved(card) {
+  return { tier: card.tier, hidden: true };
+}
+
+export function packBroadcast(state) {
+  const pub = clone(state);
+  pub.decks = {
+    1: state.decks[1].length,
+    2: state.decks[2].length,
+    3: state.decks[3].length,
+  };
+  pub.log = (state.log || []).slice(-15);
+  pub.players = state.players.map((p) => ({
+    ...clone(p),
+    reserved: p.reserved.map(hiddenReserved),
+  }));
+  return {
+    seq: state.seq || 0,
+    pub,
+    reserved: Object.fromEntries(
+      state.players.map((p, i) => [i, p.reserved.map((c) => ({ ...clone(c), hidden: false }))]),
+    ),
+  };
+}
+
+export function unpackBroadcast(packet, seat) {
+  const view = clone(packet.pub);
+  view.decks = {
+    1: Array.from({ length: packet.pub.decks[1] || 0 }, () => ({ hidden: true, tier: 1 })),
+    2: Array.from({ length: packet.pub.decks[2] || 0 }, () => ({ hidden: true, tier: 2 })),
+    3: Array.from({ length: packet.pub.decks[3] || 0 }, () => ({ hidden: true, tier: 3 })),
+  };
+  view.players = packet.pub.players.map((p, i) => {
+    const next = clone(p);
+    next.reserved = i === seat ? clone(packet.reserved[i] || packet.reserved[String(i)] || []) : p.reserved.map(hiddenReserved);
+    return next;
+  });
+  view.seq = packet.seq || 0;
+  return view;
+}
+
+export function payloadHexLength(packet) {
+  return JSON.stringify(packet).length * 2;
 }
 
 export function summarize(state) {

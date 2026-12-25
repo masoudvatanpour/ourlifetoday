@@ -294,25 +294,36 @@ export function createSplendorView(canvas, gl) {
   const root = new T.Group();
   scene.add(root);
   const pickables = [];
-  const tweens = [];
   const raycaster = new T.Raycaster();
   const pointer = new T.Vector2();
   let hover = null;
   let reduced = false;
   let preset = 'table';
   let dirty = true;
-  let lastState = null;
   let selected = [];
 
   const cardGeo = new RoundedBoxGeometry(1.18, 0.045, 1.66, 2, 0.04);
   const nobleGeo = new RoundedBoxGeometry(1.28, 0.08, 1.28, 2, 0.05);
   const tokenGeo = new T.CylinderGeometry(0.38, 0.4, 0.1, 28);
+  const badgeGeo = new T.CircleGeometry(0.4, 28);
+  const hitGeo = new T.CylinderGeometry(0.48, 0.48, 0.9, 12);
+  const sharedGeo = new Set([cardGeo, nobleGeo, tokenGeo, badgeGeo, hitGeo]);
+
+  function disposeMaterial(material) {
+    if (!material) return;
+    const list = Array.isArray(material) ? material : [material];
+    for (const m of list) {
+      m.map?.dispose?.();
+      m.dispose?.();
+    }
+  }
 
   function clearRoot() {
     while (root.children.length) {
       const o = root.children.pop();
       o.traverse((m) => {
-        if (m.material?.map) m.material.map.dispose?.();
+        disposeMaterial(m.material);
+        if (m.geometry && !sharedGeo.has(m.geometry)) m.geometry.dispose?.();
       });
     }
     pickables.length = 0;
@@ -355,7 +366,7 @@ export function createSplendorView(canvas, gl) {
       group.add(body);
     }
     const badge = new T.Mesh(
-      new T.CircleGeometry(0.4, 28),
+      badgeGeo,
       new T.MeshStandardMaterial({ map: tokenTexture(gem, count), transparent: true, roughness: 0.4 }),
     );
     badge.rotation.x = -Math.PI / 2;
@@ -363,10 +374,7 @@ export function createSplendorView(canvas, gl) {
     group.add(badge);
     group.position.set(x, 0, z);
     root.add(group);
-    const hit = new T.Mesh(
-      new T.CylinderGeometry(0.48, 0.48, 0.9, 12),
-      new T.MeshBasicMaterial({ visible: false }),
-    );
+    const hit = new T.Mesh(hitGeo, new T.MeshBasicMaterial({ visible: false }));
     hit.position.set(x, 0.4, z);
     root.add(hit);
     if (pick) addPick(hit, pick);
@@ -376,7 +384,6 @@ export function createSplendorView(canvas, gl) {
 
   function layout(state, ui) {
     clearRoot();
-    lastState = state;
     selected = ui.selected || [];
     if (!state) return;
     const acting = state.players[state.turn] || state.players[ui.seat] || state.players[0];
@@ -387,7 +394,7 @@ export function createSplendorView(canvas, gl) {
         nobleGeo,
         new T.MeshStandardMaterial({ map: nobleTexture(noble), roughness: 0.4, metalness: 0.18 }),
       );
-      mesh.position.set(x, 0.08, -4.35);
+      mesh.position.set(x, 0.08, -3.15);
       mesh.castShadow = true;
       root.add(mesh);
       addPick(mesh, { type: 'noble', id: noble.id });
@@ -396,11 +403,13 @@ export function createSplendorView(canvas, gl) {
     for (const tier of [3, 2, 1]) {
       const z = -2.55 + (3 - tier) * 1.85;
       const deckCount = state.decks[tier].length;
-      const deck = makeCard({ tier, hidden: true }, false, -4.55, 0.06 + deckCount * 0.004, z, {
-        type: 'deck',
-        tier,
-      });
-      deck.userData.count = deckCount;
+      if (deckCount > 0) {
+        const deck = makeCard({ tier, hidden: true }, false, -4.55, 0.06 + deckCount * 0.004, z, {
+          type: 'deck',
+          tier,
+        });
+        deck.userData.count = deckCount;
+      }
       state.market[tier].forEach((card, index) => {
         if (!card) return;
         const mesh = makeCard(card, true, -2.55 + index * 1.5, 0.07, z, {
@@ -413,6 +422,7 @@ export function createSplendorView(canvas, gl) {
         if (acting && canAfford(acting, card) && ui.canAct) {
           mesh.material.emissive = new T.Color(0x3d8f55);
           mesh.material.emissiveIntensity = 0.18;
+          mesh.material.userData.affordable = true;
         }
       });
     }
@@ -435,16 +445,20 @@ export function createSplendorView(canvas, gl) {
     dirty = true;
   }
 
-  function flyTo(from, to) {
-    if (reduced) return;
-    tweens.push({ from, to, t: 0 });
+  function portrait() {
+    return camera.aspect < 0.85;
   }
 
   function setPreset(name) {
-    const p = PRESETS[name] || PRESETS.table;
     preset = name;
-    camera.position.set(...p.pos);
-    controls.target.set(...p.target);
+    if (name === 'table' && portrait()) {
+      camera.position.set(0, 17.0, 14.2);
+      controls.target.set(0, 0.05, -1.2);
+    } else {
+      const p = PRESETS[name] || PRESETS.table;
+      camera.position.set(...p.pos);
+      controls.target.set(...p.target);
+    }
     controls.update();
     dirty = true;
   }
@@ -458,10 +472,7 @@ export function createSplendorView(canvas, gl) {
     camera.fov = camera.aspect < 0.85 ? 54 : 42;
     controls.maxDistance = camera.aspect < 0.85 ? 24 : 18;
     camera.updateProjectionMatrix();
-    if (camera.aspect < 0.85 && preset === 'table') {
-      camera.position.set(0, 15.8, 15.4);
-      controls.target.set(0, 0.2, 0.2);
-    }
+    if (preset === 'table') setPreset('table');
     dirty = true;
     return camera.aspect;
   }
@@ -476,7 +487,7 @@ export function createSplendorView(canvas, gl) {
   }
 
   function setHover(clientX, clientY) {
-    hover = hitAt(clientX, clientY);
+    hover = clientX == null ? null : hitAt(clientX, clientY);
     canvas.style.cursor = hover ? 'pointer' : 'grab';
     dirty = true;
     return hover;
@@ -485,14 +496,10 @@ export function createSplendorView(canvas, gl) {
   function tick(dt) {
     if (document.hidden) return;
     controls.update();
-    if (hover) {
-      for (const obj of pickables) {
-        const on = obj.userData.pick === hover || (obj.parent && obj.parent.userData.stack && hover.type === 'token');
-        if (obj.material && obj.material.emissive && hover.type !== 'token') {
-          obj.material.emissiveIntensity = obj.userData.pick === hover ? 0.28 : obj.material.emissiveIntensity;
-        }
-        void on;
-      }
+    for (const obj of pickables) {
+      if (!obj.material?.emissive) continue;
+      const affordable = obj.material.userData?.affordable;
+      obj.material.emissiveIntensity = hover && obj.userData.pick === hover ? 0.28 : affordable ? 0.18 : 0;
     }
     engine.render(scene, camera, dt);
     dirty = false;
@@ -513,7 +520,6 @@ export function createSplendorView(canvas, gl) {
     setHover,
     setPreset,
     setReduced,
-    flyTo,
     get preset() {
       return preset;
     },

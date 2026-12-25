@@ -146,6 +146,9 @@ html[data-game='splendor'] .sr {
   bottom: max(12px, env(safe-area-inset-bottom, 0px));
   display: grid;
   gap: 6px;
+  padding: 8px;
+  border-radius: 14px;
+  background: #140e0cd9;
 }
 html[data-game='splendor']:not(.embedded) .dock {
   bottom: max(12px, calc(52px + env(safe-area-inset-bottom, 0px)));
@@ -167,6 +170,18 @@ html[data-game='splendor']:not(.embedded) .dock {
 .gems button[aria-pressed='true'] {
   background: #ffda57;
   color: #201933;
+}
+.dock-actions button {
+  border: 1px solid #f0d7a2;
+  background: #2a1c14;
+  color: #fff6e8;
+}
+html[data-game='splendor'] .dock-actions button:disabled,
+html[data-game='splendor'] .gems button:disabled {
+  opacity: 1 !important;
+  color: #fff4d8;
+  background: #4a3426;
+  border-color: #e0c48a;
 }
 #sheet {
   max-width: min(28rem, calc(100vw - 24px));
@@ -195,10 +210,24 @@ html[data-game='splendor']:not(.embedded) .dock {
     right: 10px;
   }
   .hud .name { display: none; }
-  .scoreline { top: calc(168px + env(safe-area-inset-top, 0px)); }
-  .mine { top: calc(192px + env(safe-area-inset-top, 0px)); }
-  .players { top: calc(216px + env(safe-area-inset-top, 0px)); }
+  .scoreline { top: calc(176px + env(safe-area-inset-top, 0px)); }
+  .mine { top: calc(200px + env(safe-area-inset-top, 0px)); }
+  .players { top: calc(224px + env(safe-area-inset-top, 0px)); }
+  .hud button,
+  .dock button,
+  .gems button {
+    min-height: 52px;
+    height: 52px;
+    min-width: 52px;
+  }
   .hud button { padding: 0 10px; font-size: 0.85rem; }
+}
+@media (max-width: 380px) {
+  .scoreline { top: calc(160px + env(safe-area-inset-top, 0px)); }
+  .mine { top: calc(180px + env(safe-area-inset-top, 0px)); }
+  .players { top: calc(200px + env(safe-area-inset-top, 0px)); }
+  .seat { min-width: 8.2rem; padding: 4px 6px; font-size: 0.72rem; }
+  #hint { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .seat.active { outline-width: 3px; }
