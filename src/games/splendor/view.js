@@ -394,7 +394,7 @@ export function createSplendorView(canvas, gl) {
         nobleGeo,
         new T.MeshStandardMaterial({ map: nobleTexture(noble), roughness: 0.4, metalness: 0.18 }),
       );
-      mesh.position.set(x, 0.08, -3.15);
+      mesh.position.set(x, 0.08, -4.35);
       mesh.castShadow = true;
       root.add(mesh);
       addPick(mesh, { type: 'noble', id: noble.id });
@@ -452,8 +452,8 @@ export function createSplendorView(canvas, gl) {
   function setPreset(name) {
     preset = name;
     if (name === 'table' && portrait()) {
-      camera.position.set(0, 17.0, 14.2);
-      controls.target.set(0, 0.05, -1.2);
+      camera.position.set(0, 18.6, 15.4);
+      controls.target.set(0, 0.05, -2.05);
     } else {
       const p = PRESETS[name] || PRESETS.table;
       camera.position.set(...p.pos);
@@ -472,7 +472,6 @@ export function createSplendorView(canvas, gl) {
     camera.fov = camera.aspect < 0.85 ? 54 : 42;
     controls.maxDistance = camera.aspect < 0.85 ? 24 : 18;
     camera.updateProjectionMatrix();
-    if (preset === 'table') setPreset('table');
     dirty = true;
     return camera.aspect;
   }

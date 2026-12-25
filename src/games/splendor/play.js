@@ -439,6 +439,7 @@ function startLocal(config, keepOnline = false) {
   $('table').hidden = false;
   passLock = false;
   view?.resize();
+  view?.setPreset('table');
   paintHud();
   kick();
   afterMove();
@@ -597,13 +598,16 @@ async function openOnline(code, host) {
                 $('table').hidden = false;
                 closeSheet();
                 view?.resize();
+                view?.setPreset('table');
                 kick();
               }
               paintHud();
-              if (first || !$('sheet').open) {
+              if (state.phase === 'over') {
+                closeSheet();
+                afterMove();
+              } else if (first || !$('sheet').open) {
                 if (state.phase === 'discard' && canAct()) showDiscard();
                 if (state.phase === 'noble' && canAct()) showNobles();
-                if (state.phase === 'over') afterMove();
               }
             }
           }

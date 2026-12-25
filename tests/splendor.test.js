@@ -377,6 +377,18 @@ test('buy log survives a single automatic noble visit', () => {
   assert.equal(next.state.players[0].nobles[0].id, 'n0');
   assert.equal(next.state.log.some((e) => e.type === 'buy' && e.card === card.id), true);
   assert.equal(next.state.log.some((e) => e.type === 'noble' && e.id === 'n0'), true);
+
+  const multi = createGame({ playerCount: 2, seed: 34 });
+  multi.nobles = [
+    { id: 'n0', points: 3, need: { diamond: 1, sapphire: 0, emerald: 0, ruby: 0, onyx: 0 } },
+    { id: 'n4', points: 3, need: { diamond: 1, sapphire: 0, emerald: 0, ruby: 0, onyx: 0 } },
+  ];
+  forceCard(multi, card);
+  const waiting = applyAction(multi, { type: 'buy', source: 'market', cardId: card.id });
+  assert.equal(waiting.state.phase, 'noble');
+  const chosen = applyAction(waiting.state, { type: 'noble', id: 'n0' });
+  assert.equal(chosen.state.log.filter((e) => e.type === 'buy' && e.card === card.id).length, 1);
+  assert.equal(chosen.state.log.some((e) => e.type === 'noble' && e.id === 'n0'), true);
 });
 
 test('compact 4-player late-game broadcast stays under the relay cap and reconstructs seat views', () => {

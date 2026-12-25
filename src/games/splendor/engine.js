@@ -157,7 +157,7 @@ function takeNoble(state, id) {
   const [noble] = state.nobles.splice(i, 1);
   state.players[state.turn].nobles.push(noble);
   state.pendingNobles = [];
-  if (state.last?.type === 'buy') state.log.push(state.last);
+  if (state.last?.type === 'buy' && state.log.at(-1)?.type !== 'buy') state.log.push(state.last);
   state.last = { type: 'noble', id, player: state.turn };
   finishTurn(state);
   return null;
