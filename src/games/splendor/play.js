@@ -143,15 +143,17 @@ function paintHud() {
           ? state.players[state.turn].name + ' chooses a noble'
           : state.players[state.turn].name + ' to play')) +
     (state.finalRound && state.phase !== 'over' ? ' · Final round' : '');
-  $('mine').textContent =
-    me.name +
-    ' · ' +
-    prestigeOf(me) +
-    ' prestige · ' +
-    tokenTotal(me.tokens) +
-    '/10 tokens · ' +
-    me.reserved.length +
-    ' reserved';
+  const compactMine = matchMedia('(max-width: 720px)').matches;
+  $('mine').textContent = compactMine
+    ? me.name + ' · ' + prestigeOf(me) + ' pts · ' + tokenTotal(me.tokens) + '/10 · ' + me.reserved.length + ' reserved'
+    : me.name +
+      ' · ' +
+      prestigeOf(me) +
+      ' prestige · ' +
+      tokenTotal(me.tokens) +
+      '/10 tokens · ' +
+      me.reserved.length +
+      ' reserved';
   const row = $('players');
   row.replaceChildren();
   state.players.forEach((p, i) => {
@@ -435,6 +437,7 @@ function startLocal(config, keepOnline = false) {
     names: config.names,
     seats: config.seats,
   });
+  closeSheet();
   $('setup').hidden = true;
   $('table').hidden = false;
   passLock = false;
@@ -638,6 +641,7 @@ async function openOnline(code, host) {
           [
             'Start match',
             () => {
+              closeSheet();
               online.lobby.started = true;
               const seats = online.lobby.seats.map((s, i) => (i === 0 || Object.values(online.peers).includes(i) ? 'human' : s === 'human' ? 'ai' : s));
               online.host = true;

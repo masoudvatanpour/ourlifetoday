@@ -301,6 +301,7 @@ export function createSplendorView(canvas, gl) {
   let preset = 'table';
   let dirty = true;
   let selected = [];
+  let wasPortrait = false;
 
   const cardGeo = new RoundedBoxGeometry(1.18, 0.045, 1.66, 2, 0.04);
   const nobleGeo = new RoundedBoxGeometry(1.28, 0.08, 1.28, 2, 0.05);
@@ -451,9 +452,12 @@ export function createSplendorView(canvas, gl) {
 
   function setPreset(name) {
     preset = name;
-    if (name === 'table' && portrait()) {
-      camera.position.set(0, 18.6, 15.4);
-      controls.target.set(0, 0.05, -2.05);
+    if (portrait() && name === 'table') {
+      camera.position.set(0, 22.8, 13.8);
+      controls.target.set(0, 0.08, -2.95);
+    } else if (portrait() && name === 'hand') {
+      camera.position.set(0, 22.6, 18.4);
+      controls.target.set(0, 0.04, -1.15);
     } else {
       const p = PRESETS[name] || PRESETS.table;
       camera.position.set(...p.pos);
@@ -469,9 +473,12 @@ export function createSplendorView(canvas, gl) {
     if (w < 2 || h < 2) return 1;
     const aspect = engine.size();
     camera.aspect = aspect || w / h;
-    camera.fov = camera.aspect < 0.85 ? 54 : 42;
-    controls.maxDistance = camera.aspect < 0.85 ? 24 : 18;
+    const nextPortrait = camera.aspect < 0.85;
+    camera.fov = nextPortrait ? 54 : 42;
+    controls.maxDistance = nextPortrait ? 24 : 18;
     camera.updateProjectionMatrix();
+    if (nextPortrait !== wasPortrait) setPreset(preset);
+    wasPortrait = nextPortrait;
     dirty = true;
     return camera.aspect;
   }

@@ -7,7 +7,7 @@
   // WebKit can pan the outer page even when the iframe has no scroll range.
   function preventPan(event) {
     if (event.touches.length > 1) return;
-    if (event.cancelable && !event.target.closest('input, textarea, #recap-content')) {
+    if (event.cancelable && !event.target.closest('input, textarea, #recap-content, #setup')) {
       event.preventDefault();
     }
   }
@@ -80,6 +80,11 @@
 
   // Fit the actual content again when a game changes screens or rotates.
   const observer = new ResizeObserver(() => {
+    // Splendor setup and table stay in viewport pixels so mobile controls keep a 44px hit target.
+    if (root.dataset.game === 'splendor') {
+      stage.style.transform = '';
+      return;
+    }
     const scale = Math.min(1.35, document.body.clientHeight / stage.offsetHeight,
       document.body.clientWidth / stage.offsetWidth);
     stage.style.transform = 'scale(' + scale + ')';
