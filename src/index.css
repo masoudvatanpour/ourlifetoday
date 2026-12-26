@@ -88,6 +88,9 @@ small, .text-gray-400, .text-gray-500 { color: var(--muted); }
 .exit { margin-top: auto; }
 .workspace { margin-left: var(--rail); }
 .entry-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
   display: flex;
   align-items: center;
   justify-content: space-between;

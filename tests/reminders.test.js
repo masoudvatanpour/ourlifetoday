@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { groupReminders, dueLabel } from '../src/lib/reminders.js';
+import { groupReminders, orderReminders, dueLabel } from '../src/lib/reminders.js';
 
 test('groups waiting, upcoming, completed', () => {
   const g = groupReminders([
@@ -38,10 +38,29 @@ test('connection management remains in My Studio, not the Reminders screen', () 
   assert.match(read('src/App.jsx'), /path="\/admin\/connections"/);
 });
 
-test('reminders show the list before optional sync details and leave connection management in My Studio', () => {
+test('single list: active first, completed grayed at bottom, subtasks under parent', () => {
+  const { active, completed, children } = orderReminders([
+    { slug: 'done', title: 'Done', status: 'completed', updated_at: '2026-12-26' },
+    { slug: 'b', title: 'B', status: 'active', sort_order: 2000 },
+    { slug: 'a', title: 'A', status: 'active', sort_order: 1000 },
+    { slug: 'sub', title: 'Sub', status: 'active', parent_slug: 'a', sort_order: 1000 },
+  ]);
+  assert.deepEqual(active.map(i => i.slug), ['a', 'b']);
+  assert.deepEqual(completed.map(i => i.slug), ['done']);
+  assert.deepEqual(children.get('a').map(i => i.slug), ['sub']);
+});
+
+test('reminders page: no section titles or refresh status, add form below list', () => {
   const page = readFileSync(new URL('../src/pages/Reminders.jsx', import.meta.url), 'utf8');
   assert.doesNotMatch(page, /studio_access|Manage AI connections|\/admin\/connections/);
-  assert.ok(page.indexOf("section('Recently completed'") < page.indexOf('Refresh status'));
+  assert.doesNotMatch(page, /Upcoming|Recently completed|Waiting on you|Refresh status|Last checked/);
+  assert.match(page, /aria-label="Refresh reminders"/);
+  assert.match(page, /whiteSpace: 'nowrap'/);
+  assert.ok(page.indexOf('data-reminder-list') < page.indexOf('reminder-add-form'));
   assert.match(page, /role="alert"/);
-  assert.match(page, /Last checked:/);
+});
+
+test('shared top bar is sticky and solid so content does not fade under it', () => {
+  const css = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
+  assert.match(css, /\.entry-bar \{[^}]*position: sticky;[^}]*background: white;/s);
 });
