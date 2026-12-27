@@ -29,8 +29,8 @@ export default function Connections() {
     <AppHeader title="Connection center" />
     <main className="content connection-center">
       <header className="page-head"><div><h1>Connection center</h1><p>Access, usage and expiry for your agents and devices.</p></div></header>
-       {owner ? <StudioTeam accountId={supabaseUser.id}/> :
-        <p className="panel p-4">Builder admin · These connections use your account. Only the owner can publish gym updates.</p>}
+      {owner ? <StudioTeam accountId={supabaseUser.id}/> :
+        <p className="panel p-4">Admin · These connections use your account. Only the super admin can publish gym updates.</p>}
       <IntegrationOverview owner={owner} accountId={supabaseUser.id}/>
       <footer className="connection-footer"><p>Signing out keeps pairings active. Server-managed OpenAI keys are never shown here.</p><a href="/privacy/">Privacy &amp; help</a></footer>
     </main>

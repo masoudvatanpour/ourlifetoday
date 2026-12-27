@@ -148,6 +148,11 @@ test('builder copies, worker boundaries and revocation are enforced by the datab
   await login(studio);
   await assert.rejects(team('grant',{...grant,files:{...copies.files,'classic-stories':'x'.repeat(60)}}));
   assert.equal((await team('grant',grant))[0].members.length,1);
+  const second=randomUUID();
+  await asOwner("insert into auth.users(id,email) values ($1,'second@example.invalid')",[second]);
+  await login(studio);
+  const secondCopies=await makeCopies([{href:'/studio/3'}],async ()=>'second app');
+  assert.equal((await team('grant',{...secondCopies,email:'second@example.invalid'}))[0].members.length,2);
   await assert.rejects(team('revoke',{id:studio}),/Membership changed/);
   await login(outsider);
   await assert.rejects(team('list',{},outsider),/Owner required/);
@@ -167,7 +172,12 @@ test('builder copies, worker boundaries and revocation are enforced by the datab
   await login(outsider);
   assert.deepEqual(await q('select file_id from studio_copies'),[{file_id:'catalog'}]);
   await login(studio);
-  assert.deepEqual((await team('revoke',{id:outsider}))[0].members,[]);
+  assert.equal((await team('revoke',{id:outsider}))[0].members.length,1);
+  await login(second);
+  assert.deepEqual((await q('select file_id from studio_copies order by file_id')).map(x=>x.file_id),['3','catalog']);
+  await assert.rejects(team('grant',grant,second),/Owner required/);
+  await login(studio);
+  assert.deepEqual((await team('revoke',{id:second}))[0].members,[]);
   assert.equal((await asOwner('select * from agent_private.connections')).length,0);
   assert.equal((await asOwner('select * from studio_copies')).length,0);
   await login(outsider);
