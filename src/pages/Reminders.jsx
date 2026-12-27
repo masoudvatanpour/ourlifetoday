@@ -306,7 +306,7 @@ export default function Reminders() {
   function row(item, siblings, depth = 0, section = 'active') {
     const kids = children.get(item.slug) || [];
     const done = item.status === 'completed';
-    const movable = section === 'active' && !done && siblings.length > 1;
+    const movable = deleting !== item.slug && section === 'active' && !done && siblings.length > 1;
     const openKids = kids.filter(child => child.status !== 'completed');
     const isCollapsed = collapsed.has(item.slug);
     return (
@@ -314,9 +314,17 @@ export default function Reminders() {
         data-drag-scope={section + ':' + (item.parent_slug || 'top')}
         className={'reminder-branch' + (dragSlug === item.slug ? ' reminder-dragging' : '')}>
         <div className="reminder-row">
-          <div className="reminder-desc" style={{ color: done ? '#586475' : undefined }}>
-            <strong style={{ textDecoration: done ? 'line-through' : undefined }}>{item.title}</strong>
-            {item.due_date && <p className="text-sm text-gray-500">{dueLabel(item.due_date)}</p>}
+          <div className="reminder-heading">
+            {movable && <span role="group" tabIndex={0} className="reminder-grip" aria-keyshortcuts="ArrowUp ArrowDown" aria-label={'Drag to reorder ' + item.title}
+              style={{ touchAction: 'none', cursor: 'grab', minWidth: 44, minHeight: 44, paddingInline: 4 }}
+              onPointerDown={e => startDrag(e, item, siblings, section)}
+              onKeyDown={e => moveByKey(e, item, siblings)}>
+              <EllipsisVertical size={21} aria-hidden="true" />
+            </span>}
+            <div className="reminder-desc" style={{ color: done ? '#586475' : undefined }}>
+              <strong style={{ textDecoration: done ? 'line-through' : undefined }}>{item.title}</strong>
+              {item.due_date && <p className="text-sm text-gray-500">{dueLabel(item.due_date)}</p>}
+            </div>
           </div>
           <div className="reminder-controls">
             {deleting === item.slug ? (
@@ -330,12 +338,6 @@ export default function Reminders() {
                   aria-label={'Delete permanently: ' + item.title} onClick={() => removeReminder(item)}>Delete</button>
               </div>
             ) : <>
-              {movable && <span role="group" tabIndex={0} className="reminder-grip" aria-keyshortcuts="ArrowUp ArrowDown" aria-label={'Drag to reorder ' + item.title}
-                style={{ touchAction: 'none', cursor: 'grab', minWidth: 44, minHeight: 44, paddingInline: 4 }}
-                onPointerDown={e => startDrag(e, item, siblings, section)}
-                onKeyDown={e => moveByKey(e, item, siblings)}>
-                <EllipsisVertical size={21} aria-hidden="true" />
-              </span>}
               <button type="button" className="olt-quiet reminder-toggle" aria-label={(done ? 'Undo ' : 'Complete ') + item.title}
                 aria-pressed={done} disabled={busy} onClick={() => toggle(item)}
                 style={{ whiteSpace: 'nowrap', flexShrink: 0, minHeight: 44 }}>

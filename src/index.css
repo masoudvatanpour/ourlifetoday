@@ -454,12 +454,10 @@ body:has(dialog[open]) { overflow: hidden; }
   .reminder-add-form > input { grid-column:1/-1; }
 }
 
-/* Reminder rows: description + controls. On phone the description gets the
-   full width on top and grip/check/subtask sit in a row underneath, so the
-   title is never squished between buttons. */
+/* Desktop uses one row. Phones group the grip with the title above the actions. */
 .reminder-row { display:flex; gap:8px; align-items:center; padding:12px; }
 .reminder-desc { min-width:0; flex:1; order:2; }
-.reminder-controls { display:contents; }
+.reminder-heading, .reminder-controls { display:contents; }
 .reminder-grip { display:grid; place-items:center; color:#536375; user-select:none; }
 .reminder-grip:focus-visible { outline:2px solid #245c81; border-radius:8px; }
 .reminder-controls .reminder-delete { color:#ab2828; min-width:44px; min-height:44px; padding-inline:10px; }
@@ -467,7 +465,7 @@ body:has(dialog[open]) { overflow: hidden; }
 .reminder-confirm span { flex-basis:100%; font-size:.9rem; }
 .reminder-desc { overflow-wrap:anywhere; }
 .reminder-controls .reminder-delete,
-.reminder-controls .reminder-grip,
+.reminder-heading .reminder-grip,
 .reminder-controls .reminder-toggle { order:1; }
 .reminder-controls .reminder-expand,
 .reminder-controls .reminder-add-subtask { order:3; }
@@ -478,7 +476,9 @@ body:has(dialog[open]) { overflow: hidden; }
 }
 @media(max-width:640px) {
   .reminder-row { flex-direction:column; align-items:stretch; gap:10px; }
-  .reminder-desc { order:0; flex:none; width:100%; }
+  .reminder-heading { display:flex; align-items:flex-start; gap:4px; min-width:0; }
+  .reminder-heading .reminder-grip { flex:none; margin:-10px 0 -10px -10px; }
+  .reminder-heading .reminder-desc { line-height:1.5rem; }
   .reminder-controls { display:flex; flex-wrap:wrap; align-items:center; gap:4px; }
   .reminder-confirm { max-width:100%; }
   .reminder-controls .reminder-toggle, .reminder-controls .reminder-expand { min-width:44px; padding-inline:6px; }

@@ -4,6 +4,8 @@
 
 ### Reminders · 26 December 2026
 
+Mobile follow-up (checks 1–20). The signed-in row groups the 44px drag handle with the first title line. Long titles wrap, and actions remain underneath. Keyboard reordering and labels are unchanged (10–14). All other findings remain unchanged, including the signed-out route boundary. Physical iPhone verification remains open.
+
 Reassessed checks 1–20 on the signed-in list. For 10–14, separate active and completed lists, labeled inputs and a named submit control replace the detached form. Only active peers can reorder by grip or keyboard. Parent groups move with their children. Verify physical iPhone touch and native date behavior. Checks 1–9 and 15–20 remain unchanged. No new public content, account permissions, data, storage, vendors or migration.
 
 ### Current link placement
