@@ -1,5 +1,7 @@
 import { sections, workouts } from './apps.js';
 
+export const groupLabels = { 'My apps':'Family Apps', 'Kids & family':'Kids Apps', Studio:'My Studio' };
+
 // Directory sections (Dec 26, 2026): My apps (daily tools), Kids & family,
 // Studio (experiments), and an Admin panel reached from the top-right menu.
 // Finglish, Piano Coach, the meal planner, Family OS, Family Storybooks,

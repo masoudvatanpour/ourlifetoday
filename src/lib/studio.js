@@ -24,7 +24,7 @@ export async function openStudioFile(id, signal, ownerId) {
   const plaintext = await crypto.subtle.decrypt({
     name: 'AES-GCM', iv: file.slice(0, 12), additionalData: new TextEncoder().encode(id),
   }, key, file.slice(12));
-  return { content:new TextDecoder().decode(plaintext), shared };
+  return { content:new TextDecoder().decode(plaintext), shared, owner:data.studio_role === 'owner' };
 }
 
 export async function studioFile(id, signal, ownerId) {

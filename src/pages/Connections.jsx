@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import AppHeader from '../components/AppHeader';
 import { useAuth } from '../lib/AuthContext';
 import { supabase } from '../lib/supabase';
+import ManagedConnections from '../components/ManagedConnections';
 import StudioTeam from '../components/StudioTeam';
 import IntegrationOverview from '../components/IntegrationOverview';
 
@@ -28,10 +29,11 @@ export default function Connections() {
   return <>
     <AppHeader title="Connection center" />
     <main className="content connection-center">
-      <header className="page-head"><div><h1>Connection center</h1><p>Access, usage and expiry for your agents and devices.</p></div></header>
-      {owner ? <StudioTeam accountId={supabaseUser.id}/> :
-        <p className="panel p-4">Admin · These connections use your account. Only the super admin can publish gym updates.</p>}
-      <IntegrationOverview owner={owner} accountId={supabaseUser.id}/>
+      <header className="page-head"><h1>Connection Center</h1></header>
+      {owner ? <>
+        <StudioTeam accountId={supabaseUser.id}/>
+        <IntegrationOverview owner accountId={supabaseUser.id}/>
+      </> : <ManagedConnections member={supabaseUser.id}/>}
     </main>
   </>;
 }

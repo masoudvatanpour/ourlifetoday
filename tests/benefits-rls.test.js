@@ -3,14 +3,18 @@ import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {PGlite} from '@electric-sql/pglite';
-test('Benefits Hub denies anonymous and cross-account access; users can manage their own plans and tasks',async t=>{
+test('Benefits Hub denies anonymous and cross-account access; only the Super admin can manage plans and tasks',async t=>{
  const db=new PGlite();t.after(()=>db.close());const a=randomUUID(),b=randomUUID();
  await db.exec(`create role authenticated;create role anon;create schema auth;
  create table auth.users(id uuid primary key);insert into auth.users values ('${a}'),('${b}');
  create function auth.uid() returns uuid language sql as $$select nullif(current_setting('test.uid',true),'')::uuid$$;
+ create table studio_access(user_id uuid primary key,studio_role text);
+ insert into studio_access values ('${a}','owner'),('${b}','builder');
+ grant select on studio_access to authenticated;
  grant usage on schema auth to authenticated;`);
  const migration=readdirSync('supabase/migrations').find(f=>f.endsWith('_benefits_hub.sql'));
  await db.exec(readFileSync('supabase/migrations/'+migration,'utf8'));
+ await db.exec(readFileSync('supabase/migrations/20261226200000_benefits_super_admin.sql','utf8'));
  const query=async(sql,params=[])=>(await db.query(sql,params)).rows;
  const session=id=>db.exec(`reset role;set role authenticated;set test.uid='${id}';`);
  await db.exec('set role anon');await assert.rejects(query('select tax_year from benefit_years'),/permission denied/);
@@ -20,6 +24,11 @@ test('Benefits Hub denies anonymous and cross-account access; users can manage t
  const [{id}]=await query("insert into benefit_tasks(tax_year,title) values(2026,'Review payroll') returning id");
  assert.deepEqual(await query('update benefit_years set revision=1 where tax_year=2026 and revision=0 returning revision'),[{revision:1}]);
  assert.deepEqual(await query('update benefit_years set revision=1 where tax_year=2026 and revision=0 returning revision'),[]);
+ await session(b);
+ await assert.rejects(query("insert into benefit_years(tax_year,data) values(2027,'{}')"),/row-level security/);
+ await assert.rejects(query("insert into benefit_tasks(tax_year,title) values(2027,'Private')"),/row-level security/);
+ await session(randomUUID());
+ await assert.rejects(query("insert into benefit_years(tax_year,data) values(2027,'{}')"),/row-level security/);
  await session(b);assert.deepEqual(await query('select tax_year from benefit_years'),[]);
  assert.deepEqual(await query('select id from benefit_tasks'),[]);
  assert.deepEqual(await query('update benefit_tasks set done=true where id=$1 returning id',[id]),[]);

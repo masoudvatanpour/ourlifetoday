@@ -129,14 +129,14 @@ function Inbox({ app, user, agent, question, share, setQuestion }) {
   return <>
     <p role="status">{connection?.active
       ? 'Paired. Your question goes to the ' + name + ' inbox for this app. Replies arrive when your worker checks in.'
-      : connection?.id ? 'Pairing expired. Revoke the old worker in Connection center before pairing again.'
-      : connection ? 'Pair your ' + name + ' worker for this app to enable sending. Nothing has been sent.'
+      : connection?.id ? 'Pairing expired.'
+      : connection ? 'No '+name+' connection for this app.'
       : error ? 'Connection unavailable.' : 'Checking connection…'}</p>
     <button className="ask-send" disabled={!connection?.active || busy || !question.trim()}
       onClick={() => change('ask', { question: question.trim(), context: share ? app.context : null }, () => setQuestion(current => current === question ? '' : current))}>
       Send to {name}</button>
     {connection && <p>{connection?.id && (connection.actions ? 'Replies and suggestions · ' : 'Replies only · ')}{connection?.id && 'Expires '+new Date(connection.expires).toLocaleDateString()+'. '}
-      <a href="/admin/connections#worker">{connection?.id?'Manage this connection in Connection center':'Pair '+name+' in Connection center'}</a></p>}
+      <a href="/admin/connections#worker">View connections</a></p>}
     {agent === 'codex' && <div className="ask-row">
       <button disabled={!question.trim()} onClick={copy}>Copy for ChatGPT</button>
       {copied && copied === promptFor(app,question,share) &&

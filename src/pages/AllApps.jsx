@@ -5,10 +5,11 @@ import { ArrowUpRight, Building2, BookOpen, Bell, CalendarDays, Car, ChefHat,
   Dices, Dumbbell, Gamepad2, Hash, House, LayoutGrid, LockKeyhole, Search, ShieldCheck, ShoppingCart, Sparkles,
   Piano, Mic, PanelsTopLeft, Target, Wallet, Wrench } from 'lucide-react';
 import DirectoryHeader from '../components/DirectoryHeader';
-import { prioritizePersonalApps } from '../lib/directoryCatalog';
+import { groupLabels, prioritizePersonalApps } from '../lib/directoryCatalog';
 import { libraryCountFilter } from '../lib/libraryTracker';
 import { counterToday } from '../lib/counters';
-import { studioFile } from '../lib/studio';
+import { openStudioFile } from '../lib/studio';
+import { isStudioOwner } from '../lib/studioOwner';
 import { emptyResource, resourceTransition, directoryStatus, countStatus } from '../lib/directoryStatus';
 import { startBoundedPoll, pollPolicies } from '../lib/boundedPolling';
 import { RefreshCw } from 'lucide-react';
@@ -22,7 +23,6 @@ export default function AllApps() {
     sessionLoading={loading} sessionError={sessionError} retrySession={retrySession} authConfigured={authConfigured} />;
 }
 
-const groupLabels = { 'My apps':'My apps', 'Kids & family':'Kids & family', Studio:'Studio', Admin:'Admin' };
 
 function Directory({ user, sessionLoading, sessionError, retrySession, authConfigured }) {
   const [category, setCategory] = useState('All apps');
@@ -73,6 +73,7 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
       return count;
     }
     async function loadBenefits(signal) {
+      if (!await isStudioOwner(user.id,signal)) return null;
       const {count,error} = await supabase.from('benefit_tasks').select('id',{head:true,count:'exact'})
         .eq('done',false).or('priority.eq.urgent,due_date.lte.'+counterToday()).abortSignal(signal);
       if (error) throw error;
@@ -80,16 +81,17 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
       return count;
     }
     async function loadStudio(signal) {
-      const json = await studioFile('catalog',signal);
-      if (!json) return [];
+      const catalog = await openStudioFile('catalog',signal);
+      if (!catalog) return [];
       return [
+        ...(catalog.owner ? [{ title: 'Benefits Hub', href: '/benefits', icon: 'Wallet', color: '#d7e9df', detail: 'Contributions, coverage and deadlines', privateOnly: true }] : []),
         { title:'Family Storybooks', href:'/studio/family-books', icon:'BookOpen', color:'#f6d8e8', detail:'Your private illustrated family books and classic stories' },
         { title:'Finglish', href:'/studio/finglish', icon:'Mic', color:'#d4f1dd', detail:'Speak Farsi, copy English-letter Persian' },
         { title:'Piano Coach', href:'/studio/piano', icon:'Piano', color:'#e2dafa', detail:'Practice a melody with live note feedback' },
         { title:'Shopping list', href:'/studio/list', icon:'ShoppingCart', color:'#d4f1dd', detail:'Start from a photo, voice dictation or text' },
-        { title:'iPhone widgets', href:'/studio/widgets', icon:'PanelsTopLeft', color:'#dfd2ff', detail:'Set up Home Screen widgets for personal apps' },
+        { title:'iPhone Widgets', href:'/studio/widgets', icon:'PanelsTopLeft', color:'#dfd2ff', detail:'Set up Home Screen widgets for personal apps' },
         { title:'Connection Center', href:'/admin/connections', icon:'ShieldCheck', color:'#d6ed9c', detail:'Pair, inspect and revoke agents, MCP clients and widgets' },
-        ...JSON.parse(json),
+        ...JSON.parse(catalog.content).filter(item => item.href !== '/benefits'),
       ];
     }
     async function loadWorkout(signal) {
@@ -119,7 +121,7 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
   const studio = resources.studio.phase !== 'error' && online ? (resources.studio.value || []) : [];
   const training = resources.workout.value;
   const { personalApps, familyApps, studioApps, adminApps } = prioritizePersonalApps({ training, studio, signedIn: !!user });
-  const current = (category === 'Studio' && !studioApps.length) || (category === 'Admin' && !adminApps.length) ? 'All apps' : category;
+  const current = category === 'Studio' && !studioApps.length ? 'All apps' : category;
   const summary = directoryStatus(resources,online);
 
   async function toggleTraining() {
@@ -139,28 +141,25 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
   }
   const filters = [['All apps', LayoutGrid], ['My apps', House], ['Kids & family', Gamepad2]];
   if (studioApps.length) filters.push(['Studio', PanelsTopLeft]);
-  if (adminApps.length) filters.push(['Admin', ShieldCheck]);
-  // Admin is a panel reached from the top-right menu, not part of All apps.
   const groups = [
     ...(user
       ? [{ title: 'My apps', apps: personalApps }, { title: 'Kids & family', apps: familyApps }]
       : [{ title: 'Kids & family', apps: familyApps }, { title: 'My apps', apps: personalApps }]),
     { title: 'Studio', apps: studioApps },
-    ...(current === 'Admin' ? [{ title: 'Admin', apps: adminApps }] : []),
   ];
   const initialChecksPending = !!user && ['studio','workout'].some(key =>
     resources[key].phase === 'loading' && resources[key].checkedAt === null);
   const showSkeleton = !gateExpired && (sessionLoading || initialChecksPending);
   const results = groups.filter(s => current === 'All apps' || current === s.title)
     .map(s => ({ ...s, apps: s.apps.filter(app =>
-      [s.title, groupLabels[s.title], app.title, app.detail].join(' ').toLowerCase().includes(query.trim().toLowerCase())) }))
+      [groupLabels[s.title] || s.title, app.title, app.detail].join(' ').toLowerCase().includes(query.trim().toLowerCase())) }))
     .filter(s => s.apps.length);
 
   return (
     <div className="shell directory">
       <div className="workspace">
         <DirectoryHeader filters={filters} current={current} user={user}
-          sessionLoading={sessionLoading} canAsk={studio.length > 0}
+          sessionLoading={sessionLoading} adminApps={adminApps} canAsk={studio.length > 0}
           onCategoryChange={label => { setCategory(label); setQuery(''); window.scrollTo(0, 0); }} />
         <main className="content">
           <header className="page-head">

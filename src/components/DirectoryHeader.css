@@ -65,3 +65,7 @@
 @media (max-width: 735px) {
   .directory .directory-header-actions { gap: 6px; }
 }
+.directory-admin { border-block:1px solid var(--line); margin-block:6px; padding-block:8px; }
+.directory-admin h2 { margin:2px 12px 4px; color:var(--muted); font-size:.875rem; font-weight:700; }
+.directory .directory-menu .directory-admin a { align-items:center; font-weight:600; border-radius:8px; white-space:normal; }
+.directory-admin svg { flex:none; }

@@ -42,7 +42,7 @@ export default function Login() {
             ['/studio/family-books','/studio/classic-stories'].includes(destination) ? 'Sign in to Family Storybooks' :
             destination === '/studio/widgets' ? 'Sign in to iPhone widgets' :
             destination.startsWith('/studio/') ? 'Sign in to continue' :
-            destination === '/benefits' ? 'Sign in to Benefits Hub' :
+            destination === '/benefits' ? 'Sign in to continue' :
             destination === '/counters' ? 'Sign in to Counters' :
             destination === '/library' ? 'Sign in to Library Tracker' :
             destination === '/workout/' ? 'Sign in to Workouts' :
@@ -51,7 +51,7 @@ export default function Login() {
             destination === '/admin/connections' ? 'Use your own Google account to manage your private connections.' :
             destination === '/studio/widgets' ? 'Use your Google account to set up your private widgets.' :
             destination === '/workout/' ? 'Use your Google account to open your training plan.' :
-            destination === '/benefits' ? 'Use your own Google account to access your private employment benefits.' :
+            destination === '/benefits' ? 'Use your Google account to continue.' :
             destination === '/counters' ? 'Use your Google account to access your private daily counters.' :
             destination === '/library' ? 'Use your Google account to open your private library tracker.' :
             ['/studio/family-books','/studio/classic-stories'].includes(destination) ? 'Use your family Google account to open your private bookshelf.' :

@@ -8,7 +8,9 @@ const header = read('src/components/DirectoryHeader.jsx');
 
 test('directory menu preserves category and Ask eligibility checks', () => {
   assert.match(page, /if \(studioApps\.length\) filters\.push\(\['Studio'/);
-  assert.match(page, /if \(adminApps\.length\) filters\.push\(\['Admin'/);
+  assert.match(page, /adminApps=\{adminApps\}/);
+  assert.match(header, /user && adminApps.length>0/);
+  assert.doesNotMatch(page, /apps: adminApps/);
   assert.doesNotMatch(page, /Parent & family/);
   assert.doesNotMatch(page, /Admin \/ Advanced/);
   assert.match(page, /\/admin\/connections/);
@@ -39,4 +41,10 @@ test('icon-only Ask uses the existing dialog, has a name, and does not send on l
   assert.match(agent, /\{!iconOnly && 'Ask'\}/);
   assert.match(agent, /onClick=\{\(\) => \{ setOpen\(true\); dialog\.current\.showModal\(\); \}\}/);
   assert.match(read('src/components/DirectoryHeader.css'), /min-height: 44px/);
+});
+
+test('user-facing names match the three directory sections',async()=>{
+  const {groupLabels}=await import('../src/lib/directoryCatalog.js');
+  assert.deepEqual(groupLabels,{'My apps':'Family Apps','Kids & family':'Kids Apps',Studio:'My Studio'});
+  assert.match(header,/adminApps.map/);
 });
