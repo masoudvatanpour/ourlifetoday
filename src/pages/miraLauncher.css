@@ -1,0 +1,3 @@
+.mira-dock{height:78px}
+.mira-dock>button{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));right:18px;z-index:20;display:flex;align-items:center;gap:8px;padding:0 20px;min-height:52px;background:#104d49;color:white;font-size:17px;font-weight:700;border:1px solid #9cdbd3;border-radius:32px;box-shadow:0 6px 22px #0b393b42}
+.mira-dock>button:focus-visible{outline:3px solid #2160bf;outline-offset:3px}

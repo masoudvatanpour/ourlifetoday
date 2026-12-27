@@ -4,6 +4,7 @@ export function returnRoute(path) {
   if (path === '/studio/finglish' || path === '/studio/finglish/') return '/studio/finglish';
   if (path === '/studio/widgets' || path === '/studio/widgets/') return '/studio/widgets';
   if (['/studio/connections','/studio/connections/','/admin/token-generator','/admin/connections','/admin/connections/'].includes(path)) return '/admin/connections';
+  if (path === '/studio/mira' || path === '/studio/mira/') return '/studio/mira';
   if (path === '/studio/list' || path === '/studio/piano') return path;
   if (path === '/benefits' || path === '/benefits/') return '/benefits';
   if (path === '/counters' || path === '/counters/') return '/counters';

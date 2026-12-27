@@ -1,0 +1,21 @@
+.mira-frame{box-sizing:border-box;width:min(26rem,calc(100vw - 24px));margin:6vh auto;padding:22px;color:#142b3d;background:linear-gradient(150deg,#e4faf6,#fff 45%);border:1px solid #d6e5e6;border-radius:26px;box-shadow:0 16px 55px #10294029;font:16px/1.45 system-ui}
+dialog.mira-frame{position:fixed;inset:auto max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) auto;margin:0;max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain}
+.mira-frame::backdrop{background:#0c253754}
+.mira-frame header,.mira-actions,.mira-frame button,.mira-frame label,.mira-mark{display:flex;align-items:center;gap:10px}
+.mira-frame header>:last-child{margin-left:auto}
+.mira-frame h1,.mira-frame h2{font-size:22px;font-weight:750;line-height:1.2;margin:0}
+.mira-frame h2{margin-top:24px}
+.mira-frame p{margin:12px 0;font-size:15px;overflow-wrap:anywhere}
+.mira-frame small{color:#425769;font-size:14px}
+.mira-frame a{color:#075963;text-decoration:underline;padding-block:12px}
+.mira-mark,.mira-frame button{justify-content:center;border-radius:16px;background:#115853;color:white;min-height:46px;min-width:46px;font-weight:650;padding:10px}
+.mira-frame header button,.mira-actions button:first-child:not(:only-child){background:#e3efee;color:#153642}
+.mira-actions button{flex:1}
+.mira-frame .mira-end{background:#a6283d}
+.mira-frame fieldset{display:flex;flex-wrap:wrap;border:0;gap:6px;padding:0;margin:16px 0}
+.mira-frame legend{font-size:15px;font-weight:650;margin-bottom:8px}
+.mira-frame label{padding:0 11px;min-height:44px;border-radius:14px;background:#eef3f6;cursor:pointer;font-size:15px}
+.mira-frame label:has(:checked){background:#ceefe7}
+.mira-frame input{width:18px;height:18px;accent-color:#115853}
+.mira-frame video{width:100%;height:clamp(120px,36dvh,350px);background:#102536;object-fit:contain;border-radius:18px;margin-top:14px}
+.mira-frame :focus-visible{outline:3px solid #2160bf;outline-offset:3px}
