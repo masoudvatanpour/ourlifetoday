@@ -42,7 +42,7 @@ function Compare({user,pending}){
       location.assign(url);
     }catch{failed(true);setBusy(false);}
   }
-  const price=annual?'$39.99':'$4.99';
+  const price=annual?'$19.99':'$2.49';
   return <>
     <h1>One plan for your household</h1>
     <p>{sandbox?'Test checkout only. Use test cards. No real charges.':'Preview our plans. Your current access stays the same.'}</p>

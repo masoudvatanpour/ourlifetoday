@@ -17,7 +17,7 @@ export function configured(env){
 function validPrice(p,cadence,prices){
   const annual=cadence==='annual';
   return p && p.id===prices[cadence] && p.livemode===false && p.currency==='usd'
-    && p.unit_amount===(annual?3999:499) && p.recurring?.interval===(annual?'year':'month')
+    && p.unit_amount===(annual?1999:249) && p.recurring?.interval===(annual?'year':'month')
     && p.recurring.interval_count===1 && p.recurring.usage_type==='licensed';
 }
 export function snapshot(sub,prices){

@@ -47,7 +47,7 @@ create function public.plus_metrics() returns jsonb language sql stable security
    'trials',count(*) filter(where state='trialing' and valid_until>now()),
    'overdue',count(*) filter(where state='past_due'),
    'canceled',count(*) filter(where state='canceled'),
-   'cents',coalesce(round(sum(case cadence when 'annual' then 3999.0/12 else 499 end)
+   'cents',coalesce(round(sum(case cadence when 'annual' then 1999.0/12 else 249 end)
       filter(where state='active' and valid_until>now())),0))
  from public.plus_sandbox
 $$;

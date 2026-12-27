@@ -19,13 +19,19 @@ test('sandbox only, exact return routes and no unsigned access',async()=>{
  assert.ok([403,404].includes(response.status));
 });
 test('only configured prices and single licensed test plans match',()=>{
- const price={id:'price_m',currency:'usd',livemode:false,unit_amount:499,
+ const price={id:'price_m',currency:'usd',livemode:false,unit_amount:249,
    recurring:{interval:'month',interval_count:1,usage_type:'licensed'}};
  const sub={livemode:false,status:'trialing',items:{data:[{quantity:1,price,current_period_end:2000000000}]}};
  const prices={monthly:'price_m',annual:'price_y'};
  assert.equal(snapshot(sub,prices).cadence,'monthly');
  assert.equal(snapshot({...sub,livemode:true},prices).state,'unsupported');
- price.unit_amount=999;
+ price.unit_amount=499;
+ assert.equal(snapshot(sub,prices).state,'unsupported');
+ price.id=prices.annual;
+ price.recurring.interval='year';
+ price.unit_amount=1999;
+ assert.equal(snapshot(sub,prices).cadence,'annual');
+ price.unit_amount=3999;
  assert.equal(snapshot(sub,prices).state,'unsupported');
 });
 test('rental policies preserve ownership, support shared plans and revoke expired access',async t=>{
@@ -56,6 +62,11 @@ test('rental policies preserve ownership, support shared plans and revoke expire
  await db.exec(`reset role;insert into plus_household values ('${b}','${a}')`);
  await login(b);assert.deepEqual(await read(),['B']);
  await login(a);assert.deepEqual(await read(),['A']);
+ await db.exec("reset role;update plus_sandbox set state='active'");
+ const cents=async()=> (await db.query('select plus_metrics() metrics')).rows[0].metrics.cents;
+ assert.equal(await cents(),167);
+ await db.exec("update plus_sandbox set cadence='monthly'");
+ assert.equal(await cents(),249);
  await db.exec("reset role;update plus_sandbox set valid_until=now()-interval '1 day'");
  await login(b);assert.deepEqual(await read(),[]);
  await login(owner);assert.ok((await db.query('select plus_access() ok')).rows[0].ok);
