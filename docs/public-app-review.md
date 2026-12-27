@@ -437,3 +437,30 @@ Affected surfaces: Google sign-in, Privacy & help, retired Storybooks URL, Today
 ### 26 December 2026 — Reminders single list, drag order, subtasks; sticky top bar (source review)
 
 Affected: signed-in Reminders and every React app using the shared `AppHeader`/`.entry-bar` (now sticky with a solid background so content no longer fades under the top bar). Reminders is one list — active in manual drag order, completed grayed at the bottom with in-place Undo, indented collapsible subtasks, add form below the list, refresh as a top-right icon, no section titles or refresh-status disclosure. Reassessed checks 1–20 for Reminders and the shared shell: sign-in/RLS/owner scope unchanged; new nullable `parent_slug`/`sort_order` columns with column grants in migration `20261226160000_reminders_order_subtasks.sql` (page falls back to prior columns until applied, so deploy order is safe); no new data recipients, storage, trackers, claims or public surfaces; signed-out routes unchanged. Checks 10–14: labeled drag/complete/undo/expand/refresh controls, Undo never wraps, drag is pointer-based with touch-action none; physical iPhone drag, keyboard reorder alternative, screen-reader and large-text verification remain outstanding. No personal records in code, tests or this record.
+
+### Benefits Hub · 2026-12-26 · private layout review
+
+Only the signed-in plan view changes. The existing session gate and guest catalog exclusion passed the focused source and directory tests. The owner policies passed the two-account and anonymous migration test. Recheck the deployed route, actual admin sessions and iOS before treating these as production evidence.
+
+| Check | Status and evidence |
+| --- | --- |
+| 1 Privacy | Observed · All apps retains the same privacy and help destination. |
+| 2 Terms | N/A · No changes to account agreements. |
+| 3 Storage | Observed · Disclosure state stays in React or native controls. |
+| 4 Consent | N/A · No new storage purposes. |
+| 5 Refunds | N/A · No purchases. |
+| 6 Forms | Observed · Existing save action remains explicit. |
+| 7 Minimization | Observed · No additional fields or recipients. Owner policies tested locally. |
+| 8 Tracking | Observed · No new tracking code. |
+| 9 Embeds | Observed · References remain outbound links. |
+| 10 Accessibility | Observed · Synthetic Chromium view fit 320, 390 and 1200 CSS pixels. Verify screen readers. |
+| 11 Alternatives | Observed · Info and refresh controls have accessible names. |
+| 12 Contrast | Verify · Check device colors. Both badges also use text. |
+| 13 Keyboard | Observed · Enter toggled help and disclosures. Invalid employer field reopened its section. |
+| 14 Labels | Observed · Household inputs grouped by benefit. |
+| 15 Reviews | N/A · No testimonials. |
+| 16 Claims | Observed · Assumptions remain available and calculations unchanged. |
+| 17 Contact | Observed · Existing directory support link retained. |
+| 18 Rights | Observed · Existing icon library used. |
+| 19 Jurisdiction | Verify · Existing scope unchanged. No new audience. |
+| 20 Other risks | Verify · Production account isolation and browser behavior require live checks. |
