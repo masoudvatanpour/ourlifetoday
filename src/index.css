@@ -454,6 +454,13 @@ body:has(dialog[open]) { overflow: hidden; }
 .reminder-row { display:flex; gap:8px; align-items:center; padding:12px; }
 .reminder-desc { min-width:0; flex:1; order:2; }
 .reminder-controls { display:contents; }
+.reminder-grip { display:grid; place-items:center; color:#536375; user-select:none; }
+.reminder-grip:focus-visible { outline:2px solid #245c81; border-radius:8px; }
+.reminder-controls .reminder-delete { color:#ab2828; min-width:44px; min-height:44px; padding-inline:10px; }
+.reminder-confirm { display:flex; flex-wrap:wrap; align-items:center; gap:8px; order:3; max-width:55%; }
+.reminder-confirm span { flex-basis:100%; font-size:.9rem; }
+.reminder-desc { overflow-wrap:anywhere; }
+.reminder-controls .reminder-delete,
 .reminder-controls .reminder-grip,
 .reminder-controls .reminder-toggle { order:1; }
 .reminder-controls .reminder-expand,
@@ -466,7 +473,10 @@ body:has(dialog[open]) { overflow: hidden; }
 @media(max-width:640px) {
   .reminder-row { flex-direction:column; align-items:stretch; gap:10px; }
   .reminder-desc { order:0; flex:none; width:100%; }
-  .reminder-controls { display:flex; align-items:center; gap:8px; }
+  .reminder-controls { display:flex; flex-wrap:wrap; align-items:center; gap:4px; }
+  .reminder-confirm { max-width:100%; }
+  .reminder-controls .reminder-toggle, .reminder-controls .reminder-expand { min-width:44px; padding-inline:6px; }
+  .reminder-controls .reminder-add-subtask { padding-inline:8px; }
   .reminder-controls .reminder-add-subtask { margin-left:auto; }
 }
 @media(prefers-reduced-motion:reduce) {

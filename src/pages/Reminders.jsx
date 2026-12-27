@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown, ChevronRight, GripVertical, Plus, RefreshCw } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, EllipsisVertical, X, Plus, RefreshCw } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { orderReminders, dueLabel } from '../lib/reminders';
 import AppHeader from '../components/AppHeader';
@@ -27,6 +27,7 @@ export default function Reminders() {
   const [collapsed, setCollapsed] = useState(() => new Set());
   const [subtaskFor, setSubtaskFor] = useState(null);
   const [dragSlug, setDragSlug] = useState(null);
+  const [deleting, setDeleting] = useState(null);
   const poll = useRef(null);
   const extended = useRef(true); // parent_slug/sort_order columns exist (migration applied)
   const refresh = () => poll.current?.refresh();
@@ -157,11 +158,30 @@ export default function Reminders() {
     setBusy(false);
   }
 
-  // Drag to reorder among siblings (same section + same parent). The row
+  async function removeReminder(item) {
+    setBusy(true);
+    try {
+      const { data, error } = await supabase.from('personal_reminders')
+        .delete().eq('slug', item.slug).select('slug').single();
+      if (error || data?.slug !== item.slug) throw new Error('Delete not confirmed');
+      setItems(old => (old || []).filter(row => row.slug !== item.slug)
+        .map(row => row.parent_slug === item.slug ? { ...row, parent_slug: null } : row));
+      setDeleting(null);
+      if (subtaskFor === item.slug) setSubtaskFor(null);
+      refresh();
+    } catch {
+      setError('Couldn’t confirm deletion. Reload to check the list.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Drag or use arrow keys to reorder among siblings (same section + same parent). The row
   // lifts with a shadow and follows the pointer while siblings slide aside
   // to open a gap; the order commits once on drop, so nothing flashes
   // through intermediate orders. Pointer-based so it works with touch.
   function startDrag(event, item, siblings, section) {
+    if (busy || dragSlug) return;
     if (event.button != null && event.button !== 0) return;
     event.preventDefault();
     const scope = section + ':' + (item.parent_slug || 'top');
@@ -229,7 +249,8 @@ export default function Reminders() {
       const next = [...order];
       next.splice(from, 1); next.splice(target, 0, item.slug);
       setItems(old => withOrder(old, next));
-      await persistOrder(next, prevItems);
+      setBusy(true);
+      try { await persistOrder(next, prevItems); } finally { setBusy(false); }
     };
     const cancel = e => { if (e.pointerId === pointerId) cleanup(); };
     const key = e => { if (e.key === 'Escape') cleanup(); };
@@ -241,6 +262,7 @@ export default function Reminders() {
 
   // Keyboard alternative to dragging: focus the grip, ArrowUp/ArrowDown.
   async function moveByKey(event, item, siblings) {
+    if (busy || dragSlug) return;
     const delta = event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : 0;
     if (!delta) return;
     event.preventDefault();
@@ -252,7 +274,8 @@ export default function Reminders() {
     next.splice(from, 1); next.splice(target, 0, item.slug);
     const prevItems = items;
     setItems(old => withOrder(old, next));
-    await persistOrder(next, prevItems);
+    setBusy(true);
+    try { await persistOrder(next, prevItems); } finally { setBusy(false); }
   }
 
   const { active, completed, children } = orderReminders(items || []);
@@ -265,22 +288,37 @@ export default function Reminders() {
       <li key={item.slug} data-slug={item.slug}
         data-drag-scope={section + ':' + (item.parent_slug || 'top')}
         className={'reminder-row' + (dragSlug === item.slug ? ' reminder-dragging' : '')}
-        style={{ marginLeft: depth * 28, opacity: done ? 0.55 : 1 }}>
-        <div className="reminder-desc">
+        style={{ marginLeft: depth * 28 }}>
+        <div className="reminder-desc" style={{ color: done ? '#586475' : undefined }}>
           <strong style={{ textDecoration: done ? 'line-through' : undefined }}>{item.title}</strong>
           {item.due_date && <p className="text-sm text-gray-500">{dueLabel(item.due_date)}</p>}
         </div>
         <div className="reminder-controls">
-          <button type="button" className="olt-quiet reminder-grip" aria-label={'Drag to reorder ' + item.title}
+          {deleting === item.slug ? (
+            <div className="reminder-confirm" onKeyDown={e => {
+              if (e.key === 'Escape' && !busy) setDeleting(null);
+            }}>
+              {kids.length > 0 && <span>Subtasks will stay as reminders.</span>}
+              <button type="button" className="olt-quiet" autoFocus disabled={busy}
+                onClick={() => setDeleting(null)}>Cancel</button>
+              <button type="button" className="olt-quiet reminder-delete" disabled={busy || !!dragSlug}
+                aria-label={'Delete permanently: ' + item.title} onClick={() => removeReminder(item)}>Delete</button>
+            </div>
+          ) : <>
+          <span role="group" tabIndex={0} className="reminder-grip" aria-keyshortcuts="ArrowUp ArrowDown" aria-label={'Drag to reorder ' + item.title}
             style={{ touchAction: 'none', cursor: 'grab', minWidth: 44, minHeight: 44, paddingInline: 4 }}
             onPointerDown={e => startDrag(e, item, siblings, section)}
             onKeyDown={e => moveByKey(e, item, siblings)}>
-            <GripVertical size={17} />
-          </button>
+            <EllipsisVertical size={21} aria-hidden="true" />
+          </span>
           <button type="button" className="olt-quiet reminder-toggle" aria-label={(done ? 'Undo ' : 'Complete ') + item.title}
             aria-pressed={done} disabled={busy} onClick={() => toggle(item)}
             style={{ whiteSpace: 'nowrap', flexShrink: 0, minHeight: 44 }}>
             {done ? 'Undo' : <Check size={17} />}
+          </button>
+          <button type="button" className="olt-quiet reminder-delete" disabled={busy || !!dragSlug}
+            aria-label={'Delete ' + item.title} onClick={() => setDeleting(item.slug)}>
+            <X size={18} aria-hidden="true" />
           </button>
           {kids.length > 0 && (
             <button type="button" className="olt-quiet reminder-expand" aria-expanded={!isCollapsed}
@@ -300,6 +338,7 @@ export default function Reminders() {
               <Plus size={15} /> Subtask
             </button>
           )}
+          </>}
         </div>
       </li>
     );
