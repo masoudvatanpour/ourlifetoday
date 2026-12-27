@@ -88,15 +88,18 @@ test('shared top bar is sticky and solid so content does not fade under it', () 
   assert.match(css, /\.entry-bar \{[^}]*position: sticky;[^}]*background: white;/s);
 });
 
-test('phone rows: description full width on top, controls underneath', () => {
+test('phone rows: drag handle beside the first title line, actions underneath', () => {
   const page = readFileSync(new URL('../src/pages/Reminders.jsx', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
-  // Description renders before the controls row; grip/check/subtask inside it.
-  assert.ok(page.indexOf('reminder-desc') < page.indexOf('reminder-controls'));
-  assert.match(page, /reminder-grip/);
-  assert.match(page, /reminder-add-subtask/);
+  const heading = page.slice(page.indexOf('className="reminder-heading"'), page.indexOf('className="reminder-controls"'));
+  assert.match(heading, /reminder-grip[\s\S]*?reminder-desc/);
+  assert.match(heading, /minWidth: 44, minHeight: 44/);
+  assert.doesNotMatch(heading, /<button/);
+  assert.match(page, /reminder-controls[\s\S]*?reminder-toggle[\s\S]*?reminder-delete[\s\S]*?reminder-add-subtask/);
   assert.match(css, /@media\(max-width:640px\) \{[^}]*\.reminder-row \{ flex-direction:column/s);
-  assert.match(css, /\.reminder-desc \{ order:0; flex:none; width:100%; \}/);
+  assert.match(css, /\.reminder-heading \{ display:flex; align-items:flex-start;/);
+  assert.match(css, /\.reminder-desc \{ min-width:0; flex:1;/);
+  assert.match(css, /\.reminder-desc \{ overflow-wrap:anywhere;/);
   assert.match(css, /\.reminder-controls \.reminder-add-subtask \{ margin-left:auto; \}/);
 });
 
