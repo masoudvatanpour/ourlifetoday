@@ -5,7 +5,6 @@ import { ArrowUpRight, Building2, BookOpen, Bell, CalendarDays, Car, ChefHat,
   Dices, Dumbbell, Gamepad2, Hash, House, LayoutGrid, LockKeyhole, Search, ShieldCheck, ShoppingCart, Sparkles,
   Piano, Mic, PanelsTopLeft, Target, Wallet, Wrench } from 'lucide-react';
 import DirectoryHeader from '../components/DirectoryHeader';
-import { sections } from '../lib/apps';
 import { prioritizePersonalApps } from '../lib/directoryCatalog';
 import { libraryCountFilter } from '../lib/libraryTracker';
 import { counterToday } from '../lib/counters';
@@ -23,7 +22,7 @@ export default function AllApps() {
     sessionLoading={loading} sessionError={sessionError} retrySession={retrySession} authConfigured={authConfigured} />;
 }
 
-const groupLabels = { Public:'Kids & family', 'My apps':'My apps · Parent & family', 'My Studio':'My Studio' };
+const groupLabels = { 'My apps':'My apps', 'Kids & family':'Kids & family', Studio:'Studio', Admin:'Admin' };
 
 function Directory({ user, sessionLoading, sessionError, retrySession, authConfigured }) {
   const [category, setCategory] = useState('All apps');
@@ -89,7 +88,7 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
         { title:'Piano Coach', href:'/studio/piano', icon:'Piano', color:'#e2dafa', detail:'Practice a melody with live note feedback' },
         { title:'Shopping list', href:'/studio/list', icon:'ShoppingCart', color:'#d4f1dd', detail:'Start from a photo, voice dictation or text' },
         { title:'iPhone widgets', href:'/studio/widgets', icon:'PanelsTopLeft', color:'#dfd2ff', detail:'Set up Home Screen widgets for personal apps' },
-        { title:'Connection center', href:'/admin/connections', icon:'ShieldCheck', color:'#d6ed9c', detail:'Pair, inspect and revoke agents, MCP clients and widgets' },
+        { title:'Connection Center', href:'/admin/connections', icon:'ShieldCheck', color:'#d6ed9c', detail:'Pair, inspect and revoke agents, MCP clients and widgets' },
         ...JSON.parse(json),
       ];
     }
@@ -119,8 +118,8 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
   // A failed Studio access check can never reveal the decrypted catalog.
   const studio = resources.studio.phase !== 'error' && online ? (resources.studio.value || []) : [];
   const training = resources.workout.value;
-  const { personalApps, studioApps } = prioritizePersonalApps({ training, studio, signedIn: !!user });
-  const current = category === 'My Studio' && !studio.length ? 'All apps' : category;
+  const { personalApps, familyApps, studioApps, adminApps } = prioritizePersonalApps({ training, studio, signedIn: !!user });
+  const current = (category === 'Studio' && !studioApps.length) || (category === 'Admin' && !adminApps.length) ? 'All apps' : category;
   const summary = directoryStatus(resources,online);
 
   async function toggleTraining() {
@@ -138,12 +137,16 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
       setSaving(false);
     }
   }
-  const filters = [['All apps', LayoutGrid], ['Public', Gamepad2], ['My apps', House]];
-  if (studio.length) filters.push(['My Studio', PanelsTopLeft]);
+  const filters = [['All apps', LayoutGrid], ['My apps', House], ['Kids & family', Gamepad2]];
+  if (studioApps.length) filters.push(['Studio', PanelsTopLeft]);
+  if (adminApps.length) filters.push(['Admin', ShieldCheck]);
+  // Admin is a panel reached from the top-right menu, not part of All apps.
   const groups = [
-    sections[0],
-    { title: 'My apps', apps: personalApps },
-    { title: 'My Studio', apps: studioApps },
+    ...(user
+      ? [{ title: 'My apps', apps: personalApps }, { title: 'Kids & family', apps: familyApps }]
+      : [{ title: 'Kids & family', apps: familyApps }, { title: 'My apps', apps: personalApps }]),
+    { title: 'Studio', apps: studioApps },
+    ...(current === 'Admin' ? [{ title: 'Admin', apps: adminApps }] : []),
   ];
   const initialChecksPending = !!user && ['studio','workout'].some(key =>
     resources[key].phase === 'loading' && resources[key].checkedAt === null);
@@ -192,8 +195,8 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
           {!showSkeleton && results.map(({ title, apps }) => (
             <section key={title} aria-label={groupLabels[title] || title}>
               {current !== title && <h2>{groupLabels[title] || title}</h2>}
-              <div className={'app-grid' + (title === 'Public' ? ' public-apps' : '')}>
-                {apps.map(app => <AppCard key={app.href} app={app} attention={user ? countStatus(app.href==='/library' ? resources.library : app.href==='/benefits' ? resources.benefits : null,online) : null} locked={!user && title === 'My apps'} />)}
+              <div className="app-grid">
+                {apps.map(app => <AppCard key={app.href} app={app} attention={user ? countStatus(app.href==='/library' ? resources.library : app.href==='/benefits' ? resources.benefits : null,online) : null} locked={!user && (title === 'My apps' || app.href === '/goals')} />)}
               </div>
             </section>
           ))}

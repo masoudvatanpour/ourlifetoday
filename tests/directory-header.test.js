@@ -7,7 +7,9 @@ const page = read('src/pages/AllApps.jsx');
 const header = read('src/components/DirectoryHeader.jsx');
 
 test('directory menu preserves category and Ask eligibility checks', () => {
-  assert.match(page, /if \(studio\.length\) filters\.push\(\['My Studio'/);
+  assert.match(page, /if \(studioApps\.length\) filters\.push\(\['Studio'/);
+  assert.match(page, /if \(adminApps\.length\) filters\.push\(\['Admin'/);
+  assert.doesNotMatch(page, /Parent & family/);
   assert.doesNotMatch(page, /Admin \/ Advanced/);
   assert.match(page, /\/admin\/connections/);
   assert.match(page, /canAsk=\{studio\.length > 0\}/);

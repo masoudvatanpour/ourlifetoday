@@ -7,7 +7,7 @@ import { Brand } from './Brand';
 import SignOut from './SignOut';
 import './DirectoryHeader.css';
 
-const groupTabs = { Public:'Kids', 'My apps':'My apps', 'My Studio':'Studio' };
+const groupTabs = { 'My apps':'My apps', 'Kids & family':'Kids & family', Studio:'Studio', Admin:'Admin' };
 
 export default function DirectoryHeader({ filters, current, onCategoryChange, user, sessionLoading, canAsk }) {
   const [open, setOpen] = useState(false);

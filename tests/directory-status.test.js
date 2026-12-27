@@ -68,19 +68,24 @@ test('directory prioritizes enabled workouts, shares tile sizing, and shows no h
   assert.doesNotMatch(css,/\.directory \.public-apps \{ grid-template-columns|\.directory \.app-grid:not\(\.public-apps\)/);
 });
 
-test('Reminders immediately after enabled Workouts; Finglish/Piano/meal planner/Family OS in My apps only for Studio-authorized catalog',()=>{
+test('My apps daily, Kids & family, Studio experiments, Admin panel grouping',()=>{
   const studio=[
     {title:'Finglish',href:'/studio/finglish'},
     {title:'Piano Coach',href:'/studio/piano'},
     {title:'Kids and Family Meal Planner',href:'/studio/meal-planner'},
     {title:'Family OS',href:'/studio/family-os'},
-    {title:'Connection center',href:'/admin/connections'},
+    {title:'Family Storybooks',href:'/studio/family-books'},
+    {title:'Shopping list',href:'/studio/list'},
+    {title:'iPhone widgets',href:'/studio/widgets'},
+    {title:'Connection Center',href:'/admin/connections'},
   ];
   const member=prioritizePersonalApps({training:true,studio,signedIn:true});
   assert.deepEqual(member.personalApps.slice(0,3).map(a=>a.href),['/workout/','/parent/reminders','/studio/finglish']);
-  for (const href of ['/studio/piano','/studio/meal-planner','/studio/family-os'])
-    assert.ok(member.personalApps.some(a=>a.href===href), href+' in My apps');
-  assert.deepEqual(member.studioApps.map(a=>a.href),['/admin/connections']);
+  for (const href of ['/games/','/dice','/goals','/studio/piano','/studio/meal-planner','/studio/family-os','/studio/family-books'])
+    assert.ok(member.familyApps.some(a=>a.href===href), href+' in Kids & family');
+  assert.ok(!member.personalApps.some(a=>a.href==='/goals'));
+  assert.deepEqual(member.adminApps.map(a=>a.href),['/studio/widgets','/admin/connections']);
+  assert.deepEqual(member.studioApps.map(a=>a.href),['/studio/list']);
   // Reminders bell color is distinct from the workout icon color.
   const reminders=member.personalApps.find(a=>a.href==='/parent/reminders');
   assert.notEqual(reminders.color, member.personalApps[0].color);
@@ -89,9 +94,12 @@ test('Reminders immediately after enabled Workouts; Finglish/Piano/meal planner/
   assert.ok(!disabled.personalApps.some(a=>a.href==='/workout/'));
   const nonmember=prioritizePersonalApps({training:true,studio:[],signedIn:true});
   assert.ok(!nonmember.personalApps.some(a=>['/studio/finglish','/studio/piano'].includes(a.href)));
+  assert.deepEqual(nonmember.adminApps,[]);
   const guest=prioritizePersonalApps({training:true,studio,signedIn:false});
   assert.ok(!guest.personalApps.some(a=>['/workout/','/studio/finglish','/studio/piano','/studio/meal-planner','/studio/family-os','/benefits'].includes(a.href)));
+  assert.ok(!guest.familyApps.some(a=>['/studio/piano','/studio/meal-planner','/studio/family-os'].includes(a.href)));
   assert.deepEqual(guest.studioApps,[]);
+  assert.deepEqual(guest.adminApps,[]);
 });
 
 test('mobile cards have compact two-column reflow, accessible fresh-count badges and settings-only workout control',()=>{
