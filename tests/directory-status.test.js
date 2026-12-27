@@ -68,18 +68,29 @@ test('directory prioritizes enabled workouts, shares tile sizing, and shows no h
   assert.doesNotMatch(css,/\.directory \.public-apps \{ grid-template-columns|\.directory \.app-grid:not\(\.public-apps\)/);
 });
 
-test('Finglish is immediately after enabled Workouts, once and only for the Studio-authorized catalog',()=>{
-  const studio=[{href:'/studio/finglish'},{href:'/studio/piano'}];
+test('Reminders immediately after enabled Workouts; Finglish/Piano/meal planner/Family OS in My apps only for Studio-authorized catalog',()=>{
+  const studio=[
+    {title:'Finglish',href:'/studio/finglish'},
+    {title:'Piano Coach',href:'/studio/piano'},
+    {title:'Kids and Family Meal Planner',href:'/studio/meal-planner'},
+    {title:'Family OS',href:'/studio/family-os'},
+    {title:'Connection center',href:'/admin/connections'},
+  ];
   const member=prioritizePersonalApps({training:true,studio,signedIn:true});
-  assert.deepEqual(member.personalApps.slice(0,2).map(a=>a.href),['/workout/','/studio/finglish']);
-  assert.deepEqual(member.studioApps.map(a=>a.href),['/studio/piano']);
+  assert.deepEqual(member.personalApps.slice(0,3).map(a=>a.href),['/workout/','/parent/reminders','/studio/finglish']);
+  for (const href of ['/studio/piano','/studio/meal-planner','/studio/family-os'])
+    assert.ok(member.personalApps.some(a=>a.href===href), href+' in My apps');
+  assert.deepEqual(member.studioApps.map(a=>a.href),['/admin/connections']);
+  // Reminders bell color is distinct from the workout icon color.
+  const reminders=member.personalApps.find(a=>a.href==='/parent/reminders');
+  assert.notEqual(reminders.color, member.personalApps[0].color);
   const disabled=prioritizePersonalApps({training:false,studio,signedIn:true});
-  assert.equal(disabled.personalApps[0].href,'/studio/finglish');
+  assert.equal(disabled.personalApps[0].href,'/parent/reminders');
   assert.ok(!disabled.personalApps.some(a=>a.href==='/workout/'));
   const nonmember=prioritizePersonalApps({training:true,studio:[],signedIn:true});
-  assert.ok(!nonmember.personalApps.some(a=>a.href==='/studio/finglish'));
+  assert.ok(!nonmember.personalApps.some(a=>['/studio/finglish','/studio/piano'].includes(a.href)));
   const guest=prioritizePersonalApps({training:true,studio,signedIn:false});
-  assert.ok(!guest.personalApps.some(a=>['/workout/','/studio/finglish','/benefits'].includes(a.href)));
+  assert.ok(!guest.personalApps.some(a=>['/workout/','/studio/finglish','/studio/piano','/studio/meal-planner','/studio/family-os','/benefits'].includes(a.href)));
   assert.deepEqual(guest.studioApps,[]);
 });
 
