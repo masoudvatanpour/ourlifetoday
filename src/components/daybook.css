@@ -1,0 +1,161 @@
+dialog.daybook {
+  margin: auto;
+  padding: 0;
+  width: min(35rem, 96vw);
+  max-width: 96vw;
+  max-height: 92dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 22px;
+  background: #f7f8f3;
+  color: #173c34;
+  box-shadow: 0 20px 80px #082a2933;
+  overscroll-behavior: contain;
+  font-size: 1rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.daybook::backdrop {
+  background: #0a2827a8;
+}
+.daybook .db-head,
+.daybook .db-actions,
+.daybook a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.daybook .db-head {
+  position: sticky;
+  top: 0;
+  background: #16463e;
+  color: white;
+  padding: 10px 16px;
+  z-index: 2;
+}
+.daybook h2 {
+  font-size: 1.25rem;
+  flex: 1;
+  color: inherit;
+}
+.daybook h3 {
+  font-size: 1rem;
+  margin: 20px 0 4px;
+  color: #17463c;
+}
+.daybook button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  background: transparent;
+  color: inherit;
+  border-radius: 14px;
+  font-weight: 650;
+}
+.daybook button:hover {
+  background: #7772;
+}
+.daybook button:disabled {
+  opacity: 0.58;
+}
+.daybook :focus-visible {
+  outline: 3px solid #aa4606;
+  outline-offset: 2px;
+}
+.daybook .db-head :focus-visible {
+  outline-color: white;
+}
+.daybook .db-body {
+  padding: 18px clamp(12px, 4vw, 24px) 28px;
+}
+.daybook form {
+  margin: 16px 0;
+  padding: 14px;
+  border-radius: 18px;
+  background: #e1eee6;
+}
+.daybook fieldset {
+  min-width: 0;
+  margin: 0;
+  border: none;
+  padding: 0;
+}
+.daybook label {
+  font-size: 0.9rem;
+  font-weight: 650;
+  display: block;
+}
+.daybook :is(textarea, input, select) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid #668479;
+  padding: 9px;
+  background: white;
+  color: #12382f;
+  font-size: 16px;
+  font-weight: 400;
+  margin-top: 4px;
+}
+.daybook textarea {
+  resize: vertical;
+}
+.daybook .db-actions {
+  margin-top: 10px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.daybook .db-save {
+  background: #16463e;
+  color: white;
+  padding: 9px 16px;
+}
+.daybook .db-save:hover {
+  background: #0c302b;
+}
+.daybook .db-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+  margin-top: 10px;
+  border-top: 1px solid #9cb4a8;
+  padding-top: 8px;
+}
+.daybook .db-row :is(label, a),
+.daybook .db-wide {
+  grid-column: 1/-1;
+}
+.daybook small {
+  display: block;
+  color: #456158;
+  font-size: 0.83rem;
+}
+.daybook p,
+.daybook summary,
+.daybook [role='status']:not(small):not(:empty) {
+  margin-top: 10px;
+}
+.daybook summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-top: 10px;
+}
+.daybook a {
+  justify-content: space-between;
+  padding: 12px 4px;
+  border-bottom: 1px solid #d7e1da;
+  color: #183931;
+}
+.daybook a:hover {
+  text-decoration: underline;
+}
+.daybook a svg {
+  flex: none;
+}
+.daybook [role='alert'],
+.daybook section:first-of-type h3[data-urgent] {
+  color: #913909;
+}

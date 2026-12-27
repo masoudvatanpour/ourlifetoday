@@ -520,3 +520,41 @@ Private Super admin disclosure on the existing route. No new public entry, redir
 - 9 N/A no embeds. 10–14 Observed native controls, text labels, decorative icons hidden, table headers and visible focus styling. Verify real devices, keyboard, zoom and contrast in the deployed shell.
 - 15 N/A no endorsements. 16 Observed limitations on mutable records and shared accounts disclosed.
 - 17–18 N/A no change to operator or external assets. 19–20 Verify audience and privacy obligations before broader release. No child-level breakdown. Recheck signed-out deep links and account switching in deployment.
+
+### Daybook · 2026-12-27
+
+All apps and the shared header link to an adult Studio owner dialog. The hash contains no personal inputs. The following findings apply separately to each listed surface. Signed-out directory hash entry did not mount the dialog in Chromium. No new public route, static data, billing or provider. Existing operator and jurisdiction questions remain open.
+
+| Surface | Purpose and boundary |
+|---|---|
+| Directory and Daybook | Owner catalog launcher, role recheck, temporary local review and receipts. Generic code is public. |
+| Reminders | Active titles, dates and update times. Confirmed new top-level tasks only. Waiting is inferred from explicit wording. |
+| Shopping | Unchecked titles and confirmed additions. No image or AI processing. |
+| Rental Brain | Open reminders, addresses and lease dates. Explicit property selection for reminder, expense or maintenance. No tenant fields. |
+| Library | Read only, tracked titles and loan or pickup deadlines. No external sync. |
+| Benefits | Read only, task titles, priorities and dates. No payroll records. |
+| Workout | Enabled only, personal plan first, then gym feed or protected fallback. No logging. |
+| Counters | Owner navigation only. No reads of counts or writes. |
+
+| Check | Daybook change on each surface above |
+|---|---|
+|1 Privacy|Verify existing notice covers combined owner view and underlying retention.|
+|2 Terms|Observed same account and destination rules.|
+|3 Storage|Observed memory only for drafts and receipts, existing auth session.|
+|4 Consent|N/A no added storage or tracking.|
+|5 Refunds|N/A no new transaction.|
+|6 Form|Observed editable preview before explicit save. Keyboard dictation belongs to the OS.|
+|7 Minimization|Observed scoped fields above, existing Supabase RLS, deletion in destination apps. Verify deployed grants.|
+|8 Tracking|Observed no new telemetry. Verify host logs.|
+|9 Embeds|N/A no embeds or new services.|
+|10 Accessibility|Observed no horizontal overflow at 320, 390 and 1200 CSS pixels in synthetic Chromium briefing. Verify iOS and screen reader.|
+|11 Alternatives|Observed decorative icons hidden and icon controls named.|
+|12 Contrast|Observed dark text on light surfaces. Verify device overrides.|
+|13 Keyboard|Observed native controls and Escape dismissal. Verify full assistive navigation.|
+|14 Labels|Observed Review and Confirm all. Mock failure left unconfirmed rows for retry.|
+|15 Endorsements|N/A none.|
+|16 Claims|Observed checked time and missing sources. Duplicate check is best effort, separate writes can race.|
+|17 Operator|Verify existing site contact, no new identity.|
+|18 Rights|Observed existing Lucide icons and original text.|
+|19 Jurisdiction|Verify existing applicability before broader release.|
+|20 Other|Verify production account isolation. No background agent, no automatic submissions or financial transfers.|

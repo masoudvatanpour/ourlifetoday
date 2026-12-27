@@ -1,5 +1,6 @@
 import {lazy,Suspense} from 'react';
 import './miraLauncher.css';
+const Daybook=lazy(()=>import('../components/Daybook'));
 const MiraPanel=lazy(()=>import('./Mira').catch(()=>({default:({close})=><button onClick={close}>Mira unavailable · Close</button>})));
 import { useAuth } from '../lib/AuthContext';
 import { supabase } from '../lib/supabase';
@@ -28,6 +29,7 @@ export default function AllApps() {
 
 
 function Directory({ user, sessionLoading, sessionError, retrySession, authConfigured }) {
+  const [daybook,setDaybook]=useState(()=>location.hash==='#daybook');
   const [miraOpen,openMira]=useState(false);
   const [category, setCategory] = useState('All apps');
   const search = useRef(null);
@@ -124,6 +126,8 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
   // A failed Studio access check can never reveal the decrypted catalog.
   const studio = resources.studio.phase !== 'error' && online ? (resources.studio.value || []) : [];
   const training = resources.workout.value;
+  const canUseDaybook = user && !sessionLoading && !sessionError &&
+    (daybook ? resources.studio.value : studio)?.some(app=>app.href==='/studio/mira');
   const { personalApps, familyApps, studioApps, adminApps } = prioritizePersonalApps({ training, studio, signedIn: !!user });
   const current = category === 'Studio' && !studioApps.length ? 'All apps' : category;
   const summary = directoryStatus(resources,online);
@@ -172,6 +176,14 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
               <input ref={search} type="search" aria-label="Search apps" placeholder="Search apps" value={query} onChange={e => setQuery(e.target.value)} />
             </label>
           </header>
+          {canUseDaybook && <>
+            <button className="olt-quiet" style={{marginBottom:12,background:'#16463e',color:'white',padding:'10px 18px',minHeight:46}} onClick={()=>setDaybook(true)}>
+              <CalendarDays size={18} aria-hidden/> Daybook · Plan & capture
+            </button>
+            {daybook && <Suspense fallback={<p role="status">Opening Daybook…</p>}>
+              <Daybook key={user.id} uid={user.id} close={()=>{setDaybook(false);if(location.hash==='#daybook') history.replaceState(null,'',location.pathname+location.search)}}/>
+            </Suspense>}
+          </>}
           {sessionError && <div className="directory-status" data-tone="warning" role="alert">
             <span>Couldn’t check your sign-in. Public apps are still available.</span>
             <button className="olt-quiet" onClick={retrySession}>Try again</button>
