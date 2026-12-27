@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, ChevronRight, EllipsisVertical, X, Plus, RefreshCw } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { orderReminders, dueLabel } from '../lib/reminders';
+import { orderReminders, dueLabel, reminderDropIndex } from '../lib/reminders';
 import AppHeader from '../components/AppHeader';
 import { useAuth } from '../lib/AuthContext';
 import { startBoundedPoll, pollPolicies } from '../lib/boundedPolling';
@@ -28,6 +28,8 @@ export default function Reminders() {
   const [subtaskFor, setSubtaskFor] = useState(null);
   const [dragSlug, setDragSlug] = useState(null);
   const [deleting, setDeleting] = useState(null);
+  const dragCleanup = useRef(null);
+  useEffect(() => () => dragCleanup.current?.(), []);
   const poll = useRef(null);
   const extended = useRef(true); // parent_slug/sort_order columns exist (migration applied)
   const refresh = () => poll.current?.refresh();
@@ -44,7 +46,7 @@ export default function Reminders() {
           ({ data, error } = await supabase.from('personal_reminders').select(BASE_COLS).abortSignal(signal));
         }
         if (error) throw error;
-        if (active && !signal.aborted) { setItems(data); setError(''); }
+        if (active && !signal.aborted && !dragCleanup.current) { setItems(data); setError(''); }
         return { empty: !data.length };
       },
       onError: () => { if (active) setError('Couldn’t load reminders. Showing last loaded data, if available.'); },
@@ -114,6 +116,7 @@ export default function Reminders() {
 
   async function addReminder(event) {
     event.preventDefault();
+    if (busy || dragSlug || !items) return;
     const form = event.currentTarget;
     const siblings = orderReminders(items || []).active;
     setBusy(true);
@@ -133,7 +136,8 @@ export default function Reminders() {
   async function addSubtask(event, parent) {
     event.preventDefault();
     const form = event.currentTarget;
-    const siblings = orderReminders(items || []).children.get(parent.slug) || [];
+    const siblings = (orderReminders(items || []).children.get(parent.slug) || [])
+      .filter(child => child.status !== 'completed');
     setBusy(true);
     const { data, error } = await appendReminder({
       title: form.elements.title.value.trim(),
@@ -203,7 +207,9 @@ export default function Reminders() {
     const rects = rows.map(row => row.getBoundingClientRect());
     const minDy = rects[0].top - startRect.top;
     const maxDy = rects[rects.length - 1].bottom - startRect.bottom;
-    const startY = event.clientY;
+    const startY = event.clientY + window.scrollY;
+    let pointerY = event.clientY;
+    let frame;
     const pointerId = event.pointerId;
     const prevItems = items;
     setDragSlug(item.slug);
@@ -220,21 +226,34 @@ export default function Reminders() {
         row.style.transform = shift ? `translateY(${shift}px)` : '';
       });
     };
+    // Compare the moving edge with each sibling's midpoint. A tall branch
+    // can now move past a short final row even with its position clamped.
+    const position = () => {
+      const dy = Math.max(minDy, Math.min(maxDy, pointerY + window.scrollY - startY));
+      dragged.style.transform = `translateY(${dy}px) scale(1.02)`;
+      const next = reminderDropIndex(rects, from, dy);
+      if (next !== target) { target = next; shiftSiblings(); }
+      return dy;
+    };
+    const autoScroll = () => {
+      frame = null;
+      const dy = position();
+      const step = pointerY < 90 && dy > minDy ? -10
+        : pointerY > window.innerHeight - 90 && dy < maxDy ? 10 : 0;
+      if (!step) return;
+      const before = window.scrollY;
+      window.scrollBy({ top: step, behavior: 'instant' });
+      if (before !== window.scrollY) frame = requestAnimationFrame(autoScroll);
+    };
     const move = e => {
       if (e.pointerId !== pointerId) return;
-      const dy = Math.max(minDy, Math.min(maxDy, e.clientY - startY));
-      dragged.style.transform = `translateY(${dy}px) scale(1.02)`;
-      const center = startRect.top + height / 2 + dy;
-      let next = 0;
-      rects.forEach((rect, idx) => {
-        if (idx !== from && rect.top + rect.height / 2 < center) next += 1;
-      });
-      if (next !== target) { target = next; shiftSiblings(); }
-      // Keep long lists reachable: auto-scroll near the viewport edges.
-      if (e.clientY < 90) window.scrollBy(0, -12);
-      else if (e.clientY > window.innerHeight - 90) window.scrollBy(0, 12);
+      pointerY = e.clientY;
+      if (frame == null) frame = requestAnimationFrame(autoScroll);
     };
     const cleanup = () => {
+      cancelAnimationFrame(frame);
+      dragCleanup.current = null;
+      window.removeEventListener('blur', cleanup);
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', cancel);
@@ -244,6 +263,8 @@ export default function Reminders() {
     };
     const up = async e => {
       if (e.pointerId !== pointerId) return;
+      pointerY = e.clientY;
+      position();
       cleanup();
       if (target === from) return;
       const next = [...order];
@@ -254,6 +275,8 @@ export default function Reminders() {
     };
     const cancel = e => { if (e.pointerId === pointerId) cleanup(); };
     const key = e => { if (e.key === 'Escape') cleanup(); };
+    dragCleanup.current = cleanup;
+    window.addEventListener('blur', cleanup);
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', cancel);
@@ -283,83 +306,81 @@ export default function Reminders() {
   function row(item, siblings, depth = 0, section = 'active') {
     const kids = children.get(item.slug) || [];
     const done = item.status === 'completed';
+    const movable = section === 'active' && !done && siblings.length > 1;
+    const openKids = kids.filter(child => child.status !== 'completed');
     const isCollapsed = collapsed.has(item.slug);
     return (
       <li key={item.slug} data-slug={item.slug}
         data-drag-scope={section + ':' + (item.parent_slug || 'top')}
-        className={'reminder-row' + (dragSlug === item.slug ? ' reminder-dragging' : '')}
-        style={{ marginLeft: depth * 28 }}>
-        <div className="reminder-desc" style={{ color: done ? '#586475' : undefined }}>
-          <strong style={{ textDecoration: done ? 'line-through' : undefined }}>{item.title}</strong>
-          {item.due_date && <p className="text-sm text-gray-500">{dueLabel(item.due_date)}</p>}
-        </div>
-        <div className="reminder-controls">
-          {deleting === item.slug ? (
-            <div className="reminder-confirm" onKeyDown={e => {
-              if (e.key === 'Escape' && !busy) setDeleting(null);
-            }}>
-              {kids.length > 0 && <span>Subtasks will stay as reminders.</span>}
-              <button type="button" className="olt-quiet" autoFocus disabled={busy}
-                onClick={() => setDeleting(null)}>Cancel</button>
+        className={'reminder-branch' + (dragSlug === item.slug ? ' reminder-dragging' : '')}>
+        <div className="reminder-row">
+          <div className="reminder-desc" style={{ color: done ? '#586475' : undefined }}>
+            <strong style={{ textDecoration: done ? 'line-through' : undefined }}>{item.title}</strong>
+            {item.due_date && <p className="text-sm text-gray-500">{dueLabel(item.due_date)}</p>}
+          </div>
+          <div className="reminder-controls">
+            {deleting === item.slug ? (
+              <div className="reminder-confirm" onKeyDown={e => {
+                if (e.key === 'Escape' && !busy) setDeleting(null);
+              }}>
+                {kids.length > 0 && <span>Subtasks will stay as reminders.</span>}
+                <button type="button" className="olt-quiet" autoFocus disabled={busy}
+                  onClick={() => setDeleting(null)}>Cancel</button>
+                <button type="button" className="olt-quiet reminder-delete" disabled={busy || !!dragSlug}
+                  aria-label={'Delete permanently: ' + item.title} onClick={() => removeReminder(item)}>Delete</button>
+              </div>
+            ) : <>
+              {movable && <span role="group" tabIndex={0} className="reminder-grip" aria-keyshortcuts="ArrowUp ArrowDown" aria-label={'Drag to reorder ' + item.title}
+                style={{ touchAction: 'none', cursor: 'grab', minWidth: 44, minHeight: 44, paddingInline: 4 }}
+                onPointerDown={e => startDrag(e, item, siblings, section)}
+                onKeyDown={e => moveByKey(e, item, siblings)}>
+                <EllipsisVertical size={21} aria-hidden="true" />
+              </span>}
+              <button type="button" className="olt-quiet reminder-toggle" aria-label={(done ? 'Undo ' : 'Complete ') + item.title}
+                aria-pressed={done} disabled={busy} onClick={() => toggle(item)}
+                style={{ whiteSpace: 'nowrap', flexShrink: 0, minHeight: 44 }}>
+                {done ? 'Undo' : <Check size={17} />}
+              </button>
               <button type="button" className="olt-quiet reminder-delete" disabled={busy || !!dragSlug}
-                aria-label={'Delete permanently: ' + item.title} onClick={() => removeReminder(item)}>Delete</button>
-            </div>
-          ) : <>
-          <span role="group" tabIndex={0} className="reminder-grip" aria-keyshortcuts="ArrowUp ArrowDown" aria-label={'Drag to reorder ' + item.title}
-            style={{ touchAction: 'none', cursor: 'grab', minWidth: 44, minHeight: 44, paddingInline: 4 }}
-            onPointerDown={e => startDrag(e, item, siblings, section)}
-            onKeyDown={e => moveByKey(e, item, siblings)}>
-            <EllipsisVertical size={21} aria-hidden="true" />
-          </span>
-          <button type="button" className="olt-quiet reminder-toggle" aria-label={(done ? 'Undo ' : 'Complete ') + item.title}
-            aria-pressed={done} disabled={busy} onClick={() => toggle(item)}
-            style={{ whiteSpace: 'nowrap', flexShrink: 0, minHeight: 44 }}>
-            {done ? 'Undo' : <Check size={17} />}
-          </button>
-          <button type="button" className="olt-quiet reminder-delete" disabled={busy || !!dragSlug}
-            aria-label={'Delete ' + item.title} onClick={() => setDeleting(item.slug)}>
-            <X size={18} aria-hidden="true" />
-          </button>
-          {kids.length > 0 && (
-            <button type="button" className="olt-quiet reminder-expand" aria-expanded={!isCollapsed}
-              aria-label={(isCollapsed ? 'Expand subtasks of ' : 'Collapse subtasks of ') + item.title}
-              style={{ minWidth: 44, minHeight: 44 }}
-              onClick={() => setCollapsed(old => {
-                const next = new Set(old);
-                isCollapsed ? next.delete(item.slug) : next.add(item.slug);
-                return next;
-              })}>
-              {isCollapsed ? <ChevronRight size={17} /> : <ChevronDown size={17} />}
-            </button>
-          )}
-          {depth === 0 && !done && (
-            <button type="button" className="olt-quiet reminder-add-subtask" aria-label={'Add subtask to ' + item.title}
-              style={{ whiteSpace: 'nowrap', minHeight: 44 }} onClick={() => setSubtaskFor(subtaskFor === item.slug ? null : item.slug)}>
-              <Plus size={15} /> Subtask
-            </button>
-          )}
-          </>}
+                aria-label={'Delete ' + item.title} onClick={() => setDeleting(item.slug)}>
+                <X size={18} aria-hidden="true" />
+              </button>
+              {kids.length > 0 && (
+                <button type="button" className="olt-quiet reminder-expand" aria-expanded={!isCollapsed}
+                  aria-label={(isCollapsed ? 'Expand subtasks of ' : 'Collapse subtasks of ') + item.title}
+                  style={{ minWidth: 44, minHeight: 44 }}
+                  onClick={() => setCollapsed(old => {
+                    const next = new Set(old);
+                    isCollapsed ? next.delete(item.slug) : next.add(item.slug);
+                    return next;
+                  })}>
+                  {isCollapsed ? <ChevronRight size={17} /> : <ChevronDown size={17} />}
+                </button>
+              )}
+              {depth === 0 && !done && (
+                <button type="button" className="olt-quiet reminder-add-subtask" aria-label={'Add subtask to ' + item.title}
+                  style={{ whiteSpace: 'nowrap', minHeight: 44 }} onClick={() => setSubtaskFor(subtaskFor === item.slug ? null : item.slug)}>
+                  <Plus size={15} /> Subtask
+                </button>
+              )}
+            </>}
+          </div>
         </div>
-      </li>
-    );
-  }
-
-  function branch(item, siblings, depth = 0, section = 'active') {
-    const kids = children.get(item.slug) || [];
-    return [
-      row(item, siblings, depth, section),
-      ...(collapsed.has(item.slug) ? [] : kids.map(kid => row(kid, kids, depth + 1, section))),
-      ...(subtaskFor === item.slug ? [(
-        <li key={item.slug + '-add'} style={{ marginLeft: 28 }} className="p-3">
-          <form className="flex gap-2" onSubmit={e => addSubtask(e, item)}>
+        {!depth && !isCollapsed && kids.length > 0 && (
+          <ul className="reminder-children divide-y" aria-label={'Subtasks of ' + item.title}>
+            {kids.map(kid => row(kid, openKids, 1, section))}
+          </ul>
+        )}
+        {!depth && !done && subtaskFor === item.slug && (
+          <form className="flex gap-2 p-3 ml-5" onSubmit={e => addSubtask(e, item)}>
             <input name="title" required pattern=".*\S.*" maxLength={200} autoFocus
               placeholder="Subtask" aria-label="Subtask title"
               className="p-3 font-normal text-base" style={{ flex: 1, minWidth: 0 }} />
             <button className="primary" disabled={busy}><Plus size={17} />Add</button>
           </form>
-        </li>
-      )] : []),
-    ];
+        )}
+      </li>
+    );
   }
 
   return <>
@@ -372,20 +393,31 @@ export default function Reminders() {
         </button>
       </header>
       {error && <p role="alert" className="ui-banner mb-4 text-red-800 font-semibold">{error} <button className="underline" onClick={refresh}>Reload</button></p>}
-      {!error && !items?.length && <p className="ui-empty panel">{items ? 'No reminders yet. Add one below.' : 'Loading…'}</p>}
-      {!!items?.length && (
-        <ul className="panel divide-y" data-reminder-list>
-          {active.flatMap(item => branch(item, active, 0, 'active'))}
-          {completed.flatMap(item => branch(item, completed, 0, 'completed'))}
+      {!error && !items && <p role="status">Loading…</p>}
+      <section className="panel" aria-label="Active reminders">
+        <ul className="divide-y" data-reminder-list aria-label="Active">
+          {active.map(item => row(item, active))}
         </ul>
+        <form className="reminder-add-form" onSubmit={addReminder}>
+          <input name="title" required pattern=".*\S.*" maxLength={200}
+            aria-label="Add a reminder" placeholder="Add a reminder" />
+          <label className="reminder-date">
+            <span>Due date</span>
+            <input type="date" name="date" aria-label="Due date (optional)" />
+          </label>
+          <button className="primary" aria-label="Add reminder" disabled={busy || !!dragSlug || !items}>
+            <Plus size={20} aria-hidden="true" />
+          </button>
+        </form>
+      </section>
+      {completed.length > 0 && (
+        <section className="reminder-completed" aria-labelledby="completed-heading">
+          <h2 id="completed-heading">Completed <span>{completed.length}</span></h2>
+          <ul className="panel divide-y" aria-label="Completed reminders">
+            {completed.map(item => row(item, completed, 0, 'completed'))}
+          </ul>
+        </section>
       )}
-      <form className="panel p-4 reminder-add-form mt-6" onSubmit={addReminder}>
-        <label className="text-sm font-bold reminder-title-field">What do you need to do?
-          <input name="title" required pattern=".*\S.*" maxLength={200} placeholder="Add a reminder" className="block mt-2 p-3 w-full font-normal text-base" /></label>
-        <label className="text-sm font-bold">Due date (optional)
-          <input type="date" name="date" className="block mt-2 p-3 w-full font-normal text-base" /></label>
-        <button className="primary" disabled={busy}><Plus size={17} />Add</button>
-      </form>
     </main>
   </>;
 }

@@ -207,9 +207,7 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
               onClick={toggleTraining}><Dumbbell size={17} aria-hidden />
               {saving ? 'Saving…' : 'Enable Workouts'}</button>
           </div>}
-          <footer className="site-links"><a href="/privacy/">Privacy &amp; help</a>
-            <a href="/privacy/#storage">Cookies &amp; storage</a><a href="/privacy/#terms">Using the site</a>
-          </footer>
+          <footer className="site-links"><a href="/privacy/">Privacy &amp; help</a></footer>
         </main>
       </div>
     </div>

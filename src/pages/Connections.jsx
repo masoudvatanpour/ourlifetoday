@@ -32,7 +32,6 @@ export default function Connections() {
       {owner ? <StudioTeam accountId={supabaseUser.id}/> :
         <p className="panel p-4">Admin · These connections use your account. Only the super admin can publish gym updates.</p>}
       <IntegrationOverview owner={owner} accountId={supabaseUser.id}/>
-      <footer className="connection-footer"><p>Signing out keeps pairings active. Server-managed OpenAI keys are never shown here.</p><a href="/privacy/">Privacy &amp; help</a></footer>
     </main>
   </>;
 }

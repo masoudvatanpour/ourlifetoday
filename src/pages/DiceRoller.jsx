@@ -322,10 +322,6 @@ export default function DiceRoller() {
           </div>
         </fieldset>
       </section>
-
-      <footer className="site-links">
-        <a href="/privacy/">Privacy &amp; help</a>
-      </footer>
     </main>
   </>;
 }

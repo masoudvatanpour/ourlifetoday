@@ -227,7 +227,6 @@ function Composer({owner}) {
       {!!dictionary.length && <ul className="fg-pairs">{dictionary.map(pair=><li key={pair.from}><span dir="auto">{pair.from}</span><span dir="ltr">{pair.to}</span><button className="olt-quiet" disabled={busy} aria-label={'Remove '+pair.from} onClick={()=>persist(dictionary.filter(p=>p.from!==pair.from))}><X size={17} aria-hidden/></button></li>)}</ul>}
       {!!dictionary.length && <button className="olt-quiet" disabled={busy} onClick={()=>{if(confirm('Remove all saved spellings from this browser?'))persist([]);}}>Clear dictionary</button>}
     </details>
-    <footer className="fg-note">Private Studio tool · Shared daily AI request limit · <a href="/privacy/">Privacy &amp; help</a></footer>
   </main>;
 }
 

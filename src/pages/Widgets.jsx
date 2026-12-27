@@ -46,7 +46,6 @@ export default function Widgets(){
           <p className="text-sm">Use separate Scriptable widgets with different parameters. The Finglish and Shopping list shortcuts open the signed-in apps directly; they do not read data or use the microphone from the widget. Script layout or shortcut changes may require replacing the script.</p>
           {Object.entries(choices).map(([k,[title]])=><div className="flex items-center justify-between gap-3" key={k}><span>{title}</span><button className="olt-quiet" onClick={()=>copy(k,'Parameter copied.')}>Copy {k}</button></div>)}
           <p className="text-sm">The replacement script shares one device snapshot across widget layouts and attempts a network refresh at most every 30 minutes. iOS controls refresh scheduling. On a temporary failure it labels saved data stale for up to 24 hours; the snapshot lives in Scriptable Keychain and is removed when you replace or forget the token. Tap the app for current data. Revocation stops future authorized reads, but iOS may retain a rendered or cached view until the next check.</p>
-          <a className="underline" href="/privacy/">Privacy &amp; help</a>
         </section>
       </>}
       <p className="mt-4" role="status">{message||(!ready&&'Checking access…')}</p>
