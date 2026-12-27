@@ -8,13 +8,10 @@
 .weekly-reports button {padding:.5rem; border-radius:12px; background:#e4f4ef}
 .weekly-reports button:disabled {cursor:default; color:#56646d; background:#f2f5f7}
 .weekly-reports :focus-visible {outline:3px solid #2563eb; outline-offset:2px}
-.weekly-reports .wr-toggle, .weekly-reports label, .weekly-reports .wr-controls {
+.weekly-reports label, .weekly-reports .wr-controls {
   display:flex; align-items:center; gap:.5rem; flex-wrap:wrap;
 }
-.weekly-reports .wr-toggle {width:100%; padding:1rem; font-size:1.05rem; background:transparent}
-.weekly-reports .wr-toggle svg:last-child {margin-left:auto}
-.weekly-reports .wr-toggle[aria-expanded=true] svg:last-child {transform:rotate(180deg)}
-.weekly-reports #weekly-content {padding:0 clamp(.5rem,3vw,1.25rem) 1rem}
+.weekly-reports #weekly-content {padding:clamp(.75rem,3vw,1.25rem)}
 .weekly-reports input {width:1.1rem; height:1.1rem; accent-color:#105954}
 .weekly-reports h2 {font-size:1.2rem; font-weight:700; margin:.6rem 0 .2rem}
 .weekly-reports p {font-size:.9rem; color:#46586b; margin:0 0 .75rem}

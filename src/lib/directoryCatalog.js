@@ -18,6 +18,7 @@ const isFamilyApp = app =>
   /^family os$/i.test((app.title || '').trim());
 
 const isAdminApp = app =>
+  app.href === '/admin/usage' ||
   app.href === '/admin/connections' ||
   app.href === '/studio/widgets';
 

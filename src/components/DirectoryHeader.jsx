@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Menu, X, Smartphone, ShieldCheck } from 'lucide-react';
+import { Menu, X, Smartphone, ShieldCheck, BarChart3 } from 'lucide-react';
 import AgentPanel from './AgentPanel';
 import { directory } from '../lib/agentApps';
 import { Brand } from './Brand';
@@ -66,7 +66,7 @@ export default function DirectoryHeader({ filters, current, onCategoryChange, us
             {user && adminApps.length>0 && <div className="directory-admin" role="group" aria-label="Admin">
               <h2>Admin</h2>
               {adminApps.map(({title,href})=><Link className="directory-category" key={href} to={href} onClick={()=>setOpen(false)}>
-                {href==='/studio/widgets'?<Smartphone aria-hidden/>:<ShieldCheck aria-hidden/>}{title}
+                {href==='/admin/usage'?<BarChart3 aria-hidden/>:href==='/studio/widgets'?<Smartphone aria-hidden/>:<ShieldCheck aria-hidden/>}{title}
               </Link>)}
             </div>}
             {user && <div className="directory-menu-account">
