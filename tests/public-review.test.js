@@ -51,10 +51,22 @@ test('public entry points expose help and recordings remain local and removable'
   for (const section of ['privacy','families','storage','terms','help']) {
     assert.ok(notice.includes('id="'+section+'"'));
   }
-  for (const file of ['src/pages/AllApps.jsx','src/pages/Login.jsx','public/games/index.html',
-    'public/stories/index.html','public/games/player.js']) {
-    assert.ok(read(file).includes('/privacy/'), file);
+  const directory = read('src/pages/AllApps.jsx');
+  assert.equal(directory.split('href="/privacy/').length - 1, 1);
+  assert.ok(directory.includes('href="/privacy/">Privacy &amp; help</a>'));
+  assert.ok(read('src/pages/Login.jsx').includes('href="/privacy/#sign-in"'));
+  assert.ok(notice.includes('id="sign-in"'));
+  for (const file of ['public/games/index.html', 'public/stories/index.html', 'src/components/AppHeader.jsx']) {
+    assert.ok(read(file).includes('/apps/'), file);
   }
+  for (const file of ['src/components/DirectoryHeader.jsx','public/games/index.html',
+    'public/stories/index.html','public/games/player.js', ...['Connections','Widgets','Finglish',
+      'LibraryTracker','FamilyBooks','DiceRoller'].map(name => 'src/pages/' + name + '.jsx')]) {
+    assert.doesNotMatch(read(file), /Privacy &(?:amp;)? help|href="\/privacy\/"/i, file);
+  }
+  assert.ok(read('src/pages/Finglish.jsx').includes('go to OpenAI'));
+  assert.ok(read('src/pages/LibraryTracker.jsx').includes('Do not enter card numbers'));
+  assert.ok(read('src/pages/Widgets.jsx').includes('Revocation stops future authorized reads'));
   const recordings = read('public/studio-assets/narration.js');
   assert.doesNotMatch(recordings,/fetch\(|XMLHttpRequest|sendBeacon/);
   assert.match(recordings,/eraseAll\.onclick[\s\S]*?confirm\([\s\S]*?storeClip\(null, 'clear'\)/);
@@ -64,6 +76,7 @@ test('game entry points allow zoom and avoid externally hosted fonts', () => {
   const arcade = read('public/games/index.html');
   for (const [,path] of arcade.matchAll(/<a [^>]*href="\.\/(\w+\/|\w+\.html)"/g)) {
     const html = read('public/games/'+path+(path.endsWith('/')?'index.html':''));
+    assert.doesNotMatch(html, /Privacy &(?:amp;)? help|href="\/privacy\/"/i, path);
     assert.doesNotMatch(html, /user-scalable\s*=\s*(?:no|0)|maximum-scale\s*=\s*1\b|fonts\.g(?:oogleapis|static)\.com/i, path);
   }
 });

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { groupReminders, orderReminders, dueLabel } from '../src/lib/reminders.js';
+import { groupReminders, orderReminders, dueLabel, reminderDropIndex } from '../src/lib/reminders.js';
 
 test('groups waiting, upcoming, completed', () => {
   const g = groupReminders([
@@ -14,6 +14,26 @@ test('groups waiting, upcoming, completed', () => {
   assert.deepEqual(g.upcoming.map((i) => i.slug), ['b']);
   assert.deepEqual(g.completed.map((i) => i.slug), ['c']);
   assert.deepEqual(groupReminders([]), { waiting: [], upcoming: [], completed: [] });
+});
+
+test('completed subtasks follow active siblings even with a lower saved position', () => {
+  const { children } = orderReminders([
+    {slug:'p'}, {slug:'done',parent_slug:'p',status:'completed',sort_order:1},
+    {slug:'b',parent_slug:'p',sort_order:3}, {slug:'a',parent_slug:'p',sort_order:2},
+  ]);
+  assert.deepEqual(children.get('p').map(row => row.slug), ['a','b','done']);
+});
+
+test('first and last slots stay reachable for tall groups and long lists', () => {
+  for (const heights of [[420, 60, 90], [60, 90, 420], Array(60).fill(105)]) {
+    let top = 80;
+    const rects = heights.map(height => ({ top, height, bottom: (top += height) }));
+    rects.forEach((rect, i) => {
+      assert.equal(reminderDropIndex(rects, i, 0), i);
+      assert.equal(reminderDropIndex(rects, i, rects[0].top - rect.top), 0);
+      assert.equal(reminderDropIndex(rects, i, top - rect.bottom), heights.length - 1);
+    });
+  }
 });
 
 test('due labels', () => {
@@ -38,7 +58,7 @@ test('connection management remains in My Studio, not the Reminders screen', () 
   assert.match(read('src/App.jsx'), /path="\/admin\/connections"/);
 });
 
-test('single list: active first, completed grayed at bottom, subtasks under parent', () => {
+test('separate active and completed lists keep subtasks with their parent', () => {
   const { active, completed, children } = orderReminders([
     { slug: 'done', title: 'Done', status: 'completed', updated_at: '2026-12-26' },
     { slug: 'b', title: 'B', status: 'active', sort_order: 2000 },
@@ -50,13 +70,16 @@ test('single list: active first, completed grayed at bottom, subtasks under pare
   assert.deepEqual(children.get('a').map(i => i.slug), ['sub']);
 });
 
-test('reminders page: no section titles or refresh status, add form below list', () => {
+test('compact add form ends the active panel before the completed list', () => {
   const page = readFileSync(new URL('../src/pages/Reminders.jsx', import.meta.url), 'utf8');
   assert.doesNotMatch(page, /studio_access|Manage AI connections|\/admin\/connections/);
   assert.doesNotMatch(page, /Upcoming|Recently completed|Waiting on you|Refresh status|Last checked/);
   assert.match(page, /aria-label="Refresh reminders"/);
   assert.match(page, /whiteSpace: 'nowrap'/);
   assert.ok(page.indexOf('data-reminder-list') < page.indexOf('reminder-add-form'));
+  assert.match(page, /data-reminder-list[\s\S]*?reminder-add-form[\s\S]*?<\/section>[\s\S]*?Completed reminders/);
+  assert.match(page, /section === 'active' && !done && siblings.length > 1/);
+  assert.match(page, /movable && <span[\s\S]*?reminder-grip/);
   assert.match(page, /role="alert"/);
 });
 
@@ -83,7 +106,7 @@ test('drag lifts, scopes by section+parent, cancels cleanly, persists changed ro
   assert.match(page, /data-drag-scope=\{section \+ ':' \+ \(item\.parent_slug \|\| 'top'\)\}/);
   assert.doesNotMatch(page, /data-sibling-of/);
   assert.match(page, /scale\(1\.02\)/); // lifted row follows pointer
-  assert.match(css, /\.reminder-row\.reminder-dragging \{[^}]*box-shadow/s);
+  assert.match(css, /\.reminder-branch\.reminder-dragging \{[^}]*box-shadow/s);
   assert.match(page, /pointercancel/);
   assert.match(page, /changed = order/); // only changed rows written
   assert.match(page, /Couldn.t save the new order/); // persistence errors surface + revert

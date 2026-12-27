@@ -161,7 +161,7 @@ export default function FamilyBooks() {
       </nav>
       <div className="fb-reader-footer"><button type="button" className="fb-quiet fb-delete" disabled={deleting} onClick={removeBook}><Trash2 size={16} aria-hidden /> Delete book</button></div>
     </section>}
-    <footer className="fb-footer"><a href="/apps/">All apps</a><a href="/privacy/#families">Privacy &amp; help</a><span>Sign out on shared devices.</span></footer>
+    <footer className="fb-footer"><span>Sign out on shared devices.</span></footer>
   </main>;
 }
 

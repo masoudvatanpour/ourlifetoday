@@ -121,7 +121,7 @@ export default function LibraryTracker() {
       {feedback&&<p className="mt-4 text-emerald-800" role="status">{feedback}</p>}
       {showForm&&<form className="panel p-5 mt-5 grid gap-4" onSubmit={save}>
         <h2>{editing?'Edit tracked item':'Add a library item'}</h2>
-        <p className="text-sm text-gray-700">Only save item details and a nickname. Do not enter card numbers, PINs or full email notices. Records are stored in your signed-in account until removed. <a className="underline" href="/privacy/">Privacy &amp; help</a></p>
+        <p className="text-sm text-gray-700">Only save item details and a nickname. Do not enter card numbers, PINs or full email notices. Records are stored in your signed-in account until removed.</p>
         <label className="font-semibold text-sm">Title<input className="block w-full mt-1 p-3" maxLength={200} required value={draft.title} onChange={e=>change('title',e.target.value)}/></label>
         <label className="font-semibold text-sm">Account nickname<input className="block w-full mt-1 p-3" maxLength={60} required value={draft.account_label} onChange={e=>change('account_label',e.target.value)}/></label>
         <label className="font-semibold text-sm">Status<select className="block w-full mt-1 p-3" value={draft.status} onChange={e=>setDraft(d=>({...d,status:e.target.value,deadline:'',queue_position:''}))}>{Object.entries(libraryStatuses).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>

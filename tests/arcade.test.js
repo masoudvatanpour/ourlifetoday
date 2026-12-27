@@ -74,7 +74,8 @@ test('Arcade opens on games, with optional category shortcuts and no redundant c
   const backBar = arcade.match(/<div class="olt-back-bar">([\s\S]*?)<\/div>/)?.[1];
   assert.ok(backBar?.includes('Back to apps'));
   assert.doesNotMatch(backBar, /privacy/i);
-  assert.match(arcade, /<footer class="catalog-footer">\s*<a href="\/privacy\/">Privacy &amp; help<\/a>/);
+  assert.doesNotMatch(arcade, /catalog-footer|\/privacy\//);
+  assert.doesNotMatch(read('public/games/player.js'), /game-privacy|\/privacy\//);
 });
 
 test('category shortcuts and card illustrations resolve', () => {
