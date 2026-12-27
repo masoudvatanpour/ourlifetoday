@@ -55,3 +55,28 @@ for(const url of urls){
 }
 assert.ok(readFileSync('dist/private.html','utf8').includes('noindex,nofollow'));
 assert.ok(readFileSync('dist/robots.txt','utf8').includes('Sitemap: '+urls[0].origin+'/sitemap.xml'));
+
+// Read-only catalog check for the dedicated sandbox preview. Never emit Stripe
+// objects, credentials or provider errors into deployment logs.
+const env=process.env;
+if(env.VERCEL_ENV==='preview' && env.VERCEL_GIT_COMMIT_REF==='feature/family-plus-preview'
+    && (env.STRIPE_MONTHLY || env.STRIPE_ANNUAL)){
+  const {default:Stripe}=await import('stripe');
+  const {validPrice}=await import('../api/billing.js');
+  const ids={monthly:env.STRIPE_MONTHLY,annual:env.STRIPE_ANNUAL};
+  if(!/^sk_test_\w+$/.test(env.STRIPE_SECRET_KEY) ||
+      !Object.values(ids).every(id=>/^price_\w+$/.test(id))){
+    throw Error('Family Plus sandbox configuration incomplete');
+  }
+  const stripe=new Stripe(env.STRIPE_SECRET_KEY,{timeout:6000,maxNetworkRetries:1});
+  const [monthly,annual]=await Promise.all(Object.values(ids).map(id=>
+    stripe.prices.retrieve(id,{expand:['product']}).catch(()=>{
+      throw Error('Family Plus sandbox price lookup failed');
+    })));
+  if(!monthly.active || !annual.active || !monthly.product.active ||
+      monthly.product.id!==annual.product.id ||
+      !validPrice(monthly,'monthly',ids) || !validPrice(annual,'annual',ids)){
+    throw Error('Family Plus sandbox price mismatch');
+  }
+  console.log('Family Plus sandbox prices verified');
+}

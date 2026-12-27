@@ -14,7 +14,7 @@ export function configured(env){
     && env.STRIPE_MONTHLY!==env.STRIPE_ANNUAL && !!env.BILLING_SANDBOX_SERVICE_KEY
     && /^https:\/\/[a-z0-9.-]+$/.test(env.BILLING_ORIGIN);
 }
-function validPrice(p,cadence,prices){
+export function validPrice(p,cadence,prices){
   const annual=cadence==='annual';
   return p && p.id===prices[cadence] && p.livemode===false && p.currency==='usd'
     && p.unit_amount===(annual?1999:249) && p.recurring?.interval===(annual?'year':'month')

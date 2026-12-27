@@ -549,3 +549,7 @@ US household pilot. Existing operator and vendor questions above remain open. Si
 | Other | Verify · See family-plus.md release work | Observed · No Studio role changes | Observed · Protected records excluded | Observed · Protected records excluded | Observed · No purchase links added to games |
 
 Private routes use a noindex shell. Login and Rental Brain still require account authorization for records. Benefits Hub, Mira, Studio packages, widgets and workout data are excluded from the sitemap. No new permission, tracking, gameplay or sharing path was added to those surfaces. Robots directives do not authorize access.
+
+### Family Plus sandbox catalog check · 27 December 2026
+
+Reassessed checks 1–20 for Plans and Rental Brain. Only the trusted Family Plus preview build reads the configured test prices and product through Stripe. The check passes no account, payment or visitor data and logs only fixed messages. No new browser requests, access changes, purchase links or checkout activation. The prior per-surface findings and release work still apply.
