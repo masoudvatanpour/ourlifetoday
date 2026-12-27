@@ -69,6 +69,7 @@ export default function DirectoryHeader({ filters, current, onCategoryChange, us
                 {href==='/studio/widgets'?<Smartphone aria-hidden/>:<ShieldCheck aria-hidden/>}{title}
               </Link>)}
             </div>}
+            <a className="directory-category" href="/pricing">{user ? 'My subscription' : 'Plans'}</a>
             {user && <div className="directory-menu-account">
               {user.email && <p className="text-sm">{user.email}</p>}
               <SignOut />

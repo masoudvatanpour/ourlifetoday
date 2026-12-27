@@ -213,7 +213,7 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
               onClick={toggleTraining}><Dumbbell size={17} aria-hidden />
               {saving ? 'Saving…' : 'Enable Workouts'}</button>
           </div>}
-          <footer className="site-links"><a href="/privacy/">Privacy &amp; help</a></footer>
+          <footer className="site-links"><a href="/pricing">Plans</a><a href="/daily-counter">Daily counter guide</a><a href="/task-reminders">Reminders guide</a><a href="/privacy/">Privacy &amp; help</a></footer>
           {user && !sessionError && !sessionLoading && studio.some(app=>app.href==='/studio/mira') &&
             <div className="mira-dock">
               <button aria-haspopup="dialog" onClick={()=>openMira(true)}><Sparkles size={20} aria-hidden/> Mira</button>
@@ -233,7 +233,7 @@ function AppCard({ app, locked, attention }) {
     <a href={app.href} id={app.id} className="app-card panel">
       <span className="app-icon" style={{ background: app.color }}><Icon aria-hidden /></span>
       {!attention?.count && <ArrowUpRight className="app-arrow" size={18} aria-hidden />}
-      <strong>{app.title}</strong>
+      <strong>{app.title}{import.meta.env.VITE_BILLING_SANDBOX === 'true' && app.href === '/rentals' && <small className="plus-tag">Plus</small>}</strong>
       <p>{app.detail}</p>
       {attention?.count > 0 && <span className="app-badge">
         <span aria-hidden="true">{attention.count > 99 ? '99+' : attention.count}</span>

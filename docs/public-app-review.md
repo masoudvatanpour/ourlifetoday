@@ -520,3 +520,32 @@ Private Super admin disclosure on the existing route. No new public entry, redir
 - 9 N/A no embeds. 10–14 Observed native controls, text labels, decorative icons hidden, table headers and visible focus styling. Verify real devices, keyboard, zoom and contrast in the deployed shell.
 - 15 N/A no endorsements. 16 Observed limitations on mutable records and shared accounts disclosed.
 - 17–18 N/A no change to operator or external assets. 19–20 Verify audience and privacy obligations before broader release. No child-level breakdown. Recheck signed-out deep links and account switching in deployment.
+
+## 27 December 2026 · Plans preview and search discovery
+
+US household pilot. Existing operator and vendor questions above remain open. Signed-out preview shows proposed prices. Checkout is restricted to isolated sandbox configuration. No live transactions. Browser checks used a local build with external requests blocked at 375 and 1280px. Verify a deployed preview, assistive technologies, actual Google accounts and provider settings separately. Existing app-specific findings still apply.
+
+| Check | Plans and Rental Brain gate | All Apps and Google sign-in | Daily counter guide | Personal reminders guide | Dice Roller and Arcade |
+|---|---|---|---|---|---|
+| Privacy | Action · Add billing data notice before real use | Observed · Existing help link | Observed · Generic copy only | Observed · Generic copy only | Observed · Head metadata only |
+| Terms | Action · Adult acceptance and renewal terms | Verify · Google terms | N/A · No form | N/A · No form | Observed · No terms change |
+| Storage | Verify · Stripe hosted session | Observed · Existing OAuth return | Observed · No new storage | Observed · No new storage | Observed · Metadata only |
+| Consent | Verify · Hosted cookies | Verify · Existing sign-in | N/A · No optional scripts added | N/A · No optional scripts added | N/A · No tracking added |
+| Refunds | Action · Review trial, renewal and refund terms | N/A · Free navigation | N/A · Free | N/A · Free | N/A · Free |
+| Forms | Verify · Adult confirmation before live | Observed · Login precedes private route | N/A · Link only | N/A · Link only | N/A · No form changes |
+| Minimization | Observed · Server maps payer, no card fields | Observed · Exact plan return path | Observed · No counts | Observed · No task text | Observed · Generic description |
+| Tracking | Verify · Vendor logs | Verify · Host logs | Observed · No pixels added | Observed · No pixels added | Observed · No pixels added |
+| Embeds | Observed · No Stripe script on preview | Observed · Google unchanged | N/A · None added | N/A · None added | N/A · None added |
+| Accessibility | Observed · Stacked mobile cards | Verify · Menu screen reader | Observed · Heading and list | Observed · Heading and list | Observed · Descriptive titles |
+| Alt text | Observed · Decorative icons hidden | Observed · Text links | Observed · Checks hidden | Observed · Checks hidden | N/A · No new art |
+| Contrast | Verify · Focus and pressed states | Verify · Existing menu | Verify · Existing theme | Verify · Existing theme | N/A · No color changes |
+| Keyboard | Verify · Hosted portal | Verify · Menu return | Observed · Native links | Observed · Native links | N/A · No input changes |
+| Labels | Observed · Trial marked coming soon | Observed · Plans link | Observed · Open Counters | Observed · Open Reminders | Observed · Titles match |
+| Reviews | N/A · No testimonials | N/A · None | N/A · None | N/A · None | N/A · None |
+| Claims | Verify · Household enrollment before launch | Observed · No payment required | Observed · Daily tally | Observed · Task ordering | Observed · Removed stale count from metadata |
+| Operator | Action · Confirm business contact | Verify · Shared notice | Verify · Shared notice | Verify · Shared notice | Verify · Shared notice |
+| Rights | Verify · Stripe SDK license | Observed · Existing assets | Observed · Existing icons | Observed · Existing icons | N/A · No new art |
+| Jurisdiction | Action · Renewal and tax review | Verify · Child audience | Verify · Adult accounts | Verify · Adult accounts | Verify · Existing child review |
+| Other | Verify · See family-plus.md release work | Observed · No Studio role changes | Observed · Protected records excluded | Observed · Protected records excluded | Observed · No purchase links added to games |
+
+Private routes use a noindex shell. Login and Rental Brain still require account authorization for records. Benefits Hub, Mira, Studio packages, widgets and workout data are excluded from the sitemap. No new permission, tracking, gameplay or sharing path was added to those surfaces. Robots directives do not authorize access.

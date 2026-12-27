@@ -77,6 +77,8 @@ function DeferredPage({ children }) {
   return <RouteErrorBoundary><Suspense fallback={<Spinner />}>{children}</Suspense></RouteErrorBoundary>;
 }
 
+const Plans = lazy(() => import('./pages/Plans'));
+const PlusGate = lazy(() => import('./pages/PlusGate'));
 function Session({ page }) {
   return <AuthProvider loadFamily={page === 'family'}><SessionContent page={page} /></AuthProvider>;
 }
@@ -150,7 +152,7 @@ function SessionContent({ page }) {
   if (page === 'shopping') return <DeferredPage key={supabaseUser.id + page}><Shopping key={supabaseUser.id} /></DeferredPage>;
   if (page === 'studio') return <DeferredPage key={supabaseUser.id + page}><Studio key={supabaseUser.id + pathname} /></DeferredPage>;
   if (page === 'reminders') return <DeferredPage key={supabaseUser.id + page}><Reminders key={supabaseUser.id} /></DeferredPage>;
-  if (page === 'rentals') return <DeferredPage key={supabaseUser.id + page}><Rentals key={supabaseUser.id} /></DeferredPage>;
+  if (page === 'rentals') return <DeferredPage key={supabaseUser.id + page}><PlusGate><Rentals key={supabaseUser.id} /></PlusGate></DeferredPage>;
   if (dataError) return <><BackButton /><LoadError message="We couldn’t load your family’s data. Nothing was reset." retry={retryData} /></>;
   return dataReady ? <Outlet /> : <Spinner />;
 }
@@ -189,6 +191,8 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/pricing" element={<AuthProvider><DeferredPage><Plans /></DeferredPage></AuthProvider>} />
+        {['daily-counter','task-reminders'].map(path => <Route key={path} path={'/'+path} element={<DeferredPage><Plans guide={path} /></DeferredPage>} />)}
         <Route path="/game" element={<ArcadeRedirect />} />
         <Route element={<Session page="family" />}>
           <Route path="/goals" element={<KidPicker />} />

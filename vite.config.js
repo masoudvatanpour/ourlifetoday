@@ -14,6 +14,8 @@ const gameEntries = {
 };
 
 export default defineConfig({
+  define: process.env.VERCEL_ENV === 'production'
+    ? { 'import.meta.env.VITE_BILLING_SANDBOX': JSON.stringify('false') } : {},
   build: {
     rollupOptions: {
       input: { main: 'index.html', workoutAgent: 'src/workout-agent.js' },

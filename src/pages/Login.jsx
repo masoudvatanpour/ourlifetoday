@@ -36,7 +36,8 @@ export default function Login() {
       <div className="login-panel panel">
         <AppGarden />
         <section>
-          <h1>{destination.startsWith('/rentals') ? 'Sign in to Rental Brain' :
+          <h1>{destination === '/pricing' ? 'Sign in to manage your plan' :
+            destination.startsWith('/rentals') ? 'Sign in to Rental Brain' :
             destination.startsWith('/parent/reminders') ? 'Sign in to Reminders' :
             destination === '/admin/connections' ? 'Sign in to Connection center' :
             ['/studio/family-books','/studio/classic-stories'].includes(destination) ? 'Sign in to Family Storybooks' :
