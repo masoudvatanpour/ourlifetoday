@@ -28,3 +28,7 @@ Apply 20261226190000_studio_builders.sql once on the single-owner installation, 
 Test owner, builder and outsider separately with tests/studio-connection-gate.test.js. Keep shared copies sandboxed without same-origin access. Check storage-dependent app behavior with synthetic data before sharing. Gym feed and schedule reads are shared, gym worker publication is owner-only. Never seed personal records from all Studio members. Development contributions should use reviewed fork PRs. The website role grants no repository, database console or deployment privileges.
 
 Manage admins lists accounts and shared apps. Saving a selection replaces the package set while preserving connections. Admin removal revokes membership, connections and offers. Keep management separate from recipient activation.
+
+### Weekly reports
+
+Keep WeeklyReports inside the owner branch of Connections. Apply the weekly_usage migration before rollout. The RPC independently checks auth.uid() against studio_access and returns aggregate counts only. Weeks are completed Monday–Sunday Pacific periods with an optional viewer exclusion. Do not treat current records as an immutable event history. Test anonymous, builder and owner access with tests/weekly-usage.test.js.
