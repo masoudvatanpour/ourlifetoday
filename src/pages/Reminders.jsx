@@ -9,6 +9,16 @@ import { startBoundedPoll, pollPolicies } from '../lib/boundedPolling';
 const BASE_COLS = 'slug,title,status,due_date,updated_at';
 const FULL_COLS = BASE_COLS + ',parent_slug,sort_order';
 
+// Only a genuinely missing parent_slug/sort_order column (migration not yet
+// applied) may fall back to base columns. RLS/network/other errors must
+// surface — retrying an insert after those can duplicate or silently drop
+// the subtask/order fields.
+const isMissingColumn = error => !!error && (
+  error.code === '42703' || error.code === 'PGRST204' ||
+  /(parent_slug|sort_order)/.test(error.message || '') &&
+  /(does not exist|schema cache|column)/i.test(error.message || '')
+);
+
 export default function Reminders() {
   const { supabaseUser } = useAuth();
   const [items, setItems] = useState(null);
@@ -28,7 +38,7 @@ export default function Reminders() {
       read: async signal => {
         let { data, error } = await supabase.from('personal_reminders')
           .select(extended.current ? FULL_COLS : BASE_COLS).abortSignal(signal);
-        if (error && extended.current) { // migration not applied yet: fall back, list still works
+        if (error && extended.current && isMissingColumn(error)) { // migration not applied yet: fall back, list still works
           extended.current = false;
           ({ data, error } = await supabase.from('personal_reminders').select(BASE_COLS).abortSignal(signal));
         }
@@ -48,7 +58,7 @@ export default function Reminders() {
     const payload = extended.current ? fields : { title: fields.title, due_date: fields.due_date || null };
     let { data, error } = await supabase.from('personal_reminders').insert(payload)
       .select(extended.current ? FULL_COLS : BASE_COLS).single();
-    if (error && extended.current) {
+    if (error && extended.current && isMissingColumn(error)) {
       extended.current = false;
       ({ data, error } = await supabase.from('personal_reminders')
         .insert({ title: fields.title, due_date: fields.due_date || null }).select(BASE_COLS).single());
@@ -56,38 +66,83 @@ export default function Reminders() {
     return { data, error };
   }
 
+  // Persist a sibling order, writing only rows whose sort_order changes.
+  // On any failure, revert to the pre-change list and surface the error —
+  // never silently diverge from the server.
+  async function persistOrder(order, prevItems) {
+    if (!extended.current) return true; // local order only until migration runs
+    const prevBySlug = new Map((prevItems || []).map(row => [row.slug, row]));
+    const changed = order
+      .map((slug, idx) => ({ slug, sort_order: (idx + 1) * 1000 }))
+      .filter(({ slug, sort_order }) => prevBySlug.get(slug)?.sort_order !== sort_order);
+    if (!changed.length) return true;
+    const results = await Promise.all(changed.map(({ slug, sort_order }) =>
+      supabase.from('personal_reminders').update({ sort_order }).eq('slug', slug)));
+    if (results.some(r => r.error)) {
+      setItems(prevItems);
+      setError('Couldn’t save the new order. Please try again.');
+      refresh();
+      return false;
+    }
+    return true;
+  }
+
+  const withOrder = (list, order) => (list || []).map(row => {
+    const pos = order.indexOf(row.slug);
+    return pos >= 0 ? { ...row, sort_order: (pos + 1) * 1000 } : row;
+  });
+
+  // Append after existing siblings. Rows with null sort_order sort last, so
+  // a numeric value would leapfrog them: normalize the whole sibling list
+  // (locally, then persist changed rows) whenever nulls are present.
+  async function appendReminder(fields, siblings) {
+    const hasNulls = siblings.some(i => i.sort_order == null);
+    const maxOrder = siblings.reduce((m, i) => Math.max(m, i.sort_order ?? 0), 0);
+    const result = await insertReminder({
+      ...fields,
+      sort_order: hasNulls ? (siblings.length + 1) * 1000 : maxOrder + 1000,
+    });
+    if (!result.error && result.data && hasNulls && extended.current) {
+      const order = [...siblings.map(i => i.slug), result.data.slug];
+      const prev = [...(items || []), result.data];
+      setItems(withOrder(prev, order));
+      await persistOrder(order, prev);
+    }
+    return result;
+  }
+
   async function addReminder(event) {
     event.preventDefault();
     const form = event.currentTarget;
-    const siblings = (items || []).filter(i => !i.parent_slug && i.status !== 'completed');
-    const maxOrder = siblings.reduce((m, i) => Math.max(m, i.sort_order ?? 0), 0);
+    const siblings = orderReminders(items || []).active;
     setBusy(true);
-    const { data, error } = await insertReminder({
+    const { data, error } = await appendReminder({
       title: form.elements.title.value.trim(),
       due_date: form.elements.date.value || null,
-      sort_order: maxOrder + 1000,
-    });
+    }, siblings);
     if (error) setError('Couldn’t save the reminder. Please try again.');
-    else { form.reset(); setItems(old => [...(old || []), data]); refresh(); }
+    else {
+      form.reset();
+      setItems(old => (old || []).some(row => row.slug === data.slug) ? old : [...(old || []), data]);
+      refresh();
+    }
     setBusy(false);
   }
 
   async function addSubtask(event, parent) {
     event.preventDefault();
     const form = event.currentTarget;
-    const siblings = (items || []).filter(i => i.parent_slug === parent.slug);
-    const maxOrder = siblings.reduce((m, i) => Math.max(m, i.sort_order ?? 0), 0);
+    const siblings = orderReminders(items || []).children.get(parent.slug) || [];
     setBusy(true);
-    const { data, error } = await insertReminder({
+    const { data, error } = await appendReminder({
       title: form.elements.title.value.trim(),
       parent_slug: parent.slug,
-      sort_order: maxOrder + 1000,
-    });
+    }, siblings);
     if (error || (extended.current === false && !data.parent_slug)) {
-      if (data) setItems(old => [...(old || []), data]);
+      if (data) setItems(old => (old || []).some(row => row.slug === data.slug) ? old : [...(old || []), data]);
       setError(extended.current ? 'Couldn’t save the subtask. Please try again.'
         : 'Subtasks need the reminders database update first — added as a regular reminder instead.');
-    } else setItems(old => [...(old || []), data]);
+    } else setItems(old => (old || []).some(row => row.slug === data.slug) ? old : [...(old || []), data]);
     setSubtaskFor(null);
     setBusy(false);
   }
@@ -102,100 +157,159 @@ export default function Reminders() {
     setBusy(false);
   }
 
-  // Drag to reorder among siblings (same parent). Pointer-based so it works
-  // with touch; order persists via sort_order when the migration is applied.
-  function startDrag(event, item, siblings) {
+  // Drag to reorder among siblings (same section + same parent). The row
+  // lifts with a shadow and follows the pointer while siblings slide aside
+  // to open a gap; the order commits once on drop, so nothing flashes
+  // through intermediate orders. Pointer-based so it works with touch.
+  function startDrag(event, item, siblings, section) {
+    if (event.button != null && event.button !== 0) return;
     event.preventDefault();
+    const scope = section + ':' + (item.parent_slug || 'top');
     const listEl = event.currentTarget.closest('[data-reminder-list]');
     if (!listEl) return;
-    const rows = [...listEl.querySelectorAll(`[data-sibling-of="${item.parent_slug || 'top'}"]`)];
-    const order = siblings.map(s => s.slug);
-    let current = order.indexOf(item.slug);
+    // Rows are looked up by scope+slug at drag start. They never reorder
+    // during the drag (only transforms move), so these stay valid, and the
+    // scope keeps active/completed/subtask rows from bleeding into each
+    // other's index math at section boundaries.
+    const rows = siblings.map(sib =>
+      listEl.querySelector(`[data-drag-scope="${scope}"][data-slug="${CSS.escape(sib.slug)}"]`));
+    if (rows.some(row => !row)) return;
+    const order = siblings.map(sib => sib.slug);
+    const from = order.indexOf(item.slug);
+    let target = from;
+    const dragged = rows[from];
+    const startRect = dragged.getBoundingClientRect();
+    const height = startRect.height;
+    const rects = rows.map(row => row.getBoundingClientRect());
+    const minDy = rects[0].top - startRect.top;
+    const maxDy = rects[rects.length - 1].bottom - startRect.bottom;
+    const startY = event.clientY;
+    const pointerId = event.pointerId;
+    const prevItems = items;
     setDragSlug(item.slug);
-    const move = e => {
-      const y = e.clientY;
-      let target = current;
+    dragged.style.transition = 'none';
+    rows.forEach((row, idx) => {
+      if (idx !== from) row.style.transition = 'transform 180ms ease';
+    });
+
+    const shiftSiblings = () => {
       rows.forEach((row, idx) => {
-        const r = row.getBoundingClientRect();
-        if (y > r.top + r.height / 2) target = idx;
+        if (idx === from) return;
+        const shift = from < idx && idx <= target ? -height
+          : target <= idx && idx < from ? height : 0;
+        row.style.transform = shift ? `translateY(${shift}px)` : '';
       });
-      if (target !== current) {
-        const next = [...order];
-        next.splice(current, 1); next.splice(target, 0, item.slug);
-        order.splice(0, order.length, ...next);
-        current = target;
-        setItems(old => (old || []).map(row => {
-          const pos = order.indexOf(row.slug);
-          return pos >= 0 ? { ...row, sort_order: (pos + 1) * 1000 } : row;
-        }));
-      }
     };
-    const up = async () => {
+    const move = e => {
+      if (e.pointerId !== pointerId) return;
+      const dy = Math.max(minDy, Math.min(maxDy, e.clientY - startY));
+      dragged.style.transform = `translateY(${dy}px) scale(1.02)`;
+      const center = startRect.top + height / 2 + dy;
+      let next = 0;
+      rects.forEach((rect, idx) => {
+        if (idx !== from && rect.top + rect.height / 2 < center) next += 1;
+      });
+      if (next !== target) { target = next; shiftSiblings(); }
+      // Keep long lists reachable: auto-scroll near the viewport edges.
+      if (e.clientY < 90) window.scrollBy(0, -12);
+      else if (e.clientY > window.innerHeight - 90) window.scrollBy(0, 12);
+    };
+    const cleanup = () => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', cancel);
+      window.removeEventListener('keydown', key);
+      rows.forEach(row => { row.style.transform = ''; row.style.transition = ''; });
       setDragSlug(null);
-      if (!extended.current) return; // local order only until migration runs
-      await Promise.all(order.map((slug, idx) => supabase.from('personal_reminders')
-        .update({ sort_order: (idx + 1) * 1000 }).eq('slug', slug)));
     };
+    const up = async e => {
+      if (e.pointerId !== pointerId) return;
+      cleanup();
+      if (target === from) return;
+      const next = [...order];
+      next.splice(from, 1); next.splice(target, 0, item.slug);
+      setItems(old => withOrder(old, next));
+      await persistOrder(next, prevItems);
+    };
+    const cancel = e => { if (e.pointerId === pointerId) cleanup(); };
+    const key = e => { if (e.key === 'Escape') cleanup(); };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', cancel);
+    window.addEventListener('keydown', key);
+  }
+
+  // Keyboard alternative to dragging: focus the grip, ArrowUp/ArrowDown.
+  async function moveByKey(event, item, siblings) {
+    const delta = event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : 0;
+    if (!delta) return;
+    event.preventDefault();
+    const order = siblings.map(sib => sib.slug);
+    const from = order.indexOf(item.slug);
+    const target = from + delta;
+    if (target < 0 || target >= order.length) return;
+    const next = [...order];
+    next.splice(from, 1); next.splice(target, 0, item.slug);
+    const prevItems = items;
+    setItems(old => withOrder(old, next));
+    await persistOrder(next, prevItems);
   }
 
   const { active, completed, children } = orderReminders(items || []);
 
-  function row(item, siblings, depth = 0) {
+  function row(item, siblings, depth = 0, section = 'active') {
     const kids = children.get(item.slug) || [];
     const done = item.status === 'completed';
     const isCollapsed = collapsed.has(item.slug);
     return (
-      <li key={item.slug} data-sibling-of={item.parent_slug || 'top'}
-        className="flex gap-2 items-center p-3"
-        style={{
-          marginLeft: depth * 28,
-          opacity: done ? 0.55 : 1,
-          background: dragSlug === item.slug ? '#eef5ef' : undefined,
-        }}>
-        <button type="button" className="olt-quiet" aria-label={'Drag to reorder ' + item.title}
-          style={{ touchAction: 'none', cursor: 'grab', minWidth: 36, paddingInline: 4 }}
-          onPointerDown={e => startDrag(e, item, siblings)}>
-          <GripVertical size={17} />
-        </button>
-        <button type="button" className="olt-quiet" aria-label={(done ? 'Undo ' : 'Complete ') + item.title}
-          aria-pressed={done} disabled={busy} onClick={() => toggle(item)}
-          style={{ whiteSpace: 'nowrap', flexShrink: 0 }}>
-          {done ? 'Undo' : <Check size={17} />}
-        </button>
-        <div style={{ minWidth: 0, flex: 1 }}>
+      <li key={item.slug} data-slug={item.slug}
+        data-drag-scope={section + ':' + (item.parent_slug || 'top')}
+        className={'reminder-row' + (dragSlug === item.slug ? ' reminder-dragging' : '')}
+        style={{ marginLeft: depth * 28, opacity: done ? 0.55 : 1 }}>
+        <div className="reminder-desc">
           <strong style={{ textDecoration: done ? 'line-through' : undefined }}>{item.title}</strong>
           {item.due_date && <p className="text-sm text-gray-500">{dueLabel(item.due_date)}</p>}
         </div>
-        {kids.length > 0 && (
-          <button type="button" className="olt-quiet" aria-expanded={!isCollapsed}
-            aria-label={(isCollapsed ? 'Expand subtasks of ' : 'Collapse subtasks of ') + item.title}
-            onClick={() => setCollapsed(old => {
-              const next = new Set(old);
-              isCollapsed ? next.delete(item.slug) : next.add(item.slug);
-              return next;
-            })}>
-            {isCollapsed ? <ChevronRight size={17} /> : <ChevronDown size={17} />}
+        <div className="reminder-controls">
+          <button type="button" className="olt-quiet reminder-grip" aria-label={'Drag to reorder ' + item.title}
+            style={{ touchAction: 'none', cursor: 'grab', minWidth: 44, minHeight: 44, paddingInline: 4 }}
+            onPointerDown={e => startDrag(e, item, siblings, section)}
+            onKeyDown={e => moveByKey(e, item, siblings)}>
+            <GripVertical size={17} />
           </button>
-        )}
-        {depth === 0 && !done && (
-          <button type="button" className="olt-quiet" aria-label={'Add subtask to ' + item.title}
-            style={{ whiteSpace: 'nowrap' }} onClick={() => setSubtaskFor(subtaskFor === item.slug ? null : item.slug)}>
-            <Plus size={15} /> Subtask
+          <button type="button" className="olt-quiet reminder-toggle" aria-label={(done ? 'Undo ' : 'Complete ') + item.title}
+            aria-pressed={done} disabled={busy} onClick={() => toggle(item)}
+            style={{ whiteSpace: 'nowrap', flexShrink: 0, minHeight: 44 }}>
+            {done ? 'Undo' : <Check size={17} />}
           </button>
-        )}
+          {kids.length > 0 && (
+            <button type="button" className="olt-quiet reminder-expand" aria-expanded={!isCollapsed}
+              aria-label={(isCollapsed ? 'Expand subtasks of ' : 'Collapse subtasks of ') + item.title}
+              style={{ minWidth: 44, minHeight: 44 }}
+              onClick={() => setCollapsed(old => {
+                const next = new Set(old);
+                isCollapsed ? next.delete(item.slug) : next.add(item.slug);
+                return next;
+              })}>
+              {isCollapsed ? <ChevronRight size={17} /> : <ChevronDown size={17} />}
+            </button>
+          )}
+          {depth === 0 && !done && (
+            <button type="button" className="olt-quiet reminder-add-subtask" aria-label={'Add subtask to ' + item.title}
+              style={{ whiteSpace: 'nowrap', minHeight: 44 }} onClick={() => setSubtaskFor(subtaskFor === item.slug ? null : item.slug)}>
+              <Plus size={15} /> Subtask
+            </button>
+          )}
+        </div>
       </li>
     );
   }
 
-  function branch(item, siblings, depth = 0) {
+  function branch(item, siblings, depth = 0, section = 'active') {
     const kids = children.get(item.slug) || [];
     return [
-      row(item, siblings, depth),
-      ...(collapsed.has(item.slug) ? [] : kids.map(kid => row(kid, kids, depth + 1))),
+      row(item, siblings, depth, section),
+      ...(collapsed.has(item.slug) ? [] : kids.map(kid => row(kid, kids, depth + 1, section))),
       ...(subtaskFor === item.slug ? [(
         <li key={item.slug + '-add'} style={{ marginLeft: 28 }} className="p-3">
           <form className="flex gap-2" onSubmit={e => addSubtask(e, item)}>
@@ -222,8 +336,8 @@ export default function Reminders() {
       {!error && !items?.length && <p className="ui-empty panel">{items ? 'No reminders yet. Add one below.' : 'Loading…'}</p>}
       {!!items?.length && (
         <ul className="panel divide-y" data-reminder-list>
-          {active.flatMap(item => branch(item, active))}
-          {completed.flatMap(item => branch(item, completed))}
+          {active.flatMap(item => branch(item, active, 0, 'active'))}
+          {completed.flatMap(item => branch(item, completed, 0, 'completed'))}
         </ul>
       )}
       <form className="panel p-4 reminder-add-form mt-6" onSubmit={addReminder}>

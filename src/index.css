@@ -448,6 +448,31 @@ body:has(dialog[open]) { overflow: hidden; }
   .reminder-add-form .primary { width:100%; }
 }
 
+/* Reminder rows: description + controls. On phone the description gets the
+   full width on top and grip/check/subtask sit in a row underneath, so the
+   title is never squished between buttons. */
+.reminder-row { display:flex; gap:8px; align-items:center; padding:12px; }
+.reminder-desc { min-width:0; flex:1; order:2; }
+.reminder-controls { display:contents; }
+.reminder-controls .reminder-grip,
+.reminder-controls .reminder-toggle { order:1; }
+.reminder-controls .reminder-expand,
+.reminder-controls .reminder-add-subtask { order:3; }
+.reminder-row.reminder-dragging {
+  position:relative; z-index:20; background:white; border-radius:14px;
+  box-shadow:0 14px 32px rgba(20,40,25,.28), 0 3px 8px rgba(20,40,25,.18);
+  opacity:1 !important; cursor:grabbing; will-change:transform;
+}
+@media(max-width:640px) {
+  .reminder-row { flex-direction:column; align-items:stretch; gap:10px; }
+  .reminder-desc { order:0; flex:none; width:100%; }
+  .reminder-controls { display:flex; align-items:center; gap:8px; }
+  .reminder-controls .reminder-add-subtask { margin-left:auto; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .reminder-row { transition:none !important; }
+}
+
 /* Family Goals single-screen board */
 .board-filter { display: flex; flex-wrap: nowrap; gap: 6px; margin: 4px 0 18px; }
 .board-filter button { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 10px 6px; border-radius: 999px; font-weight: 800; font-size: clamp(13px, 4vw, 16px); background: white; border: 2px solid var(--line); color: var(--muted); box-shadow: 0 var(--press-depth) 0 var(--quiet-edge); }

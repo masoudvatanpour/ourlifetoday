@@ -64,3 +64,36 @@ test('shared top bar is sticky and solid so content does not fade under it', () 
   const css = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
   assert.match(css, /\.entry-bar \{[^}]*position: sticky;[^}]*background: white;/s);
 });
+
+test('phone rows: description full width on top, controls underneath', () => {
+  const page = readFileSync(new URL('../src/pages/Reminders.jsx', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
+  // Description renders before the controls row; grip/check/subtask inside it.
+  assert.ok(page.indexOf('reminder-desc') < page.indexOf('reminder-controls'));
+  assert.match(page, /reminder-grip/);
+  assert.match(page, /reminder-add-subtask/);
+  assert.match(css, /@media\(max-width:640px\) \{[^}]*\.reminder-row \{ flex-direction:column/s);
+  assert.match(css, /\.reminder-desc \{ order:0; flex:none; width:100%; \}/);
+  assert.match(css, /\.reminder-controls \.reminder-add-subtask \{ margin-left:auto; \}/);
+});
+
+test('drag lifts, scopes by section+parent, cancels cleanly, persists changed rows only', () => {
+  const page = readFileSync(new URL('../src/pages/Reminders.jsx', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
+  assert.match(page, /data-drag-scope=\{section \+ ':' \+ \(item\.parent_slug \|\| 'top'\)\}/);
+  assert.doesNotMatch(page, /data-sibling-of/);
+  assert.match(page, /scale\(1\.02\)/); // lifted row follows pointer
+  assert.match(css, /\.reminder-row\.reminder-dragging \{[^}]*box-shadow/s);
+  assert.match(page, /pointercancel/);
+  assert.match(page, /changed = order/); // only changed rows written
+  assert.match(page, /Couldn.t save the new order/); // persistence errors surface + revert
+  assert.match(page, /setItems\(prevItems\)/);
+  assert.match(page, /ArrowUp/); // keyboard reorder alternative
+});
+
+test('pre-migration fallback only on missing-column errors', () => {
+  const page = readFileSync(new URL('../src/pages/Reminders.jsx', import.meta.url), 'utf8');
+  assert.match(page, /error\.code === '42703' \|\| error\.code === 'PGRST204'/);
+  assert.equal((page.match(/isMissingColumn\(error\)/g) || []).length, 2);
+  assert.doesNotMatch(page, /if \(error && extended\.current\)/);
+});
