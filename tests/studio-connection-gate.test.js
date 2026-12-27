@@ -125,3 +125,51 @@ test('reserve and log workers share the connection minute budget',async t=>{
   const limited=await rpc(token,'workout_log_worker','claim');
   assert.equal(limited.status,'429');
 });
+
+test('builder copies, worker boundaries and revocation are enforced by the database',async t=>{
+  const {db,q,studio,outsider,account,asOwner}=await setup(t);
+  await db.exec(`
+    alter table auth.users add email text, add email_confirmed_at timestamptz default now(),
+      add raw_app_meta_data jsonb default '{"provider":"google"}', add deleted_at timestamptz;
+    update auth.users set email='builder@example.invalid' where id='${outsider}';
+    alter table studio_access add package_key text not null default repeat('1',64);
+    alter table studio_access enable row level security;
+    create policy own on studio_access for select to authenticated using(user_id=auth.uid()
+      and auth.jwt()->'app_metadata'->>'provider'='google');
+  `);
+  await db.exec(migration('20261226190000_studio_builders.sql'));
+  const team=(action,details={},actor=studio)=>q('select studio_team($1,$2,$3) members',[action,actor,details]);
+  const login=async id=>db.exec(`reset role; set role authenticated; set test.uid='${id}'`);
+  const {makeCopies}=await import('../src/lib/studioCopies.js');
+  const copies=await makeCopies([{href:'/studio/2',title:'Example'}],async id=>'app '+id);
+  const grant={...copies,email:'builder@example.invalid'};
+  await login(outsider);
+  await assert.rejects(team('grant',grant),/Owner required/);
+  await login(studio);
+  await assert.rejects(team('grant',{...grant,files:{...copies.files,'classic-stories':'x'.repeat(60)}}));
+  assert.equal((await team('grant',grant))[0].members.length,1);
+  await assert.rejects(team('revoke',{id:studio}),/Membership changed/);
+  await login(outsider);
+  await assert.rejects(team('list',{},outsider),/Owner required/);
+  assert.deepEqual(await q('select package_key,studio_role from studio_access'),[{package_key:copies.key,studio_role:'builder'}]);
+  assert.deepEqual((await q('select file_id from studio_copies order by file_id')).map(x=>x.file_id),['2','catalog']);
+  const key=await crypto.subtle.importKey('raw',Buffer.from(copies.key,'hex'),'AES-GCM',false,['decrypt']);
+  const bytes=Buffer.from(copies.files['2'],'base64');
+  const read=id=>crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(0,12),additionalData:Buffer.from(id)},key,bytes.subarray(12));
+  assert.equal(Buffer.from(await read('2')).toString(),'app 2');
+  await assert.rejects(read('1'));
+  await assert.rejects(account(outsider,'connect',{fingerprint:digest(secret())}),/Owner required/);
+  await account(outsider,'connect',{fingerprint:digest(secret())},'directory');
+  await login(studio);
+  const empty=await makeCopies([],()=>assert.fail());
+  await team('refresh',{...empty,email:grant.email,id:outsider});
+  assert.equal((await asOwner('select * from agent_private.connections')).length,1);
+  await login(outsider);
+  assert.deepEqual(await q('select file_id from studio_copies'),[{file_id:'catalog'}]);
+  await login(studio);
+  assert.deepEqual((await team('revoke',{id:outsider}))[0].members,[]);
+  assert.equal((await asOwner('select * from agent_private.connections')).length,0);
+  assert.equal((await asOwner('select * from studio_copies')).length,0);
+  await login(outsider);
+  assert.deepEqual(await q('select * from studio_access'),[]);
+});

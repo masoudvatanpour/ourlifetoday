@@ -20,3 +20,9 @@ Read the repository's [AGENTS.md](../../../AGENTS.md) and use the existing [publ
 ## Finish
 
 Run `npm run verify` on Node 24, update the public review record if evidence or behavior changes, and report verified tests and unresolved deployment or account checks. Work with synthetic data and never publish real personal records, credentials or private assets. Follow the repository's PR/preview workflow; migration/function deployment is separate from a web build.
+
+## Builder access
+
+Apply 20261226190000_studio_builders.sql once on the single-owner installation, after the connection gate. Use Connection center → Builder admins for an existing confirmed Google user. Keep one owner. Never duplicate an existing package key or provision a builder by hand. Only numbered app packages reviewed for embedded data are eligible. The browser makes independent AES-GCM copies and a filtered catalog. Refresh replaces all selections and rotates the copy key without touching pairings. Revoke removes Studio membership, copies and paired credentials. It cannot recall downloads or remove a normal Google account.
+
+Test owner, builder and outsider separately with tests/studio-connection-gate.test.js. Keep shared copies sandboxed without same-origin access. Check storage-dependent app behavior with synthetic data before sharing. Gym feed and schedule reads are shared, gym worker publication is owner-only. Never seed personal records from all Studio members. Development contributions should use reviewed fork PRs. The website role grants no repository, database console or deployment privileges.

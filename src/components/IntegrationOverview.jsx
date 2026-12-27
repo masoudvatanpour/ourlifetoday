@@ -72,7 +72,7 @@ export function ConnectionRow({name, expires, scopes, permission, activity, mete
     </details>
   </li>;
 }
-function PairForm({kind,rows,disabled,onCreate}) {
+function PairForm({owner,kind,rows,disabled,onCreate}) {
   const [open,setOpen]=useState(false);
   const [mode,setMode]=useState('external');
   const [app,setApp]=useState('directory');
@@ -87,7 +87,7 @@ function PairForm({kind,rows,disabled,onCreate}) {
     const success=await onCreate(kind,{label:String(data.get('label')||'').trim(),scopes:data.getAll('scope'),app,agent,actions:data.has('actions'),fingerprint:external?String(data.get('fingerprint')||'').trim():null});
     if(success){form.reset();setOpen(false);}
   }}>
-    {isWorker?<><label>App<select className="block w-full p-3 mt-1" value={app} onChange={e=>setApp(e.target.value)}>{PAIRING_APPS.map(a=><option key={a.id} value={a.id}>{a.title+(a.id==='reminders'?' (legacy sync)':'')}</option>)}</select></label>
+    {isWorker?<><label>App<select className="block w-full p-3 mt-1" value={app} onChange={e=>setApp(e.target.value)}>{PAIRING_APPS.filter(a=>owner || a.id!=='workout').map(a=><option key={a.id} value={a.id}>{a.title+(a.id==='reminders'?' (legacy sync)':'')}</option>)}</select></label>
       <label>Agent<select className="block w-full p-3 mt-1" value={agent} onChange={e=>setAgent(e.target.value)}><option value="muse">Muse</option><option value="codex">Codex</option></select></label>
       {app==='reminders'?<p className="text-sm">Legacy sync replaces the old reminders list. For new reminders, use an add-only client instead.</p>:<label className="flex gap-2 items-center"><input type="checkbox" name="actions"/>Allow navigation suggestions for review</label>}
       {taken&&<p role="status">This app and agent are already paired. Revoke that credential before replacing it.</p>}</>:<>
@@ -113,7 +113,7 @@ function WidgetPermissions({connection,disabled,onSave}) {
     </div>
   </details>;
 }
-export default function IntegrationOverview({ accountId }) {
+export default function IntegrationOverview({ accountId, owner }) {
   const [groups,setGroups]=useState(null),[access,setAccess]=useState('checking'),[revision,setRevision]=useState(0);
   const [meters,setMeters]=useState(null);
   const [busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[message,setMessage]=useState('');
@@ -210,7 +210,7 @@ export default function IntegrationOverview({ accountId }) {
     {items==null?<div className="panel connection-empty" role="status">{loading?'Checking connections…':'Couldn’t check these connections. Refresh to retry.'}</div>:<>
       {items.length?<ul className="connection-cards">{items.map(render)}</ul>:<div className="panel connection-empty"><strong>No connections yet</strong><p>Connect a trusted client to get started.</p></div>}
       <div className="connection-group-actions">
-        {(kind==='entries'||kind==='worker'||!items.length)&&<PairForm kind={kind} rows={items} disabled={disabled||!!secret} onCreate={create}/>}
+        {(kind==='entries'||kind==='worker'||!items.length)&&<PairForm owner={owner} kind={kind} rows={items} disabled={disabled||!!secret} onCreate={create}/>}
         {extra}
       </div>
     </>}
