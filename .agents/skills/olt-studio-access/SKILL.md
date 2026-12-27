@@ -31,4 +31,4 @@ Manage admins lists accounts and shared apps. Saving a selection replaces the pa
 
 ### Weekly reports
 
-Keep WeeklyReports inside the owner branch of Connections. Apply the weekly_usage migration before rollout. The RPC independently checks auth.uid() against studio_access and returns aggregate counts only. Weeks are completed Monday–Sunday Pacific periods with an optional viewer exclusion. Do not treat current records as an immutable event history. Test anonymous, builder and owner access with tests/weekly-usage.test.js.
+Keep Usage Reports at /admin/usage in the owner-only Admin menu and behind OwnerOnly, separate from Connection Center. Apply the weekly_usage migration before rollout. The RPC independently checks auth.uid() against studio_access and returns aggregate counts only. Weeks are completed Monday–Sunday Pacific periods with an optional viewer exclusion. Do not treat current records as an immutable event history. Test anonymous, builder and owner access with tests/weekly-usage.test.js.

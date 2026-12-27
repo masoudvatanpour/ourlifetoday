@@ -21,6 +21,7 @@ import ParentReport from './pages/ParentReport';
 
 const Mira = lazy(() => import('./pages/Mira'));
 const Shopping = lazy(() => import('./pages/Shopping'));
+const UsageReports = lazy(() => import('./pages/UsageReports'));
 const Connections = lazy(() => import('./pages/Connections'));
 const Studio = lazy(() => import('./pages/Studio'));
 const Rentals = lazy(() => import('./pages/Rentals'));
@@ -146,6 +147,7 @@ function SessionContent({ page }) {
   if (page === 'finglish') return <DeferredPage key={supabaseUser.id + page}><Finglish key={supabaseUser.id} /></DeferredPage>;
   if (page === 'piano') return <DeferredPage key={supabaseUser.id + page}><Piano key={supabaseUser.id} /></DeferredPage>;
   if (page === 'widgets') return <DeferredPage key={supabaseUser.id + page}><Widgets key={supabaseUser.id} /></DeferredPage>;
+  if (page === 'usage') return <DeferredPage key={supabaseUser.id + page}><OwnerOnly userId={supabaseUser.id}><UsageReports /></OwnerOnly></DeferredPage>;
   if (page === 'connections') return <DeferredPage key={supabaseUser.id + page}><Connections key={supabaseUser.id} /></DeferredPage>;
   if (page === 'shopping') return <DeferredPage key={supabaseUser.id + page}><Shopping key={supabaseUser.id} /></DeferredPage>;
   if (page === 'studio') return <DeferredPage key={supabaseUser.id + page}><Studio key={supabaseUser.id + pathname} /></DeferredPage>;
@@ -219,6 +221,7 @@ export default function App() {
         <Route path="/studio/mira" element={<Session page="mira" />} />
         <Route path="/studio/list" element={<Session page="shopping" />} />
         <Route path="/studio/widgets" element={<Session page="widgets" />} />
+        <Route path="/admin/usage" element={<Session page="usage" />} />
         <Route path="/admin/connections" element={<Session page="connections" />} />
         <Route path="/studio/connections" element={<Navigate to="/admin/connections" replace />} />
         <Route path="/admin/token-generator" element={<Navigate to="/admin/connections#worker" replace />} />

@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { BarChart3, ChevronDown } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import './WeeklyReports.css';
 
@@ -46,13 +45,11 @@ function Results({ weeks }) {
 }
 
 export default function WeeklyReports() {
-  const [open,setOpen] = useState(false);
   const [offset,setOffset] = useState(0);
   const [exclude,setExclude] = useState(false);
   const [revision,setRevision] = useState(0);
   const [result,setResult] = useState(null);
   useEffect(() => {
-    if (!open) return;
     const controller = new AbortController();
     async function read() {
       try {
@@ -67,17 +64,13 @@ export default function WeeklyReports() {
     }
     read();
     return () => controller.abort();
-  },[open,offset,exclude,revision]);
+  },[offset,exclude,revision]);
   function move(value) {
     setResult(null);
     setOffset(value);
   }
-  return <section className="weekly-reports">
-    <button type="button" className="wr-toggle" aria-expanded={open} aria-controls="weekly-content"
-      onClick={() => {setResult(null); setOpen(!open);}}>
-      <BarChart3 aria-hidden="true" size={21}/>Weekly reports<ChevronDown aria-hidden="true" size={20}/>
-    </button>
-    <div id="weekly-content" hidden={!open}>
+  return <section className="weekly-reports" aria-label="Weekly usage">
+    <div id="weekly-content">
       <div className="wr-controls">
         <button disabled={offset===51} onClick={()=>move(offset+1)}>Earlier</button>
         <button disabled={!offset} onClick={()=>move(offset-1)}>Later</button>
@@ -85,7 +78,7 @@ export default function WeeklyReports() {
       </div>
       <label><input type="checkbox" checked={exclude} onChange={e=>{setResult(null);setExclude(e.target.checked);}}/>Exclude my account</label>
       <div aria-live="polite">
-        {!result ? (open && 'Loading report…') : result==='error' ? <>
+        {!result ? 'Loading report…' : result==='error' ? <>
           <p>Couldn’t load the report.</p>
           <button onClick={()=>{setResult(null);setRevision(r=>r+1);}}>Try again</button>
         </> : <Results weeks={result}/>}

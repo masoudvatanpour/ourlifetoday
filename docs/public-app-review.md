@@ -558,3 +558,28 @@ All apps and the shared header link to an adult Studio owner dialog. The hash co
 |18 Rights|Observed existing Lucide icons and original text.|
 |19 Jurisdiction|Verify existing applicability before broader release.|
 |20 Other|Verify production account isolation. No background agent, no automatic submissions or financial transfers.|
+
+## Usage Reports, directory and Connection Center · 2026-12-27
+
+Usage Reports now has a standalone /admin/usage route. All Apps offers it only in the owner’s Admin menu. Connection Center no longer imports or loads reports. For each of these three surfaces the following review applies to this navigation change.
+
+1. Verify existing privacy notice covers aggregate reporting.
+2. N/A no terms change.
+3. N/A no new storage.
+4. N/A no new cookies or consent flows.
+5. N/A no purchases.
+6. N/A no new submissions.
+7. Observed existing owner-only aggregate RPC unchanged. No data in links.
+8. Observed no new tracking or signed-out report requests.
+9. N/A no new embeds.
+10. Verify reflow and screen reader output on devices.
+11. Observed decorative menu icon hidden from assistive technology.
+12. Verify contrast in device themes.
+13. Observed native menu link and report controls. Verify focus after navigation.
+14. Observed named Usage Reports link and All apps return.
+15. N/A no endorsements.
+16. Observed historical limitations retained on report page.
+17. N/A no business changes.
+18. Observed existing icon library.
+19. Verify privacy obligations before expanding access.
+20. Observed exact login return path, Session and OwnerOnly guards plus database check. Verify live signed-out and account-switch flows.

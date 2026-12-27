@@ -39,7 +39,7 @@ Run `npm run verify` on Node 24, update the public review record if evidence or 
 
 Keep one generic Privacy & help link in the All Apps footer for guests and signed-in users. The shared page includes storage, terms and help. Keep purpose-specific information beside sign-in, recording, sharing or other sensitive actions. Use a relevant section anchor when needed. Check the return path to All Apps from direct routes and avoid repeating generic links in menus, sub-apps and game overlays.
 
-Use groupLabels for Kids Apps, Family Apps and My Studio. Keep daily tools and family grouping/order from directoryCatalog. Admin links are direct menu destinations only for authorized Studio accounts.
+Use groupLabels for Kids Apps, Family Apps and My Studio. Keep daily tools and family grouping/order from directoryCatalog. Admin links are direct menu destinations only for authorized Studio accounts. Usage Reports (/admin/usage) is exclusive to the owner and opens the latest completed week directly.
 
 ## Daybook
 
