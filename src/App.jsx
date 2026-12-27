@@ -19,6 +19,7 @@ import ParentKids from './pages/ParentKids';
 import ParentGoals from './pages/ParentGoals';
 import ParentReport from './pages/ParentReport';
 
+const Mira = lazy(() => import('./pages/Mira'));
 const Shopping = lazy(() => import('./pages/Shopping'));
 const Connections = lazy(() => import('./pages/Connections'));
 const Studio = lazy(() => import('./pages/Studio'));
@@ -137,6 +138,7 @@ function SessionContent({ page }) {
   if (sessionError) return <LoadError message="We couldn’t check your sign-in. Try again in a moment." retry={retrySession} />;
   if (page === 'login') return supabaseUser ? <Navigate to="/apps/" replace /> : <Login />;
   if (!supabaseUser) return <Navigate to="/login" state={{ from: returnRoute(pathname) }} replace />;
+  if (page === 'mira') return <DeferredPage key={supabaseUser.id + page}><OwnerOnly userId={supabaseUser.id}><Mira /></OwnerOnly></DeferredPage>;
   if (page === 'benefits') return <DeferredPage key={supabaseUser.id + page}><OwnerOnly userId={supabaseUser.id}><Benefits key={supabaseUser.id} /></OwnerOnly></DeferredPage>;
   if (page === 'counters') return <DeferredPage key={supabaseUser.id + page}><Counters key={supabaseUser.id} /></DeferredPage>;
   if (page === 'library') return <DeferredPage key={supabaseUser.id + page}><LibraryTracker key={supabaseUser.id} /></DeferredPage>;
@@ -214,6 +216,7 @@ export default function App() {
         <Route path="/studio/family-books" element={<Session page="family-books" />} />
         <Route path="/studio/finglish" element={<Session page="finglish" />} />
         <Route path="/studio/piano" element={<Session page="piano" />} />
+        <Route path="/studio/mira" element={<Session page="mira" />} />
         <Route path="/studio/list" element={<Session page="shopping" />} />
         <Route path="/studio/widgets" element={<Session page="widgets" />} />
         <Route path="/admin/connections" element={<Session page="connections" />} />

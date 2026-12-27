@@ -1,3 +1,6 @@
+import {lazy,Suspense} from 'react';
+import './miraLauncher.css';
+const MiraPanel=lazy(()=>import('./Mira').catch(()=>({default:({close})=><button onClick={close}>Mira unavailable · Close</button>})));
 import { useAuth } from '../lib/AuthContext';
 import { supabase } from '../lib/supabase';
 import { useEffect, useRef, useState } from 'react';
@@ -25,6 +28,7 @@ export default function AllApps() {
 
 
 function Directory({ user, sessionLoading, sessionError, retrySession, authConfigured }) {
+  const [miraOpen,openMira]=useState(false);
   const [category, setCategory] = useState('All apps');
   const search = useRef(null);
   const [query, setQuery] = useState('');
@@ -84,14 +88,14 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
       const catalog = await openStudioFile('catalog',signal);
       if (!catalog) return [];
       return [
-        ...(catalog.owner ? [{ title: 'Benefits Hub', href: '/benefits', icon: 'Wallet', color: '#d7e9df', detail: 'Contributions, coverage and deadlines', privateOnly: true }] : []),
+        ...(catalog.owner ? [{ title:'Mira', href:'/studio/mira', icon:'Sparkles', color:'#bdebe2', detail:'Talk about your apps', privateOnly:true }, { title: 'Benefits Hub', href: '/benefits', icon: 'Wallet', color: '#d7e9df', detail: 'Contributions, coverage and deadlines', privateOnly: true }] : []),
         { title:'Family Storybooks', href:'/studio/family-books', icon:'BookOpen', color:'#f6d8e8', detail:'Your private illustrated family books and classic stories' },
         { title:'Finglish', href:'/studio/finglish', icon:'Mic', color:'#d4f1dd', detail:'Speak Farsi, copy English-letter Persian' },
         { title:'Piano Coach', href:'/studio/piano', icon:'Piano', color:'#e2dafa', detail:'Practice a melody with live note feedback' },
         { title:'Shopping list', href:'/studio/list', icon:'ShoppingCart', color:'#d4f1dd', detail:'Start from a photo, voice dictation or text' },
         { title:'iPhone Widgets', href:'/studio/widgets', icon:'PanelsTopLeft', color:'#dfd2ff', detail:'Set up Home Screen widgets for personal apps' },
         { title:'Connection Center', href:'/admin/connections', icon:'ShieldCheck', color:'#d6ed9c', detail:'Pair, inspect and revoke agents, MCP clients and widgets' },
-        ...JSON.parse(catalog.content).filter(item => item.href !== '/benefits'),
+        ...JSON.parse(catalog.content).filter(item => item.href !== '/benefits' && item.href !== '/studio/mira'),
       ];
     }
     async function loadWorkout(signal) {
@@ -210,6 +214,13 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
               {saving ? 'Saving…' : 'Enable Workouts'}</button>
           </div>}
           <footer className="site-links"><a href="/privacy/">Privacy &amp; help</a></footer>
+          {user && !sessionError && !sessionLoading && studio.some(app=>app.href==='/studio/mira') &&
+            <div className="mira-dock">
+              <button aria-haspopup="dialog" onClick={()=>openMira(true)}><Sparkles size={20} aria-hidden/> Mira</button>
+              {miraOpen && <Suspense fallback={<button onClick={()=>openMira(false)}>Cancel</button>}>
+                <MiraPanel close={()=>openMira(false)}/>
+              </Suspense>}
+            </div>}
         </main>
       </div>
     </div>
