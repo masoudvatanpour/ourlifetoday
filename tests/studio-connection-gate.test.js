@@ -121,9 +121,20 @@ test('reserve and log workers share the connection minute budget',async t=>{
   const token=secret();
   await account(studio,'connect',{fingerprint:digest(token)},'workout','muse');
   await db.exec(`reset role; update agent_private.connections set allow_reservations=true, allow_result_logging=true where fingerprint='${digest(token)}'`);
-  for(let i=0;i<12;i++) assert.equal((await rpc(token,'workout_reserve_worker','claim')).data,null);
-  const limited=await rpc(token,'workout_log_worker','claim');
-  assert.equal(limited.status,'429');
+  // Minute budget is a calendar-minute bucket: if the minute rolls over
+  // during the 12 calls, the budget legitimately resets, so retry once
+  // in a fresh bucket instead of flaking. A non-429 within one minute
+  // is a real failure.
+  const minute=async()=>(await db.query("select date_trunc('minute',now())::text as m")).rows[0].m;
+  for(let attempt=0;;attempt++){
+    await db.exec(`reset role; update agent_private.connections set request_minute=null,request_minute_calls=0 where fingerprint='${digest(token)}'`);
+    const start=await minute();
+    for(let i=0;i<12;i++) assert.equal((await rpc(token,'workout_reserve_worker','claim')).data,null);
+    const limited=await rpc(token,'workout_log_worker','claim');
+    if(limited.status==='429') break;
+    assert.notEqual(await minute(),start,'log worker not limited within the same minute bucket');
+    assert.ok(attempt<3,'minute bucket kept rolling over');
+  }
 });
 
 test('builder copies, worker boundaries and revocation are enforced by the database',async t=>{

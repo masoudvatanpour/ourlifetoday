@@ -434,12 +434,22 @@ test('cross-owner skip is rejected', async t => {
 
 test('workout_day_status is rate limited at 12 calls per minute', async t => {
   const ctx = await setup(t);
-  for (let i = 0; i < 12; i++) {
-    const ok = await ctx.dayStatus(ctx.muse, '2026-12-28');
-    assert.notEqual(ok.status, '429');
+  // Minute budget is a calendar-minute bucket: if the minute rolls over
+  // during the 12 calls, the budget legitimately resets, so retry in a
+  // fresh bucket instead of flaking. A non-429 within one minute fails.
+  const minute = async () => (await ctx.query("select date_trunc('minute',now())::text as m"))[0].m;
+  for (let attempt = 0; ; attempt++) {
+    await ctx.db.exec('reset role; update agent_private.connections set request_minute=null, request_minute_calls=0');
+    const start = await minute();
+    for (let i = 0; i < 12; i++) {
+      const ok = await ctx.dayStatus(ctx.muse, '2026-12-28');
+      assert.notEqual(ok.status, '429');
+    }
+    const limited = await ctx.dayStatus(ctx.muse, '2026-12-28');
+    if (limited.status === '429') break;
+    assert.notEqual(await minute(), start, 'day_status not limited within the same minute bucket');
+    assert.ok(attempt < 3, 'minute bucket kept rolling over');
   }
-  const limited = await ctx.dayStatus(ctx.muse, '2026-12-28');
-  assert.equal(limited.status, '429');
 });
 
 test('PR #54 metering wrappers keep skip_withdraw, mark_auto_logged and 12/min limits', async t => {

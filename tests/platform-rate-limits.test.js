@@ -55,9 +55,21 @@ test('metered RPCs preserve scope, count failures, reject quota, expire, revoke 
     return (await q(`select public.${name}($1,$2) as data,current_setting('response.status',true) as status,current_setting('response.headers',true) as headers`,[op,args]))[0];
   }
   // Every allowed claim (including empty) and invalid action counts.
-  for(let i=0;i<12;i++) assert.equal((await rpc(worker,'agent_worker','claim')).data,null);
-  let result=await rpc(worker,'agent_worker','claim');
-  assert.equal(result.status,'429');assert.ok(Number(JSON.parse(result.headers)[0]['Retry-After'])>=1);
+  // Minute budget is a calendar-minute bucket: if the minute rolls over
+  // during the 12 calls, the budget legitimately resets, so retry in a
+  // fresh bucket instead of flaking. A non-429 within one minute fails.
+  const minute=async()=>(await q("select date_trunc('minute',now())::text as m"))[0].m;
+  let result;
+  for(let attempt=0;;attempt++){
+    await db.exec(`reset role; update agent_private.connections set request_minute=null,request_minute_calls=0 where fingerprint='${digest(worker)}'`);
+    const start=await minute();
+    for(let i=0;i<12;i++) assert.equal((await rpc(worker,'agent_worker','claim')).data,null);
+    result=await rpc(worker,'agent_worker','claim');
+    if(result.status==='429') break;
+    assert.notEqual(await minute(),start,'worker not limited within the same minute bucket');
+    assert.ok(attempt<3,'minute bucket kept rolling over');
+  }
+  assert.ok(Number(JSON.parse(result.headers)[0]['Retry-After'])>=1);
   assert.equal((await rpc(worker2,'agent_worker','claim')).data,null);
   await db.exec("reset role; set role anon; set request.headers = '"+JSON.stringify({'x-agent-token':worker})+"'");
   assert.equal((await q("select public.workout_sync('{\"feed\":{\"days\":[]}}') as data,current_setting('response.status',true) as status"))[0].status,'429');
