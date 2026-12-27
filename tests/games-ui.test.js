@@ -115,20 +115,18 @@ test('decorative canvas motion and adventure preference stay live under reduced 
   }
 });
 
-test('four droppers, privacy chips and parking exit use shared chrome', () => {
+test('four droppers and game exits stay usable without floating privacy chips', () => {
   const primitives = read('public/games/primitives.css');
   const player = read('public/games/player.css');
   const parking = read('public/games/parking/parking.css');
   assert.match(primitives, /\.droppers button/);
   assert.match(primitives, /\.droppers button[\s\S]*transition:/);
   assert.match(read('public/games/four/index.html'), /class="droppers"/);
-  assert.match(player, /\.game-privacy \{[\s\S]*min-height:\s*44px/);
-  assert.match(read('public/games/adventure.css'), /\.game-privacy \{[\s\S]*min-height:\s*44px/);
-  assert.match(parking, /\.game-privacy \{[\s\S]*min-height:\s*44px/);
-  assert.match(read('public/games/play.css'), /html\[data-game='basketball'\]:not\(\.embedded\) #shoot/);
-  assert.match(read('public/games/play.css'), /html:is\(\[data-game='chess'\], \[data-game='checkers'\]\):not\(\.embedded\) #bar/);
-  assert.match(read('public/games/play.css'), /52px \+ env\(safe-area-inset-bottom/);
-  assert.doesNotMatch(parking, /html\[data-game='parking'\] \.exit-game,\s*html\[data-game='parking'\] \.game-privacy/);
+  for (const css of [player, parking, read('public/games/adventure.css'), read('public/games/play.css')]) {
+    assert.doesNotMatch(css, /\.game-privacy/);
+  }
+  assert.doesNotMatch(read('public/games/play.css'), /52px \+ env\(safe-area-inset-bottom/);
+  assert.match(player, /\.exit-game \{[^}]*width: 44px;[^}]*height: 44px;/);
   assert.match(read('public/games/player.css'), /\.exit-game \{[\s\S]*background: var\(--game-gold\)/);
 });
 

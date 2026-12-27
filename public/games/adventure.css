@@ -190,17 +190,6 @@ html[data-game] .thumbs .dpad {
     0 5px 0 #63392199,
     0 8px 22px #35152748;
 }
-html[data-game] .game-privacy {
-  top: auto;
-  bottom: max(10px, env(safe-area-inset-bottom));
-  right: 50%;
-  transform: translateX(50%);
-  writing-mode: horizontal-tb;
-  min-height: 44px;
-  min-width: 44px;
-  padding: 10px 14px;
-  font-size: 12px;
-}
 dialog {
   padding: 24px;
   width: min(92%, 390px);
@@ -255,9 +244,6 @@ nav [aria-current='true'] {
   .world .hud {
     right: 6px;
     left: 56px;
-  }
-  html[data-game] .game-privacy {
-    right: 42%;
   }
 }
 @media (max-height: 490px) {
