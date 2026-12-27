@@ -509,3 +509,14 @@ The private Connection Center separates Super admin configuration from recipient
 All Apps and sign-in retain their prior checks 1–20. Observed in source: no new anonymous card, media, tracking, provider request or public form. The directory owner catalog gates both entry points. Direct /studio/mira requires login and owner verification. The anonymous session endpoint returned 401. Games and static apps unchanged. Verify clean-browser redirects and role transitions on deployment.
 
 Mira is a private adult owner pilot. 1 Verify provider retention and deletion before expansion, privacy link shown. 2 Verify provider terms for broader use. 3 Observed visitor ID disabled, no local transcript storage. 4 Observed no new optional cookies in app code. 5 N/A no user purchase, owner credit cost shown. 6 Observed explicit Start and opt-in app selection. 7 Observed microphone, pseudonymous account ID and selected limited results, camera disabled. 8 Observed no new analytics. 9 Observed SDK loaded on Start only. 10 Verify captions, keyboard, screen reader and zoom on devices. 11 Observed labeled close and text controls. 12 Verify contrast in device themes. 13 Verify native dialog focus return and Escape. 14 Observed named start, mute and end. 15 N/A no endorsements. 16 Verify rate if provider pricing changes. 17 N/A no new commercial offering. 18 Observed provider video displayed uncropped. 19 Verify region and age eligibility before expansion. 20 Verify provider processing and user-entered sensitive data risks. No child access intended. Reassess before adding scopes or accounts.
+
+## Connection Center weekly reports · 2026-12-27
+
+Private Super admin disclosure on the existing route. No new public entry, redirect, vendor, tracking script or change to underlying apps. Signed-out route still requires login. Builders see ManagedConnections. Database tests deny anonymous and builder calls. Only counts cross the permission boundary.
+
+- 1–2 Verify existing notice and terms cover aggregate operational reporting before expanding use.
+- 3–6 N/A no new storage, cookies, purchases or submissions.
+- 7–8 Observed fixed count queries over existing records with no event collection, content, identifiers in results or persistent snapshots. Small counts may reveal activity. Keep owner-only.
+- 9 N/A no embeds. 10–14 Observed native controls, text labels, decorative icons hidden, table headers and visible focus styling. Verify real devices, keyboard, zoom and contrast in the deployed shell.
+- 15 N/A no endorsements. 16 Observed limitations on mutable records and shared accounts disclosed.
+- 17–18 N/A no change to operator or external assets. 19–20 Verify audience and privacy obligations before broader release. No child-level breakdown. Recheck signed-out deep links and account switching in deployment.

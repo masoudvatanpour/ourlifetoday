@@ -3,6 +3,7 @@ import AppHeader from '../components/AppHeader';
 import { useAuth } from '../lib/AuthContext';
 import { supabase } from '../lib/supabase';
 import ManagedConnections from '../components/ManagedConnections';
+import WeeklyReports from '../components/WeeklyReports';
 import StudioTeam from '../components/StudioTeam';
 import IntegrationOverview from '../components/IntegrationOverview';
 
@@ -31,6 +32,7 @@ export default function Connections() {
     <main className="content connection-center">
       <header className="page-head"><h1>Connection Center</h1></header>
       {owner ? <>
+        <WeeklyReports />
         <StudioTeam accountId={supabaseUser.id}/>
         <IntegrationOverview owner accountId={supabaseUser.id}/>
       </> : <ManagedConnections member={supabaseUser.id}/>}
