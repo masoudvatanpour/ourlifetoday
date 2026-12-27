@@ -47,5 +47,6 @@ test('tasks span years, including urgent and overdue; private route requires aut
  const guest=prioritizePersonalApps({signedIn:false,training:false,studio:[]});
  assert.ok(!guest.personalApps.some(app=>app.href==='/benefits'));
  const member=prioritizePersonalApps({signedIn:true,training:false,studio:[]});
- assert.ok(member.personalApps.some(app=>app.href==='/benefits'));
+ assert.match(app,/<OwnerOnly userId=\{supabaseUser.id\}><Benefits/);
+ assert.ok(!member.personalApps.some(app=>app.href==='/benefits'));
 });

@@ -194,3 +194,62 @@ test('builder copies, worker boundaries and revocation are enforced by the datab
   await login(outsider);
   assert.deepEqual(await q('select * from studio_access'),[]);
 });
+
+test('Super admin controls settings and each recipient can activate only their own assignment once',async t=>{
+  const {db,q,studio,outsider,account,asOwner}=await setup(t);
+  const other=randomUUID();
+  await db.exec(`
+    insert into auth.users values ('${other}');
+    grant select on rental_owners to authenticated;
+    alter table studio_access add studio_role text default 'owner';
+    insert into studio_access values ('${outsider}','builder'),('${other}','builder');
+    alter table studio_access enable row level security;
+    create policy self on studio_access for select to authenticated using(user_id=auth.uid());
+  `);
+  await db.exec(migration('20261226203000_managed_connections.sql'));
+  const login=id=>db.exec(`reset role;set role authenticated;set test.uid='${id}'`);
+  const run=async(op,opts={},member=outsider)=>(await q('select managed_connections($1,$2,$3) as rows',[op,member,opts]))[0].rows;
+  const options={kind:'mcp',scopes:['reminders'],label:'Reader'};
+  await login(outsider);
+  await assert.rejects(run('assign',options),/Access denied/);
+  await assert.rejects(run('list',{},studio),/Access denied/);
+  await assert.rejects(account(outsider,'connect',{fingerprint:digest(secret())},'directory'),/Super admin/);
+  await assert.rejects(q("select agent_private.account_before_roles('status','directory','codex','{}')"),/permission denied/);
+  for(const table of ['studio_mcp','widget_connections','entry_connections']){
+    await assert.rejects(q("insert into "+table+"(fingerprint,scopes) values($1,array['reminders'])",[digest(secret())]),/row-level security/);
+  }
+  await login(studio);
+  await assert.rejects(run('assign',{...options,scopes:['benefits']}),/Invalid scope/);
+  await account(studio,'connect',{fingerprint:digest(secret())},'directory');
+  await q("insert into studio_mcp(fingerprint,scopes) values($1,array['shopping'])",[digest(secret())]);
+  for(const kind of ['mcp','widget','entries','worker']){
+    await login(studio);
+    const scopes=kind==='worker'?['codex']:['reminders'];
+    const pending=(await run('assign',{...options,kind,scopes})).find(row=>row.pending);
+    assert.ok(pending);
+    const activation={id:pending.id,fingerprint:digest(secret())};
+    await login(other);
+    await assert.rejects(run('activate',activation,other),/Invalid activation/);
+    await login(outsider);
+    await assert.rejects(run('activate',{...activation,scopes:['history']}),/Invalid activation/);
+    const rows=await run('activate',activation);
+    assert.ok(rows.every(row=>!row.fingerprint&&!row.pending));
+    await assert.rejects(run('activate',activation),/Invalid activation/);
+    await assert.rejects(run('revoke',rows[0]),/Access denied/);
+  }
+  assert.deepEqual(await q("select scopes from studio_mcp"),[{scopes:['reminders']}]);
+  assert.deepEqual(await q("update widget_connections set scopes=array['library'] returning scopes"),[]);
+  assert.deepEqual(await q("update entry_connections set label='Other' returning label"),[]);
+  assert.deepEqual(await q("delete from studio_mcp returning id"),[]);
+  const worker=await account(outsider,'status',{},'directory');
+  assert.ok(worker.active);
+  await account(outsider,'ask',{connection:worker.id,question:'Hello'},'directory');
+  await assert.rejects(account(outsider,'disconnect',{connection:worker.id},'directory'),/Super admin/);
+  await login(studio);
+  const records=await run('list');
+  assert.equal(records.length,4);
+  for(const row of records) await run('revoke',row);
+  assert.deepEqual(await run('list'),[]);
+  assert.deepEqual(await q('select scopes from studio_mcp'),[{scopes:['shopping']}]);
+  assert.equal((await asOwner('select count(*)::int n from agent_private.connections'))[0].n,1);
+});

@@ -1,0 +1,28 @@
+.team-panel,.managed { display:grid; gap:16px; min-width:0; overflow-wrap:anywhere; }
+.team-toolbar,.team-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.team-toolbar { justify-content:space-between; }
+.team-table { width:100%; border-collapse:collapse; text-align:left; font-size:.94rem; table-layout:fixed; }
+.team-table th,.team-table td { padding:12px; border-bottom:1px solid var(--line); }
+.team-table thead th { background:#f2f6ef; font-size:.85rem; }
+.team-table th:last-child { width:43%; }
+.team-chip { background:#e4efe7; color:var(--green); padding:5px 10px; border-radius:12px; font-weight:600; }
+.connection-center .team-remove { color:#972f27; }
+.team-editor { padding:16px; border-radius:16px; background:#f5f7f2; min-width:0; }
+.team-editor :is(input:not([type=checkbox],[type=radio]),select) { width:100%; display:block; padding:12px; margin-top:6px; background:white; border:1px solid #84948c; border-radius:10px; }
+.managed-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,max(275px,45%)),1fr)); gap:16px; align-items:start; }
+.managed-tile,.managed-item { min-width:0; display:grid; gap:12px; align-content:start; }
+.managed-tile { padding:18px; scroll-margin-top:16px; }
+.managed-tile h2,.team-editor h2 { font-size:1.1rem; }
+.managed-item { border-top:1px solid var(--line); padding-top:12px; gap:6px; }
+.managed-item small { color:var(--muted); }
+.managed-tile :is(button,a) { justify-self:start; }
+.managed-tile fieldset { min-inline-size:0; }
+@media (max-width:760px) {
+  .team-table,.team-table tbody,.team-table tr { display:block; }
+  .team-table thead { position:absolute; height:1px; width:1px; overflow:hidden; clip-path:inset(50%); }
+  .team-table tr { border:1px solid var(--line); border-radius:14px; padding:12px; margin-bottom:10px; }
+  .team-table :is(th,td) { display:block; border:0; padding:5px 0; }
+  .team-editor { padding:12px; }
+}
+.team-editor > .team-toolbar { margin-bottom:16px; }
+.connection-center .team-table .olt-quiet { padding-inline:10px; font-size:.875rem; }

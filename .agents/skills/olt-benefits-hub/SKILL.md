@@ -9,7 +9,7 @@ Read the repository's [AGENTS.md](../../../AGENTS.md) and use the existing [publ
 
 ## Maintenance workflow
 
-- Inspect `src/pages/Benefits.jsx`, `src/pages/Benefits.css`, `src/lib/benefits.js`, `src/pages/AllApps.jsx`, and `supabase/migrations/20261221213856_benefits_hub.sql`. `/benefits` is signed-in only and `privateOnly` in the catalog. Plans (`benefit_years`) and tasks (`benefit_tasks`) are account-owned; preserve optimistic-concurrency `revision` checks rather than overwriting a concurrent edit.
+- Inspect `src/pages/Benefits.jsx`, `src/pages/Benefits.css`, `src/lib/benefits.js`, `src/pages/AllApps.jsx`, and `supabase/migrations/20261221213856_benefits_hub.sql`. `/benefits` is Super admin only in My Studio. Gate both route and badge and apply 20261226200000_benefits_super_admin.sql. Plans (`benefit_years`) and tasks (`benefit_tasks`) are account-owned; preserve optimistic-concurrency `revision` checks rather than overwriting a concurrent edit.
 
 - Use the pure calculation helpers and tests rather than embedding arithmetic in JSX. Keep blank/unknown values distinct from zero. Combine employee retirement deferrals across employers plus other deferrals, not employer match; include employer HSA deposits and applicable coverage-month proration/verified overrides; use household dependent-care totals and filing-status limits. Project from eligible remaining pay, not gross annual compensation. No forecast certainty if inputs or limits are missing.
 

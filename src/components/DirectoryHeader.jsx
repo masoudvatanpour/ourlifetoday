@@ -1,15 +1,15 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, Smartphone, ShieldCheck } from 'lucide-react';
 import AgentPanel from './AgentPanel';
 import { directory } from '../lib/agentApps';
 import { Brand } from './Brand';
 import SignOut from './SignOut';
 import './DirectoryHeader.css';
 
-const groupTabs = { 'My apps':'My apps', 'Kids & family':'Kids & family', Studio:'Studio', Admin:'Admin' };
+import { groupLabels } from '../lib/directoryCatalog';
 
-export default function DirectoryHeader({ filters, current, onCategoryChange, user, sessionLoading, canAsk }) {
+export default function DirectoryHeader({ filters, current, onCategoryChange, user, sessionLoading, canAsk, adminApps=[] }) {
   const [open, setOpen] = useState(false);
   const region = useRef(null);
   const trigger = useRef(null);
@@ -60,9 +60,15 @@ export default function DirectoryHeader({ filters, current, onCategoryChange, us
             {filters.map(([label, Icon]) => (
               <button className="directory-category" type="button" key={label} aria-pressed={label === current}
                 onClick={() => choose(label)}>
-                <Icon aria-hidden />{groupTabs[label] || label}
+                <Icon aria-hidden />{groupLabels[label] || label}
               </button>
             ))}
+            {user && adminApps.length>0 && <div className="directory-admin" role="group" aria-label="Admin">
+              <h2>Admin</h2>
+              {adminApps.map(({title,href})=><Link className="directory-category" key={href} to={href} onClick={()=>setOpen(false)}>
+                {href==='/studio/widgets'?<Smartphone aria-hidden/>:<ShieldCheck aria-hidden/>}{title}
+              </Link>)}
+            </div>}
             {user && <div className="directory-menu-account">
               {user.email && <p className="text-sm">{user.email}</p>}
               <SignOut />

@@ -129,3 +129,14 @@ test('connection card renders a readable review with collapsed management and ho
     assert.doesNotMatch(unknown,/NaN|<progress|0 left today|Recent authenticated request/);
   } finally {await vite.close();}
 });
+
+test('admins only get assigned tiles and the manager editor opens on demand',()=>{
+  const page=readFileSync('src/pages/Connections.jsx','utf8');
+  assert.match(page,/owner \? <>[\s\S]*<StudioTeam[\s\S]*<IntegrationOverview[\s\S]*: <ManagedConnections member=/);
+  assert.doesNotMatch(page,/Signing out keeps|These connections use/);
+  const team=readFileSync('src/components/StudioTeam.jsx','utf8');
+  assert.match(team,/<table className="team-table"/);
+  assert.match(team,/\(adding\|\|editing\)&&<form/);
+  assert.match(team,/<select value=""/);
+  assert.doesNotMatch(team,/type="checkbox"/);
+});

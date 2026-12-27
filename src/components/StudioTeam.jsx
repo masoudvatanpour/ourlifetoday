@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import ManagedConnections from './ManagedConnections';
 import { supabase } from '../lib/supabase';
 import { studioFile } from '../lib/studio';
 import { makeCopies, packageId } from '../lib/studioCopies';
@@ -19,6 +20,20 @@ function TeamForm({accountId}) {
   const controller = useRef(null);
   const [editing,setEditing] = useState(null);
 
+  const [selected,setSelected] = useState([]);
+  const [adding,setAdding] = useState(false);
+  const [connections,setConnections] = useState(null);
+  function closePanel() {
+    setEditing(null);
+    setAdding(false);
+    setSelected([]);
+    setConnections(null);
+  }
+  function update(member) {
+    closePanel();
+    setEditing(member);
+    setSelected(apps.filter(app=>member.apps?.includes(packageId(app))));
+  }
   async function team(action,details={}) {
     const {data,error} = await supabase.rpc('studio_team',{action,actor:accountId,details})
       .abortSignal(controller.current.signal);
@@ -48,7 +63,7 @@ function TeamForm({accountId}) {
     const form = event.currentTarget;
     const values = new FormData(form);
     const email = values.get('email').trim();
-    const selected = apps.filter(app=>values.has(app.href));
+
     const prompt = editing ? 'Replace shared apps for ' : 'Grant admin access to ';
     if (!confirm(prompt+email+' with '+selected.length+' app copies?')) return;
     setBusy(true);
@@ -57,7 +72,7 @@ function TeamForm({accountId}) {
       const copies = await makeCopies(selected,id=>studioFile(id,controller.current.signal,accountId));
       await team(editing?'refresh':'grant',{email,id:editing?.id,...copies});
       form.reset();
-      setEditing(null);
+      closePanel();
       setMessage(editing?'Shared apps updated.':'Admin access granted.');
     } catch {
       setMessage('Couldn’t confirm access. Reopen to check the list and verify the Google account has signed in.');
@@ -68,33 +83,63 @@ function TeamForm({accountId}) {
     setBusy(true);
     try {
       await team('revoke',{id:member.id});
-      setEditing(null);
+      closePanel();
       setMessage('Admin access removed.');
     } catch { setMessage('Couldn’t confirm removal. Reopen to check access.'); }
     finally { setBusy(false); }
   }
-  return <div className="space-y-3">
-    <p>Only you can add or remove admins. Each admin gets their own Studio, agents, MCP and widgets. Everyone in Studio can see the gym schedule.</p>
-    <p role="status">{message}</p>
-    {members?.map(member=><div key={member.id} className="border-t py-2 break-words">
-      <strong>{member.email}</strong>
-      <p>{apps.filter(a=>member.apps?.includes(packageId(a))).map(a=>a.title).join(', ') || 'Studio tools only'}</p>
-      <button className="olt-quiet" disabled={busy} onClick={()=>setEditing(member)}>Update apps</button>
-      <button className="olt-quiet" disabled={busy} onClick={()=>revoke(member)}>Remove admin</button>
-    </div>)}
-    {members && <form key={editing?.id || 'new'} onSubmit={grant}>
-      <fieldset disabled={busy} className="space-y-3 min-w-0">
-        <legend className="font-bold">{editing?'Update shared apps':'Add an admin'}</legend>
-        <label className="block">Google email · must have signed in once
-          <input type="email" name="email" defaultValue={editing?.email} readOnly={!!editing} required autoComplete="off" className="block w-full p-3 border rounded-xl"/>
-        </label>
-        <p>Select only apps you’ve checked for personal information. Each copy includes embedded data and code. Updating replaces all copies and keeps existing connections. Removing access can’t erase downloaded copies.</p>
-        {apps.map(app=><label key={app.href} className="flex items-center gap-3 min-h-12">
-          <input type="checkbox" name={app.href} defaultChecked={editing?.apps?.includes(packageId(app))} className="w-5 h-5"/>{app.title}
-        </label>)}
-        <button className="olt-quiet" type="submit">{busy?'Saving…':editing?'Replace shared apps':'Grant admin access'}</button>
-        {editing && <button className="olt-quiet" type="button" onClick={()=>setEditing(null)}>Cancel</button>}
-      </fieldset>
-    </form>}
+  const available=apps.filter(app=>!selected.includes(app));
+  return <div className="team-panel">
+    {message&&<p role="status">{message}</p>}
+    {members&&<>
+      <div className="team-toolbar">
+        <strong>Admins ({members.length})</strong>
+        <button className="primary" disabled={busy} aria-expanded={adding} onClick={()=>{closePanel();setAdding(!adding);}}>Add admin</button>
+      </div>
+      {members.length>0&&<table className="team-table" aria-label="Admins and app access">
+        <thead><tr><th scope="col">Admin</th><th scope="col">Shared apps</th><th scope="col">Actions</th></tr></thead>
+        <tbody>{members.map(member=><tr key={member.id}>
+          <th scope="row">{member.email}</th>
+          <td><div className="team-actions">{member.apps?.length?member.apps.map(id=>
+            <span className="team-chip" key={id}>{apps.find(app=>packageId(app)===id)?.title||'Unavailable app'}</span>
+          ):'Studio tools only'}</div></td>
+          <td><div className="team-actions">
+            <button className="olt-quiet" disabled={busy} aria-expanded={editing?.id===member.id}
+              onClick={()=>editing?.id===member.id?closePanel():update(member)}>Update apps</button>
+            <button className="olt-quiet" disabled={busy} aria-expanded={connections?.id===member.id}
+              onClick={()=>{closePanel();if(connections?.id!==member.id)setConnections(member);}}>Connections</button>
+            <button className="olt-quiet team-remove" disabled={busy} onClick={()=>revoke(member)}>Remove admin</button>
+          </div></td>
+        </tr>)}</tbody>
+      </table>}
+      {connections&&<section className="team-editor">
+        <div className="team-toolbar"><h2>{connections.email}</h2><button className="olt-quiet" onClick={closePanel}>Close</button></div>
+        <ManagedConnections key={connections.id} member={connections.id} manager/>
+      </section>}
+      {(adding||editing)&&<form className="team-editor" key={editing?.id||'new'} onSubmit={grant}>
+        <fieldset disabled={busy} className="space-y-3 min-w-0">
+          <legend className="font-bold">{editing?'Update apps for '+editing.email:'Add an admin'}</legend>
+          {editing?<input type="hidden" name="email" value={editing.email}/>:
+            <label className="block">Google email · must have signed in once<input type="email" name="email" required autoComplete="off"/></label>}
+          <label className="block">Add an app
+            <select value="" disabled={!available.length} onChange={event=>{
+              const app=available.find(a=>a.href===event.target.value);
+              if(app)setSelected([...selected,app]);
+            }}>
+              <option value="" disabled>{available.length?'Choose an app':'No more apps available'}</option>
+              {available.map(app=><option value={app.href} key={app.href}>{app.title}</option>)}
+            </select>
+          </label>
+          {selected.map(app=><div className="team-toolbar" key={app.href}><strong>{app.title}</strong>
+            <button type="button" className="olt-quiet team-remove" aria-label={'Remove app: '+app.title}
+              onClick={()=>setSelected(selected.filter(a=>a!==app))}>Remove app</button></div>)}
+          <p className="connection-muted">Check each app for embedded personal data. Downloaded copies can’t be recalled.</p>
+          <div className="team-actions">
+            <button className="primary" type="submit">{busy?'Saving…':editing?'Save apps':'Grant admin access'}</button>
+            <button className="olt-quiet" type="button" onClick={closePanel}>Cancel</button>
+          </div>
+        </fieldset>
+      </form>}
+    </>}
   </div>;
 }

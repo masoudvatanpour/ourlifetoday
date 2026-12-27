@@ -1,4 +1,5 @@
 import { installPullToRefresh } from './lib/pullToRefresh';
+import { isStudioOwner } from './lib/studioOwner';
 import { returnRoute } from './lib/returnRoute';
 import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Outlet, useNavigate, useLocation } from 'react-router-dom';
@@ -111,6 +112,24 @@ function ReturnFromGoogle() {
   return <Spinner />;
 }
 
+function OwnerOnly({userId,children}) {
+  const [state,setState]=useState('checking');
+  const [attempt,setAttempt]=useState(0);
+  useEffect(()=>{
+    const controller=new AbortController();
+    isStudioOwner(userId,controller.signal).then(allowed=>{
+      if(!controller.signal.aborted)setState(allowed?'allowed':'denied');
+    }).catch(()=>{if(!controller.signal.aborted)setState('error');});
+    return ()=>controller.abort();
+  },[userId,attempt]);
+  if(state==='checking')return <Spinner />;
+  if(state==='error')return <LoadError message="Couldn’t check access." retry={()=>{
+    setState('checking');
+    setAttempt(n=>n+1);
+  }} />;
+  return state==='allowed'?children:<Navigate to="/apps/" replace />;
+}
+
 function SessionContent({ page }) {
   const { supabaseUser, loading, dataReady, sessionError, dataError, retrySession, retryData } = useAuth();
   const { pathname } = useLocation();
@@ -118,7 +137,7 @@ function SessionContent({ page }) {
   if (sessionError) return <LoadError message="We couldn’t check your sign-in. Try again in a moment." retry={retrySession} />;
   if (page === 'login') return supabaseUser ? <Navigate to="/apps/" replace /> : <Login />;
   if (!supabaseUser) return <Navigate to="/login" state={{ from: returnRoute(pathname) }} replace />;
-  if (page === 'benefits') return <DeferredPage key={supabaseUser.id + page}><Benefits key={supabaseUser.id} /></DeferredPage>;
+  if (page === 'benefits') return <DeferredPage key={supabaseUser.id + page}><OwnerOnly userId={supabaseUser.id}><Benefits key={supabaseUser.id} /></OwnerOnly></DeferredPage>;
   if (page === 'counters') return <DeferredPage key={supabaseUser.id + page}><Counters key={supabaseUser.id} /></DeferredPage>;
   if (page === 'library') return <DeferredPage key={supabaseUser.id + page}><LibraryTracker key={supabaseUser.id} /></DeferredPage>;
   if (page === 'family-books') return <DeferredPage key={supabaseUser.id + page}><FamilyBooks key={supabaseUser.id} /></DeferredPage>;

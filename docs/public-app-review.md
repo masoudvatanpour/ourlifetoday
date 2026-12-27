@@ -495,3 +495,9 @@ Private Studio numbered routes load a separate encrypted copy for each grant. Th
 ### 26 December 2026 — All apps directory ordering (source review)
 
 Affected: All apps directory. Reminders now sits immediately after Today's Workout in My apps with a teal bell distinct from the workout peach; Piano Coach, Kids and Family Meal Planner and Family OS group into My apps · Parent & family instead of My Studio. Reassessed checks 1–20: grouping only — those apps still appear solely from the already-authorized Studio catalog, links and server gating unchanged, nothing new in signed-out renders or the public bundle; no new data, recipients, storage, trackers or claims. No personal records added.
+
+### 2026-12-26 · Directory, Benefits Hub and managed connections
+
+All Apps retains its single privacy footer and the existing public launch order. Kids Apps, Family Apps and My Studio use the same membership checks. Only authorized users see the Admin links. Benefits Hub uses generic sign-in text, owner-only Studio discovery, a route gate before loading, and restrictive Super admin policies in addition to account isolation. No existing records are deleted or moved.
+
+The private Connection Center separates Super admin configuration from recipient setup. Assignments are per account, expire after seven days and can be activated once. Only fingerprints are registered. Existing app scopes, data ownership and service quotas remain in force. No public forms, static game changes, new vendor, tracking, pricing or browser storage. Prior public checklist findings continue to apply. Verify real accounts, assistive technology, mobile clipboard and device pairings before wider rollout.

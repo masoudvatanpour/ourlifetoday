@@ -208,7 +208,7 @@ export default function IntegrationOverview({ accountId, owner }) {
   const list=(kind,title,description,Icon,render,extra)=>{const items=groups?.[kind];return <section id={kind} className="connection-group" aria-labelledby={kind+'-heading'}>
     <header className="connection-group-heading"><div className="connection-group-icon"><Icon size={22} aria-hidden/></div><div><h2 id={kind+'-heading'}>{title}</h2><p>{description}</p></div><span className="connection-group-count" aria-label={items==null?'Count unavailable':items.length+' connections'}>{items?.length??'—'}</span></header>
     {items==null?<div className="panel connection-empty" role="status">{loading?'Checking connections…':'Couldn’t check these connections. Refresh to retry.'}</div>:<>
-      {items.length?<ul className="connection-cards">{items.map(render)}</ul>:<div className="panel connection-empty"><strong>No connections yet</strong><p>Connect a trusted client to get started.</p></div>}
+      {items.length?<ul className="connection-cards">{items.map(render)}</ul>:<div className="panel connection-empty"><strong>No connections yet</strong></div>}
       <div className="connection-group-actions">
         {(kind==='entries'||kind==='worker'||!items.length)&&<PairForm owner={owner} kind={kind} rows={items} disabled={disabled||!!secret} onCreate={create}/>}
         {extra}
@@ -232,7 +232,6 @@ export default function IntegrationOverview({ accountId, owner }) {
       </div>
       <div className="connection-summary-status" role="status">
         <span>{!online?'Offline — connection status unavailable.':loading?(checkedAt&&groups?'Refreshing · previous metadata from '+format(checkedAt):'Checking connection status…'):incomplete?'Some checks failed. Refresh to retry.':'Updated '+format(checkedAt)}</span>
-        <p>Review expiry, permissions and usage. Pairing validity does not mean the agent is online.</p>
       </div>
     </div>
     {!loading&&online&&groups&&meters===null&&<p role="status" className="panel connection-notice">Quota and worker activity reporting unavailable. Refresh to retry; connection management still works.</p>}
