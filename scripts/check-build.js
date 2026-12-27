@@ -42,3 +42,16 @@ for (const asset of ['adventure.js', 'adventure.css', 'quest.js', 'world.js', 'd
   checkFile('/games/' + asset);
 }
 console.log(`Verified ${pages.size} rewrite targets and ${assets.length} app assets.`);
+
+const sitemap=readFileSync('dist/sitemap.xml','utf8');
+const urls=Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g),m=>new URL(m[1]));
+assert.deepEqual(urls.map(u=>u.pathname),['/','/dice','/pricing','/games/','/daily-counter','/task-reminders']);
+for(const url of urls){
+  const route=rewrites.find(r=>r.source===url.pathname);
+  const page=readFileSync('dist'+route.destination,'utf8');
+  assert.ok(page.includes('rel="canonical" href="'+url.href+'"'));
+  assert.equal(page.match(/name="description"/g)?.length,1);
+  assert.ok(page.includes('property="og:title"') && !page.includes('noindex'));
+}
+assert.ok(readFileSync('dist/private.html','utf8').includes('noindex,nofollow'));
+assert.ok(readFileSync('dist/robots.txt','utf8').includes('Sitemap: '+urls[0].origin+'/sitemap.xml'));

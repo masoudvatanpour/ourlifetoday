@@ -517,3 +517,4 @@ body:has(dialog[open]) { overflow: hidden; }
 .board-oneoff input { flex: 1; min-width: 0; border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 15px; }
 .board-oneoff button { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; color: var(--green); padding: 10px 12px; }
 .board-empty { padding: 18px 2px; color: var(--muted); font-size: 17px; }
+.plus-tag {margin-left:6px;background:#ffe39b;color:#583b03;border-radius:10px;padding:2px 6px;font-size:.75rem}

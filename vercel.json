@@ -1,6 +1,26 @@
 {
   "rewrites": [
     {
+      "source": "/task-reminders",
+      "destination": "/task-reminders.html"
+    },
+    {
+      "source": "/daily-counter",
+      "destination": "/daily-counter.html"
+    },
+    {
+      "source": "/dice",
+      "destination": "/dice.html"
+    },
+    {
+      "source": "/pricing",
+      "destination": "/pricing.html"
+    },
+    {
+      "source": "/",
+      "destination": "/index.html"
+    },
+    {
       "source": "/privacy",
       "destination": "/privacy/index.html"
     },
@@ -309,8 +329,8 @@
       "destination": "/games/fishing/index.html"
     },
     {
-      "source": "/((?!api/|packages/|studio-assets/|vendor/|apps/|games/|stories/|privacy/|workout/|assets/).*)",
-      "destination": "/index.html"
+      "source": "/((?!api/|robots[.]txt|sitemap[.]xml|index[.]html|star[.]svg|back-bar[.]css|app-ui[.]css|src/|packages/|studio-assets/|vendor/|apps/|games/|stories/|privacy/|workout/|assets/).*)",
+      "destination": "/private.html"
     }
   ],
   "functions": {
@@ -324,5 +344,43 @@
   "framework": "vite",
   "buildCommand": "npm run verify",
   "outputDirectory": "dist",
-  "installCommand": "npm ci"
+  "installCommand": "npm ci",
+  "headers": [
+    {
+      "source": "/api/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/workout/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/packages/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/studio-assets/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
+  ]
 }
