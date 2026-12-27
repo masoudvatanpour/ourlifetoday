@@ -2,7 +2,7 @@ import {useRef,useEffect,useState} from 'react';
 import {Mic,MicOff,PhoneOff,X,AudioLines} from 'lucide-react';
 import {useAuth} from '../lib/AuthContext';
 import {supabase} from '../lib/supabase';
-import {sources,readApp} from '../lib/mira';
+import {sources,lookupForCall} from '../lib/mira';
 import './mira.css';
 
 export default function Mira({close}) {
@@ -12,7 +12,7 @@ export default function Mira({close}) {
   const [status,setStatus]=useState(''), [busy,setBusy]=useState(false);
   const [live,setLive]=useState(false), [muted,setMuted]=useState(false);
   const [caption,setCaption]=useState(''), [blocked,setBlocked]=useState(false);
-  const [read,setRead]=useState('');
+  const [checks,setChecks]=useState({});
   function stop(message='Call ended') {
     const s=current.current;
     if(!s)return;
@@ -23,7 +23,7 @@ export default function Mira({close}) {
     s.call?.disconnect().catch(()=>{});
     for(const el of [audio.current,video.current]) if(el){el.pause();el.srcObject=null;}
     setLive(false);setBusy(false);setMuted(false);setBlocked(false);
-    setStatus(message);setCaption('');setRead('');
+    setStatus(message);setCaption('');
   }
   useEffect(()=>{
     const el=dialog.current;
@@ -47,6 +47,7 @@ export default function Mira({close}) {
       clearTimeout(s.idle);
       s.idle=setTimeout(()=>{if(active())stop('Call ended after 90 seconds of silence')},90000);
     };
+    setChecks({});
     setBusy(true);setStatus('Connecting…');
     s.timer=setTimeout(()=>{if(active())stop('Connection timed out. Try again.')},45000);
     try {
@@ -87,13 +88,18 @@ export default function Mira({close}) {
       });
       call.onToolCall(async tool=>{
         if(!active())return;
-        let result={error:'Lookup unavailable'};
-        try{
-          if(++s.reads<=12)result=await readApp(supabase,supabaseUser.id,selected,tool,s.controller.signal);
-        }catch{/* Never send database errors to the provider. */}
+        const result=await lookupForCall(supabase,supabaseUser.id,selected,tool,s);
         if(!active())return;
-        if(!result.error)setRead('Last checked · '+tool.arguments.app);
-        call.sendToolResult(tool.callId,result).catch(()=>{if(active())stop('Could not send the answer. Try again.')});
+        const app=tool.arguments?.app;
+        const label=sources.includes(app)?app:'App';
+        const report=outcome=>setChecks(previous=>({...previous,[label]:outcome}));
+        report(result.error||'Sending…');
+        try{
+          await call.sendToolResult(tool.callId,result);
+          if(active()&&!result.error)report('Checked');
+        }catch{
+          if(active()){report('Delivery failed');stop('Could not send the answer. Try again.');}
+        }
       });
       await call.connect();
     }catch{if(active())stop(s.message||'Could not connect. Check your microphone and try again.');}
@@ -117,7 +123,7 @@ export default function Mira({close}) {
       <video ref={video} autoPlay playsInline muted/>
       <audio ref={audio} autoPlay/>
       <p>{caption}</p>
-      <small>{read}</small>
+
     </div>
     {!busy&&<>
       <h2>What’s on your mind?</h2>
@@ -129,6 +135,8 @@ export default function Mira({close}) {
       <p>Starting shares your microphone and requested details from checked apps with <a href="https://app.nuancelabs.ai/privacy" target="_blank" rel="noreferrer">Nuance Labs</a>. Camera off. Avoid sensitive information.</p>
       <small>$0.10/min · Up to 5 minutes · Ends when hidden</small>
     </>}
+    <div aria-live="polite">{Object.entries(checks).map(([app,outcome])=>
+      <div key={app}><small>{app} · {outcome}</small></div>)}</div>
     <p role="status">{status}</p>
     {blocked&&<button onClick={()=>audio.current.play().then(()=>setBlocked(false)).catch(()=>{})}>Enable sound</button>}
     <div className="mira-actions">

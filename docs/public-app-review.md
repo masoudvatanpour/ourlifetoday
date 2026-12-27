@@ -583,3 +583,7 @@ Usage Reports now has a standalone /admin/usage route. All Apps offers it only i
 18. Observed existing icon library.
 19. Verify privacy obligations before expanding access.
 20. Observed exact login return path, Session and OwnerOnly guards plus database check. Verify live signed-out and account-switch flows.
+
+### 2026-12-27 · Mira lookup repair
+
+Reviewed checks 1–20 for Mira and the directory launcher. No public surface, vendor, permission, pricing or storage changes. Observed authenticated column checks on the four app reads and existing ownership policies. The owner and selection checks stay in place. UI reports per-app outcomes in memory through call end without displaying error payloads. Verify live screen reader announcements and owner calls. Earlier pilot limitations remain.
