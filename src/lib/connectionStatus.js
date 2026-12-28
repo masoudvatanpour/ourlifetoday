@@ -30,7 +30,7 @@ export const connectionFields = Object.freeze({
   mcp:'id,label,scopes,expires_at,last_used',
 });
 export const scopeLabels = Object.freeze({
-  shopping:'Shopping list', reminders:'Reminders', rentals:'Rental Brain',
+  today:'Today’s gym workout', shopping:'Shopping list', reminders:'Reminders', rentals:'Rental Brain',
   workouts:'Workouts', workout:'Workout', goals:'Family Goals',
   history:'OpenAI history', library:'Library Tracker', counters:'Counters',
 });

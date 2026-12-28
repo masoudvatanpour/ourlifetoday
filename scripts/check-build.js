@@ -33,7 +33,10 @@ for (const asset of ['board.js', 'rules.js', 'play.js', 'play.css', 'table.js', 
   'basketball/view.js', 'sailing/game.js', 'sailing/course.js', 'sailing/view.js']) {
   checkFile('/games/' + asset);
 }
-for (const page of pages) checkFile(page);
+for (const page of pages) {
+  if (page.startsWith('/api/')) assert.ok(statSync('.' + page + '.js').isFile(), 'Missing function ' + page);
+  else checkFile(page);
+}
 
 const html = readFileSync('dist/index.html', 'utf8');
 const assets = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map(match => match[1]);

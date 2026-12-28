@@ -9,14 +9,14 @@ const agents = ['muse','codex'];
 const format = connectionDate;
 const readURL = import.meta.env.VITE_SUPABASE_URL + '/functions/v1/olt-mcp';
 const entryChoices = {reminders:'Add reminders',goals:'Add daily goals',rentals:'Add rental reminders and expenses'};
-const mcpChoices = {shopping:'Item names and purchase status',reminders:'Active reminders and due dates',rentals:'Open maintenance and reminders',workouts:'Personal workout plans, not gym feed',goals:'Profile names, active goals and completion counts',history:'Saved questions and answers, including personal details'};
+export const mcpChoices = {shopping:'Item names and purchase status',reminders:'Active reminders and due dates',rentals:'Open maintenance and reminders',workouts:'Personal workout plans, not gym feed',goals:'Profile names, active goals and completion counts',history:'Saved questions and answers, including personal details'};
 const widgetChoices = {counters:'Today’s counter labels, person nicknames and values',workout:'Today’s workout summary',reminders:'Due, overdue and open counts only',library:'Books and holds needing attention, counts only'};
 
 export function ConnectionExpiry({ expiresAt, now }) {
   const state = expiryStatus(expiresAt,now);
   return <span className="connection-tag" data-tone={state.tone}>{state.text}</span>;
 }
-function ScopePicker({choices,initial=[],disabled,onChange}) {
+export function ScopePicker({choices,initial=[],disabled,onChange}) {
   const [scopes,setScopes]=useState(initial);
   return <fieldset disabled={disabled} className="grid gap-2">
     <legend className="font-bold mb-2">Permissions</legend>
@@ -241,7 +241,7 @@ export default function IntegrationOverview({ accountId, owner }) {
     {online&&(!loading||groups)&&<div className="connection-grid">
       {access==='granted'&&<>
         {list('entries','Add-only clients','Write new entries · 30-day pairing',PencilLine,connection=><ConnectionRow key={connection.id} name={connection.label} expires={connection.expires_at} permission="May add only" scopes={names(connection.scopes)} meter={meter('entries',connection.id)} now={now} disabled={disabled} onRename={label=>rename('entry_connections',connection.id,label)} onDisconnect={()=>disconnect(connection.label,()=>confirmed(supabase.from('entry_connections').delete().eq('id',connection.id).select('id')),'Existing items will remain.')}/>)}
-        {list('mcp','Read-only MCP','Read selected app data · 7-day pairing',Database,connection=><ConnectionRow key={connection.id} name={connection.label} expires={connection.expires_at} permission="May read only" scopes={names(connection.scopes)} meter={meter('mcp',connection.id)} lastUsed={connection.last_used} now={now} disabled={disabled} onRename={label=>rename('studio_mcp',connection.id,label)} onDisconnect={()=>disconnect(connection.label,()=>confirmed(supabase.from('studio_mcp').delete().eq('id',connection.id).select('id')),'Future reads stop; copies already delivered may remain.')}><div className="grid gap-2"><p className="connection-muted">Streamable HTTP · bearer token</p>{copyServer}</div></ConnectionRow>,groups?.mcp?.length===0?copyServer:null)}
+        {list('mcp','Read-only MCP','Manual token · 7-day pairing',Database,connection=><ConnectionRow key={connection.id} name={connection.label} expires={connection.expires_at} permission="May read only" scopes={names(connection.scopes)} meter={meter('mcp',connection.id)} lastUsed={connection.last_used} now={now} disabled={disabled} onRename={label=>rename('studio_mcp',connection.id,label)} onDisconnect={()=>disconnect(connection.label,()=>confirmed(supabase.from('studio_mcp').delete().eq('id',connection.id).select('id')),'Future reads stop; copies already delivered may remain.')}><div className="grid gap-2"><p className="connection-muted">Streamable HTTP · bearer token</p>{copyServer}</div></ConnectionRow>,groups?.mcp?.length===0?copyServer:null)}
         {list('widget','iPhone widgets','Read phone summaries · 90-day pairing',Smartphone,connection=><ConnectionRow key={connection.owner_id+connection.expires_at} name="Scriptable widgets" expires={connection.expires_at} permission="May read summaries" scopes={names(connection.scopes)} meter={meter('widget',connection.owner_id)} lastUsed={connection.last_used} now={now} disabled={disabled} onDisconnect={()=>disconnect('Scriptable widgets',()=>confirmed(supabase.from('widget_connections').delete().eq('owner_id',connection.owner_id).eq('expires_at',connection.expires_at).select('owner_id')),'Future widget reads stop; previous Home Screen snapshots may remain.')}>
           <WidgetPermissions key={connection.scopes.join(',')} connection={connection} disabled={disabled} onSave={scopes=>{if(confirm('Update the apps the existing widget token may read?'))mutate(()=>confirmed(supabase.from('widget_connections').update({scopes}).eq('owner_id',connection.owner_id).eq('expires_at',connection.expires_at).select('owner_id')),'Widget permissions saved. Existing token unchanged.');}}/>
         </ConnectionRow>,<a className="olt-quiet connection-add" href="/studio/widgets">Widget setup &amp; layout</a>)}

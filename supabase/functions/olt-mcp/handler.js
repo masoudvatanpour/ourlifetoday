@@ -1,5 +1,6 @@
 // Stateless Streamable HTTP, JSON responses only. No arbitrary URLs, query language or write tools.
 const tools = {
+  today: 'Read the imported gym workout for today in Pacific time. Report stale or missing data. Never substitute personal plans.',
   shopping: 'List groceries, unchecked first.',
   reminders: 'List active personal reminders by due date.',
   rentals: 'List open maintenance and rental reminders by date. No tenant or finance fields.',
@@ -32,12 +33,15 @@ async function parse(req) {
   return JSON.parse(raw+decoder.decode());
 }
 
-export async function handle(req, read) {
+export async function handle(req, read, delegated=false) {
   const url = new URL(req.url);
-  if (req.headers.has('origin') || url.search || !url.pathname.endsWith('/olt-mcp')) return response(403);
+  if (req.headers.has('origin') || url.search || !url.pathname.endsWith(delegated?'/olt-mcp/mcp':'/olt-mcp')) return response(403);
   if (req.method!=='POST') return response(405,null,{Allow:'POST'});
   const auth = req.headers.get('authorization') || '';
-  if (!/^Bearer olt_read_[a-f0-9]{64}$/.test(auth)) return unauthorized();
+  const challenge=()=>delegated?response(401,null,{
+    'WWW-Authenticate':'Bearer resource_metadata="https://ourlifetoday.com/.well-known/oauth-protected-resource/mcp", scope="olt.read"',
+  }):unauthorized();
+  if (!(delegated?/^Bearer olt_at_[a-f0-9]{64}$/:/^Bearer olt_read_[a-f0-9]{64}$/).test(auth)) return challenge();
   if (req.headers.get('content-type')?.split(';')[0].trim().toLowerCase()!=='application/json') return response(415);
   const version = req.headers.get('mcp-protocol-version');
   if (version && !versions.includes(version)) return response(400);
@@ -65,7 +69,7 @@ export async function handle(req, read) {
     const hex=Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
     data=await read(hex,operation,offset);
   } catch { return response(503); }
-  if (!data) return unauthorized();
+  if (!data) return challenge();
   if (data.status==='limited') return response(429,null,{'Retry-After':String(Number.isInteger(data.retry_after)&&data.retry_after>0?data.retry_after:60)});
   if (data.status==='denied') return fail(-32602,'Invalid tool or arguments');
   if (notify) return response(202);
