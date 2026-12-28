@@ -253,6 +253,14 @@
       "destination": "/games/mines/index.html"
     },
     {
+      "source": "/games/claw",
+      "destination": "/games/claw/index.html"
+    },
+    {
+      "source": "/games/claw/",
+      "destination": "/games/claw/index.html"
+    },
+    {
       "source": "/games/basketball",
       "destination": "/games/basketball/index.html"
     },

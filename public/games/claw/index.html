@@ -1,0 +1,35 @@
+<!doctype html>
+<html data-game="claw" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Plush Claw | Little Wins Arcade</title>
+  <script>if(location.pathname.endsWith('/claw'))document.head.append(Object.assign(document.createElement('base'),{href:location.pathname+'/'}));</script>
+  <link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../player.css">
+  <link rel="stylesheet" href="./style.css">
+  <script src="../player.js" defer></script>
+  <script type="module" src="./game.js"></script>
+<link rel="stylesheet" href="../primitives.css">
+</head>
+<body>
+  <a class="exit-game" href="../" aria-label="Exit game and return to Arcade">×</a>
+  <main class="machine">
+    <header>
+      <strong>Plush <em>Claw</em></strong>
+      <span id="score"></span>
+      <button id="restart" aria-label="Restart game" title="Restart">↻</button>
+      <button id="pause" aria-label="Pause game" title="Pause">II</button>
+    </header>
+    <section>
+      <canvas role="img" aria-label="Claw above a tray of plush animals. The prize chute is at the front left." aria-describedby="status"></canvas>
+      <p role="status" id="status">Loading…</p>
+    </section>
+    <footer>
+      <button id="stick" aria-label="Move claw with joystick or arrow keys" aria-describedby="help"><i></i></button>
+      <button id="drop">DROP</button>
+    </footer>
+    <small id="help">Drag to aim · Tap DROP</small>
+  </main>
+</body>
+</html>

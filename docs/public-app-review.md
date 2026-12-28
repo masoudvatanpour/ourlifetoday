@@ -14,7 +14,7 @@ This supersedes prior notes about per-game links, catalog and app footers, and t
 
 | Surface | Route to help and local guidance |
 | --- | --- |
-| Arcade and each of the 36 games in the inventory below | Exit to Arcade and use Back to apps. No floating link covers controls. Online invitations retain sharing guidance. |
+| Arcade and each of the 37 games in the inventory below | Exit to Arcade and use Back to apps. No floating link covers controls. Online invitations retain sharing guidance. |
 | Dice Roller and retired Storybooks | Return to All Apps. The retirement page contains no book data. |
 | Library Tracker, Finglish, iPhone widgets | App header returns to All Apps. Keep the card-number warning, OpenAI disclosure and cached widget explanation respectively. |
 | Family Storybooks and Connection Center | Return via All Apps. Shared-device advice and connection management remain available. No changes to Studio packages or permissions. |
@@ -86,7 +86,7 @@ Only the signed-in plan view changes. The existing session gate and guest catalo
 
 ## Arcade detail
 
-All 36 titles inherit the Arcade column. The table records the specific evidence and next check for each title. Paths are relative to `/games/`. Launch checks do not establish accessibility throughout a game. The 13 gradient warnings were checked against computed foreground colors and the lightest background stops. Solid fallback colors now cover missing gradients. Ratios below apply only to the originally flagged launch text.
+All 37 titles inherit the Arcade column. The table records the specific evidence and next check for each title. Paths are relative to `/games/`. Launch checks do not establish accessibility throughout a game. The 13 gradient warnings were checked against computed foreground colors and the lightest background stops. Solid fallback colors now cover missing gradients. Ratios below apply only to the originally flagged launch text.
 
 | Path | Game | Individual finding or next check |
 |---|---|---||---
@@ -97,6 +97,7 @@ All 36 titles inherit the Arcade column. The table records the specific evidence
 | `reversi/` | Reversi | 7.12 to 1. Verify cell names, turns and color-independent markers. |
 | `mines/` | Minesweeper | 5.83 to 1. Check flags and hidden cells without long press. |
 | `splendor/` | Splendor | 25 Dec original procedural table, cards, tokens and nobles. Direct-URL dock clears the 44px Privacy chip. Optional room-code relay stays unloaded until Create or Join. Verify keyboard inspect, discard, noble choice, reduced motion and hidden reserved cards. |
+| `claw/` | Plush Claw | Session-only play with aiming cues, keyboard and touch controls. Verify nonvisual spatial navigation on devices. |
 | `basketball/` | Court Basketball | 24 Dec direct-URL Hold to shoot clears the 44px Privacy chip. Verify release cues, power feedback, reduced motion and canvas alternatives. |
 | `bowling/` | Ten-Pin Bowling | 9.12 to 1. Check slider control and a text score equivalent. |
 | `freekick/` | Free Kick Football | Check adjustable controls and nonvisual shot outcomes. |
@@ -587,3 +588,11 @@ Usage Reports now has a standalone /admin/usage route. All Apps offers it only i
 ### 2026-12-27 · Mira lookup repair
 
 Reviewed checks 1–20 for Mira and the directory launcher. No public surface, vendor, permission, pricing or storage changes. Observed authenticated column checks on the four app reads and existing ownership policies. The owner and selection checks stay in place. UI reports per-app outcomes in memory through call end without displaying error payloads. Verify live screen reader announcements and owner calls. Earlier pilot limitations remain.
+
+### 27 December 2026 — Plush Claw
+
+All Apps retains its 20 directory findings. Only the Arcade count changes to 26 visible cards. Arcade and Plush Claw inherit the Arcade column for the catalog, embedded player and direct game paths with and without the trailing slash.
+
+- 1–4 and 6–9. No new account, form, tracking, storage, permission, embed provider or service. Pointer positions, keystrokes and toy state stay in the page until restart or exit. Hosting and notice checks remain open as above. 5 and 15 are inapplicable to free play without offers or reviews.
+- 10–14. Untimed play, pause, arrow keys, joystick, drop button, text directions and live status. The card image is decorative. Verify assistive technology, physical phone controls, zoom and contrast on devices. Nonvisual navigation still needs evaluation.
+- 16–20. Count checked against the catalog. Original procedural toys and cabinet use the existing local Three.js dependency. No uploads, outward links, personal assets, user content or new data flows. Retain existing operator checks.
