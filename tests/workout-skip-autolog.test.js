@@ -532,3 +532,96 @@ test('reschedule holds one replacement until a verified cancellation, including 
     }
   }
 });
+
+test('one bus routes reservation, log and Ask, isolates owners and rejects replay after revocation', async t => {
+  const c=await setup(t);
+  await c.db.exec(read('supabase/migrations/20261228204500_workout_reschedule.sql'));
+  await c.db.exec(`
+    alter function agent_private.worker(text,jsonb) rename to worker_metered_body;
+    alter table studio_access add column studio_role text default 'owner';
+    create schema realtime;
+    create table realtime.pings(data jsonb, event text, topic text);
+    create function realtime.send(jsonb,text,text,boolean) returns void language sql as
+    $$insert into realtime.pings values ($1,$2,$3)$$;
+  `);
+  await c.db.exec(read('supabase/migrations/20261228224035_agent_bus.sql'));
+  await c.db.exec(read('supabase/migrations/20261228224131_agent_bus_priority.sql'));
+  const call=async(op,args={})=>(await c.worker('agent_bus',op,args)).r;
+  await c.asWorker(c.muse);
+  assert.match((await call('open')).topic,/^olt-/);
+  assert.equal(await call('peek'),null);
+  const id=await c.insertReservation({date:'2031-01-01',startSql:"now()+interval '3 hours'",endSql:"now()+interval '4 hours'",status:'requested'});
+  assert.deepEqual(await c.query('select data,event from realtime.pings'),[{data:{},event:'wake'}]);
+  await c.asUser(c.otherStudio);
+  assert.equal((await c.query('select * from agent_bus_ticks')).length,0);
+  await c.asUser(c.studio);
+  assert.equal((await c.query('select agent_bus_health() h'))[0].h.events[0].state,'queued');
+  await c.asWorker(c.muse);
+  assert.equal((await call('peek')).kind,'reserve');
+  const first=await call('claim');
+  assert.equal(first.job.id,id);
+  assert.equal(await call('claim'),null);
+  const reply={kind:'reserve',id,lease:first.job.lease,status:'booked'};
+  assert.ok((await call('complete',{...reply,lease:randomUUID()})).error);
+  assert.ok((await call('complete',reply)).ok);
+  assert.ok((await call('complete',reply)).duplicate);
+  await c.db.exec(`reset role;
+    update agent_private.connections set request_minute_calls=0;
+    insert into agent_requests(connection_id,owner_id,app,agent,question)
+      select id,owner_id,app,agent,'sample' from agent_private.connections;
+    insert into workout_result_logs(owner_id,client_request_id,session_date,division,result_text)
+      select owner_id,'sample',current_date,'scaled','sample' from agent_private.connections;`);
+  await c.asWorker(c.muse);
+  const seen=[];
+  for(let i=0;i<2;i++){
+    const {kind,job}=await call('claim');
+    seen.push(kind);
+    assert.ok((await call('complete',{kind,id:job.id,lease:job.lease,...(kind==='ask'?{answer:'ok'}:{status:'logged'})})).ok);
+  }
+  assert.deepEqual(seen.sort(),['ask','result']);
+  await c.db.exec('reset role; delete from agent_private.connections');
+  await c.asWorker(c.muse);
+  assert.ok((await call('peek')).error);
+});
+
+test('bus safely releases a replacement, fences leases, and stops after three abandoned claims',async t=>{
+  const c=await setup(t);
+  await c.db.exec(read('supabase/migrations/20261228204500_workout_reschedule.sql'));
+  await c.db.exec(`
+    alter table studio_access add column studio_role text default 'owner';
+    create schema realtime;
+    create function realtime.send(jsonb,text,text,boolean) returns void language plpgsql as
+    $$begin raise exception 'offline'; end$$;
+  `);
+  const date='2031-03-04';
+  const old=await c.insertReservation({date,startSql:"now()+interval '3 hours'",endSql:"now()+interval '4 hours'"});
+  await c.db.exec(read('supabase/migrations/20261228224035_agent_bus.sql'));
+  await c.db.exec(read('supabase/migrations/20261228224131_agent_bus_priority.sql'));
+  const call=async(op,args={})=>(await c.worker('agent_bus',op,args)).r;
+  await c.asWorker(c.muse);
+  await call('open');
+  await c.db.exec('reset role');
+  const s={date,starts_at:new Date(Date.now()+9*3600000).toISOString(),ends_at:new Date(Date.now()+10*3600000).toISOString(),class_type:'CrossFit'};
+  await c.query('insert into workout_schedule(id,payload) values(1,$1)',[{sessions:[s]}]);
+  await c.asUser(c.studio);
+  const replacement=await c.rpc('request_reservation',s);
+  assert.ok((await c.query('select agent_bus_health() h'))[0].h.routes[0].error);
+  await c.asWorker(c.muse);
+  const a=await call('claim');
+  assert.equal(a.job.id,old);
+  assert.equal(await call('claim'),null);
+  assert.ok((await call('complete',{kind:a.kind,id:old,lease:a.job.lease,status:'cancelled'})).result.claim_again);
+  let previous;
+  for(let i=1;i<=3;i++){
+    const b=await call('claim');
+    assert.equal(b.attempt,i);
+    assert.equal(b.job.id,replacement.id);
+    if(previous)assert.ok((await call('complete',{...previous,status:'booked'})).error);
+    previous={kind:b.kind,id:b.job.id,lease:b.job.lease};
+    await c.db.exec("reset role; update workout_reservations set leased_until=now()-interval '1 second' where lease is not null");
+    await c.asWorker(c.muse);
+  }
+  assert.equal(await call('claim'),null);
+  await c.asUser(c.studio);
+  assert.ok((await c.query('select agent_bus_health() h'))[0].h.events.some(x=>x.state==='stopped'));
+});

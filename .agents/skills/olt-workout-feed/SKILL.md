@@ -45,3 +45,5 @@ Run `npm run verify` on Node 24, update the public review record if evidence or 
 - Personal workout date control: preserve the native date picker and Pacific day value. Keep the single-column form track shrinkable, labels at min-width zero, and controls border-box with min/max widths; normalize iOS date appearance without clipping the focus outline.
 
 - Rescheduling uses one active reservation and one nonclaimable awaiting_cancel row. Complete the original cancellation with cancelled only after checking the provider. If claim_again is true, claim again immediately within the existing budget. Verify the new spot before reporting booked. Never infer a booking from an accepted request. Check status reads the queue once and does not wake the worker.
+
+- The shared bus can now claim and complete reservation and result work. Keep its claim checks aligned with legacy worker changes, especially fee windows and skip rules. Test both paths. A browser status update is a signal to re-read the owner-scoped data. Preserve unsaved inputs.
