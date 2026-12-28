@@ -5,6 +5,7 @@ import react from '@vitejs/plugin-react';
 
 const gameEntries = {
   'parking/view.js': 'parking/view.js',
+  'claw/view.js': 'arcade/claw.js',
   'basketball/view.js': 'arcade/court.js',
   'sailing/view.js': 'arcade/regatta.js',
   'table.js': 'arcade/table.js',
@@ -58,7 +59,7 @@ export default defineConfig({
         const name = path.slice('/games/'.length);
         if (path.startsWith('/games/') && Object.hasOwn(gameEntries, name)) {
           req.url = '/src/' + gameEntries[name] + req.url.slice(path.length);
-        } else if (/^\/games\/(parking|basketball|sailing|chess|checkers|splendor)\/?$/.test(path)) {
+        } else if (/^\/games\/(parking|claw|basketball|sailing|chess|checkers|splendor)\/?$/.test(path)) {
           req.url = path.replace(/\/$/, '') + '/index.html' + req.url.slice(path.length);
         }
         next();

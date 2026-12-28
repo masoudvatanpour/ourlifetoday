@@ -38,3 +38,7 @@ Run `npm run verify` on Node 24, update the public review record if evidence or 
 - Serve the built Arcade. Vite bundles Three.js scenes under `src/arcade/`, the chess.js engine and the optional invite transport. Keep Three.js and chess.js license files in the public build. Test controls and the WebGL fallback separately.
 - Keep Basketball and Sailing simulation in their public game folders. Both use the same rules in 3D and plan view. Run `node --test tests/tabletop.test.js` for rules, shots and routes.
 - Local board play needs no account or relay. Load the separate Realtime client only after explicit invitation or join. Never pass a session or match key to the server. Do not log invitation URLs. Validate incoming moves against the same rules as local play. Check two separate browser contexts, lost packets, reconnect, a third tab and exit. Use a synthetic relay during development.
+
+## Plush Claw
+
+Keep touch and keyboard input and the plan view in `public/games/claw/`. The same simulation drives the Three.js renderer in `src/arcade/claw.js`. Run `node --test tests/claw.test.js` and check an off-center slip, a clean delivery and replay after the tray empties.
