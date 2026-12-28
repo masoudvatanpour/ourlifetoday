@@ -226,7 +226,7 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
               onClick={toggleTraining}><Dumbbell size={17} aria-hidden />
               {saving ? 'Saving…' : 'Enable Workouts'}</button>
           </div>}
-          <footer className="site-links"><a href="/privacy/">Privacy &amp; help</a></footer>
+          <footer className="site-links"><a href="/weekly-family-planner/">Weekly family planner</a><a href="/privacy/">Privacy &amp; help</a></footer>
           {user && !sessionError && !sessionLoading && studio.some(app=>app.href==='/studio/mira') &&
             <div className="mira-dock">
               <button aria-haspopup="dialog" onClick={()=>openMira(true)}><Sparkles size={20} aria-hidden/> Mira</button>
