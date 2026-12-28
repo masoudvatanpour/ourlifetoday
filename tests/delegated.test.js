@@ -44,6 +44,8 @@ test('only the registered ChatGPT client, resource and exact callback with S256'
   assert.equal(deny.searchParams.has('code'),false);
   const metadata=JSON.parse(readFileSync('public/oauth-issuer.json','utf8'));
   assert.equal(metadata.issuer,issuer);
+  assert.ok(metadata.scopes_supported.includes("offline_access"));
+  assert.ok(authorization(url({...params,scope:"olt.read offline_access"})));
   assert.equal(JSON.parse(readFileSync('public/oauth-resource.json','utf8')).resource,resource);
 });
 
