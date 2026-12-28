@@ -611,3 +611,30 @@ Public Arcade catalog, embedded game and direct `/games/claw/` and `/games/claw`
 - 17: Verify existing operator contact; no business details changed.
 - 18: Observed original toy geometry and existing assets/dependency unchanged.
 - 19–20: No new jurisdictional or data flow changes. Existing children’s privacy and operator review obligations remain; no personal data, payments or chance-based purchases added.
+
+### 27 December 2026 — Plush Claw physical hinges and orbit camera
+
+Affected public surface: Arcade direct and embedded `/games/claw/` (including no-trailing-slash rewrite). No directory, authentication, user-data or catalog-count change. New local dependency Cannon ES 0.20.0 (MIT; pinned lockfile and local license). Original procedural artwork; no uploads or outside assets.
+
+1. **Privacy:** Observed no new collection, account, form or telemetry; existing policy and operator review remain open.
+2. **Terms:** Observed free local play; no changed terms or acceptance.
+3. **Cookies:** Observed no new cookies, browser storage or persistence.
+4. **Consent:** N/A no new cookies/consent mechanisms.
+5. **Refund:** N/A no money, purchases or paid attempts.
+6. **Forms:** N/A no submission forms or permissions.
+7. **Minimization:** Observed pointer, camera and physical state stay in memory, reset on exit/restart.
+8. **Tracking:** Observed no new tracking or network telemetry; verify existing host settings.
+9. **Embeds:** Observed no outside services; engine and renderer bundled locally.
+10. **Accessibility:** Observed camera buttons, keyboard Q/E/R, mouse drag, touch/pinch, arrows and pause; plan view shares simulation. Verify assistive technology, physical iOS/Android devices and nonvisual spatial play.
+11. **Alt:** Observed named canvas, camera group and controls; no decorative image altered without alt treatment.
+12. **Contrast:** Observed high-contrast light text on dark controls, focus outline; verify physical-device themes.
+13. **Keyboard:** Observed arrows aim relative to camera, Q/E orbit, R reset, Space drop, P pause; native camera buttons retained.
+14. **Button labels:** Observed named camera, restart, pause, drop and exit.
+15. **Reviews:** N/A no endorsements.
+16. **Claims:** Observed bounded fixed-step motorized hinge and sphere collision regression tests, physical chute, successful capture and slips. Approximate rigid plush volumes and inward compression, not an exact soft-body solver.
+17. **Business details:** Verify existing operator contact; unchanged.
+18. **Rights:** Observed original procedural meshes/textures and existing Three.js dependency; added MIT engine license.
+19. **Local laws:** Verify existing operator and children's privacy obligations; no targeting or new data flows.
+20. **Other:** Observed no personal assets, AI, payments, random purchase or new public data; device and legal operator review remains open.
+
+Local verification: Chromium WebGL rendered the cabinet at desktop, 390×844 portrait and 844×390 landscape sizes; emulated touch drag changed the orbit, camera buttons worked, and pause/restart worked. A WebGL-disabled session used the plan view, completed a drop, restarted and exited to Arcade. No outside requests were observed from these game sessions. A local screenshot of the original rendered scene replaces the catalog cover. The tested collision tolerance is bounded in those fixtures, not a universal guarantee. Physical-device performance and assistive-technology testing remain pending.

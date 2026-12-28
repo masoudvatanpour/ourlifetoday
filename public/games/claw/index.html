@@ -22,14 +22,21 @@
       <button id="pause" aria-label="Pause game" title="Pause">II</button>
     </header>
     <section>
-      <canvas role="img" aria-label="Claw above a stacked pile of plush animals. The prize chute is at the front left." aria-describedby="status"></canvas>
+      <div class="scene">
+        <canvas role="img" aria-label="Three-dimensional claw machine. Rotate the camera to inspect the pile. The prize chute is at the cabinet's front left." aria-describedby="status"></canvas>
+        <div class="orbit-controls" role="group" aria-label="Camera controls">
+          <button id="orbit-left" aria-label="Rotate camera left" title="Rotate left">↶</button>
+          <button id="orbit-home" aria-label="Reset camera" title="Reset camera">◎</button>
+          <button id="orbit-right" aria-label="Rotate camera right" title="Rotate right">↷</button>
+        </div>
+      </div>
       <p role="status" id="status">Loading…</p>
     </section>
     <footer>
       <button id="stick" aria-label="Move claw with joystick or arrow keys" aria-describedby="help"><i></i></button>
       <button id="drop">DROP</button>
     </footer>
-    <small id="help">Move joystick · Tap DROP</small>
+    <small id="help">Drag machine to rotate · Pinch to zoom · Joystick aims</small>
   </main>
 </body>
 </html>

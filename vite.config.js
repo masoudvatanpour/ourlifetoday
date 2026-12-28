@@ -6,6 +6,7 @@ import react from '@vitejs/plugin-react';
 const gameEntries = {
   'parking/view.js': 'parking/view.js',
   'claw/view.js': 'arcade/claw.js',
+  'claw/physics.js': 'arcade/claw-physics.js',
   'basketball/view.js': 'arcade/court.js',
   'sailing/view.js': 'arcade/regatta.js',
   'table.js': 'arcade/table.js',

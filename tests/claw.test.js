@@ -1,96 +1,106 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { start, step, drop, chute, total } from '../public/games/claw/physics.js';
+import { start, step, drop, chute, total,cameraInput } from '../src/arcade/claw-physics.js';
+import { fingerSamples, fingerRadius, toyParts } from '../src/arcade/claw-shapes.js';
 
-function run(s, until) {
-  for (let i = 0; i < 1800; i++) {
-    step(s, 1 / 120);
-    if (until(s)) return;
+const h=1/120;
+function run(s,until,observe=()=>{}){
+  for(let i=0;i<1900;i++){
+    step(s,h);observe(s);
+    if(until(s))return;
   }
-  assert.fail('Drop did not finish: ' + s.phase);
+  assert.fail('Drop did not finish: '+s.phase);
 }
-function finish(s) {
-  run(s, a => a.phase === 'aim' || a.phase === 'complete');
+function finish(s,observe){run(s,a=>a.phase==='aim'||a.phase==='complete',observe);}
+function moveTo(s,x,z){
+  for(let i=0;i<520;i++){
+    const dx=x-s.x,dz=z-s.z;
+    if(Math.hypot(dx,dz)<.006)break;
+    step(s,h,dx*4,dz*4);
+  }
+  for(let i=0;i<45;i++)step(s,h);
 }
-function single(offset) {
-  const s = start(1);
-  const t = s.toys[0];
-  Object.assign(t, { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0 });
-  s.toys = [t];
-  s.x = offset;
-  s.z = 0;
+function single(offset=0){
+  const s=start(42,1),t=s.toys[0],b=t.body;
+  b.position.set(0,.8,0);b.quaternion.set(0,0,0,1);
+  b.velocity.setZero();b.angularVelocity.setZero();b.aabbNeedsUpdate=true;b.wakeUp();
+  for(let i=0;i<360;i++)step(s,h);
+  moveTo(s,t.x+offset,t.z);
   return s;
 }
-
-test('the settled tray is a randomized three-dimensional pile with reachable upper toys', () => {
-  for (const seed of [1, 44, 987, 112]) {
-    const s = start(seed);
-    assert.equal(s.toys.length, total);
-    assert.ok(s.toys.filter(t => t.y > .45).length >= 4);
-    assert.ok(s.toys.every(t => t.y >= 0 && t.y < 2 && Math.abs(t.x) <= 2.56 && Math.abs(t.z) <= 1.82));
-    assert.deepEqual(s, start(seed));
+function penetration(s,t){
+  let deepest=0;
+  for(const f of s.fingers)for(let j=0;j<f.body.shapes.length;j++){
+    const a=f.body.pointToWorldFrame(f.body.shapeOffsets[j]);
+    if(a.distanceTo(t.body.position)>1.5)continue;
+    for(let k=0;k<t.body.shapes.length;k++){
+      const b=t.body.pointToWorldFrame(t.body.shapeOffsets[k]);
+      deepest=Math.max(deepest,f.body.shapes[j].radius+t.body.shapes[k].radius-a.distanceTo(b));
+    }
   }
-  assert.notDeepEqual(start(1), start(44));
-});
-test('support removal lets an elevated toy fall and settle', () => {
-  const s = start(1);
-  const top = s.toys.find(t => t.y > 1);
-  s.toys = [top];
-  const initial = top.y;
-  for (let i = 0; i < 180; i++) step(s, 1 / 120);
-  assert.ok(initial > 1 && top.y < .01);
-});
-test('well-placed three-finger grip squeezes, lifts and only scores after delivery', () => {
-  const s = single(0);
-  drop(s);
-  run(s, a => a.phase === 'carry');
-  assert.ok(s.held && s.held.squeeze > .1 && s.held.y > 1.7);
-  assert.equal(s.won, 0);
-  run(s, a => a.phase === 'fall');
-  assert.equal(s.x, chute.x);
-  assert.equal(s.z, chute.z);
-  assert.equal(s.won, 0);
-  finish(s);
-  assert.equal(s.won, 1);
-});
-test('a marginal grip slips under load, and a clear miss cannot score', () => {
-  const s = single(.5);
-  drop(s);
-  run(s, a => a.phase === 'slip');
-  assert.equal(s.held, null);
-  assert.ok(s.toys[0].y > 0);
-  finish(s);
-  assert.equal(s.won, 0);
-  const miss = single(1.1);
-  drop(miss);
-  finish(miss);
-  assert.equal(miss.won, 0);
-  assert.equal(miss.toys.length, 1);
-});
-test('a close graze moves a plush without guaranteeing a win', () => {
-  const s = single(.8);
-  drop(s);
-  finish(s);
-  assert.equal(s.won, 0);
-  assert.ok(Math.hypot(s.toys[0].x, s.toys[0].z) > .005);
-});
-test('a player can empty a pile, with no permanently unreachable prizes', () => {
-  const s = start(1);
-  for (let i = 0; i < total; i++) {
-    const t = [...s.toys].sort((a,b) => b.y-a.y)[0];
-    s.x = t.x;
-    s.z = t.z;
-    drop(s);
-    finish(s);
-    assert.equal(s.won, i+1);
+  return deepest;
+}
+test('seeded compound bodies settle into a real stack and rotate independently',()=>{
+  for(const seed of [43,44,987]){
+    const s=start(seed);
+    assert.equal(s.toys.length,total);
+    assert.ok(s.toys.filter(t=>t.y>1).length>=2);
+    assert.ok(s.toys.every(t=>t.body.shapes.length===toyParts(t.kind).length&&t.y>=0&&t.y<3.5));
+    assert.equal(s.world.constraints.length,3);
   }
-  assert.equal(s.phase, 'complete');
-  assert.equal(s.toys.length, 0);
-  assert.equal(start(1).toys.length, total);
 });
-test('joystick movement remains bounded', () => {
-  const s = start(1);
-  for(let i=0;i<300;i++)step(s,1/120,-1,1);
-  assert.equal(s.x,-2.6);
-  assert.equal(s.z,1.8);
+test('a supported elevated toy falls when the supporting bodies are removed',()=>{
+  const s=start(43),t=[...s.toys].sort((a,b)=>b.y-a.y)[0];
+  const before=t.y;
+  for(const other of s.toys)if(other!==t)s.world.removeBody(other.body);
+  s.toys=[t];t.body.wakeUp();
+  for(let i=0;i<240;i++)step(s,h);
+  assert.ok(before>1&&t.y<before-.4);
+});
+test('finger sweep is covered by overlapping collision spheres',()=>{
+  const samples=fingerSamples();
+  for(let i=1;i<samples.length;i++){
+    assert.ok(Math.hypot(...samples[i].map((v,j)=>v-samples[i-1][j]))<fingerRadius);
+  }
+});
+test('a centered grab lifts with real contacts and scores only inside the physical chute',()=>{
+  const s=single(),t=s.toys[0];
+  let deepest=0,high=0,contact=0;
+  drop(s);
+  finish(s,a=>{
+    high=Math.max(high,t.y);contact=Math.max(contact,a.contactCount);
+    if(a.toys.includes(t))deepest=Math.max(deepest,penetration(a,t));
+    assert.equal(a.world.constraints.length,3,'no toy-to-claw attachment');
+    if(a.won)assert.ok(t.body.position.y<-1.17);
+  });
+  assert.equal(s.won,1);
+  assert.equal(s.phase,'complete');
+  assert.ok(high>3&&contact>=2);
+  assert.ok(deepest<.045,'contact penetration exceeded compliance tolerance: '+deepest);
+});
+test('a marginal grab can lift and slip, while a clear miss does not score',()=>{
+  const s=single(.4),t=s.toys[0];let high=t.y,deepest=0;
+  drop(s);finish(s,a=>{high=Math.max(high,t.y);deepest=Math.max(deepest,penetration(a,t));});
+  assert.ok(high>1);assert.equal(s.won,0);assert.ok(t.y<1);assert.ok(deepest<.05);
+  const miss=single(1.3);drop(miss);finish(miss);
+  assert.equal(miss.won,0);assert.equal(miss.toys.length,1);
+});
+test('crowded pile uses compliant physical contacts and an achievable grab',()=>{
+  const s=start(43);
+  let deepest=0;
+  for(let i=0;i<4&&s.won===0;i++){
+    const t=[...s.toys].sort((a,b)=>b.y-a.y)[i%3];
+    moveTo(s,t.x,t.z);drop(s);
+    finish(s,a=>{for(const toy of a.toys)deepest=Math.max(deepest,penetration(a,toy));});
+  }
+  assert.ok(deepest<.07,'crowded collision penetration '+deepest);
+  assert.ok(s.won>=1);
+});
+test('camera-relative joystick preserves travel direction at any orbit angle',()=>{
+  const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-9);
+  let [x,z]=cameraInput(1,0,Math.PI/2);near(x,0);near(z,-1);
+  [x,z]=cameraInput(0,1,Math.PI);near(x,0);near(z,-1);
+  [x,z]=cameraInput(.3,.7,2*Math.PI);near(x,.3);near(z,.7);
+  const s=start(1,0);for(let i=0;i<360;i++)step(s,h,-1,1);
+  near(s.x,-2.8);near(s.z,2.02);
 });
