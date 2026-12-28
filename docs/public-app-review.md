@@ -596,3 +596,18 @@ All Apps retains its 20 directory findings. Only the Arcade count changes to 26 
 - 1–4 and 6–9. No new account, form, tracking, storage, permission, embed provider or service. Pointer positions, keystrokes and toy state stay in the page until restart or exit. Hosting and notice checks remain open as above. 5 and 15 are inapplicable to free play without offers or reviews.
 - 10–14. Untimed play, pause, arrow keys, joystick, drop button, text directions and live status. The card image is decorative. Verify assistive technology, physical phone controls, zoom and contrast on devices. Nonvisual navigation still needs evaluation.
 - 16–20. Count checked against the catalog. Original procedural toys and cabinet use the existing local Three.js dependency. No uploads, outward links, personal assets, user content or new data flows. Retain existing operator checks.
+
+### 27 December 2026 — Plush Claw pile and contact update
+
+Public Arcade catalog, embedded game and direct `/games/claw/` and `/games/claw` remain free and account-free. The catalog and directory are unchanged; the game still uses its local static files and existing Three.js renderer.
+
+- 1–4: Verify existing privacy, terms and cookie notices remain accessible via the shared Arcade navigation. Observed no new data collection, storage or consent inputs.
+- 5–6: N/A. No transactions or submission forms; joystick and keys are local game controls.
+- 7–9: Observed no new fields, permissions, network calls, vendors, analytics, embeds or additional dependencies in changed code. Game state resets on exit/restart. Verify existing host logging and signed-out network behavior.
+- 10–11: Observed existing keyboard and joystick controls, pause, restart and live phase status remain; canvas description now identifies the pile; fallback remains playable. Removed positional success hints for fair play. Nonvisual spatial play and physical-phone/zoom checks remain open.
+- 12–14: Observed HUD text and control colors/labels unchanged, with no success state dependent on color. Existing native buttons and keyboard bindings retained. Verify device contrast, focus, and touch interactions.
+- 15: N/A no reviews or endorsements.
+- 16: Observed count derived from simulation; seeded tests cover stack support, replay, successful release, misses, slip and all prizes collected. Simulation is approximate, not a full fabric deformation solver.
+- 17: Verify existing operator contact; no business details changed.
+- 18: Observed original toy geometry and existing assets/dependency unchanged.
+- 19–20: No new jurisdictional or data flow changes. Existing children’s privacy and operator review obligations remain; no personal data, payments or chance-based purchases added.

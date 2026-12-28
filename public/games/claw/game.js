@@ -1,4 +1,4 @@
-import { start, step, drop, nearest, chute } from './physics.js';
+import { start, step, drop, total, chute } from './physics.js';
 const el = (id) => document.getElementById(id);
 const stick = el('stick'),
   button = el('drop'),
@@ -110,8 +110,8 @@ function plan(canvas) {
     circle(chute, 77, '#8effff', false);
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    for (const a of s.toys) {
-      circle(a, 65 - a.squeeze * 50, '#ffbad5');
+    for (const a of [...s.toys].sort((a,b)=>a.y-b.y)) {
+      circle(a, 59 - a.squeeze * 50, a.y>.3?'#ffd8ed':'#bb94d6');
       c.font = 86 + a.y * 9 + 'px sans-serif';
       c.fillStyle = '#35213c';
       c.fillText(
@@ -120,14 +120,14 @@ function plan(canvas) {
         320 + a.z * 100,
       );
     }
-    circle(s, 49 + s.y * 9 - s.grip * 20, '#ffdc61', false);
+    circle(s, 49 + s.y * 9 - s.grip * 20, '#d2e2ef', false);
   };
 }
 let render;
 try {
   const { create } = await import('./view.js');
   render = create(canvas, state);
-  render(state, false);
+  render(state);
 } catch {
   const fresh = canvas.cloneNode();
   canvas.replaceWith(fresh);
@@ -148,41 +148,26 @@ function tick(now) {
     dt -= h;
   }
   const finished = s.phase === 'complete';
-  const { toy, d } = finished ? {} : nearest(s);
-  const locked = d <= 0.46;
-  const hint = finished
-    ? ''
-    : locked
-      ? 'Ready · ' + toy.kind
-      : 'Move ' +
-        [
-          Math.abs(toy.x - s.x) > 0.28 ? (toy.x < s.x ? 'left' : 'right') : '',
-          Math.abs(toy.z - s.z) > 0.28 ? (toy.z < s.z ? 'up' : 'down') : '',
-        ]
-          .filter(Boolean)
-          .join(' and ') +
-        ' for ' +
-        toy.kind;
   const messages = {
-    aim: hint,
+    aim: 'Move the claw, then drop',
     lower: 'Lowering…',
     close: 'Gripping…',
     lift: s.held ? 'Lifting…' : 'Missed it!',
     slip: 'It slipped!',
-    carry: 'Got a ' + s.held?.kind + '!',
+    carry: 'Carrying…',
     release: 'Over the chute…',
     fall: 'Almost there!',
     reset: s.collected ? 'Prize collected!' : 'Try again',
-    complete: 'All 11 rescued in ' + s.tries + ' drops!',
+    complete: 'All '+total+' rescued in ' + s.tries + ' drops!',
   };
   set(el('status'), paused ? 'Paused' : messages[s.phase]);
-  set(el('score'), s.won + ' / 11');
+  set(el('score'), s.won + ' / '+total);
   set(button, finished ? 'PLAY' : 'DROP');
   button.disabled = paused || (!finished && s.phase !== 'aim');
-  render(s, locked);
+  render(s);
   sleeping =
     finished ||
-    (s.phase === 'aim' && s.time > 0.65 && !keys.size && !x && !z && Math.hypot(s.vx, s.vz) < 0.001);
+    (s.phase === 'aim' && s.time > 2.5 && !keys.size && !x && !z && Math.hypot(s.vx, s.vz) < 0.001);
   if (!sleeping && !paused && !document.hidden) frame = requestAnimationFrame(tick);
 }
 if (matchMedia('(pointer:fine)').matches) set(el('help'), 'Arrow keys to aim · Space to drop');

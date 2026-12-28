@@ -94,7 +94,7 @@ export function create(canvas, state) {
     const panda = kind === 'panda',
       cat = kind === 'kitten',
       bunny = kind === 'bunny';
-    const c = panda ? milk : palette[[0, 1, 2, 3, 4, 2, 5, 0, 1, 4, 3, 2][id]],
+    const c = panda ? milk : palette[[0, 1, 2, 3, 4, 2, 5, 0, 1, 4, 3, 2][id % 12]],
       limb = panda ? '#433852' : c;
     oval(body, c, 0, 0.445, 0, 0.48, 0.46, 0.41);
     oval(body, milk, 0, 0.404, 0.254, 0.34, 0.34, 0.19);
@@ -234,10 +234,12 @@ export function create(canvas, state) {
     oval(arm, '#48344e', 0, -1.16, 0.2, 0.095, 0.082, 0.125);
     oval(arm, pink, 0, -1.171, 0.164, 0.077, 0.054, 0.106);
   }
-  const aim = ring(scene, aqua, 0, 0, 0, 0.68, 0.032);
-  const marker = ring(scene, light, 0, 0, 0, 0.136, 0.027);
+  // A faint, constant shadow supplies depth without indicating grip quality.
+  const clawShadow = mesh(scene, new T.PlaneGeometry(1.7, 1.7),
+    new T.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, opacity: .32 }), 0, .022, 0);
+  clawShadow.rotation.x = -Math.PI / 2;
   const size = new T.Vector2();
-  return (s, locked) => {
+  return (s) => {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     if (!w || !h) return;
@@ -262,7 +264,7 @@ export function create(canvas, state) {
       m.visible = true;
       m.position.set(a.x, a.y, a.z);
       m.scale.set(1 - a.squeeze, 1 + a.squeeze * 0.56, 1 - a.squeeze * 0.55);
-      m.rotation.z = a.tilt;
+      m.rotation.set(a.pitch, a.yaw, a.tilt);
       sh.visible = a.y >= 0;
       sh.position.set(a.x, 0.018, a.z);
       sh.material.opacity = 0.92 / (1 + a.y * 2);
@@ -272,11 +274,8 @@ export function create(canvas, state) {
     claw.position.set(s.x, s.y, s.z);
     cable.position.set(s.x, (s.y + 4.34) / 2, s.z);
     cable.scale.y = 4.34 - s.y;
-    arms.forEach((a) => (a.rotation.x = -0.49 + s.grip * 0.74));
-    aim.visible = marker.visible = s.phase === 'aim';
-    aim.position.set(s.x, 0.048, s.z);
-    aim.material = locked ? light : aqua;
-    marker.position.set(s.x, 1.61, s.z);
+    arms.forEach((a, i) => (a.rotation.x = -0.49 + s.grip * 0.74 - (s.phase === "close" ? s.fingers[i] * .13 : 0)));
+    clawShadow.position.set(s.x, .022, s.z);
     renderer.render(scene, camera);
   };
 }
