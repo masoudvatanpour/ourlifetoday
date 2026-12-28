@@ -665,3 +665,29 @@ Scope includes All Apps, dice, arcade and every standalone game linked by its ca
 | 18 Rights | Original markup | Uses repo catalog descriptions |
 | 19 Local laws | No new collection or sale | No changes to geographic availability |
 | 20 Other | Check physical printer margins | Validate sitemap and noindex in build. Access control remains separate. |
+
+## 2026-12-28 · Workout reservation changes
+Only the enabled Studio reservation view changes. The public directory, sign-in redirect, protected feed, static assets, unrelated apps and worker credentials retain their existing boundaries.
+
+| Check | Workout review |
+|---|---|
+|1 Privacy|Observed · The existing owner-scoped queue stores the replacement and late cancellation decision.|
+|2 Terms|Verify · Provider cancellation rules still apply.|
+|3 Cookies|Observed · No added storage in the browser.|
+|4 Consent|N/A · No new tracking purpose.|
+|5 Refunds|N/A · No checkout added.|
+|6 Forms|Observed · Late changes show a fee warning with a cancel option.|
+|7 Minimization|Observed · No new recipient. Only the cancellation decision is added to an existing request.|
+|8 Analytics|Observed · No tracking or background checks added.|
+|9 Embeds|N/A · No new embeds.|
+|10 Accessibility|Verify · Text statuses and errors use status and alert roles. Check VoiceOver on a device.|
+|11 Alt text|N/A · No new images.|
+|12 Contrast|Verify · Existing text styles retained. Check device contrast.|
+|13 Keyboard|Observed · Native select, buttons and confirmation.|
+|14 Labels|Observed · Check status reloads reservations on demand.|
+|15 Reviews|N/A · No endorsements.|
+|16 Claims|Observed · Queued, claimed and booked are distinguished. No timing promise.|
+|17 Operator|N/A · No changes to operator information.|
+|18 Rights|N/A · No new artwork or third-party assets.|
+|19 Jurisdiction|Verify · Existing review remains applicable.|
+|20 Other risks|Verify · Synthetic worker tests cover account isolation and cancellation failure. Live account and provider timing remain to be checked.|
