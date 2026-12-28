@@ -42,3 +42,5 @@ Run `npm run verify` on Node 24, update the public review record if evidence or 
 ## Plush Claw
 
 Keep touch and keyboard input and the plan view in `public/games/claw/`. The same simulation drives the Three.js renderer in `src/arcade/claw.js`. Run `node --test tests/claw.test.js` and check an off-center slip, a clean delivery and replay after the tray empties.
+
+The tray now settles a seeded, randomized two-layer pile before play. Keep gravity, 3-D toy contact, claw segment contacts and the spring/load-based grip shared by both renderers. Do not restore directional instructions, proximity rings or a success-color indicator; a neutral shadow is fine. Tests should include settling after support removal, a clean capture, a marginal slip, misses and a full clear.
