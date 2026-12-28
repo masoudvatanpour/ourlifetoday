@@ -1,5 +1,9 @@
 {
   "rewrites": [
+    { "source": "/", "destination": "/index.html" },
+    { "source": "/dice", "destination": "/dice.html" },
+    { "source": "/dice/", "destination": "/dice.html" },
+    { "source": "/weekly-family-planner", "destination": "/weekly-family-planner/index.html" },
     {
       "source": "/privacy",
       "destination": "/privacy/index.html"
@@ -317,8 +321,8 @@
       "destination": "/games/fishing/index.html"
     },
     {
-      "source": "/((?!api/|packages/|studio-assets/|vendor/|apps/|games/|stories/|privacy/|workout/|assets/).*)",
-      "destination": "/index.html"
+      "source": "/((?!api/|index[.]html|robots[.]txt|sitemap[.]xml|dice[.]html|private[.]html|weekly-family-planner/|src/|packages/|studio-assets/|vendor/|apps/|games/|stories/|privacy/|workout/|assets/).*)",
+      "destination": "/private.html"
     }
   ],
   "functions": {

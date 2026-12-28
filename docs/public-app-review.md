@@ -638,3 +638,30 @@ Affected public surface: Arcade direct and embedded `/games/claw/` (including no
 20. **Other:** Observed no personal assets, AI, payments, random purchase or new public data; device and legal operator review remains open.
 
 Local verification: Chromium WebGL rendered the cabinet at desktop, 390×844 portrait and 844×390 landscape sizes; emulated touch drag changed the orbit, camera buttons worked, and pause/restart worked. A WebGL-disabled session used the plan view, completed a drop, restarted and exited to Arcade. No outside requests were observed from these game sessions. A local screenshot of the original rendered scene replaces the catalog cover. The tested collision tolerance is bounded in those fixtures, not a universal guarantee. Physical-device performance and assistive-technology testing remain pending.
+
+## Public search and weekly planner
+
+Scope includes All Apps, dice, arcade and every standalone game linked by its catalog. Existing app reviews still apply. Only metadata and discovery change for games and dice. No legal determination.
+
+| Check | Weekly planner | All Apps, dice and arcade pages |
+|---|---|---|
+| 1 Privacy | Privacy link included | Public metadata uses catalog copy only |
+| 2 Terms | No new agreement | Existing terms unchanged |
+| 3 Cookies | No cookies set by planner | No new cookies |
+| 4 Consent | No data submission | No consent changes |
+| 5 Refunds | Free printable | No billing changes |
+| 6 Forms | Blank print table only | No new forms |
+| 7 Minimization | No storage | Build reads static content only |
+| 8 Tracking | None added | None added |
+| 9 Embeds | None | No new embeds |
+| 10 Accessibility | Tested 320, 390 and 1280px in Chromium | Native links, screen reader review pending |
+| 11 Alt | No images | No new images |
+| 12 Contrast | Dark text on light background, manual audit pending | Existing styles |
+| 13 Keyboard | Print button reached with Tab | Standard navigation links |
+| 14 Labels | Day and column headers | Descriptive planner link and page titles |
+| 15 Reviews | No testimonials | No ratings added |
+| 16 Claims | One-page Chromium print verified | Descriptions based on public features |
+| 17 Contact | Privacy and help link | Existing help unchanged |
+| 18 Rights | Original markup | Uses repo catalog descriptions |
+| 19 Local laws | No new collection or sale | No changes to geographic availability |
+| 20 Other | Check physical printer margins | Validate sitemap and noindex in build. Access control remains separate. |
