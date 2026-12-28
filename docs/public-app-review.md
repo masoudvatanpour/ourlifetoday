@@ -553,3 +553,7 @@ Private routes use a noindex shell. Login and Rental Brain still require account
 ### Family Plus sandbox catalog check · 27 December 2026
 
 Reassessed checks 1–20 for Plans and Rental Brain. Only the trusted Family Plus preview build reads the configured test prices and product through Stripe. The check passes no account, payment or visitor data and logs only fixed messages. No new browser requests, access changes, purchase links or checkout activation. The prior per-surface findings and release work still apply.
+
+### Sandbox Stripe destination · 27 December 2026
+
+Rechecked checks 1–20 for Family Plus and Rental Brain. The sandbox Edge Function receives Stripe snapshots and requires a signed raw body, a test event, a known payer and an enabled sandbox before syncing entitlements. No event payload logging in application code. Confirm vendor retention, secret configuration and actual deliveries before testing. Unsigned POST returned 400. No browser surface, customer permission, production callback, marketing, asset or tracker change. Existing review findings remain open.

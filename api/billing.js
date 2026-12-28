@@ -1,41 +1,15 @@
+import {read,sync,validPrice} from '../supabase/functions/family-plus-webhook/sync.js';
+export {snapshot,validPrice} from '../supabase/functions/family-plus-webhook/sync.js';
 import Stripe from 'stripe';
 import {createClient} from '@supabase/supabase-js';
 
 const reply=(status,data={})=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store'}});
-async function read(query){
-  const {data,error}=await query;
-  if(error)throw error;
-  return data;
-}
 export function configured(env){
   return env.VERCEL_ENV!=='production' && env.VITE_BILLING_SANDBOX==='true'
-    && /^sk_test_\w+$/.test(env.STRIPE_SECRET_KEY) && /^whsec_\w+$/.test(env.STRIPE_WEBHOOK_SECRET)
+    && /^sk_test_\w+$/.test(env.STRIPE_SECRET_KEY)
     && /^price_\w+$/.test(env.STRIPE_MONTHLY) && /^price_\w+$/.test(env.STRIPE_ANNUAL)
     && env.STRIPE_MONTHLY!==env.STRIPE_ANNUAL && !!env.BILLING_SANDBOX_SERVICE_KEY
     && /^https:\/\/[a-z0-9.-]+$/.test(env.BILLING_ORIGIN);
-}
-export function validPrice(p,cadence,prices){
-  const annual=cadence==='annual';
-  return p && p.id===prices[cadence] && p.livemode===false && p.currency==='usd'
-    && p.unit_amount===(annual?1999:249) && p.recurring?.interval===(annual?'year':'month')
-    && p.recurring.interval_count===1 && p.recurring.usage_type==='licensed';
-}
-export function snapshot(sub,prices){
-  const item=sub.items.data[0];
-  const cadence=item?.price.id===prices.annual?'annual':'monthly';
-  if(sub.livemode!==false || sub.items.data.length!==1 || item.quantity!==1 || !validPrice(item.price,cadence,prices))
-    return {state:'unsupported',valid_until:null,cadence:null};
-  return {state:sub.status,cadence,valid_until:new Date(item.current_period_end*1000).toISOString()};
-}
-// Fetch current Stripe state for retries and out-of-order notifications. A concurrent
-// update invalidates this read so the caller must retry with a fresh snapshot.
-async function sync(db,stripe,row,prices){
-  const {data}=await stripe.subscriptions.list({customer:row.customer,status:'all',limit:10});
-  const sub=data.find(s=>!['canceled','incomplete_expired'].includes(s.status)) || data[0];
-  if(!sub)return row;
-  const values={...snapshot(sub,prices),used_trial:true,revision:row.revision+1};
-  return read(db.from('plus_sandbox').update(values).eq('customer',row.customer)
-    .eq('revision',row.revision).select().single());
 }
 async function handle(req,env){
   if(!configured(env))return reply(404);
@@ -43,18 +17,6 @@ async function handle(req,env){
   const db=createClient(env.VITE_SUPABASE_URL,env.BILLING_SANDBOX_SERVICE_KEY,
     {auth:{persistSession:false,autoRefreshToken:false}});
   const prices={annual:env.STRIPE_ANNUAL,monthly:env.STRIPE_MONTHLY};
-  const signature=req.headers.get('stripe-signature');
-  if(signature){
-    let event;
-    try{event=stripe.webhooks.constructEvent(await req.text(),signature,env.STRIPE_WEBHOOK_SECRET);}
-    catch{return reply(400);}
-    if(event.livemode!==false)return reply(400);
-    if(event.type.startsWith('customer.subscription.') || event.type==='checkout.session.completed'){
-      const row=await read(db.from('plus_sandbox').select().eq('customer',event.data.object.customer).maybeSingle());
-      if(row)await sync(db,stripe,row,prices);
-    }
-    return reply(200);
-  }
   if(req.headers.get('origin')!==env.BILLING_ORIGIN)return reply(403);
   const token=req.headers.get('authorization')?.match(/^Bearer (\S+)$/)?.[1];
   if(!token)return reply(401);

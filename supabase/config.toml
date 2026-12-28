@@ -5,3 +5,7 @@ verify_jwt = false
 # Separate scoped widget bearer authentication.
 [functions.olt-widgets]
 verify_jwt = false
+
+# Verify Stripe's raw-body signature in the isolated test destination.
+[functions.family-plus-webhook]
+verify_jwt = false

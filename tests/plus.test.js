@@ -8,7 +8,7 @@ import {returnRoute} from '../src/lib/returnRoute.js';
 
 test('sandbox only, exact return routes and no unsigned access',async()=>{
  const config={VITE_BILLING_SANDBOX:'true',STRIPE_SECRET_KEY:'sk_test_example',
-   STRIPE_WEBHOOK_SECRET:'whsec_example',STRIPE_MONTHLY:'price_m',STRIPE_ANNUAL:'price_y',
+   STRIPE_MONTHLY:'price_m',STRIPE_ANNUAL:'price_y',
    BILLING_SANDBOX_SERVICE_KEY:'example',BILLING_ORIGIN:'https://example.org'};
  assert.ok(configured(config));
  assert.ok(!configured({...config,VERCEL_ENV:'production'}));
@@ -72,20 +72,23 @@ test('rental policies preserve ownership, support shared plans and revoke expire
  await login(owner);assert.ok((await db.query('select plus_access() ok')).rows[0].ok);
 });
 
-test('invalid signatures fail closed and authentic unrelated test events make no external calls',async t=>{
+test('sandbox webhook authenticates raw snapshots and retries failed writes',async()=>{
  const {default:Stripe}=await import('stripe');
- const env={VERCEL_ENV:'preview',VITE_BILLING_SANDBOX:'true',STRIPE_SECRET_KEY:'sk_test_example',
-   STRIPE_WEBHOOK_SECRET:'whsec_example',STRIPE_MONTHLY:'price_m',STRIPE_ANNUAL:'price_y',
-   VITE_SUPABASE_URL:'https://example.org',BILLING_SANDBOX_SERVICE_KEY:'example',BILLING_ORIGIN:'https://example.org'};
- for(const [key,v] of Object.entries(env)){
-   const old=process.env[key];
-   t.after(()=>{if(old===undefined)delete process.env[key];else process.env[key]=old;});
-   process.env[key]=v;
+ const {receive}=await import('../supabase/functions/family-plus-webhook/handler.js');
+ const stripe=new Stripe('sk_test_example'),secret='whsec_example';
+ const calls=[];
+ const verify=(body,sig)=>stripe.webhooks.constructEventAsync(body,sig,secret,300,Stripe.createSubtleCryptoProvider());
+ async function send({live=false,alter=false,fail=false,type='customer.subscription.updated'}={}){
+   const payload=JSON.stringify({type,livemode:live,data:{object:{customer:'cus_Test'}}});
+   const signature=stripe.webhooks.generateTestHeaderString({payload,secret});
+   const req=new Request('https://example.org',{method:'POST',body:payload+(alter?' ':''),headers:{'stripe-signature':signature}});
+   return (await receive(req,verify,async id=>{if(fail)throw Error();calls.push(id);})).status;
  }
- const stripe=new Stripe(env.STRIPE_SECRET_KEY);
- const payload=JSON.stringify({type:'test.event',livemode:false});
- const signature=stripe.webhooks.generateTestHeaderString({payload,secret:env.STRIPE_WEBHOOK_SECRET});
- const send=body=>POST(new Request('https://example.org/api/billing',{method:'POST',body,headers:{'stripe-signature':signature}}));
- assert.equal((await send(payload+' ')).status,400);
- assert.equal((await send(payload)).status,200);
+ assert.equal(await send({alter:true}),400);
+ assert.equal(await send({live:true}),400);
+ assert.equal(await send({type:'unrelated'}),200);
+ assert.equal(await send({fail:true}),503);
+ assert.deepEqual(calls,[]);
+ assert.equal(await send(),200);
+ assert.deepEqual(calls,['cus_Test']);
 });
