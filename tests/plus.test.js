@@ -92,3 +92,10 @@ test('sandbox webhook authenticates raw snapshots and retries failed writes',asy
  assert.equal(await send(),200);
  assert.deepEqual(calls,['cus_Test']);
 });
+
+test('preview requires an HTTPS origin without a path or trailing slash',()=>{
+ const config={VITE_BILLING_SANDBOX:'true',STRIPE_SECRET_KEY:'sk_test_example',
+   STRIPE_MONTHLY:'price_m',STRIPE_ANNUAL:'price_y',BILLING_SANDBOX_SERVICE_KEY:'example'};
+ for(const BILLING_ORIGIN of ['invalid','https://example.org/','https://example.org/pricing','http://example.org'])
+   assert.equal(configured({...config,BILLING_ORIGIN}),false);
+});

@@ -557,3 +557,7 @@ Reassessed checks 1–20 for Plans and Rental Brain. Only the trusted Family Plu
 ### Sandbox Stripe destination · 27 December 2026
 
 Rechecked checks 1–20 for Family Plus and Rental Brain. The sandbox Edge Function receives Stripe snapshots and requires a signed raw body, a test event, a known payer and an enabled sandbox before syncing entitlements. No event payload logging in application code. Confirm vendor retention, secret configuration and actual deliveries before testing. Unsigned POST returned 400. No browser surface, customer permission, production callback, marketing, asset or tracker change. Existing review findings remain open.
+
+### Family Plus preview checkout and login · 27 December 2026
+
+Rechecked items 1–20 separately for Plans, Login and Rental Brain against the existing review. Plans checks the hosted Stripe origin before navigation. The preview build verifies the dedicated origin and reads only the sandbox enable flag. Signed-in login links can return to the exact pricing path. Rental Brain access rules and signed-out content are unchanged. No new inputs, tracking or public purchase flow. Verify mobile Google return, both billing intervals and entitlement activation with a signed-in test account. Existing release conditions still apply.

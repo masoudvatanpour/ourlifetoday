@@ -135,10 +135,13 @@ function OwnerOnly({userId,children}) {
 
 function SessionContent({ page }) {
   const { supabaseUser, loading, dataReady, sessionError, dataError, retrySession, retryData } = useAuth();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   if (loading) return <Spinner />;
   if (sessionError) return <LoadError message="We couldn’t check your sign-in. Try again in a moment." retry={retrySession} />;
-  if (page === 'login') return supabaseUser ? <Navigate to="/apps/" replace /> : <Login />;
+  if (page === 'login') {
+    const target = returnRoute(new URLSearchParams(search).get('next'));
+    return supabaseUser ? <Navigate to={target === '/pricing' ? target : '/apps/'} replace /> : <Login />;
+  }
   if (!supabaseUser) return <Navigate to="/login" state={{ from: returnRoute(pathname) }} replace />;
   if (page === 'mira') return <DeferredPage key={supabaseUser.id + page}><OwnerOnly userId={supabaseUser.id}><Mira /></OwnerOnly></DeferredPage>;
   if (page === 'benefits') return <DeferredPage key={supabaseUser.id + page}><OwnerOnly userId={supabaseUser.id}><Benefits key={supabaseUser.id} /></OwnerOnly></DeferredPage>;

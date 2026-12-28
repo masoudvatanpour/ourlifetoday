@@ -60,9 +60,20 @@ assert.ok(readFileSync('dist/robots.txt','utf8').includes('Sitemap: '+urls[0].or
 // objects, credentials or provider errors into deployment logs.
 const env=process.env;
 if(env.VERCEL_ENV==='preview' && env.VERCEL_GIT_COMMIT_REF==='feature/family-plus-preview'
-    && (env.STRIPE_MONTHLY || env.STRIPE_ANNUAL)){
+    && (env.VITE_BILLING_SANDBOX==='true' || env.STRIPE_MONTHLY || env.STRIPE_ANNUAL)){
   const {default:Stripe}=await import('stripe');
-  const {validPrice}=await import('../api/billing.js');
+  const {validPrice,configured}=await import('../api/billing.js');
+  if(env.VITE_BILLING_SANDBOX==='true'){
+    if(!configured(env) || env.BILLING_ORIGIN!=='https://kids-git-feature-family-plus-preview-masouds-projects-6a7046b7.vercel.app' ||
+        env.VITE_SUPABASE_URL!=='https://hbpgmxicawqjebbjyvgs.supabase.co'){
+      throw Error('Check the Family Plus preview origin and sandbox configuration');
+    }
+    const {createClient}=await import('@supabase/supabase-js');
+    const db=createClient(env.VITE_SUPABASE_URL,env.BILLING_SANDBOX_SERVICE_KEY,
+      {auth:{persistSession:false,autoRefreshToken:false}});
+    const {data,error}=await db.from('plus_preview').select('enabled').maybeSingle();
+    if(error || !data?.enabled)throw Error('Family Plus sandbox unavailable');
+  }
   const ids={monthly:env.STRIPE_MONTHLY,annual:env.STRIPE_ANNUAL};
   if(!/^sk_test_\w+$/.test(env.STRIPE_SECRET_KEY) ||
       !Object.values(ids).every(id=>/^price_\w+$/.test(id))){

@@ -9,7 +9,13 @@ export async function billing(action,signal){
     headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},
     body:JSON.stringify({action,rental:new URLSearchParams(location.search).get('from')==='rentals'})});
   if(!r.ok) throw Error('Billing unavailable');
-  return r.json();
+  const result=await r.json();
+  if(action!=='status'){
+    const host=action==='portal'?'https://billing.stripe.com':'https://checkout.stripe.com';
+    if(typeof result?.url!=='string' || new URL(result.url).origin!==host)
+      throw Error('Invalid Stripe destination');
+  }
+  return result;
 }
 export function usePlan(enabled){
   const [state,set]=useState(null);
