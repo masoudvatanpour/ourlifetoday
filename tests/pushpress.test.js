@@ -1,0 +1,78 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {day,execute,transport,identity} from '../supabase/functions/olt-pushpress/member.js';
+import {handler} from '../supabase/functions/olt-pushpress/handler.js';
+
+const now=Date.parse('2031-01-02T18:00:00Z');
+const start='2031-01-02T20:00:00Z', end='2031-01-02T21:00:00Z';
+const who={c:'gym',u:'user'};
+const row={uuid:'res',calendarItemUuid:'class',clientUuid:'gym',clientUserUuid:'member',reservationStart:start,
+ isActive:true,isCancelled:false,waitlisted:false,lateCancel:false};
+const session={uuid:'class',typeName:'CrossFit',title:'CrossFit',startDatetime:start,endDatetime:end,spotsAvailable:2};
+const job={session_start:start,session_end:end,session_date:day(start),class_type:'CrossFit',status:'booking',join_waitlist:true};
+const cancel={...job,status:'cancel_requested'};
+async function simulate({j=job,terms={},before=[],after=[row],classes=[session],clock=now,fence=true,timeout=false}={}){
+ const effects=[];
+ let read=0;
+ const api=async(name,input)=>{
+   if(name==='profile')return {me:{firstName:'Sample',userUuid:'user',clientUuid:'gym',clientUserUuid:'member',subscriptions:[{active:true,subscriptionUuid:'plan'}]}};
+   if(name==='gym')return {name:'Sample Gym'};
+   if(name==='schedule')return {classes};
+   if(name==='reservations')return {mine:read++?after:before};
+   if(name==='detail')return {item:{...session,calendarItemType:{name:'CrossFit'},price:0,registrationStartOffset:1440,registrationEndOffset:0,registrationLateCancelOffset:30,...terms}};
+   effects.push([name,input]);
+   if(timeout)throw Error('private upstream text');
+   return {createReservation:{uuid:'res'},cancelReservation:{uuid:'res'}};
+ };
+ const outcome=await execute(api,who,j,()=>fence,()=>clock);
+ return {...outcome,effects};
+}
+test('exact booking and withdrawal require a confirming second read',async()=>{
+ assert.deepEqual((await simulate()).effects,[['reserve',{i:'class',m:'member',s:'plan'}]]);
+ assert.equal((await simulate()).status,'booked');
+ assert.equal((await simulate({after:[]})).status,'verifying');
+ const withdrawn=await simulate({j:cancel,before:[row],after:[]});
+ assert.equal(withdrawn.status,'cancelled');
+ assert.deepEqual(withdrawn.effects,[['cancel',{r:'res'}]]);
+ assert.equal((await simulate({j:cancel,before:[row]})).status,'verifying');
+ assert.equal((await simulate({after:[{...row,waitlisted:true}]})).status,'waitlisted');
+});
+test('no external write for ambiguous sessions, wrong identity, penalties, duplicate, payment or fee window',async()=>{
+ for(const opts of [{classes:[]},{classes:[session,session]},{classes:[{...session,title:'Open Gym'}]},
+   {classes:[{...session,typeName:'HIIT'}]},{j:cancel,before:[]},{j:cancel,before:[{...row,lateCancel:true}]},
+   {j:cancel,before:[row],clock:Date.parse(start)-29*60000},{j:cancel,before:[row],terms:{registrationLateCancelOffset:150}},
+   {before:[{...row,clientUserUuid:'other'}]},{before:[row]},{terms:{price:25}},{terms:{price:null}},
+   {fence:false},{j:{...job,previous_attempt:true}},{terms:{spotsAvailable:0}},{terms:{registrationStartOffset:30}}]){
+     assert.equal((await simulate(opts)).effects.length,0);
+ }
+ assert.equal((await simulate({terms:{registrationStartOffset:30}})).status,'defer');
+ assert.equal((await simulate({terms:{spotsAvailable:0}})).reason,'waitlist_review');
+ assert.equal((await simulate({before:[row]})).status,'booked');
+ const result=await simulate({timeout:true});
+ assert.equal(result.status,'verifying');
+ assert.equal(result.effects.length,1);
+ assert.ok(!JSON.stringify(result).includes('private'));
+});
+test('transport stops on authorization failure, backs off only reads and never redirects',async()=>{
+ for(const status of [401,403,429,503]){
+  let n=0;
+  const api=transport('sample',async(_,opts)=>{assert.equal(opts.redirect,'error');n++;return new Response(null,{status});},async()=>{});
+  await assert.rejects(api('profile'));
+  if(status<429)await assert.rejects(api('profile'));
+  assert.equal(n,status<429?1:2);
+  n=0;
+  await assert.rejects(api('reserve'));
+  assert.equal(n,status<429?0:1);
+ }
+ assert.throws(()=>identity('a.'+Buffer.from('{"exp":1}').toString('base64url')+'.b'),/expired/);
+});
+test('disabled executor makes no external request, ignores arbitrary operations and rejects unauthenticated triggers',async()=>{
+ let calls=0;
+ const client=handler({env:()=>undefined,authorize:async x=>x==='owner'?'owner':null,control:()=>{calls++;throw Error('denied');},send:()=>{calls++;}});
+ for(const op of ['check','claim','enable']){
+  const r=await client(new Request('https://example.invalid',{method:'POST',headers:{authorization:'owner'},body:JSON.stringify({op})}));
+  assert.ok(r.status>=400);
+ }
+ assert.equal((await client(new Request('https://example.invalid',{method:'POST'}))).status,403);
+ assert.equal(calls,0);
+});

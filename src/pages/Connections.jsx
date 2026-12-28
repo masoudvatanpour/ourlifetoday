@@ -1,3 +1,4 @@
+import PushPressExecutor from '../components/PushPressExecutor';
 import BusHealth from '../components/BusHealth';
 import { useEffect, useState } from 'react';
 import AppHeader from '../components/AppHeader';
@@ -34,6 +35,7 @@ export default function Connections() {
       {owner ? <>
         <StudioTeam accountId={supabaseUser.id}/>
         <BusHealth key={supabaseUser.id}/>
+        <PushPressExecutor key={"pp-"+supabaseUser.id}/>
         <IntegrationOverview owner accountId={supabaseUser.id}/>
       </> : <ManagedConnections member={supabaseUser.id}/>}
     </main>

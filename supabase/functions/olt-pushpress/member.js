@@ -1,0 +1,161 @@
+// Minimal selections based on the unofficial cluffa/pushpress-cli API map.
+// No general GraphQL passthrough, member list, login, payment or score mutation.
+const endpoint='https://api.pushpress.com/v2/';
+const docs={
+  profile:'query Me($c:String!,$u:String!){me:getProfile(getProfileInput:{clientUuid:$c,userUuid:$u}){clientUuid userUuid clientUserUuid firstName lastName subscriptions{subscriptionUuid active}}}',
+  schedule:'query Schedule($d:Date!){classes:getCalendarItems(getCalendarItemsInput:{startDate:$d,endDate:$d,calendarSessionTypeId:2}){uuid title typeName startDatetime endDatetime spotsAvailable mainCoach{firstName}}}',
+  reservations:'query MyBookings{mine:getUpcomingReservations{uuid calendarItemUuid clientUuid clientUserUuid reservationStart isActive isCancelled waitlisted lateCancel}}',
+  detail:'query Terms($id:String!){item:getCalendarItem(getCalendarItemInput:{uuid:$id}){uuid startDatetime price registrationStartOffset registrationEndOffset registrationLateCancelOffset spotsAvailable calendarItemType{name}}}',
+  reserve:'mutation Book($m:String!,$i:String!,$s:String!){createReservation(createReservationInput:{clientUserUuid:$m,calendarItemUuid:$i,subscriptionUuid:$s}){uuid}}',
+  cancel:'mutation Withdraw($r:String!){cancelReservation(cancelReservationInput:{reservationId:$r}){uuid}}',
+};
+export const day=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(t));
+export function requireSafe(value,code='schema'){if(!value)throw Error(code);}
+function key(v){requireSafe(typeof v==='string'&&/^[a-zA-Z0-9_-]{3,128}$/.test(v));return v;}
+function instant(v){
+  requireSafe(typeof v==='string'&&/(Z|[+-]\d\d:\d\d)$/.test(v)&&Number.isFinite(Date.parse(v)));
+  return Date.parse(v);
+}
+export function identity(token){
+  requireSafe(token&&/^[\w-]+\.[\w-]+\.[\w-]+$/.test(token),'missing_token');
+  let data;
+  try {data=JSON.parse(atob(token.split('.')[1].replaceAll('-','+').replaceAll('_','/')));}catch{throw Error('invalid_token');}
+  requireSafe(Number.isSafeInteger(data?.exp)&&data.exp<1e11,'invalid_token');
+  requireSafe(data.exp*1000>Date.now()+60000,'expired');
+  return {c:key(data.clientUuid),u:key(data.userUuid||data.sub),expires:new Date(data.exp*1000).toISOString()};
+}
+export function transport(token,send=fetch,delay=ms=>new Promise(r=>setTimeout(r,ms))){
+  let calls=0,blocked=false;
+  const api=async (name,variables={})=>{
+    requireSafe(!blocked,'auth');
+    const write=['reserve','cancel'].includes(name);
+    requireSafe(name==='gym'||Object.hasOwn(docs,name));
+    for(let n=0;n<2;n++){
+      requireSafe(++calls<=28,'limit');
+      let response;
+      try {
+        response=await send(endpoint+(name==='gym'?'client/client/'+key(variables.c):'graph/graphql'),{
+          method:name==='gym'?'GET':'POST',redirect:'error',signal:AbortSignal.timeout(4500),
+          headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+          body:name==='gym'?undefined:JSON.stringify({query:docs[name],variables}),
+        });
+      } catch {throw Error('network');}
+      if([401,403].includes(response.status)){blocked=true;throw Error('auth');}
+      if(response.status===429||response.status>=500){
+        const retry=response.headers.get('retry-after');
+        if(n||write||(retry!==null&&!(Number(retry)>=0&&Number(retry)<=2)))throw Error('backoff');
+        await delay(Math.max(500,Number(retry)*1000)+Math.random()*500);
+        continue;
+      }
+      requireSafe(response.ok,'refused');
+      let json;
+      try{json=await response.json();}catch{throw Error('schema');}
+      if(json?.errors?.length) {
+        const codes=json.errors.map(x=>x?.extensions?.code);
+        if(codes.some(x=>['UNAUTHENTICATED','FORBIDDEN'].includes(x))){blocked=true;throw Error('auth');}
+        throw Error('refused');
+      }
+      requireSafe(json&& (name==='gym'||json.data));
+      return name==='gym'?json:json.data;
+    }
+  };
+  api.count=()=>calls;
+  return api;
+}
+export async function inspect(api,who,date){
+  const {c,u}=who;
+  const {me}=await api('profile',{c,u});
+  requireSafe(me?.clientUuid===c&&me?.userUuid===u&&key(me.clientUserUuid),'identity');
+  const gym=await api('gym',{c});
+  requireSafe(typeof gym?.name==='string'&&gym.name.length>0&&typeof me.firstName==='string');
+  const {classes}=await api('schedule',{d:date});
+  requireSafe(Array.isArray(classes));
+  const sessions=classes.filter(x=>x.typeName==='CrossFit'&&x.title==='CrossFit').map(x=>{
+    requireSafe(day(instant(x.startDatetime))===date);
+    return {id:key(x.uuid),start:x.startDatetime,end:x.endDatetime,spots:x.spotsAvailable,coach:x.mainCoach?.firstName};
+  });
+  const mine=await reservations(api,me);
+  return {me,gym:gym.name,sessions,mine};
+}
+async function reservations(api,me){
+  const {mine}=await api('reservations');
+  requireSafe(Array.isArray(mine));
+  for(const r of mine){
+    requireSafe(r.clientUuid===me.clientUuid&&r.clientUserUuid===me.clientUserUuid,'identity');
+    key(r.uuid);key(r.calendarItemUuid);instant(r.reservationStart);
+    requireSafe(typeof r.isCancelled==='boolean'&&typeof r.isActive==='boolean'&&typeof r.waitlisted==='boolean');
+    requireSafe(!(r.isCancelled&&r.isActive)&& (r.isCancelled||r.isActive),'ambiguous');
+  }
+  return mine.filter(r=>r.isActive&&!r.isCancelled);
+}
+function find(mine,session){
+  const rows=mine.filter(x=>x.calendarItemUuid===session.id);
+  requireSafe(rows.length<=1&&rows.every(x=>instant(x.reservationStart)===instant(session.start)),'ambiguous');
+  return rows[0];
+}
+function outcome(status,reason,extra={}){return {status,reason,...extra};}
+export async function execute(api,who,job,fence,now=Date.now){
+  let attempted=false;
+  try{
+    const cancel=job.status==='cancel_requested'||job.kind==='skip_withdraw';
+    requireSafe(cancel||job.status==='booking','unsupported');
+    const start=instant(job.session_start);
+    requireSafe(job.class_type==='CrossFit'&&day(start)===job.session_date,'session');
+    requireSafe(start>now(),'started');
+    if(cancel)requireSafe(start-now()>31*60000,'late');
+    const {me,sessions,mine}=await inspect(api,who,job.session_date);
+    const candidates=sessions.filter(x=>instant(x.start)===start);
+    requireSafe(candidates.length===1,'session');
+    const session=candidates[0];
+    requireSafe(instant(session.end)===instant(job.session_end),'session');
+    const current=find(mine,session);
+    if(cancel&&!current)return outcome('verifying','absent');
+    if(!cancel&&current)return outcome(current.waitlisted?'waitlisted':'booked','existing');
+    if(!cancel)requireSafe(!mine.some(x=>day(x.reservationStart)===job.session_date),'conflict');
+    requireSafe(!job.previous_attempt,'ambiguous');
+    const {item}=await api('detail',{id:session.id});
+    requireSafe(item?.uuid===session.id&&item.calendarItemType?.name==='CrossFit'&&instant(item.startDatetime)===start,'session');
+    requireSafe(item.price===0,'payment');
+    let input,cutoff;
+    if(cancel){
+      requireSafe(current.lateCancel===false&&Number.isSafeInteger(item.registrationLateCancelOffset)&&item.registrationLateCancelOffset>=0,'penalty');
+      cutoff=start-(Math.max(30,item.registrationLateCancelOffset)+1)*60000;
+      requireSafe(now()<cutoff,'late');
+      input={r:current.uuid};
+    }else{
+      const open=item.registrationStartOffset, close=item.registrationEndOffset;
+      requireSafe(Number.isSafeInteger(open)&&Number.isSafeInteger(close)&&open>close&&close>=0,'window');
+      const opens=start-open*60000;
+      if(now()<opens)return outcome('defer','not_open',{retry_at:new Date(opens).toISOString()});
+      cutoff=start-close*60000;
+      requireSafe(now()<cutoff,'window');
+      requireSafe(Number.isSafeInteger(item.spotsAvailable)&&item.spotsAvailable>=0);
+      if(item.spotsAvailable===0){
+        requireSafe(job.join_waitlist===true,'full');
+        // No verified waitlist-specific operation or opt-out guarantee.
+        return outcome('fallback','waitlist_review');
+      }
+      requireSafe(job.join_waitlist===true,'waitlist_review');
+      const plans=me.subscriptions?.filter(x=>x.active===true);
+      requireSafe(plans?.length===1,'plan');
+      input={m:me.clientUserUuid,i:session.id,s:key(plans[0].subscriptionUuid)};
+    }
+    requireSafe(await fence(),'blocked');
+    requireSafe(now()<cutoff,cancel?'late':'window');
+    attempted=true;
+    const response=await api(cancel?'cancel':'reserve',input);
+    const confirmation=key((cancel?response.cancelReservation:response.createReservation)?.uuid);
+    if(cancel)requireSafe(confirmation===current.uuid,'ambiguous');
+    const updated=find(await reservations(api,me),session);
+    if(cancel&&!updated)return outcome('cancelled','verified');
+    if(!cancel&&updated?.uuid===confirmation)return outcome(updated.waitlisted?'waitlisted':'booked','verified');
+    return outcome('verifying','ambiguous');
+  }catch(error){
+    const reason=safeReason(error);
+    return outcome(attempted||['ambiguous','identity'].includes(reason)?'verifying':'fallback',reason);
+  }
+}
+export function safeReason(error){
+  const allowed=['network','auth','backoff','schema','session','identity','ambiguous','invalid_token','expired','missing_token','payment','refused','plan','conflict','started','limit','penalty','window','late','full','waitlist_review','blocked','unsupported'];
+  return allowed.includes(error?.message)?error.message:'schema';
+}
