@@ -625,3 +625,56 @@ test('bus safely releases a replacement, fences leases, and stops after three ab
   await c.asUser(c.studio);
   assert.ok((await c.query('select agent_bus_health() h'))[0].h.events.some(x=>x.state==='stopped'));
 });
+
+test('native reservation executor is owner-bound, never leases Ask, fences the provider effect and hands off safely',async t=>{
+  const c=await setup(t);
+  await c.db.exec(read('supabase/migrations/20261228204500_workout_reschedule.sql'));
+  await c.db.exec(`
+    alter table studio_access add column studio_role text default 'builder';
+    update studio_access set studio_role='owner' where user_id='${c.studio}';
+    create schema realtime;
+    create function realtime.send(jsonb,text,text,boolean) returns void language sql as $$select null::void$$;
+    create schema net; create table net.wakes(nonce text);
+    create function net.http_post(url text,body jsonb,headers jsonb,timeout_milliseconds int) returns void language sql as
+      $$insert into net.wakes values(headers->>'x-olt-wake')$$;
+  `);
+  await c.db.exec(read('supabase/migrations/20261228224035_agent_bus.sql'));
+  await c.db.exec(read('supabase/migrations/20261228233753_pushpress_executor.sql'));
+  const call=async(op,a={})=>(await c.query('select public.olt_pp_control($1,$2::jsonb) x',[op,a]))[0].x;
+  const owner={user:c.studio,origin:'https://abcdefghijklmnopqrst.supabase.co'};
+  await c.asUser(c.studio);
+  await assert.rejects(call('register',owner),/permission denied/);
+  await c.asUser(c.otherStudio);
+  await assert.rejects(call('status',owner),/permission denied/);
+  await c.db.exec('reset role; set role service_role');
+  await assert.rejects(call('register',{...owner,user:c.otherStudio}),/denied/);
+  assert.equal((await call('register',owner)).mode,'read');
+  await assert.rejects(call('enable',owner),/check first/);
+  const session=await call('check',owner);
+  const binding='sample';
+  await call('health',{...session,binding,expires:new Date(Date.now()+86400000).toISOString(),ms:250,calls:4});
+  const id=await c.insertReservation({date:'2030-12-31',startSql:"now()+interval '5 hours'",endSql:"now()+interval '6 hours'",status:'requested'});
+  assert.equal((await c.query('select * from net.wakes')).length,0);
+  await c.db.exec("insert into agent_requests(connection_id,owner_id,app,agent,question) select id,owner_id,app,agent,'sample' from agent_private.connections where agent='muse'");
+  await call('enable',{...owner,binding});
+  const [wake]=await c.query('select * from net.wakes');
+  const run=await call('start',wake);
+  await assert.rejects(call('start',wake),/denied/);
+  const job=await call('claim',run);
+  assert.equal(job.id,id);
+  assert.equal(await call('claim',run),null);
+  await c.asWorker(c.muse);
+  assert.equal((await c.worker('workout_reserve_worker','claim')).r,null);
+  await c.db.exec('reset role');
+  const details={run:run.run,id,lease:job.lease,expected:job.status};
+  assert.equal(await call('fence',details),true);
+  assert.equal(await call('fence',details),false);
+  assert.equal((await call('finish',{...details,outcome:'booked',reason:'verified',calls:7,ms:800})).outcome,'booked');
+  await assert.rejects(call('finish',{...details,outcome:'booked'}),/stale/);
+  assert.equal((await call('status',owner)).history[0].outcome,'booked');
+  await call('disable',owner);
+  assert.equal((await call('status',owner)).mode,'off');
+  await assert.rejects(call('claim',run),/inactive/);
+  await c.asWorker(c.muse);
+  assert.equal((await c.worker('agent_worker','claim')).r.question,'sample');
+});

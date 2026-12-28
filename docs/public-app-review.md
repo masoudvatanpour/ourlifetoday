@@ -718,6 +718,33 @@ Affected surfaces are the Studio workout view, paired Ask inboxes in Workout, Di
 |19 Jurisdiction|Verify · existing review|Verify · existing review|Verify · host location before enabling relay|
 |20 Other risks|Observed · simulated lease and fee tests|Observed · simulated scope and revocation tests|Verify · live two-account and receiver tests pending|
 
+## 2026-12-28 · Optional reservation executor
+
+No public navigation, game, static workout or sign-in behavior changes. The executor panel renders only in owner Connection Center. Existing Workout renders the reservation detail. The function authenticates owners or consumes one-use database dispatches. See the executor runbook before enabling any provider interaction.
+
+| Check | Connection Center | Workout |
+|---|---|---|
+|1 Privacy | Verify · review disclosure before broadening access. Owner-only profile comparison. | Observed · no provider response stored in the queue. |
+|2 Terms | Action · written provider permission before access. | Verify · booking and fee rules before writes. |
+|3 Cookies | Observed · no new browser storage. | Observed · unchanged. |
+|4 Consent | N/A · no marketing. | N/A · no tracking changes. |
+|5 Refunds | N/A · no checkout. | Observed · no payment action. |
+|6 Forms | Observed · explicit read check and confirmation. | Observed · existing request consent. |
+|7 Minimization | Observed · no token input, no attendee data. | Observed · private receipts use job and transition. |
+|8 Analytics | Observed · operational log only. | Observed · no external analytics. |
+|9 Embeds | N/A · server calls only. | N/A · no embeds. |
+|10 Accessibility | Verify · on-device status and keyboard checks. | Verify · status on a physical device. |
+|11 Alt text | N/A · no images. | N/A · no images. |
+|12 Contrast | Verify · existing panel styles on device. | Observed · unchanged. |
+|13 Keyboard | Observed · native controls. | Observed · unchanged. |
+|14 Labels | Observed · separate check, enable and revoke actions. | Observed · verification and fee messages. |
+|15 Reviews | N/A · none. | N/A · none. |
+|16 Claims | Verify · no end-to-end latency claim. | Verify · live confirmation still required. |
+|17 Operator | Verify · provider approval. | Verify · gym terms. |
+|18 Rights | Observed · no third-party assets. | N/A · unchanged. |
+|19 Jurisdiction | Verify · current operator terms. | Verify · existing privacy review. |
+|20 Other risks | Observed · unauthenticated status denied. Verify live account isolation. | Observed · simulated replay and late guards. Verify approved provider behavior. |
+
 ## 2026-12-28 · Owner OAuth pilot
 Adult Studio owner only. The directory, games, billing, worker and manual pairing permissions are unchanged. Read columns apply individually to Shopping, Reminders, Rental Brain, Family Goals, saved answers and personal workouts. Their existing bounded projections are reused. Today’s gym import is separately selectable. All require explicit owner consent. Verify provider and legal conditions again before broadening access.
 

@@ -1,3 +1,4 @@
+import PushPressExecutor from '../components/PushPressExecutor';
 import { Consent, DelegatedAccess } from "../components/DelegatedAccess";
 import { pendingConsent } from "../lib/authorization";
 import BusHealth from '../components/BusHealth';
@@ -38,6 +39,7 @@ export default function Connections() {
       {owner ? <>
         <StudioTeam accountId={supabaseUser.id}/>
         <BusHealth key={supabaseUser.id}/>
+        <PushPressExecutor key={"pp-"+supabaseUser.id}/>
         <DelegatedAccess/>
         <IntegrationOverview owner accountId={supabaseUser.id}/>
       </> : <ManagedConnections member={supabaseUser.id}/>}
