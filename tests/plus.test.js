@@ -99,3 +99,12 @@ test('preview requires an HTTPS origin without a path or trailing slash',()=>{
  for(const BILLING_ORIGIN of ['invalid','https://example.org/','https://example.org/pricing','http://example.org'])
    assert.equal(configured({...config,BILLING_ORIGIN}),false);
 });
+
+test('checkout returns only after verified access and preserves the starting app',async()=>{
+ const {checkoutDestination}=await import('../src/lib/returnRoute.js');
+ for(const plan of [null,{error:true},{plus:false},{plus:'true'}])
+   assert.equal(checkoutDestination(true,false,plan),null);
+ assert.equal(checkoutDestination(false,false,{plus:true}),null);
+ assert.equal(checkoutDestination(true,false,{plus:true}),'/apps/');
+ assert.equal(checkoutDestination(true,true,{plus:true}),'/rentals');
+});

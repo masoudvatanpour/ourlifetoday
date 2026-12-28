@@ -561,3 +561,7 @@ Rechecked checks 1–20 for Family Plus and Rental Brain. The sandbox Edge Funct
 ### Family Plus preview checkout and login · 27 December 2026
 
 Rechecked items 1–20 separately for Plans, Login and Rental Brain against the existing review. Plans checks the hosted Stripe origin before navigation. The preview build verifies the dedicated origin and reads only the sandbox enable flag. Signed-in login links can return to the exact pricing path. Rental Brain access rules and signed-out content are unchanged. No new inputs, tracking or public purchase flow. Verify mobile Google return, both billing intervals and entitlement activation with a signed-in test account. Existing release conditions still apply.
+
+### Checkout return · 28 December 2026
+
+Rechecked 1–20 for Plans, Rental Brain and All Apps. The isolated preview confirmed a monthly trial and database access. Plans now waits for verified access with limited retries, then returns to the directory or Rental Brain. The directory omits unavailable library and workout checks in this preview only. No new inputs, vendors, public routes or grants. Verify the revised return on mobile and the first paid sandbox invoice separately.

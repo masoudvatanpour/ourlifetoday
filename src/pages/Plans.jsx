@@ -1,8 +1,9 @@
-import {useEffect,useState} from 'react';
+import {useEffect,useState,useRef} from 'react';
 import {Check,ArrowLeft,Star} from 'lucide-react';
 import {Brand} from '../components/Brand';
 import {useAuth} from '../lib/AuthContext';
 import {billing,sandbox,usePlan} from '../lib/plan';
+import {checkoutDestination} from '../lib/returnRoute';
 import './Plans.css';
 
 const guides={
@@ -31,10 +32,20 @@ function Compare({user,pending}){
   const [plan,retry]=usePlan(sandbox && !!user);
   const params=new URLSearchParams(location.search);
   const rental=params.get('from')==='rentals';
+  const checks=useRef(0);
   const returned=params.get('checkout')==='complete';
   useEffect(()=>{
-    if(returned && rental && plan?.plus) location.replace('/rentals');
-  },[returned,rental,plan]);
+    const destination=checkoutDestination(returned,rental,plan);
+    if(destination){location.replace(destination);return;}
+    if(!returned || !plan || plan.error || !user || pending)return;
+    if(checks.current>=4 || document.hidden || !navigator.onLine)return;
+    const timer=setTimeout(()=>{
+      if(document.hidden || !navigator.onLine)return;
+      checks.current++;
+      retry();
+    },1500 * 2**checks.current);
+    return ()=>clearTimeout(timer);
+  },[returned,rental,plan,user,pending]);
   async function open(action){
     setBusy(true);failed(false);
     try{
@@ -64,7 +75,7 @@ function Compare({user,pending}){
           !plan?<p role="status">Checking your plan…</p>:plan.error?<button className="plan-action" onClick={retry}>Plan unavailable · Retry</button>:
           <>
             {plan.plus && <p>Family Plus · {plan.status}</p>}
-            {returned && !plan.plus && <button className="plan-action" onClick={retry}>Refresh activation status</button>}
+            {returned && !plan.plus && <button className="plan-action" onClick={retry}>Check activation again</button>}
             {plan.customer && <button disabled={busy} className="plan-action" onClick={()=>open('portal')}>Manage subscription</button>}
             {!plan.plus && !plan.subscribed && !returned && <>
               <p>Adults only. {plan.trial?'After 14 days, the':'The'} plan renews at {price} {annual?'yearly':'monthly'} until canceled. Cancel in My subscription before renewal.</p>

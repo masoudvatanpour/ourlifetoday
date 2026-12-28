@@ -103,7 +103,7 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
       if (error) throw error;
       return data?.enabled ?? false;
     }
-    const readers = {library:loadLibrary,benefits:loadBenefits,studio:loadStudio,workout:loadWorkout};
+    const readers = import.meta.env.VITE_BILLING_SANDBOX==='true' ? {studio:loadStudio,benefits:loadBenefits} : {library:loadLibrary,benefits:loadBenefits,studio:loadStudio,workout:loadWorkout};
     const pollers = Object.fromEntries(Object.entries(readers).map(([key,reader]) => [key,startBoundedPoll({
       key:'directory-'+key,authKey:'directory-'+key+':'+user.id,
       policy: ['library','benefits'].includes(key)?pollPolicies.directoryCount:pollPolicies.directoryCatalog,
@@ -126,7 +126,8 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
   const training = resources.workout.value;
   const { personalApps, familyApps, studioApps, adminApps } = prioritizePersonalApps({ training, studio, signedIn: !!user });
   const current = category === 'Studio' && !studioApps.length ? 'All apps' : category;
-  const summary = directoryStatus(resources,online);
+  const billingPreview = import.meta.env.VITE_BILLING_SANDBOX==='true';
+  const summary = directoryStatus(billingPreview ? {studio:resources.studio,benefits:resources.benefits} : resources,online);
 
   async function toggleTraining() {
     if (!user || !online || saving || resources.workout.phase !== 'ready') return;
@@ -151,7 +152,7 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
       : [{ title: 'Kids & family', apps: familyApps }, { title: 'My apps', apps: personalApps }]),
     { title: 'Studio', apps: studioApps },
   ];
-  const initialChecksPending = !!user && ['studio','workout'].some(key =>
+  const initialChecksPending = !!user && (billingPreview?['studio']:['studio','workout']).some(key =>
     resources[key].phase === 'loading' && resources[key].checkedAt === null);
   const showSkeleton = !gateExpired && (sessionLoading || initialChecksPending);
   const results = groups.filter(s => current === 'All apps' || current === s.title)
@@ -183,7 +184,7 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
               {resources.studio.phase === 'error' && <p>Studio availability could not be verified.</p>}
               {resources.workout.phase === 'error' && <p>Workout preference could not be verified.</p>}
             </div>
-            <button className="olt-quiet" disabled={!online || saving || Object.values(resources).some(item=>item.phase==='loading')}
+            <button className="olt-quiet" disabled={!online || saving || Object.values(billingPreview?[resources.studio,resources.benefits]:resources).some(item=>item.phase==='loading')}
               onClick={()=>refreshRef.current?.()}><RefreshCw size={16} aria-hidden/>Refresh apps</button>
           </div>}
           {error && <p className="directory-status" data-tone="warning" role="alert">{error}</p>}
@@ -199,7 +200,7 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
             <section key={title} aria-label={groupLabels[title] || title}>
               {current !== title && <h2>{groupLabels[title] || title}</h2>}
               <div className="app-grid">
-                {apps.map(app => <AppCard key={app.href} app={app} attention={user ? countStatus(app.href==='/library' ? resources.library : app.href==='/benefits' ? resources.benefits : null,online) : null} locked={!user && (title === 'My apps' || app.href === '/goals')} />)}
+                {apps.map(app => <AppCard key={app.href} app={app} attention={user ? countStatus(app.href==='/library' && !billingPreview ? resources.library : app.href==='/benefits' ? resources.benefits : null,online) : null} locked={!user && (title === 'My apps' || app.href === '/goals')} />)}
               </div>
             </section>
           ))}

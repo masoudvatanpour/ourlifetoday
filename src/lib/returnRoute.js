@@ -18,3 +18,9 @@ export function returnRoute(path) {
   if (/^\/(goals|today|dashboard|report|history|rewards)\/?$/.test(path)) return '/goals';
   return '/apps/';
 }
+
+// Only navigate after the signed-in plan lookup confirms access.
+export function checkoutDestination(returned, rental, plan) {
+  if (!returned || plan?.plus !== true) return null;
+  return rental ? '/rentals' : '/apps/';
+}
