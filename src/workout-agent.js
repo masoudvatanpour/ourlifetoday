@@ -97,7 +97,6 @@ async function start() {
     if (readError) throw readError;
     plans = new Map(rows.map(row=>[row.day,row]));
   }
-  await Promise.all([loadReserve(), loadLogs(), loadFeed(), loadPlans()]);
   function show(day) {
     const dates = [...new Set([today(),addDays(today(),1),...[...plans.keys()].filter(key=>key>today())])].sort();
     const feed = result.feed;
@@ -117,13 +116,16 @@ async function start() {
   }
   // Reserve tab (Studio only): schedule snapshot + my reservation queue.
   window.reserveState = { enabled: Boolean(studio), sessions: [], reservations: [], checkedAt: null, error: null, actionError: null };
+  let submitting = false;
+  let reserveVersion = 0;
   async function loadReserve() {
+    const version = ++reserveVersion;
     if (!studio) return;
     const actionError = window.reserveState?.actionError || null;
     try {
       const schedReq = supabase.from('workout_schedule').select('payload,updated_at').abortSignal(AbortSignal.timeout(8000)).maybeSingle();
-      const skipSelect = 'id,session_start,session_end,session_date,coach,source,status,detail,skipped_at,withdraw_state,auto_logged,correction_needed';
-      const legacySelect = 'id,session_start,session_date,coach,source,status,detail';
+      const skipSelect = 'id,created_at,updated_at,session_start,session_end,session_date,coach,source,status,detail,skipped_at,withdraw_state,auto_logged,correction_needed';
+      const legacySelect = 'id,created_at,updated_at,session_start,session_date,coach,source,status,detail';
       let { data: rows, error: e2 } = await supabase.from('workout_reservations')
         .select(skipSelect).gte('session_date', today()).order('session_start')
         .abortSignal(AbortSignal.timeout(8000));
@@ -133,33 +135,46 @@ async function start() {
           .abortSignal(AbortSignal.timeout(8000)));
       }
       const { data: sched, error: e1 } = await schedReq;
+      if (version !== reserveVersion) return;
       if (e1 || e2) throw e1 || e2;
       window.reserveState = { enabled: true, sessions: sched?.payload?.sessions || [],
         reservations: rows || [], checkedAt: sched?.payload?.checked_at || sched?.updated_at || null,
         error: null, actionError };
     } catch {
+      if (version !== reserveVersion) return;
       window.reserveState = { ...window.reserveState, enabled: true, actionError,
-        error: 'Reservations unavailable — the Reserve migration may not have run yet.' };
+        error: 'Could not refresh reservations. Check PushPress before retrying.' };
     }
   }
-  window.reserveAction = async (kind, value) => {
+  window.reserveAction = async (kind, value, late = false) => {
+    if (submitting || !studio) return;
+    submitting = true;
     let actionError = null;
+    const notice = document.getElementById('reservation-feedback');
+    if (notice) notice.textContent = kind === 'refresh' ? 'Checking status…' : 'Saving…';
     try {
-      const { error } = kind === 'book'
-        ? await supabase.rpc('request_reservation', { args: {
-            starts_at: value, join_waitlist: true,
-            client_request_id: 'app-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10) } })
-        : kind === 'skip'
-        ? await supabase.rpc('skip_reservation', { args: { id: value } })
-        : kind === 'unskip'
-        ? await supabase.rpc('unskip_reservation', { args: { id: value } })
-        : await supabase.rpc('cancel_reservation', { args: { id: value } });
-      if (error) throw error;
-    } catch {
-      actionError = 'Could not save that change. Please try again.';
+      if (kind !== 'refresh') {
+        const { data: receipt, error } = kind === 'book'
+          ? await supabase.rpc('request_reservation', { args: {
+              starts_at: value, accept_late_cancel: late, join_waitlist: true,
+              client_request_id: 'app-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10) } })
+          : kind === 'skip'
+          ? await supabase.rpc('skip_reservation', { args: { id: value } })
+          : kind === 'unskip'
+          ? await supabase.rpc('unskip_reservation', { args: { id: value } })
+          : await supabase.rpc('cancel_reservation', { args: { id: value } });
+        if (error) throw error;
+        if (!receipt?.id || !receipt.status) throw new Error('Missing receipt');
+      }
+    } catch (error) {
+      actionError = error.message === 'late cancellation confirmation required'
+        ? 'The late cancellation window has started. Review the time and try again.'
+        : error.message === 'daily limit reached' ? 'Request limit reached. Check PushPress directly.'
+        : ['23505','P0001'].includes(error.code) ? 'Change not saved. Check your reservation before retrying.'
+        : 'Could not confirm this change. Check status before retrying.';
     }
     window.reserveState = { ...window.reserveState, actionError };
-    await loadReserve();
+    try { await loadReserve(); } finally { submitting = false; }
     const onLog = document.querySelector('.tab[data-day="log"][aria-selected="true"]');
     const onReserve = document.querySelector('.tab[data-day="reserve"][aria-selected="true"]');
     show(onLog ? 'log' : onReserve ? 'reserve' : (window.workoutView()?.day?.date || today()));
@@ -201,7 +216,7 @@ async function start() {
     await loadLogs();
     show(document.querySelector('.tab[data-day="log"][aria-selected="true"]') ? 'log' : (window.workoutView()?.day?.date || today()));
   };
-  await loadReserve();
+  await Promise.all([loadReserve(), loadLogs(), loadFeed(), loadPlans()]);
   show(today());
   updateStatus();
   const personalWarning = document.getElementById('personal-warning');

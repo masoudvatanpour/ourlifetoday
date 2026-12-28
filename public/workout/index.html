@@ -276,7 +276,10 @@ function reserveHtml() {
   const dates = Object.keys(byDate).sort().slice(0, 8);
   const checked = st.checkedAt ? new Date(st.checkedAt) : null;
   const staleH = checked ? (Date.now() - checked) / 36e5 : 999;
-  let html = tabsHtml() + `<p class="reserve-note">CrossFit only. Weekdays default 11:30 AM, Saturday 8:30 AM — Muse books a week ahead and joins the waitlist if full. Change any day below; the default is withdrawn and your pick booked instead. Skip this day if you will not attend — Muse will not auto-log a skipped day.</p>`;
+  const time = value => new Date(value).toLocaleTimeString("en-US", {timeZone:"America/Los_Angeles",hour:"numeric",minute:"2-digit"});
+  let html = tabsHtml() + `<p class="reserve-note">Pacific time · Changes cancel the old spot first. A new spot isn’t guaranteed. For urgent changes, check PushPress.</p>
+    <button type="button" class="options-button" data-check-reservations>Check status</button>
+    <p class="reserve-note" role="status" id="reservation-feedback"></p>`;
   if (st.error) html += `<p class="reserve-note" role="alert">${esc(st.error)}</p>`;
   html += reserveActionErrorHtml();
   if (!dates.length) html += `<section class="card state"><p>No schedule captured yet. Muse refreshes it with the twice-daily workout pull.</p></section>`;
@@ -289,8 +292,19 @@ function reserveHtml() {
     const selected = cur ? sessions.find(s => new Date(s.starts_at).getTime() === new Date(cur.session_start).getTime()) : def;
     const label = new Date(date+"T12:00:00").toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"});
     html += `<section class="card reserve-day"><h3>${esc(label)}</h3>`;
-    if (cur) html += `<p class="reserve-status">${esc(cur.status.replace("_"," "))} · ${esc(new Date(cur.session_start).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}))}${cur.source==="default" ? " (default)" : ""}</p>${cur.detail && cur.detail !== "too late to withdraw" ? `<p class="reserve-note">${esc(cur.detail)}</p>` : ""}`;
-    if (cur?.status !== "skipped") html += `<div class="reserve-row"><label class="reserve-note" for="rs-${date}">Time</label>
+    const rows = st.reservations.filter(r => r.session_date === date);
+    const waiting = rows.find(r => r.status === "awaiting_cancel");
+    const last = rows.sort((a,b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))[0];
+    if (cur) {
+      const state = {requested:"Queued", booking:"Claimed", cancel_requested:cur.detail === "Cancellation claimed by worker" ? "Cancellation claimed" : "Cancellation queued", verifying:"Check PushPress"}[cur.status] || cur.status;
+      html += `<p class="reserve-status" role="status">${esc(state)} · ${time(cur.session_start)}</p>`;
+      if (waiting) html += `<p class="reserve-note" role="status">Change to ${time(waiting.session_start)} queued at ${time(waiting.created_at)}. Waiting for cancellation.</p>`;
+      if (cur.updated_at) html += `<p class="reserve-note">Last update · ${time(cur.updated_at)}</p>`;
+      if (cur.detail && cur.detail !== "Cancellation claimed by worker" && cur.detail !== "too late to withdraw") html += `<p class="reserve-note">${esc(cur.detail)}</p>`;
+    } else if (last && ["failed","expired","full","cancelled"].includes(last.status)) {
+      html += `<p class="reserve-note" role="status">${esc(last.status)} · ${time(last.session_start)} · Check PushPress before retrying.</p>`;
+    }
+    if (!["skipped","booking","cancel_requested"].includes(cur?.status)) html += `<div class="reserve-row"><label class="reserve-note" for="rs-${date}">Time</label>
       <select id="rs-${date}" data-reserve-date="${date}" ${staleH > 48 ? "disabled" : ""}>
       ${sessions.map(s=>`<option value="${esc(s.starts_at)}" ${selected && s.starts_at===selected.starts_at ? "selected" : ""}>${esc(s.time_label || s.local_time)}${s.coach ? " · "+esc(s.coach) : ""}${s.spots_left != null ? " · "+esc(s.spots_left)+" spots" : ""}</option>`).join("")}
       </select>
@@ -376,11 +390,16 @@ function render() {
 }
 
 document.addEventListener("click", e => {
+  if (e.target.closest("[data-check-reservations]")) return window.reserveAction?.("refresh");
   const book = e.target.closest("[data-reserve-book]");
   const cancel = e.target.closest("[data-reserve-cancel]");
   if (book) {
     const sel = document.querySelector(`[data-reserve-date="${book.dataset.reserveBook}"]`);
-    if (sel && window.reserveAction) window.reserveAction("book", sel.value);
+    const old = reservationFor(book.dataset.reserveBook);
+    const late = old && old.status !== "requested" && Date.parse(old.session_start) !== Date.parse(sel?.value)
+      && Date.now() >= Date.parse(old.session_start) - 30*60000;
+    if (late && !window.confirm("The original class is inside the late cancellation window or has started. A fee may apply. Request this change?")) return;
+    if (sel && window.reserveAction) window.reserveAction("book", sel.value, Boolean(late));
   }
   if (cancel && window.reserveAction) window.reserveAction("cancel", cancel.dataset.reserveCancel);
   const skip = e.target.closest("[data-reserve-skip]");

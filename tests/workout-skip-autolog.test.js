@@ -488,3 +488,47 @@ test('PR #54 metering wrappers keep skip_withdraw, mark_auto_logged and 12/min l
   const logBody = (await ctx.query(`select pg_get_functiondef('agent_private.workout_log_worker_metered_body(text,jsonb)'::regprocedure) as def`))[0].def;
   assert.match(logBody, /mark_auto_logged/);
 });
+
+test('reschedule holds one replacement until a verified cancellation, including an earlier target', async t => {
+  const c = await setup(t);
+  await c.db.exec(read('supabase/migrations/20261228204500_workout_reschedule.sql'));
+  const run = (op, args) => c.worker('workout_reserve_worker', op, args);
+  for (const outcome of ['cancelled','failed','late']) {
+    const start = new Date(Date.now() + (outcome === 'cancelled' ? 48 : outcome === 'failed' ? 72 : 96)*3600000);
+    const date = start.toISOString().slice(0,10);
+    const old = await c.insertReservation({date, startSql: "now()+interval '5 days'", endSql: "now()+interval '121 hours'"});
+    const session = {date, starts_at:start.toISOString(), ends_at:new Date(+start+3600000).toISOString(),class_type:'CrossFit'};
+    await c.query("insert into workout_schedule(id,payload) values(1,$1) on conflict(id) do update set payload=excluded.payload",[{sessions:[session]}]);
+    await c.asUser(c.outsider);
+    await assert.rejects(c.rpc('request_reservation',session),/sign in required/);
+    await c.asUser(c.studio);
+    const request = {...session,client_request_id:randomUUID()};
+    const result = await c.rpc('request_reservation',request);
+    assert.equal(result.status,'awaiting_cancel');
+    assert.equal((await c.rpc('request_reservation',request)).id,result.id);
+    assert.equal((await c.rpc('request_reservation',session)).id,result.id);
+    await c.asUser(c.otherStudio);
+    assert.equal((await c.query('select id from workout_reservations where id=$1',[result.id])).length,0);
+    if (outcome==='late') {
+      await c.db.exec('reset role');
+      await c.query("update workout_reservations set session_start=now()+interval '20 minutes',session_end=now()+interval '80 minutes' where id=$1",[old]);
+      await c.asWorker(c.muse);
+      assert.equal((await run('claim')).r,null);
+      continue;
+    }
+    await c.asWorker(c.muse);
+    const first = (await run('claim')).r;
+    assert.equal(first.id,old);
+    assert.equal(first.status,'cancel_requested');
+    assert.equal((await run('claim')).r,null);
+    assertWorkerOk(await run('complete',{id:old,lease:first.lease,status:outcome}));
+    const second = (await run('claim')).r;
+    if (outcome==='failed') {
+      assert.equal(second,null);
+    } else {
+      assert.equal(second.id,result.id);
+      assertWorkerOk(await run('complete',{id:second.id,lease:second.lease,status:'booked'}));
+      assert.equal((await c.dayStatus(c.muse,date)).r.reserved,true);
+    }
+  }
+});
