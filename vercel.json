@@ -1,5 +1,17 @@
 {
+  "headers": [
+    { "source": "/(oauth/authorize|admin/connections)", "headers": [
+      { "key": "Referrer-Policy", "value": "no-referrer" },
+      { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" },
+      { "key": "Cache-Control", "value": "private, no-store" }
+    ] }
+  ],
   "rewrites": [
+    { "source": "/.well-known/oauth-authorization-server", "destination": "/oauth-issuer.json" },
+    { "source": "/.well-known/oauth-protected-resource/mcp", "destination": "/oauth-resource.json" },
+    { "source": "/.well-known/oauth-protected-resource", "destination": "/oauth-resource.json" },
+    { "source": "/oauth/token", "destination": "/api/oauth-token" },
+    { "source": "/mcp", "destination": "/api/mcp" },
     { "source": "/", "destination": "/index.html" },
     { "source": "/dice", "destination": "/dice.html" },
     { "source": "/dice/", "destination": "/dice.html" },

@@ -1,0 +1,6 @@
+{
+  "resource": "https://ourlifetoday.com/mcp",
+  "authorization_servers": ["https://ourlifetoday.com"],
+  "bearer_methods_supported": ["header"],
+  "scopes_supported": ["olt.read"]
+}

@@ -717,3 +717,29 @@ Affected surfaces are the Studio workout view, paired Ask inboxes in Workout, Di
 |18 Rights|N/A · no assets|N/A · no assets|N/A · no assets|
 |19 Jurisdiction|Verify · existing review|Verify · existing review|Verify · host location before enabling relay|
 |20 Other risks|Observed · simulated lease and fee tests|Observed · simulated scope and revocation tests|Verify · live two-account and receiver tests pending|
+
+## 2026-12-28 · Owner OAuth pilot
+Adult Studio owner only. The directory, games, billing, worker and manual pairing permissions are unchanged. Read columns apply individually to Shopping, Reminders, Rental Brain, Family Goals, saved answers and personal workouts. Their existing bounded projections are reused. Today’s gym import is separately selectable. All require explicit owner consent. Verify provider and legal conditions again before broadening access.
+
+| Check | Connection Center and Google return | Each existing read tool | Gym import |
+|---|---|---|---|
+|1 Privacy|Verify OpenAI retention notice|Verify private record sharing|Verify gym sharing terms|
+|2 Terms|Verify client terms|Verify onward use|Verify feed license|
+|3 Storage|Observed tab request valid ten minutes|Observed no new browser storage|Observed same|
+|4 Tracking consent|N/A no new tracking|N/A no ads|N/A no ads|
+|5 Refunds|N/A no purchase|N/A no purchase|N/A no purchase|
+|6 Forms|Observed unchecked opt-in and denial|Observed per-tool selection|Observed independent selection|
+|7 Minimization|Observed digests and counters|Observed bounded owner reads|Observed only date-matched fields|
+|8 Analytics|Verify host logs|Observed usage counters|Observed same counters|
+|9 Embeds|Observed fixed outbound callback|N/A JSON only|N/A JSON only|
+|10 Accessibility|Observed 375px synthetic flow, verify screen reader|N/A client presentation|N/A client presentation|
+|11 Alt text|N/A text only|N/A JSON|N/A JSON|
+|12 Contrast|Verify rendered theme|N/A JSON|N/A JSON|
+|13 Keyboard|Observed Space selects permission|N/A JSON|N/A JSON|
+|14 Labels|Observed allow, deny, disconnect|Observed permission details|Observed separate gym label|
+|15 Reviews|N/A none|N/A none|N/A none|
+|16 Claims|Verify live renewal|Observed read only|Observed stale indicator|
+|17 Operator|Verify support for rollout|N/A no new operator|N/A no new operator|
+|18 Rights|N/A no media|Verify user text reuse|Verify gym rights|
+|19 Local rules|Verify jurisdictions before expansion|Verify family privacy|Verify fitness data handling|
+|20 Other|Observed signed-out gate and rotation in fixtures|Verify downstream retention especially family and answer data|Observed disabled feed empty|

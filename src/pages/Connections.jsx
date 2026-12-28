@@ -1,3 +1,5 @@
+import { Consent, DelegatedAccess } from "../components/DelegatedAccess";
+import { pendingConsent } from "../lib/authorization";
 import BusHealth from '../components/BusHealth';
 import { useEffect, useState } from 'react';
 import AppHeader from '../components/AppHeader';
@@ -9,6 +11,7 @@ import IntegrationOverview from '../components/IntegrationOverview';
 
 export default function Connections() {
   const {supabaseUser} = useAuth();
+  const [request]=useState(pendingConsent);
   const [owner,setOwner]=useState(false);
   const [access,setAccess]=useState(null);
   const [revision,setRevision]=useState(0);
@@ -27,6 +30,7 @@ export default function Connections() {
       {access===null?'Opening…':access==='error'?<><p>Couldn’t check access.</p><button className="olt-quiet" onClick={()=>{setAccess(null);setRevision(r=>r+1);}}>Try again</button></>:'This app is unavailable for this account.'}
     </main>
   </>;
+  if(owner && request) return <main className="content connection-center"><Consent request={request} user={supabaseUser}/></main>;
   return <>
     <AppHeader title="Connection center" />
     <main className="content connection-center">
@@ -34,6 +38,7 @@ export default function Connections() {
       {owner ? <>
         <StudioTeam accountId={supabaseUser.id}/>
         <BusHealth key={supabaseUser.id}/>
+        <DelegatedAccess/>
         <IntegrationOverview owner accountId={supabaseUser.id}/>
       </> : <ManagedConnections member={supabaseUser.id}/>}
     </main>

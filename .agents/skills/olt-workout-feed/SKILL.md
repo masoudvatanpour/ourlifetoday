@@ -47,3 +47,5 @@ Run `npm run verify` on Node 24, update the public review record if evidence or 
 - Rescheduling uses one active reservation and one nonclaimable awaiting_cancel row. Complete the original cancellation with cancelled only after checking the provider. If claim_again is true, claim again immediately within the existing budget. Verify the new spot before reporting booked. Never infer a booking from an accepted request. Check status reads the queue once and does not wake the worker.
 
 - The shared bus can now claim and complete reservation and result work. Keep its claim checks aligned with legacy worker changes, especially fee windows and skip rules. Test both paths. A browser status update is a signal to re-read the owner-scoped data. Preserve unsaved inputs.
+
+The owner may authorize today's gym import separately via OAuth. Keep this distinct from personal workout plans. Only return enabled, date-matched Pacific data through the bounded projection in agent_private.mcp_page. Missing data stays empty. Test with tests/delegated.test.js.
