@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { createWorker, fingerprint, processOne } from './worker.js';
 
 async function main(op) {
+  if (op === "bus") return (await import("./bus.js")).busCommand(process.env,process.argv[3]);
   if (op === 'generate') {
     if (process.stdout.isTTY) throw Error('Pipe generate directly to a secret manager');
     process.stdout.write('olt_' + randomBytes(32).toString('hex'));

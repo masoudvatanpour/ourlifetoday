@@ -1,3 +1,4 @@
+import { busUpdates } from '../lib/busUpdates';
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { startBoundedPoll, pollPolicies } from '../lib/boundedPolling';
@@ -65,6 +66,9 @@ function Inbox({ app, user, agent, question, share, setQuestion }) {
   const [checkedAt,setCheckedAt]=useState(null);
   const name = agents[agent];
   const refresh = () => poll.current?.refresh();
+  useEffect(()=>{
+    if (connection?.active && user) return busUpdates(supabase,user,refresh);
+  },[connection?.active,user]);
 
   async function account(op, args = {}) {
     const { data, error } = await supabase.rpc('agent_account', {

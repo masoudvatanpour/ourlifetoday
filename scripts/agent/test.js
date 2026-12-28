@@ -71,3 +71,44 @@ test('official Streamable HTTP client discovers only approved reads and gets bou
   assert.equal(page.records.length,10);
   assert.equal(page.nextOffset,10);
 });
+
+test('bus wake is a hint only, coalesces bursts, and never passes credentials or claims jobs',async()=>{
+  const {watchBus}=await import('./bus.js');
+  const controller=new AbortController(), calls=[],events=[];
+  const env={OLT_SUPABASE_URL:'https://example.supabase.co',OLT_PUBLISHABLE_KEY:'sb_publishable_example'};
+  class Socket {
+    constructor(url,options){assert.deepEqual(options.params,{apikey:env.OLT_PUBLISHABLE_KEY});}
+    channel(){return this;}
+    on(_,filter,cb){assert.equal(filter.event,'wake');this.wake=cb;return this;}
+    subscribe(cb){cb('SUBSCRIBED');this.wake({command:'ignored'});this.wake({});}
+    disconnect(){}
+  }
+  const call=async op=>{
+    calls.push(op);
+    if(op==='open')return {topic:'olt-'+crypto.randomUUID(),expires_at:new Date(Date.now()+60000).toISOString()};
+    return {kind:'reserve',detail:'private'};
+  };
+  await watchBus(env,event=>{events.push(event);controller.abort();},{signal:controller.signal,Client:Socket,call});
+  assert.deepEqual(calls,['open','peek']);
+  assert.deepEqual(events,[{event:'ready',version:1}]);
+});
+
+test('signed relay sends only ready, retries with the same delivery ID, refuses stale or modified input',async()=>{
+  const {relay,verifyWake}=await import('./relay.js');
+  const secret=randomBytes(32).toString('hex'),env={OLT_WAKE_URL:'https://receiver.invalid/events',OLT_WAKE_SECRET:secret};
+  const ids=[];
+  await relay(env,async(url,req)=>{
+    assert.equal(req.redirect,'error');
+    const headers=new Headers(req.headers);
+    const id=verifyWake(req.body,headers,[secret]);
+    assert.ok(id);
+    ids.push(id);
+    assert.equal(verifyWake(req.body+'!',headers,[secret]),null);
+    assert.equal(verifyWake(req.body,headers,[secret],Date.now()+302000),null);
+    assert.deepEqual(JSON.parse(req.body),{event:'ready',version:1});
+    return new Response(null,{status:ids.length===1?503:202});
+  },async()=>{})();
+  assert.equal(ids.length,2);
+  assert.equal(ids[0],ids[1]);
+  assert.throws(()=>relay({...env,OLT_WAKE_URL:'http://receiver.invalid'}));
+});

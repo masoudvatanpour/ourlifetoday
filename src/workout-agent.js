@@ -1,3 +1,4 @@
+import { busUpdates } from './lib/busUpdates.js';
 import { installPullToRefresh } from './lib/pullToRefresh.js';
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -35,8 +36,10 @@ async function start() {
   const session = auth.session;
   if (!session) return location.replace('/login?next=/workout/');
   const owner = session.user.id;
+  let stopUpdates;
   supabase.auth.onAuthStateChange((_,next) => {
     if (next?.user.id !== owner) {
+      stopUpdates?.();
       document.getElementById('app').replaceChildren();
       document.getElementById('source-warning').hidden = true;
       document.getElementById('personal-warning').hidden = true;
@@ -263,6 +266,19 @@ async function start() {
     event.preventDefault();
     refresh();
   });
+  if (studio) {
+    // Keep drafts and unsaved selections intact while a worker is active.
+    const activeTab = () => document.querySelector('.tab[aria-selected="true"]')?.dataset.day;
+    const editing = () => document.querySelector('#app textarea:focus,#app input:focus,#app select:focus') ||
+      Array.from(document.querySelectorAll('#app textarea,#app input')).some(el=>el.value) ||
+      Array.from(document.querySelectorAll('#app select')).some(el=>el.selectedIndex!==Math.max(0,Array.from(el.options).findIndex(o=>o.defaultSelected)));
+    stopUpdates = busUpdates(supabase,owner,async()=>{
+      const tab=activeTab();
+      if (submitting || refreshing || editing() || !['reserve','log'].includes(tab)) return;
+      if (tab==='reserve') await loadReserve(); else await loadLogs();
+      if (!document.hidden && tab===activeTab() && !submitting && !editing()) show(tab);
+    });
+  }
   if (studio) mount().catch(() => { /* Ask is optional; don't blank workouts. */ });
 
 }

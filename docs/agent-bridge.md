@@ -249,3 +249,7 @@ must also persist those stops and respect its own local budget. The migration
 does not install or modify an external assistant listener. The updated `olt-widgets` (v3) and `olt-mcp` (v2) Edge Functions were deployed
 with batch 2; apply the migration to activate the precise Retry-After and new
 limits. A web deploy alone cannot update Edge Functions.
+
+## Shared worker inbox v1
+
+See [the Muse handoff](muse-agent-bus.md) for listener setup, transport options, payloads, limits, delivery semantics and cutover tests. Apply 20261228204500_workout_reschedule.sql first, then 20261228224035_agent_bus.sql and 20261228224131_agent_bus_priority.sql, before deploying the web client. The two bus migrations require the existing pairing, quota and workout migrations. They do not start external consumers. App status invalidations use a separate RLS-protected timestamp. The private index stores no questions or gym content. Monitor stopped work in Connection Center and verify provider state before recovery.

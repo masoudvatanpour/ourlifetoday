@@ -691,3 +691,29 @@ Only the enabled Studio reservation view changes. The public directory, sign-in 
 |18 Rights|N/A · No new artwork or third-party assets.|
 |19 Jurisdiction|Verify · Existing review remains applicable.|
 |20 Other risks|Verify · Synthetic worker tests cover account isolation and cancellation failure. Live account and provider timing remain to be checked.|
+
+## 2026-12-28 · Agent Bridge v1
+Affected surfaces are the Studio workout view, paired Ask inboxes in Workout, Directory and Reminders, and the owner’s Connection Center. Signed-out entry, login, assets, all public cards and game routes stay unchanged. The reusable Ask code only subscribes for a signed-in active pairing. Each Ask column below applies independently to all three paired inboxes.
+
+| Check | Workout | Ask in Directory, Reminders and Workout | Connection Center |
+|---|---|---|---|
+|1 Privacy|Observed · routing metadata only|Observed · no question in wake|Observed · owner snapshot only|
+|2 Terms|Verify · gym rules remain|Observed · existing consent|Verify · receiver operator terms|
+|3 Cookies|Observed · no new storage|Observed · existing caps|Observed · no new storage|
+|4 Tracking consent|N/A · no marketing|N/A · no marketing|N/A · no marketing|
+|5 Refunds|N/A · no sale|N/A · no sale|N/A · no sale|
+|6 Forms|Observed · draft guards|Observed · explicit send|Observed · refresh on demand|
+|7 Minimization|Observed · timestamp only in UI stream|Observed · scoped fetch|Observed · no tokens or content|
+|8 Analytics|Observed · no trackers|Observed · no trackers|Observed · operational counters only|
+|9 Embeds|Observed · existing backend|Observed · existing backend|N/A · no embeds|
+|10 Accessibility|Verify · focus on update|Verify · live replies on device|Verify · disclosure on device|
+|11 Alt text|N/A · no images|N/A · no images|N/A · no images|
+|12 Contrast|Observed · styles unchanged|Observed · styles unchanged|Verify · theme contrast|
+|13 Keyboard|Verify · device focus|Observed · inputs retained|Observed · native controls|
+|14 Labels|Observed · existing status|Observed · paired destination|Observed · attempts labeled|
+|15 Reviews|N/A · none|N/A · none|N/A · none|
+|16 Claims|Verify · provider timing|Verify · host pickup|Observed · setup distinguished from check|
+|17 Operator|N/A · unchanged|N/A · unchanged|Verify · optional relay host|
+|18 Rights|N/A · no assets|N/A · no assets|N/A · no assets|
+|19 Jurisdiction|Verify · existing review|Verify · existing review|Verify · host location before enabling relay|
+|20 Other risks|Observed · simulated lease and fee tests|Observed · simulated scope and revocation tests|Verify · live two-account and receiver tests pending|
