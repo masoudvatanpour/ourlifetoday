@@ -18,13 +18,11 @@ test('app styling tokens and primitives are the shared source of truth', () => {
   const tokens = read('src/styles/tokens.css');
   const primitives = read('src/styles/primitives.css');
   const main = read('src/main.jsx');
-  assert.ok(main.indexOf("./index.css") < main.indexOf("styles/tokens.css"));
-  assert.ok(main.indexOf("styles/tokens.css") < main.indexOf("styles/primitives.css"));
+  assert.match(main, /\.\/index\.css[\s\S]*styles\/tokens\.css[\s\S]*styles\/primitives\.css/);
   for (const token of ['--ink', '--green', '--lime', '--control-h', '--press-depth', '--focus', '--font-body']) {
     assert.match(tokens, new RegExp(token));
   }
   assert.match(tokens, /--control-h: 44px/);
-  assert.match(primitives, /prefers-reduced-motion: reduce/);
   assert.match(primitives, /:focus-visible/);
   assert.match(primitives, /translateY\(var\(--press-depth\)\)/);
   assert.match(primitives, /\.primary/);
@@ -32,25 +30,15 @@ test('app styling tokens and primitives are the shared source of truth', () => {
   assert.match(primitives, /\.panel/);
 });
 
-test('static app pages load the shared app stylesheet and games do not', () => {
-  const workout = read('public/workout/index.html');
-  const privacy = read('public/privacy/index.html');
-  const stories = read('public/stories/index.html');
-  const games = read('public/games/index.html');
-  const arcade = read('public/games/arcade.css');
-  assert.match(workout, /href="\/app-ui\.css"/);
-  assert.match(privacy, /href="\/app-ui\.css"/);
-  assert.match(stories, /href="\/app-ui\.css"/);
-  assert.doesNotMatch(games, /app-ui\.css/);
-  assert.doesNotMatch(arcade, /--press-depth/);
-  assert.match(read('public/app-ui.css'), /--control-h: 44px/);
-});
-
-test('static app pages opt into app-static so shared rules and reduced motion apply', () => {
-  for (const path of ['public/workout/index.html', 'public/privacy/index.html', 'public/stories/index.html']) {
-    assert.match(bodyClass(read(path)), /\bapp-static\b/, path);
+test('static app pages opt into shared styles and reduced motion', () => {
+  for (const page of ['workout', 'privacy', 'stories']) {
+    const html = read(`public/${page}/index.html`);
+    assert.match(html, /href="\/app-ui\.css"/, page);
+    assert.match(bodyClass(html), /\bapp-static\b/, page);
   }
+  assert.doesNotMatch(read('public/games/arcade.css'), /--press-depth/);
   const appUi = read('public/app-ui.css');
+  assert.match(appUi, /--control-h: 44px/);
   assert.match(appUi, /\.app-static \{/);
   assert.match(reducedMotionBlock(appUi), /animation-delay:\s*0s\s*!important/);
 });

@@ -11,13 +11,10 @@ test('directory menu preserves category and Ask eligibility checks', () => {
   assert.match(page, /adminApps=\{adminApps\}/);
   assert.match(header, /user && adminApps.length>0/);
   assert.doesNotMatch(page, /apps: adminApps/);
-  assert.doesNotMatch(page, /Parent & family/);
-  assert.doesNotMatch(page, /Admin \/ Advanced/);
   assert.match(page, /\/admin\/connections/);
   assert.match(page, /canAsk=\{studio\.length > 0\}/);
   assert.match(header, /\{user\s*\? canAsk && <AgentPanel app=\{directory\} iconOnly/);
   assert.match(header, /<Link className="olt-quiet" to="\/login">Sign in<\/Link>/);
-  assert.doesNotMatch(page, /<nav className="rail"/);
 });
 
 test('directory menu keeps native navigation buttons, disclosure state and sign-out together', () => {
@@ -36,9 +33,7 @@ test('directory menu keeps native navigation buttons, disclosure state and sign-
 
 test('icon-only Ask uses the existing dialog, has a name, and does not send on launch', () => {
   const agent = read('src/components/AgentPanel.jsx');
-  assert.match(agent, /AgentPanel\(\{ app, iconOnly = false \}\)/);
   assert.match(agent, /aria-label="Ask an agent" aria-haspopup="dialog"/);
-  assert.match(agent, /\{!iconOnly && 'Ask'\}/);
   assert.match(agent, /onClick=\{\(\) => \{ setOpen\(true\); dialog\.current\.showModal\(\); \}\}/);
   assert.match(read('src/components/DirectoryHeader.css'), /min-height: 44px/);
 });

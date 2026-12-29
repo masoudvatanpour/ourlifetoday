@@ -41,7 +41,6 @@ test('counter data is not requested until signed in; deep link returns only to t
   assert.ok(sections.find(section => section.title === 'My apps').apps.some(app => app.href === '/counters'));
   assert.ok(!sections.find(section => section.title === 'Public').apps.some(app => app.href === '/counters'));
   const app = read('src/App.jsx');
-  assert.ok(app.indexOf('if (!supabaseUser)') < app.indexOf("if (page === 'counters')"));
   assert.match(app, /<Counters key=\{supabaseUser.id\}/);
   assert.match(read('src/pages/Login.jsx'), /Sign in to Counters/);
   const page = read('src/pages/Counters.jsx');

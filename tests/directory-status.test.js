@@ -4,6 +4,9 @@ import { readFileSync } from 'node:fs';
 import { emptyResource, resourceTransition, directoryStatus, countStatus } from '../src/lib/directoryStatus.js';
 import { prioritizePersonalApps } from '../src/lib/directoryCatalog.js';
 
+const page=readFileSync(new URL('../src/pages/AllApps.jsx',import.meta.url),'utf8');
+const css=readFileSync(new URL('../src/index.css',import.meta.url),'utf8');
+
 test('directory distinguishes first load, confirmed zero, and unavailable count',()=>{
   const loading=emptyResource();
   assert.match(countStatus(loading).text,/Checking/);
@@ -44,7 +47,6 @@ test('directory status aggregates checks and never claims fresh when stale or pa
 });
 
 test('directory preserves account boundary and handles retry and pull without navigation',()=>{
-  const page=readFileSync(new URL('../src/pages/AllApps.jsx',import.meta.url),'utf8');
   assert.match(page,/key=\{supabaseUser\?\.id \?\? 'guest'\}/);
   assert.match(page,/if \(!user \|\| !supabase\) return/);
   assert.match(page,/resources\.studio\.phase !== 'error' && online/);
@@ -54,16 +56,15 @@ test('directory preserves account boundary and handles retry and pull without na
   assert.match(page,/Refresh apps/);
 });
 
-test('directory prioritizes enabled workouts, shares tile sizing, and shows no healthy-status or disable cards',()=>{
-  const page=readFileSync(new URL('../src/pages/AllApps.jsx',import.meta.url),'utf8');
-  const css=readFileSync(new URL('../src/index.css',import.meta.url),'utf8');
+test('directory shares tile sizing, shows warnings and offers to enable disabled workouts',()=>{
   assert.match(page,/apps: personalApps/);
   assert.match(page,/apps: studioApps/);
   assert.match(page,/user && summary\.tone === 'warning' && <div className="directory-status"/);
-  assert.doesNotMatch(page,/App settings &amp; status|directory-status-details/);
-  assert.doesNotMatch(page,/training \? 'Disable Workouts'/);
-  assert.match(page,/training === false/);
-  assert.match(page,/Enable Workouts/);
+  const buttons = page.match(/<button\b.*?<\/button>/gs)?.filter(button => button.includes('onClick={toggleTraining}'));
+  assert.equal(buttons?.length, 1);
+  assert.match(page,/user && training === false && [\s\S]*?onClick=\{toggleTraining\}/);
+  assert.match(buttons[0], /Enable Workouts/);
+  assert.doesNotMatch(buttons[0], /Disable Workouts|Hide Workouts/);
   assert.match(css,/\.directory \.app-grid \{ grid-template-columns: repeat\(auto-fill,/);
   assert.doesNotMatch(css,/\.directory \.public-apps \{ grid-template-columns|\.directory \.app-grid:not\(\.public-apps\)/);
 });
@@ -88,6 +89,7 @@ test('My apps daily, Kids & family, Studio experiments, Admin panel grouping',()
   assert.deepEqual(member.studioApps.map(a=>a.href),['/studio/list']);
   // Reminders bell color is distinct from the workout icon color.
   const reminders=member.personalApps.find(a=>a.href==='/parent/reminders');
+  assert.equal(reminders.icon,'Bell');
   assert.notEqual(reminders.color, member.personalApps[0].color);
   const disabled=prioritizePersonalApps({training:false,studio,signedIn:true});
   assert.equal(disabled.personalApps[0].href,'/parent/reminders');
@@ -102,15 +104,9 @@ test('My apps daily, Kids & family, Studio experiments, Admin panel grouping',()
   assert.deepEqual(guest.adminApps,[]);
 });
 
-test('mobile cards have compact two-column reflow, accessible fresh-count badges and settings-only workout control',()=>{
-  const page=readFileSync(new URL('../src/pages/AllApps.jsx',import.meta.url),'utf8');
-  const css=readFileSync(new URL('../src/index.css',import.meta.url),'utf8');
+test('mobile cards have compact two-column reflow, accessible fresh-count badges',()=>{
   assert.match(css,/max\(9rem,calc\(50% - 5px\)\)/);
   assert.match(page,/attention\?\.count > 0 && <span className="app-badge">/);
   assert.match(page,/<span className="sr-only">\{attention\.text\}<\/span>/);
   assert.match(page,/attention && !attention.count && <span className="app-lock"/);
-  const settings=page.indexOf('<details className="directory-status-details">');
-  assert.ok(settings < page.indexOf('onClick={toggleTraining}'));
-  assert.match(page,/training && !window\.confirm\('Disable Workouts\?/);
-  assert.doesNotMatch(page,/Hide Workouts/);
 });

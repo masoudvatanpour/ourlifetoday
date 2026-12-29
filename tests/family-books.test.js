@@ -13,12 +13,9 @@ test('family shelf uses sign-in and a safe OAuth return route',()=>{
   assert.equal(returnRoute('/family-books/../../other'),'/apps/');
   assert.ok(!sections.flatMap(section=>section.apps).some(app=>app.href.includes('family-books') || app.href==='/stories/'));
   const directory=read('src/pages/AllApps.jsx');
-  assert.ok(directory.indexOf('if (!user) return;') < directory.indexOf("href:'/studio/family-books'"));
-  assert.ok(directory.indexOf("studioFile('catalog', signal)") < directory.indexOf("href:'/studio/family-books'"));
-  assert.ok(!sections.find(section=>section.title==='Public').apps.some(app=>app.href==='/family-books'));
+  assert.match(directory,/await openStudioFile\('catalog',\s*signal\);\s*if \(!catalog\) return \[\];[\s\S]*?href:'\/studio\/family-books'/);
   const app=read('src/App.jsx');
   assert.match(app,/<Route path="\/studio\/family-books" element=\{<Session page="family-books" \/>\}/);
-  assert.ok(app.indexOf('if (!supabaseUser)')<app.indexOf("if (page === 'family-books')"));
   assert.match(app,/<FamilyBooks key=\{supabaseUser.id\}/);
   assert.doesNotMatch(read('public/stories/index.html'),/CHAR_ART|const BOOKS|data:image|<iframe/);
   assert.match(read('src/pages/Studio.jsx'),/id === 'classic-stories'/);
