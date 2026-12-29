@@ -327,3 +327,20 @@ test('30-minute consent is per cancellation and never overrides an explicit pena
    assert.deepEqual((await run(...args)).effects,[]);
  }
 });
+
+test('cancellation distinguishes false, explicit late warnings and unknown values',async()=>{
+ const run=(lateCancel,offset='30')=>simulate({j:cancel,before:[{...row,lateCancel}],after:[],terms:{registrationLateCancelOffset:offset}});
+ for(const v of [false,0,'0','false'])assert.equal((await run(v)).status,'cancelled');
+ for(const v of [true,1,'1','true'])assert.equal((await run(v)).reason,'penalty');
+ for(const v of ['unknown','',{},-1])assert.equal((await run(v)).reason,'penalty_flag');
+ for(const v of ['invalid',-1.5,{},false,99999999])assert.equal((await run(false,v)).reason,'penalty_offset');
+});
+
+test('signed minute offsets always keep the cutoff before class',async()=>{
+ const run=(offset,minutes)=>simulate({j:cancel,clock:Date.parse(start)-minutes*60000,before:[row],after:[],terms:{registrationLateCancelOffset:offset}});
+ assert.equal((await run('-30',100)).status,'cancelled');
+ assert.equal((await run(-120,100)).reason,'late');
+ assert.equal((await run('-100',100)).reason,'late');
+ assert.equal((await simulate({terms:{registrationStartOffset:'-1440',registrationEndOffset:'-10'}})).status,'booked');
+ assert.equal((await simulate({terms:{registrationStartOffset:-1440,registrationEndOffset:-130}})).reason,'window');
+});

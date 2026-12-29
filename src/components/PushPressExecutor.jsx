@@ -32,6 +32,8 @@ const messages={
   booking_member_mismatch:'A reservation on this day has a different member ID. Check the active member in PushPress.',
   booking_gym_missing:'A reservation on this day has no verifiable gym ID.',
   booking_gym_mismatch:'A reservation on this day has a conflicting gym ID.',
+  penalty_flag:'PushPress returned an unclear late cancellation warning. No cancellation sent.',
+  penalty_offset:'PushPress returned an unsupported cancellation deadline. No cancellation sent.',
   penalty:'Withdrawal could cost a credit or incur a fee.',
   payment:'Price could not be confirmed as zero.',
   late:'Withdrawal stopped to avoid a fee.',
