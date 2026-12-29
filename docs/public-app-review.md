@@ -877,3 +877,11 @@ Private account features for signed-in family organizers and Studio owners. No n
 |20 Other|Observed no browser push, source RLS retained|Observed active repeats skipped|Observed no client secret input|Observed no reservation delay or replay|
 
 Source-by-source boundary for the bell, with checks 1–20 as in the directory column above. Library Tracker counts saved deadlines and ready items only. Benefits Hub keeps its owner policy. Rental Brain uses Google-gated rental reminders and lease dates, with no addresses. Workout uses visible upcoming reservation exceptions and respects disabled settings. The private adapter reports only owner-level credential and stopped work counts. Reminders count active due items. No app content enters browser storage through this feature.
+
+## 2026-12-29 · Client-specific OAuth grants
+
+Reassessed the 20 checks in the December 28 owner OAuth matrix separately for Connection Center, Google return, each listed read tool and gym import. Prior findings carry forward. No new provider, permission, data projection, retention period, monetization, public listing, static content, game or tracking change. Workout scheduling changed only in a synthetic test.
+
+- 3, 6, 7, 9 and 14 observed for Connection Center and Google return. Local production build in clean Chromium at 390 and 1280 px showed sign-in for direct access, malformed requests and valid synthetic requests. Only a valid request populated tab consent. Display name and callback come from fixed registration data. Consent choices remain unchecked. Database tests exercise grant isolation and renewal across migration.
+- 7 and 20 observed for each read scope at the grant boundary. Registration stays owner-only and read-only. A second registration exists only in a disposable test. Previous field and vendor review findings remain in force.
+- Verify live Google return, signed-in keyboard and screen reader flow, deployed renewal and disconnect, host logging and provider terms. No real authorization or provider request during local review.
