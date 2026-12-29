@@ -1,0 +1,58 @@
+name: Admin CLI
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Preset action
+        required: true
+        type: choice
+        options:
+          - deploy-pushpress
+          - deploy-functions
+          - migrations
+
+permissions:
+  contents: read
+
+concurrency:
+  group: admin-cli
+  cancel-in-progress: false
+
+jobs:
+  run:
+    if: github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Check setup
+        run: |
+          test -n "$SUPABASE_ACCESS_TOKEN" || { echo "::error::Missing repo secret SUPABASE_ACCESS_TOKEN"; exit 1; }
+          test -n "$SUPABASE_PROJECT_REF" || { echo "::error::Missing repo secret SUPABASE_PROJECT_REF"; exit 1; }
+      - name: Deploy PushPress executor
+        if: inputs.action == 'deploy-pushpress'
+        run: supabase functions deploy olt-pushpress --project-ref "$SUPABASE_PROJECT_REF"
+      - name: Deploy all Edge Functions
+        if: inputs.action == 'deploy-functions'
+        run: |
+          for d in supabase/functions/*/; do
+            name=$(basename "$d")
+            [ "$name" = "_shared" ] && continue
+            supabase functions deploy "$name" --project-ref "$SUPABASE_PROJECT_REF"
+          done
+      - name: Run migrations
+        if: inputs.action == 'migrations'
+        run: |
+          test -n "$SUPABASE_DB_PASSWORD" || { echo "::error::Missing repo secret SUPABASE_DB_PASSWORD"; exit 1; }
+          supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+          supabase db push --password "$SUPABASE_DB_PASSWORD"
