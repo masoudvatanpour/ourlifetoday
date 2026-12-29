@@ -10,6 +10,11 @@ const auth=createClient(url,env('SUPABASE_ANON_KEY')!,options);
 // owner in SQL. Database hints require a one-use, short-lived dispatch nonce.
 Deno.serve(handler({
   env,
+  async credential(operation:string,actor:string|null,run_id:string|null,candidate:string|null){
+    const {data,error}=await service.rpc('olt_pushpress_credential',{operation,actor,run_id,candidate});
+    if(error)throw Error(error.message==='check first'?'check_first':'control');
+    return data;
+  },
   async reference(date:string){
     const {data,error}=await service.from('workout_schedule').select('payload').eq('id',1).single();
     if(error||!Array.isArray(data?.payload?.sessions))throw Error('class_clock');

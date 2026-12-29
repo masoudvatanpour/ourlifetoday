@@ -3,7 +3,7 @@ const origins=new Set(['https://ourlifetoday.com','https://kids.ourlifetoday.com
 async function bind(token){
   return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token))),b=>b.toString(16).padStart(2,'0')).join('');
 }
-export function reservationHandler({env,authorize,control,provider}){
+export function reservationHandler({env,authorize,control,credential,provider}){
  const {safeReason,day}=provider;
  function requireSafe(value,code){if(!value)throw Error(code);}
  return async req=>{
@@ -18,12 +18,22 @@ export function reservationHandler({env,authorize,control,provider}){
   const started=Date.now(), nonce=req.headers.get('x-olt-wake');
   let run,api,who,preview,base=0;
   try{
-    const {permission,writes,credential:token}=provider.settings(env);
+    const {permission,writes,credential:serverToken}=provider.settings(env);
+    let source='environment';
+    async function resolve(actor,runId){
+      if(!credential)return serverToken;
+      const stored=await credential('resolve',actor,runId,null);
+      if(stored?.source==='environment')return serverToken;
+      requireSafe(stored?.source==='vault'&&stored.credential,'control');
+      source='vault';
+      return stored.credential;
+    }
     if(nonce){
       if(!/^[a-f0-9-]{36}$/.test(nonce)||origin)return reply({error:'denied'},403);
       const start=await control('start',{nonce});
       run=start.run;
       requireSafe(writes,'blocked');
+      const token=await resolve(null,run);
       who=provider.validate(token);
       requireSafe(start.binding===await bind(token),'identity');
       api=provider.open(token,who);
@@ -49,22 +59,32 @@ export function reservationHandler({env,authorize,control,provider}){
     const user=await authorize(req.headers.get('authorization'));
     if(!user)return reply({error:'denied'},403);
     const {op,date}=await req.json();
+    if(op==='import'){
+      requireSafe(credential,'blocked');
+      await control('status',{user});
+      provider.validate(serverToken);
+      await credential('import',user,null,serverToken);
+      return reply({ok:true});
+    }
     if(!['register','disable','status','check','enable'].includes(op))return reply({error:'unsupported'},400);
     if(['register','disable','status'].includes(op)){
       const snapshot=await control(op,{user,origin:env('SUPABASE_URL')});
+      const token=await resolve(user,null);
       let tokenIssue=null;
       try{provider.validate(token);}catch(e){tokenIssue=safeReason(e);}
-      return reply({snapshot,tokenIssue,configured:!tokenIssue,writes,permission:writes?'reserve':permission==='read'||permission==='reserve'?'read':'off'});
+      return reply({snapshot,source,tokenIssue,configured:!tokenIssue,writes,permission:writes?'reserve':permission==='read'||permission==='reserve'?'read':'off'});
     }
     requireSafe(permission==='read'||permission==='reserve','blocked');
     if(op==='enable'){
       requireSafe(writes,'blocked');
+      const token=await resolve(user,null);
       provider.validate(token);
       return reply({ok:await control('enable',{user,binding:await bind(token)})});
     }
     const dateKey=date||day(Date.now());
     requireSafe(/^\d{4}-\d{2}-\d{2}$/.test(dateKey)&&Math.abs(Date.parse(dateKey+'T12:00:00Z')-Date.now())<9*86400000,'session');
     run=(await control('check',{user})).run;
+    const token=await resolve(null,run);
     who=provider.validate(token);
     api=provider.open(token,who);
     const schedule=await api.schedule(dateKey);

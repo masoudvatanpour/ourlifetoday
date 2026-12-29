@@ -42,3 +42,5 @@ Apply 20261226203000_managed_connections.sql after Studio builders. Super admins
 Owner OAuth pilot: see docs/agent-bridge.md. Keep the registered client, resource, callback, S256 binding, consent and scoped credentials separate from app sessions. Do not broaden manual pairings. Test rotation and revocation with tests/delegated.test.js and check both HTTP transports after deploying olt-mcp.
 
 Keep provider controls in Admin → External Accounts and queue controls in Admin → Message Bus, both owner-only. Connection Center handles clients and grants. Preserve the original worker, owner and expiry on recovery. Never expose a lease or enable generic replay of provider effects. Test the bus control migration in tests/workout-skip-autolog.test.js.
+
+Keep Vault resolution service-only, use the active nonce run or verified owner, and never return token data to the browser. Delay only pending, unclaimed Ask and result work via agent_bus_schedule. Preserve the 24-hour Ask deadline, active pairing and existing worker quotas.

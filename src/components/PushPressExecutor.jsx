@@ -66,7 +66,8 @@ export default function PushPressExecutor(){
  const s=info?.snapshot;
  async function invoke(op){
    if(busy)return;
-   setError('');setBusy(true);if(op!=='status'){setProof(null);setConfirmed(false);}
+   setError('');setBusy(true);
+   if(!['status','import'].includes(op)){setProof(null);setConfirmed(false);}
    const call=async op=>{
        const {data,error}=await supabase.functions.invoke('olt-pushpress',{body:{op,date}});
        if(error){
@@ -108,6 +109,11 @@ export default function PushPressExecutor(){
       <div><dt>Provider calls today (UTC)</dt><dd>{s.calls}</dd></div>
       <div><dt>Wake attempts today (UTC)</dt><dd>{s.wakes} / 60</dd></div>
     </dl>
+    {info.source&&<div className="connection-toolbar">
+      <p className="connection-note">{info.source==='vault'?'Encrypted Vault · Disable and revoke removes this copy. Rotate the server secret separately.':'Server secret · Import copies the verified token to encrypted storage for this registration. The server secret stays in place.'}</p>
+      {info.source==='environment'&&s.checked&&['read','live'].includes(s.mode)&&info.configured&&
+        <button className="olt-quiet" disabled={busy} onClick={()=>invoke('import')}>Import into Vault</button>}
+    </div>}
     {!error && info.tokenIssue && <p role="alert">{messages[info.tokenIssue]}</p>}
     {!error && !info.tokenIssue && s.issue && <p role="alert">Last check or run failed. {(s.issue.startsWith('token_')||['missing_token','invalid_token','expired'].includes(s.issue))?'Run a new read-only check to verify the current token.':messages[s.issue]||s.issue}</p>}
     {[s.expires,s.pairingExpires].some(v=>v&&Date.parse(v)-Date.now()<=14*86400000)&&<p role="alert"><strong>{[s.expires,s.pairingExpires].some(v=>v&&Date.parse(v)-Date.now()<=3*86400000)?'Urgent · ':''}Renew the expiring credential.</strong></p>}

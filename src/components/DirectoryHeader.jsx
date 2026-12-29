@@ -1,3 +1,4 @@
+import NotificationBell from './NotificationBell';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Menu, X, Smartphone, ShieldCheck, BarChart3, Cable, Activity } from 'lucide-react';
@@ -46,6 +47,7 @@ export default function DirectoryHeader({ filters, current, onCategoryChange, us
     <header className="entry-bar directory-header">
       <Brand />
       <div className="directory-header-actions">
+        {user && <NotificationBell key={user.id} uid={user.id} />}
         {user
           ? canAsk && <AgentPanel app={directory} iconOnly />
           : sessionLoading ? <span role="status" className="text-sm">Checking sign-in…</span>

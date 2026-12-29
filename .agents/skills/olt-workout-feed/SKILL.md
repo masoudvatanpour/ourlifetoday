@@ -53,3 +53,5 @@ Run `npm run verify` on Node 24, update the public review record if evidence or 
 The owner may authorize today's gym import separately via OAuth. Keep this distinct from personal workout plans. Only return enabled, date-matched Pacific data through the bounded projection in agent_private.mcp_page. Missing data stays empty. Test with tests/delegated.test.js.
 
 PushPress setup, read checks and revocation live in Admin → External Accounts. Keep member credentials in server secrets and preserve the live reservation recovery path.
+
+Use docs/pushpress-executor.md for optional encrypted import and rotation. Never put Vault data or token inputs in status responses or client code.

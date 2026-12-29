@@ -2,8 +2,8 @@ import {memberToken,identity,inspectSchedule,reservations,transport,execute,day,
 import {reservationHandler} from './executor.js';
 
 // Select the adapter server-side only. Each provider needs its own scoped control and secrets.
-export function handler({env,authorize,control,reference,send=fetch}){
-  return reservationHandler({env,authorize,control,provider:{
+export function handler({env,authorize,control,credential,reference,send=fetch}){
+  return reservationHandler({env,authorize,control,credential,provider:{
     validate:identity,day,safeReason,
     settings(env){
       const norm=v=>typeof v==='string'?v.trim().replace(/^["']+|["']+$/g,'').trim().toLowerCase():undefined;

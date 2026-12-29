@@ -11,17 +11,18 @@ export default function BusHealth(){
   const [notice,setNotice]=useState('');
   const events=snapshot?.events.filter(e=>!stoppedOnly||e.state==='stopped')||[];
   useEffect(()=>{load();},[]);
-  async function load(action='status',job_id=null){
+  async function load(action='status',job_id=null,schedule=null){
     if(busy)return;
     if(action==='replay'&&!window.confirm('Send this question to its original worker again? This allows one more cycle of up to three claims.'))return;
     setBusy(true);
     setNotice('');
     try{
-      const {data,error}=await supabase.rpc('agent_bus_control',{action,job_id}).abortSignal(AbortSignal.timeout(8000));
+      const request=schedule?supabase.rpc('agent_bus_schedule',{...schedule,job_id}):supabase.rpc('agent_bus_control',{action,job_id});
+      const {data,error}=await request.abortSignal(AbortSignal.timeout(8000));
       if(error||!data)throw Error();
       setSnapshot({...data,at:Date.now()});
       setError(false);
-      setNotice(({delay:'Deferred for one hour.',release:'Available for the next worker check.',replay:'Returned to the original queue.'})[action]||'');
+      setNotice(({delay:'Deferred until the time shown.',release:'Available for the next worker check.',replay:'Returned to the original queue.'})[action]||'');
     }catch{setError(true);}finally{setBusy(false);}
   }
   return <section className="panel p-4">
@@ -60,10 +61,21 @@ export default function BusHealth(){
           <p className="text-sm">Queued · {time(e.queued_at)}</p>
           {e.replayed_at&&<p className="text-sm">Replayed · {time(e.replayed_at)}</p>}
           {['scheduled','backoff'].includes(e.state)&&<p>Eligible after {time(e.eligible)}</p>}
-          {e.kind==='ask'&&<div className="connection-toolbar">
-            {e.state==='queued'&&e.can_delay&&<button className="olt-quiet" disabled={busy||error} onClick={()=>load('delay',e.id)}>Defer one hour</button>}
-            {e.state==='scheduled'&&<button className="olt-quiet" disabled={busy||error} onClick={()=>load('release',e.id)}>Release now</button>}
-            {e.state==='stopped'&&!e.replayed_at&&<button className="olt-quiet" disabled={busy||error} onClick={()=>load('replay',e.id)}>Replay question</button>}
+          {['ask','result'].includes(e.kind)&&<div className="connection-toolbar">
+            {e.state==='queued'&&e.attempts===0&&<form className="flex gap-2 flex-wrap" onSubmit={event=>{
+              event.preventDefault();
+              load('delay',e.id,{job_kind:e.kind,minutes:Number(new FormData(event.currentTarget).get('delay'))});
+            }}>
+              <select name="delay" aria-label="Delay delivery">
+                <option value="15">15 minutes</option>
+                {e.can_delay&&<option value="60">1 hour</option>}
+                {e.can_delay&&<option value="240">4 hours</option>}
+                {e.can_delay&&<option value="720">12 hours</option>}
+              </select>
+              <button className="olt-quiet" disabled={busy||error}>Defer</button>
+            </form>}
+            {e.state==='scheduled'&&<button className="olt-quiet" disabled={busy||error} onClick={()=>load('release',e.id,{job_kind:e.kind,minutes:0})}>Release now</button>}
+            {e.kind==='ask'&&e.state==='stopped'&&!e.replayed_at&&<button className="olt-quiet" disabled={busy||error} onClick={()=>load('replay',e.id)}>Replay question</button>}
           </div>}
           {['stopped','expired','attention'].includes(e.state)&&<p>Check the original app before retrying.</p>}
         </details>

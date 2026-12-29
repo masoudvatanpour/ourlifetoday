@@ -24,3 +24,5 @@ Delete only the selected slug after inline confirmation. Migration 2026122619300
 ## Finish
 
 Run `npm run verify` on Node 24, update the public review record if evidence or behavior changes, and report verified tests and unresolved deployment or account checks. Work with synthetic data and never publish real personal records, credentials or private assets. Follow the repository's PR/preview workflow; migration/function deployment is separate from a web build.
+
+Scheduled reminders use reminder_schedule and a private cron worker. Keep wall-clock Pacific scheduling, at most 20 schedules, no duplicate active repeats, and retain created reminders on cancellation.

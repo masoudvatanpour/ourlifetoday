@@ -69,3 +69,13 @@
 .directory-admin h2 { margin:2px 12px 4px; color:var(--muted); font-size:.875rem; font-weight:700; }
 .directory .directory-menu .directory-admin a { align-items:center; font-weight:600; border-radius:8px; white-space:normal; }
 .directory-admin svg { flex:none; }
+dialog.olt-alerts {
+  margin:auto; padding:20px; border-radius:20px; width:min(430px, 94vw);
+  max-height:85dvh; overflow-y:auto; color:var(--ink); text-align:left;
+  background:white; box-shadow:0 12px 50px #12281d33;
+}
+.olt-alerts::backdrop { background:#132a2480; }
+.olt-alerts a { display:flex; align-items:center; min-height:44px; }
+@media(max-width:420px) {
+  .directory-header .brand span { flex-shrink:1; min-width:0; }
+}
