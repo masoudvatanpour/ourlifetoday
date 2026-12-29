@@ -16,13 +16,18 @@ function instant(v){
   requireSafe(typeof v==='string'&&/(Z|[+-]\d\d:\d\d)$/.test(v)&&Number.isFinite(Date.parse(v)));
   return Date.parse(v);
 }
+// Strip only wrappers around a single value. Never extract credentials from a JSON object.
+export function memberToken(value){
+  return (value??'').trim().replace(/^(['"])(.*)\1$/,'$2').trim().replace(/^Bearer\s+/i,'').trim();
+}
 export function identity(token){
-  requireSafe(token&&/^[\w-]+\.[\w-]+\.[\w-]+$/.test(token),'missing_token');
+  requireSafe(token,'missing_token');
+  requireSafe(/^[\w-]+\.[\w-]+\.[\w-]+$/.test(token),'invalid_token');
   let data;
   try {data=JSON.parse(atob(token.split('.')[1].replaceAll('-','+').replaceAll('_','/')));}catch{throw Error('invalid_token');}
   requireSafe(Number.isSafeInteger(data?.exp)&&data.exp<1e11,'invalid_token');
   requireSafe(data.exp*1000>Date.now()+60000,'expired');
-  return {c:key(data.clientUuid),u:key(data.userUuid||data.sub),expires:new Date(data.exp*1000).toISOString()};
+  try{return {c:key(data.clientUuid),u:key(data.userUuid||data.sub),expires:new Date(data.exp*1000).toISOString()};}catch{throw Error('invalid_token');}
 }
 export function transport(token,send=fetch,delay=ms=>new Promise(r=>setTimeout(r,ms))){
   let calls=0,blocked=false;

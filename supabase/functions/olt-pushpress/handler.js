@@ -1,4 +1,4 @@
-import {identity,inspect,transport,execute,day,requireSafe,safeReason} from './member.js';
+import {memberToken,identity,inspect,transport,execute,day,requireSafe,safeReason} from './member.js';
 
 const origins=new Set(['https://ourlifetoday.com','https://kids.ourlifetoday.com','https://www.ourlifetoday.com']);
 async function bind(token){
@@ -19,7 +19,7 @@ export function handler({env,authorize,control,send=fetch}){
   try{
     const permission=env('PUSHPRESS_PERMISSION');
     const writes=permission==='reserve'&&env('PUSHPRESS_POLICY_CONFIRMED')==='yes';
-    const token=env('PUSHPRESS_JWT');
+    const token=memberToken(env('PUSHPRESS_JWT'));
     if(nonce){
       if(!/^[a-f0-9-]{36}$/.test(nonce)||origin)return reply({error:'denied'},403);
       const start=await control('start',{nonce});
@@ -53,7 +53,9 @@ export function handler({env,authorize,control,send=fetch}){
     if(!['register','disable','status','check','enable'].includes(op))return reply({error:'unsupported'},400);
     if(['register','disable','status'].includes(op)){
       const snapshot=await control(op,{user,origin:env('SUPABASE_URL')});
-      return reply({snapshot,configured:Boolean(token),permission:writes?'reserve':permission==='read'||permission==='reserve'?'read':'off'});
+      let tokenIssue=null;
+      try{identity(token);}catch(e){tokenIssue=safeReason(e);}
+      return reply({snapshot,tokenIssue,configured:!tokenIssue,permission:writes?'reserve':permission==='read'||permission==='reserve'?'read':'off'});
     }
     requireSafe(permission==='read'||permission==='reserve','blocked');
     if(op==='enable'){
