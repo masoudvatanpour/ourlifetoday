@@ -9,13 +9,13 @@ export const groupLabels = { 'My apps':'Family Apps', 'Kids & family':'Kids Apps
 // already passed the Studio catalog check. Their routes and server
 // authorization remain Studio-only; grouping here changes nothing about
 // gating. The public app manifest deliberately does not contain them; the
-// meal planner and Family OS arrive via the authorized catalog, so they
+// meal planner and older Family OS entries use catalog titles, so they
 // match by title.
 const isFamilyApp = app =>
   app.href === '/studio/piano' ||
   app.href === '/studio/family-books' ||
   /meal planner/i.test(app.title || '') ||
-  /^family os$/i.test((app.title || '').trim());
+  app.href === '/studio/family-os' || /^family os$/i.test((app.title || '').trim());
 
 const isAdminApp = app =>
   app.href === '/admin/external-accounts' ||

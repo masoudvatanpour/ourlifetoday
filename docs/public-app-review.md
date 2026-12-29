@@ -148,7 +148,7 @@ The Google sign-in column applies to these entry points. This is a boundary revi
 | Shopping list · `/studio/list` | Signed-out gate. Recheck image processing, AI vendors and user review before broadening access. |
 | Piano Coach · `/studio/piano` | Signed-out gate. Recheck microphone permission, local processing, MIDI and song rights before a public launch. |
 | Studio demos and Work | A representative direct demo URL required login. Reassess each demo before publication. Review external Work permissions independently. |
-| Family OS · family subdomain | Clean browser redirected to the kids domain. An external font host was requested. Verify the redirect and any legacy data paths separately. |
+| Family OS · retired subdomain | Use the signed-in planner under Family Apps. Earlier browser records remain origin-bound. See the December 29 migration review. |
 | Meal Planner · meals subdomain | Clean browser redirected to the kids domain. An external font host was requested. Confirm intended destination and whether any legacy content remains. |
 | Legacy rental subdomain | Landed at Vercel login during this check. This is separate from Rental Brain. Test access controls independently before linking. |
 
@@ -821,3 +821,30 @@ Private owner tools in the existing US family app. Checked direct entry in Chrom
 | 18 Assets | Observed existing Lucide package | N/A no additions | N/A no additions | N/A no additions |
 | 19 Law | Verify existing jurisdiction review | Verify before expanding access | Verify provider requirements | Verify before expanding roles |
 | 20 Other | Observed return path tests | Observed separate clients | Observed no KCLS automation or reservation replay | Observed simulated owner isolation, lease and replay tests |
+
+### 2026-12-29 · Family OS migration
+
+All Apps and sign-in retain the generic guest surface. Studio checks the catalog before opening the adult household planner. Local Chromium checks used simulated guest, outsider and owner sessions on mobile and desktop. Verify live Google return and existing member catalogs separately.
+
+| Point | Directory and sign-in | Private planner |
+|---|---|---|
+| P1 Privacy | Observed · storage notice updated | Observed · local backup disclosure |
+| P2 Terms | Observed · same login | Observed · same account terms |
+| P3 Storage | Observed · unchanged session | Observed · account-specific browser key until cleared |
+| P4 Consent | Observed · no new cookies | Observed · user saves, no ad storage |
+| P5 Refunds | N/A · no pricing change | N/A · no transactions |
+| P6 Forms | Observed · same Google flow | Observed · local inputs and confirmed import |
+| P7 Minimization | Observed · no records on card | Observed · optional age and location, local clear |
+| P8 Tracking | Observed · no new tracker | Observed · no record telemetry |
+| P9 Embeds | Observed · internal link | Observed · no legacy fonts or iframe |
+| P10 Accessibility | Observed · existing card | Verify · mobile reflow tested, screen reader pending |
+| P11 Alt text | Observed · decorative icon | Observed · names alongside emoji |
+| P12 Contrast | Observed · existing palette | Verify · dark labels, manual state audit pending |
+| P13 Keyboard | Observed · link | Observed · native form and Escape dismissal |
+| P14 Labels | Observed · internal destination | Observed · named actions and destructive confirmations |
+| P15 Reviews | N/A · none added | N/A · empty plan |
+| P16 Claims | Observed · functional summary | Observed · browser-only scope disclosed |
+| P17 Business | Observed · existing footer | Observed · return to directory help |
+| P18 Rights | Observed · existing icon | Observed · native controls and emoji |
+| P19 Jurisdiction | Verify · existing regional review | Verify · reassess before child-directed or hosted storage |
+| P20 Other | Observed · exact return allowlist | Verify · shared-device storage readable outside app and old origins inaccessible |
