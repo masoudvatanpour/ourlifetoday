@@ -778,3 +778,5 @@ Adult Studio owner only. The directory, games, billing, worker and manual pairin
 - 15–20. No new testimonials, performance promises, media, third parties, or operating regions. Existing provider permission and privacy requirements still apply.
 
 Connection Center follow-up (items 1–20 above). The owner view now reports local token format problems separately and reloads status after a failed manual check. The additional status read makes no provider call. Tested synthetic absent, malformed, wrapped and bare values. No change to roles, data retention, payment behavior, or live approval requirements. Live provider acceptance remains unverified.
+
+Owner credential diagnostics follow-up. Reviewed checks 1–20 for Connection Center and its setup script. Only the existing authenticated owner receives static diagnostic categories. No new signed-out routes, trackers, permissions, public data, media, billing or reservation actions. Local helper requires an unambiguous gym match. Synthetic formats and simulated account selection tested. Live member token support remains unverified.

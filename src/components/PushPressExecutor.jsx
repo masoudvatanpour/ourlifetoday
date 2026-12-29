@@ -8,6 +8,15 @@ const messages={
   auth:'PushPress rejected the session. Replace the token and check again.',
   expired:'The member session or executor registration expired. Renew before continuing.',
   missing_token:'Set PUSHPRESS_JWT in Supabase Edge Function secrets, then refresh status.',
+  token_object:'The secret includes a field name or JSON. Save only the member accessToken value.',
+  token_short:'The saved value contains an ellipsis. The displayed token was likely shortened. Use the full value from the gym session.',
+  token_space:'The saved token contains spaces or line breaks. Use a single uninterrupted value.',
+  token_parts:'This value does not have the three parts of a JWT. It may be incomplete or a different token type. Use the gym-specific login helper or contact support.',
+  token_chars:'Unexpected characters in the saved token. Check for copied punctuation or extra text.',
+  token_payload:'The token payload could not be read. Check that the complete gym token was saved.',
+  token_expiry:'This token has no supported expiration time. A time-limited member JWT is required.',
+  token_gym:'No supported gym ID in this token. Use the accessToken for the active gym in the clients list.',
+  token_member:'No supported member ID in this token. Use the member session for the active gym.',
   invalid_token:'The saved value is not a supported member JWT. Save just the accessToken value in PUSHPRESS_JWT, without the field name or JSON, then refresh status.',
   blocked:'Access is disabled, busy, expired or over budget. Check settings and try again later.',
   session:'Could not identify a unique CrossFit session. Check the schedule.',
@@ -55,7 +64,7 @@ export default function PushPressExecutor(){
  return <ConnectionSection title="PushPress" subtitle="Reservation executor" onToggle={e=>{if(e.currentTarget.open&&!info)invoke('status');if(!e.currentTarget.open){setProof(null);setConfirmed(false);}}}>
   <div className="connection-toolbar">
     <div>
-      {s&&<p role="status"><strong className="connection-tag">{{off:'Off',read:'Read only',live:'Automatic reservations on',paused:'Paused'}[s.mode]}</strong> · Token {info.tokenIssue==='invalid_token'?'format error':info.tokenIssue==='expired'?'expired':info.configured?'present':'missing'}</p>}
+      {s&&<p role="status"><strong className="connection-tag">{{off:'Off',read:'Read only',live:'Automatic reservations on',paused:'Paused'}[s.mode]}</strong> · Token {info.configured?'present':info.tokenIssue==='expired'?'expired':!info.tokenIssue||info.tokenIssue==='missing_token'?'missing':'needs attention'}</p>}
       <p className="connection-note">Reservations only · Pacific time</p>
     </div>
     <button className="olt-quiet" disabled={busy} onClick={()=>invoke('status')}>{busy?'Checking…':'Refresh status'}</button>
@@ -69,7 +78,7 @@ export default function PushPressExecutor(){
       <div><dt>Wake attempts today (UTC)</dt><dd>{s.wakes} / 60</dd></div>
     </dl>
     {!error && info.tokenIssue && <p role="alert">{messages[info.tokenIssue]}</p>}
-    {!error && !info.tokenIssue && s.issue && <p role="alert">Last check or run failed. {['missing_token','invalid_token','expired'].includes(s.issue)?'Run a new read-only check to verify the current token.':messages[s.issue]||s.issue}</p>}
+    {!error && !info.tokenIssue && s.issue && <p role="alert">Last check or run failed. {(s.issue.startsWith('token_')||['missing_token','invalid_token','expired'].includes(s.issue))?'Run a new read-only check to verify the current token.':messages[s.issue]||s.issue}</p>}
     {[s.expires,s.pairingExpires].some(v=>v&&Date.parse(v)-Date.now()<=14*86400000)&&<p role="alert"><strong>{[s.expires,s.pairingExpires].some(v=>v&&Date.parse(v)-Date.now()<=3*86400000)?'Urgent · ':''}Renew the expiring credential.</strong></p>}
     {info.permission==='off'&&<p>Provider access is off. PushPress requires prior written permission for automation.</p>}
     {s.mode==='off'?<button disabled={busy} className="olt-quiet" onClick={()=>invoke('register')}>Register read-only executor</button>:<>

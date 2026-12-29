@@ -79,7 +79,10 @@ test('disabled executor makes no external request, ignores arbitrary operations 
 
 test('owner status and check agree on token format without exposing credentials or contacting the provider on malformed input',async()=>{
  const sample='abc.'+Buffer.from(JSON.stringify({exp:Math.floor(Date.now()/1000)+3600,clientUuid:'demoClient',userUuid:'demoUser'})).toString('base64url')+'.xyz';
- for(const [value,issue] of [['   ','missing_token'],['opaque','invalid_token'],[JSON.stringify({accessToken:sample}),'invalid_token'],['a.e30.b','invalid_token'],[sample,null],[' "Bearer '+sample+'" ',null]]){
+ for(const [value,issue] of [['   ','missing_token'],['opaque','token_parts'],[JSON.stringify({accessToken:sample}),'token_object'],
+ ['a.e30.b','token_expiry'],['a.a.b','token_payload'],['a.….b','token_short'],['a.b.c,','token_chars'],['a.b. c','token_space'],
+ ['a.'+Buffer.from('{"exp":4000000000}').toString('base64url')+'.b','token_gym'],
+ ['a.'+Buffer.from('{"exp":4000000000,"clientUuid":"gym"}').toString('base64url')+'.b','token_member'],[sample,null],[' "Bearer '+sample+'" ',null]]){
    let calls=0;
    const serve=handler({env:k=>({PUSHPRESS_PERMISSION:'read',PUSHPRESS_JWT:value})[k],authorize:async()=>'owner',control:async()=>({run:'test'}),send:async()=>{calls++;throw Error('unexpected');}});
    const invoke=async op=>(await serve(new Request('https://example.test',{method:'POST',body:JSON.stringify({op})}))).json();

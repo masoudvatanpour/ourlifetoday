@@ -15,6 +15,26 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         raise ValueError()
 
 
+def gym_token(payload, subdomain):
+    # Never substitute a global session or the first account in a multi-gym login.
+    matches = [c for c in payload.get('clients', []) if isinstance(c, dict)
+               and str(c.get('subdomain', '')).lower() == subdomain and c.get('active') in (True, 1)]
+    if len(matches) != 1:
+        raise ValueError()
+    gym = matches[0]
+    token = gym.get('accessToken', '')
+    if not re.fullmatch(r'[\w-]+\.[\w-]+\.[\w-]+', token, re.ASCII):
+        raise ValueError()
+    claims = json.loads(base64.urlsafe_b64decode(token.split('.')[1] + '==='))
+    for actual, expected in [(claims.get('clientUuid'), gym.get('clientUuid')),
+                             (claims.get('userUuid') or claims.get('sub'), gym.get('userUuid'))]:
+        if not isinstance(actual, str) or not re.fullmatch(r'[\w-]{3,128}', actual, re.ASCII) or actual != expected:
+            raise ValueError()
+    if type(claims.get('exp')) is not int or not time.time()+60 < claims['exp'] < 10**11:
+        raise ValueError()
+    return token
+
+
 def main():
     if not sys.stdin.isatty() or not sys.stderr.isatty():
         raise ValueError()
@@ -23,6 +43,9 @@ def main():
         return
     ref = input("Supabase project reference (check the dashboard URL): ").strip()
     if not re.fullmatch('[a-z0-9]{20}', ref):
+        raise ValueError()
+    subdomain = input('Gym subdomain (only the part before .pushpress.com): ').strip().lower()
+    if not re.fullmatch('[a-z0-9-]{1,63}', subdomain):
         raise ValueError()
     email = getpass.getpass('Member email (hidden): ').strip()
     password = getpass.getpass('Member password (hidden): ')
@@ -34,12 +57,7 @@ def main():
     client = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
     with client.open(request, timeout=12) as response:
         payload = json.load(response)
-    token = payload.get('accessToken', '')
-    if not re.fullmatch(r'[\w-]+\.[\w-]+\.[\w-]+', token, re.ASCII):
-        raise ValueError()
-    claims = json.loads(base64.urlsafe_b64decode(token.split('.')[1] + '==='))
-    if not claims.get('clientUuid') or not (claims.get('userUuid') or claims.get('sub')) or claims.get('exp',0) <= time.time()+60:
-        raise ValueError()
+    token = gym_token(payload, subdomain)
     if input('Save only the JWT and reset access to read-only in '+ref+'? Type SAVE: ') != 'SAVE':
         return
     subprocess.run(['supabase','secrets','set','--project-ref',ref,'--env-file','/dev/stdin'],
