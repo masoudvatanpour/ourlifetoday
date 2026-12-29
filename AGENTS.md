@@ -25,9 +25,9 @@ Use the applicable skill(s) below **in addition to** the public-app-review skill
 | Reminders | [olt-reminders](.agents/skills/olt-reminders/SKILL.md) |
 | Family Storybooks and classic narration | [olt-family-storybooks](.agents/skills/olt-family-storybooks/SKILL.md) |
 | My Studio catalog, access and encrypted packages | [olt-studio-access](.agents/skills/olt-studio-access/SKILL.md) |
-| Today's Workout and scheduled gym feed | [olt-workout-feed](.agents/skills/olt-workout-feed/SKILL.md) |
+| External Accounts, Today’s Workout and scheduled gym feed | [olt-workout-feed](.agents/skills/olt-workout-feed/SKILL.md) |
 | iPhone/Scriptable widgets and scope updates | [olt-iphone-widgets](.agents/skills/olt-iphone-widgets/SKILL.md) |
-| Muse/Codex, Ask, MCP, pairing, AI provider, agent polling | [olt-agent-integrations](.agents/skills/olt-agent-integrations/SKILL.md) |
+| Muse/Codex, Ask, MCP, pairing, AI provider, Message Bus, agent polling | [olt-agent-integrations](.agents/skills/olt-agent-integrations/SKILL.md) |
 | Mira live assistant | [olt-mira](.agents/skills/olt-mira/SKILL.md) |
 | Shopping list | [olt-shopping-list](.agents/skills/olt-shopping-list/SKILL.md) |
 | Finglish | [olt-finglish](.agents/skills/olt-finglish/SKILL.md) |

@@ -40,3 +40,5 @@ Apply 20261226203000_managed_connections.sql after Studio builders. Super admins
 - The PushPress worker is a service-bound reserve-only consumer, separate from the bearer-based workers. Keep the owner check, nonce validation, lease and pre-write receipt together. See docs/pushpress-executor.md and test both migration and provider logic.
 
 Owner OAuth pilot: see docs/agent-bridge.md. Keep the registered client, resource, callback, S256 binding, consent and scoped credentials separate from app sessions. Do not broaden manual pairings. Test rotation and revocation with tests/delegated.test.js and check both HTTP transports after deploying olt-mcp.
+
+Keep provider controls in Admin → External Accounts and queue controls in Admin → Message Bus, both owner-only. Connection Center handles clients and grants. Preserve the original worker, owner and expiry on recovery. Never expose a lease or enable generic replay of provider effects. Test the bus control migration in tests/workout-skip-autolog.test.js.

@@ -96,7 +96,9 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
         { title:'Piano Coach', href:'/studio/piano', icon:'Piano', color:'#e2dafa', detail:'Practice a melody with live note feedback' },
         { title:'Shopping list', href:'/studio/list', icon:'ShoppingCart', color:'#d4f1dd', detail:'Start from a photo, voice dictation or text' },
         { title:'iPhone Widgets', href:'/studio/widgets', icon:'PanelsTopLeft', color:'#dfd2ff', detail:'Set up Home Screen widgets for personal apps' },
-        ...(catalog.owner ? [{ title:'Usage Reports', href:'/admin/usage', icon:'BarChart3', privateOnly:true }] : []),
+        ...(catalog.owner ? [{ title:'Usage Reports', href:'/admin/usage', icon:'BarChart3', privateOnly:true },
+          { title:'External Accounts', href:'/admin/external-accounts', icon:'Cable', privateOnly:true },
+          { title:'Message Bus', href:'/admin/message-bus', icon:'Activity', privateOnly:true }] : []),
         { title:'Connection Center', href:'/admin/connections', icon:'ShieldCheck', color:'#d6ed9c', detail:'Pair, inspect and revoke agents, MCP clients and widgets' },
         ...JSON.parse(catalog.content).filter(item => item.href !== '/benefits' && item.href !== '/studio/mira'),
       ];
