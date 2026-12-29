@@ -99,8 +99,13 @@
   @media (max-width:420px) { .tabs { flex-wrap:wrap; } .tab { flex:1 1 40%; } .move { gap:.7rem; padding:.65rem; } .move img { width:5.2rem; } .move h3 { font-size:1rem; } .num { font-size:1rem; } }
   .reserve-day { padding:1rem; margin-top:.8rem; }
   .reserve-day h3 { margin:.1rem 0 .5rem; }
-  .reserve-row { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; }
-  .reserve-row select { font:inherit; font-weight:700; min-height:44px; border:1px solid #cbd5cf; border-radius:.625rem; padding:.5rem; background:#fff; flex:1 1 12rem; }
+  .reserve-row { display:grid; grid-template-columns:auto minmax(0,1fr); gap:.6rem; align-items:center; }
+  .reserve-row select { box-sizing:border-box; width:100%; min-width:0; font:inherit; font-weight:700; min-height:44px; border:1px solid #cbd5cf; border-radius:.625rem; padding:.5rem; background:#fff; }
+  .reserve-day .reserve-actions { grid-column:1/-1; display:flex; flex-wrap:nowrap; gap:clamp(4px,1.6vw,10px); margin-top:.2rem; }
+  .reserve-day .reserve-actions button { flex:1 1 0; min-width:0; min-height:44px; width:auto; margin:0; padding:.5rem .125rem; font-size:clamp(.8125rem,3.8vw,1rem); line-height:1.2; white-space:nowrap; justify-content:center; }
+  .reserve-day .reserve-actions button:first-child { flex-grow:1.16; }
+  .reserve-day .reserve-actions button:last-child:not(:first-child) { flex-grow:.82; }
+  .reserve-day .reserve-actions button:disabled { cursor:default; }
   .reserve-status { font-weight:800; text-transform:capitalize; }
   .reserve-note { color:var(--quiet); font-size:.9rem; }
   .skip-row { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin-top:.7rem; }
@@ -277,41 +282,48 @@ function reserveHtml() {
   const checked = st.checkedAt ? new Date(st.checkedAt) : null;
   const staleH = checked ? (Date.now() - checked) / 36e5 : 999;
   const time = value => new Date(value).toLocaleTimeString("en-US", {timeZone:"America/Los_Angeles",hour:"numeric",minute:"2-digit"});
-  let html = tabsHtml() + `<p class="reserve-note">Pacific time · Changes cancel the old spot first. A new spot isn’t guaranteed. For urgent changes, check PushPress.</p>
+  let html = tabsHtml() + `<p class="reserve-note">Pacific time · Changing a class releases your old spot first.</p>
     <button type="button" class="options-button" data-check-reservations>Check status</button>
     <p class="reserve-note" role="status" id="reservation-feedback"></p>`;
   if (st.error) html += `<p class="reserve-note" role="alert">${esc(st.error)}</p>`;
   html += reserveActionErrorHtml();
   if (!dates.length) html += `<section class="card state"><p>No schedule captured yet. Muse refreshes it with the twice-daily workout pull.</p></section>`;
-  if (staleH > 24) html += `<p class="reserve-note">Schedule checked ${checked ? esc(checked.toLocaleString()) : "unknown"} — spots can change; Muse confirms when booking.</p>`;
+  if (staleH > 24) html += `<p class="reserve-note">Schedule checked ${checked ? esc(checked.toLocaleString()) : "unknown"} — availability may have changed.</p>`;
   for (const date of dates) {
     const sessions = byDate[date].slice().sort((a,b)=>a.starts_at.localeCompare(b.starts_at));
     const dow = new Date(date+"T12:00:00").getDay();
     const def = sessions.find(s => s.local_time === (dow === 6 ? "08:30" : "11:30"));
     const cur = mine[date];
-    const selected = cur ? sessions.find(s => new Date(s.starts_at).getTime() === new Date(cur.session_start).getTime()) : def;
+    const pending = ['requested','booking','cancel_requested'].includes(cur?.status);
+    const display = pending ? st.lastConfirmed?.[date] : cur;
+    const selected = display ? sessions.find(s => Date.parse(s.starts_at) === Date.parse(display.session_start)) : def;
     const label = new Date(date+"T12:00:00").toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"});
     html += `<section class="card reserve-day"><h3>${esc(label)}</h3>`;
     const rows = st.reservations.filter(r => r.session_date === date);
-    const waiting = rows.find(r => r.status === "awaiting_cancel");
     const last = rows.sort((a,b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))[0];
-    if (cur) {
-      const state = {requested:"Queued", booking:"Claimed", cancel_requested:cur.detail === "Cancellation claimed by worker" ? "Cancellation claimed" : "Cancellation queued", verifying:"Check PushPress"}[cur.status] || cur.status;
-      html += `<p class="reserve-status" role="status">${esc(state)} · ${time(cur.session_start)}</p>`;
-      if (waiting) html += `<p class="reserve-note" role="status">Change to ${time(waiting.session_start)} queued at ${time(waiting.created_at)}. Waiting for cancellation.</p>`;
-      if (cur.updated_at) html += `<p class="reserve-note">Last update · ${time(cur.updated_at)}</p>`;
-      if (cur.detail && cur.detail !== "Cancellation claimed by worker" && cur.detail !== "too late to withdraw") html += `<p class="reserve-note">${esc(cur.detail)}</p>`;
-    } else if (last && ["failed","expired","full","cancelled"].includes(last.status)) {
-      html += `<p class="reserve-note" role="status">${esc(last.status)} · ${time(last.session_start)} · Check PushPress before retrying.</p>`;
+    if (cur?.status === 'verifying' || (cur?.status==='skipped'&&cur.withdraw_state==='ineligible')) {
+      html += '<p class="reserve-note" role="alert">Check your reservation in PushPress before trying again.</p>';
+    } else if (display) {
+      const state = display.status === "booked" ? "" : display.status + " · ";
+      html += `<p class="reserve-status" role="status">${esc(state)}${time(display.session_start)}</p>`;
+    } else if (!cur && last && ['failed','expired','full'].includes(last.status)) {
+      html += '<p class="reserve-note" role="alert">Couldn’t book this class. Check PushPress.</p>';
     }
-    if (!["skipped","booking","cancel_requested"].includes(cur?.status)) html += `<div class="reserve-row"><label class="reserve-note" for="rs-${date}">Time</label>
-      <select id="rs-${date}" data-reserve-date="${date}" ${staleH > 48 ? "disabled" : ""}>
+    if (cur?.status==='skipped') {
+      html += skipControlsHtml(cur);
+    } else {
+    const lock = pending || cur?.status==='verifying' ? 'disabled' : '';
+    html += `<div class="reserve-row"><label class="reserve-note" for="rs-${date}">Time</label>
+      <select id="rs-${date}" data-reserve-date="${date}" ${staleH > 48 ? "disabled" : lock}>
       ${sessions.map(s=>`<option value="${esc(s.starts_at)}" ${selected && s.starts_at===selected.starts_at ? "selected" : ""}>${esc(s.time_label || s.local_time)}${s.coach ? " · "+esc(s.coach) : ""}${s.spots_left != null ? " · "+esc(s.spots_left)+" spots" : ""}</option>`).join("")}
       </select>
-      <button type="button" class="state-action" data-reserve-book="${date}" ${staleH > 48 ? "disabled" : ""}>${cur ? "Change to this time" : "Reserve"}</button>
-      ${cur ? `<button type="button" class="options-button" data-reserve-cancel="${esc(cur.id)}">Cancel</button>` : ""}
-      </div>`;
-    html += `${skipControlsHtml(cur)}</section>`;
+      <div class="reserve-actions">
+      <button type="button" class="state-action" data-reserve-book="${date}" ${staleH > 48 ? "disabled" : lock}>${display ? "Change" : "Reserve"}</button>
+      ${display ? `<button type="button" class="options-button" data-reserve-cancel="${esc(display.id)}" ${lock}>Cancel</button>
+        <button type="button" class="skip-action" data-reserve-skip="${esc(display.id)}" ${lock}>Skip</button>` : ""}
+      </div></div>`;
+    }
+    html += '</section>';
   }
   return html;
 }
@@ -398,10 +410,15 @@ document.addEventListener("click", e => {
     const old = reservationFor(book.dataset.reserveBook);
     const late = old && old.status !== "requested" && Date.parse(old.session_start) !== Date.parse(sel?.value)
       && Date.now() >= Date.parse(old.session_start) - 30*60000;
-    if (late && !window.confirm("The original class is inside the late cancellation window or has started. A fee may apply. Request this change?")) return;
+    if (late && !window.confirm("Your class starts within 30 minutes. Change it only if PushPress shows no fee or lost credit?")) return;
     if (sel && window.reserveAction) window.reserveAction("book", sel.value, Boolean(late));
   }
-  if (cancel && window.reserveAction) window.reserveAction("cancel", cancel.dataset.reserveCancel);
+  if (cancel && window.reserveAction) {
+    const old = window.reserveState?.reservations.find(r=>r.id===cancel.dataset.reserveCancel);
+    const late = Boolean(old && Date.now() >= Date.parse(old.session_start) - 30*60000);
+    if (late && !window.confirm("Your class starts within 30 minutes. Cancel only if PushPress shows no fee or lost credit?")) return;
+    window.reserveAction("cancel", cancel.dataset.reserveCancel, late);
+  }
   const skip = e.target.closest("[data-reserve-skip]");
   if (skip && window.reserveAction) window.reserveAction("skip", skip.dataset.reserveSkip);
   const unskip = e.target.closest("[data-reserve-unskip]");

@@ -678,3 +678,17 @@ test('native reservation executor is owner-bound, never leases Ask, fences the p
   await c.asWorker(c.muse);
   assert.equal((await c.worker('agent_worker','claim')).r.question,'sample');
 });
+
+test('late cancellation requires explicit confirmation for the individual reservation',async t=>{
+ const c=await setup(t);
+ await c.db.exec(read('supabase/migrations/20261228204500_workout_reschedule.sql'));
+ const migration=read('supabase/migrations/20261229060000_workout_cancel_confirmation.sql');
+ await c.db.exec(migration.split('CREATE OR REPLACE FUNCTION public.olt_pp_control')[0]);
+ const id=await c.insertReservation({date:'2031-01-02',startSql:"now()+interval '20 minutes'",endSql:"now()+interval '80 minutes'"});
+ await c.asUser(c.studio);
+ await assert.rejects(c.rpc('cancel_reservation',{id}),/late cancellation confirmation required/);
+ await assert.rejects(c.rpc('cancel_reservation',{id,accept_late_cancel:'true'}),/late cancellation confirmation required/);
+ assert.equal((await c.rpc('cancel_reservation',{id,accept_late_cancel:true})).status,'cancel_requested');
+ await c.db.exec('reset role');
+ assert.equal((await c.query('select late_cancel_accepted from workout_reservations where id=$1',[id]))[0].late_cancel_accepted,true);
+});
