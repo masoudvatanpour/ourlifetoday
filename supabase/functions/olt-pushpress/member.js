@@ -20,14 +20,25 @@ function instant(v){
 export function memberToken(value){
   return (value??'').trim().replace(/^(['"])(.*)\1$/,'$2').trim().replace(/^Bearer\s+/i,'').trim();
 }
+// Local checks only. Never return the decoded payload or use it as proof of ownership.
 export function identity(token){
   requireSafe(token,'missing_token');
-  requireSafe(/^[\w-]+\.[\w-]+\.[\w-]+$/.test(token),'invalid_token');
+  requireSafe(!/^[{\[]|^["']?accessToken["']?\s*[:=]/i.test(token),'token_object');
+  requireSafe(!/…|\.\.\./.test(token),'token_short');
+  requireSafe(!/\s/.test(token),'token_space');
+  requireSafe(token.split('.').length===3,'token_parts');
+  requireSafe(/^[\w-]+\.[\w-]+\.[\w-]+$/.test(token),'token_chars');
   let data;
-  try {data=JSON.parse(atob(token.split('.')[1].replaceAll('-','+').replaceAll('_','/')));}catch{throw Error('invalid_token');}
-  requireSafe(Number.isSafeInteger(data?.exp)&&data.exp<1e11,'invalid_token');
+  try {
+    const bytes=atob(token.split('.')[1].replaceAll('-','+').replaceAll('_','/'));
+    data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(bytes,c=>c.charCodeAt(0))));
+  }catch{throw Error('token_payload');}
+  requireSafe(Number.isSafeInteger(data?.exp)&&data.exp<1e11,'token_expiry');
   requireSafe(data.exp*1000>Date.now()+60000,'expired');
-  try{return {c:key(data.clientUuid),u:key(data.userUuid||data.sub),expires:new Date(data.exp*1000).toISOString()};}catch{throw Error('invalid_token');}
+  let c,u;
+  try{c=key(data.clientUuid);}catch{throw Error('token_gym');}
+  try{u=key(data.userUuid||data.sub);}catch{throw Error('token_member');}
+  return {c,u,expires:new Date(data.exp*1000).toISOString()};
 }
 export function transport(token,send=fetch,delay=ms=>new Promise(r=>setTimeout(r,ms))){
   let calls=0,blocked=false;
@@ -161,6 +172,6 @@ export async function execute(api,who,job,fence,now=Date.now){
   }
 }
 export function safeReason(error){
-  const allowed=['network','auth','backoff','schema','session','identity','ambiguous','invalid_token','expired','missing_token','payment','refused','plan','conflict','started','limit','penalty','window','late','full','waitlist_review','blocked','unsupported'];
+  const allowed=['network','auth','backoff','schema','session','identity','ambiguous','invalid_token','token_object','token_short','token_space','token_parts','token_chars','token_payload','token_expiry','token_gym','token_member','expired','missing_token','payment','refused','plan','conflict','started','limit','penalty','window','late','full','waitlist_review','blocked','unsupported'];
   return allowed.includes(error?.message)?error.message:'schema';
 }
