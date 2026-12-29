@@ -16,7 +16,7 @@ async function simulate({j=job,terms={},before=[],after=[row],classes=[session],
  let read=0;
  const api=async(name,input)=>{
    if(name==='profile')return {me:{firstName:'Sample',userUuid:'user',clientUuid:'gym',clientUserUuid:'member',subscriptions:[{active:true,subscriptionUuid:'plan'}]}};
-   if(name==='gym')return {name:'Sample Gym'};
+   if(name==='gym')return {uuid:'gym',company:'Sample Gym'};
    if(name==='schedule')return {classes};
    if(name==='reservations')return {mine:read++?after:before};
    if(name==='detail')return {item:{...session,calendarItemType:{name:'CrossFit'},price:0,registrationStartOffset:1440,registrationEndOffset:0,registrationLateCancelOffset:30,...terms}};
@@ -92,5 +92,30 @@ test('owner status and check agree on token format without exposing credentials 
    assert.equal(JSON.stringify(status).includes(sample),false);
    if(issue)assert.deepEqual(await invoke('check'),{error:issue});
    assert.equal(calls,0);
+ }
+});
+
+test('owner check reads the gym company and verifies gym identity before schedule and reservations',async()=>{
+ const token='abc.'+Buffer.from(JSON.stringify({exp:4000000000,clientUuid:'gym',userUuid:'user'})).toString('base64url')+'.xyz';
+ for(const [gym,error] of [[{uuid:'gym',company:'Sample Gym'},null],[{uuid:'gym',name:'Sample Gym'},null],
+   [{uuid:'other',company:'Sample Gym'},'identity'],[{company:'Sample Gym'},'identity'],[{uuid:'gym',company:' '},'schema']]){
+   const actions=[],methods=[];
+   const date=day(Date.now());
+   const time=new Date(date+'T20:00:00Z').toISOString();
+   const results=[{data:{me:{clientUuid:'gym',userUuid:'user',clientUserUuid:'member',firstName:'Sample'}}},gym,
+     {data:{classes:[{...session,startDatetime:time}]}},{data:{mine:[{...row,reservationStart:time}]}}];
+   const serve=handler({env:k=>({PUSHPRESS_PERMISSION:'read',PUSHPRESS_JWT:token})[k],authorize:async()=>'owner',
+     control:async op=>{actions.push(op);return {run:'test'};},
+     send:async(_,opts)=>{methods.push(opts.method);return Response.json(results.shift());}});
+   const response=await serve(new Request('https://example.test',{method:'POST',body:JSON.stringify({op:'check',date})}));
+   const body=await response.json();
+   assert.deepEqual(actions,['check',error?'halt':'health']);
+   assert.deepEqual(methods,error?['POST','GET']:['POST','GET','POST','POST']);
+   if(error)assert.deepEqual(body,{error});
+   else{
+     assert.equal(body.profile.gym,'Sample Gym');
+     assert.equal(body.profile.classes.length,1);
+     assert.deepEqual(body.profile.bookings,[{start:time,status:'booked',crossfit:true}]);
+   }
  }
 });

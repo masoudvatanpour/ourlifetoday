@@ -83,7 +83,9 @@ export async function inspect(api,who,date){
   const {me}=await api('profile',{c,u});
   requireSafe(me?.clientUuid===c&&me?.userUuid===u&&key(me.clientUserUuid),'identity');
   const gym=await api('gym',{c});
-  requireSafe(typeof gym?.name==='string'&&gym.name.length>0&&typeof me.firstName==='string');
+  requireSafe(gym?.uuid===c,'identity');
+  const gymName=gym.company??gym.name;
+  requireSafe(typeof gymName==='string'&&gymName.trim().length>0&&typeof me.firstName==='string');
   const {classes}=await api('schedule',{d:date});
   requireSafe(Array.isArray(classes));
   const sessions=classes.filter(x=>x.typeName==='CrossFit'&&x.title==='CrossFit').map(x=>{
@@ -91,7 +93,7 @@ export async function inspect(api,who,date){
     return {id:key(x.uuid),start:x.startDatetime,end:x.endDatetime,spots:x.spotsAvailable,coach:x.mainCoach?.firstName};
   });
   const mine=await reservations(api,me);
-  return {me,gym:gym.name,sessions,mine};
+  return {me,gym:gymName.trim(),sessions,mine};
 }
 async function reservations(api,me){
   const {mine}=await api('reservations');
