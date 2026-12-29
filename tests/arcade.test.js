@@ -41,7 +41,15 @@ test('each game has one card, a full-screen player and an accessible exit', () =
   const files = entries.map(entry => entry.name).filter(name => name.endsWith('.html') && name !== 'index.html');
   const pages = [...visibleArcade.matchAll(/href="\.\/(\w+\.html)"/g)].map(m => m[1]);
   assert.deepEqual(pages.sort(), files.filter(file => !hiddenFiles.includes(file)).sort());
+  function checkStyles(html, prefix) {
+    for (const sheet of ['tokens.css', 'primitives.css']) {
+      assert.ok(html.includes(`href="${prefix}${sheet}"`), sheet);
+    }
+    assert.doesNotMatch(html, /app-ui\.css/);
+  }
+  checkStyles(arcade, './');
   function checkPlayer(html, prefix) {
+    checkStyles(html, prefix);
     assert.ok(html.includes('href="' + prefix + 'player.css"'));
     assert.ok(html.includes('src="' + prefix + 'player.js"'));
     assert.equal(html.match(/<a class="exit-game"/g)?.length, 1);
@@ -54,8 +62,8 @@ test('each game has one card, a full-screen player and an accessible exit', () =
     checkPlayer(read('public/games/' + page), './');
   }
   // Memory Match is embedded with two modes, sharing one card.
-  assert.equal(visibleArcade.match(/class="collection-card\b/g).length, folders.length + files.length + 1 - hiddenFolders.length - hiddenFiles.length);
   const count = folders.length + files.length + 1 - hiddenFolders.length - hiddenFiles.length;
+  assert.equal(visibleArcade.match(/class="collection-card\b/g).length, count);
   assert.ok(arcade.includes('<p class="intro">' + count + ' games</p>'));
   assert.match(apps.find(app => app.href === '/games/').detail, new RegExp('^' + count + ' games'));
 

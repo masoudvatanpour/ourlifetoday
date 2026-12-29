@@ -18,40 +18,28 @@ test('workout-day helper posts a bounded date to the metered Muse read contract'
   assert.equal(status.check_skipped_first, true);
 });
 
-test('MCP worker starts over stdio with only the four scoped tools', async t => {
-  const client = new Client({ name:'test', version:'1' });
-  t.after(() => client.close());
-  await client.connect(new StdioClientTransport({
-    command:process.execPath, args:['index.js','mcp'],
-    env:{
-      OLT_AGENT_TOKEN: 'olt_' + randomBytes(32).toString('hex'),
-      OLT_SUPABASE_URL: 'https://example.supabase.co',
-      OLT_PUBLISHABLE_KEY:'sb_publishable_test',
-    },
-  }));
-  const { tools } = await client.listTools();
-  assert.deepEqual(tools.map(tool => tool.name).sort(),['olt_claim','olt_receipt','olt_reply','olt_suggest']);
-  for (const tool of tools) {
-    assert.doesNotMatch(JSON.stringify(tool.inputSchema), /token|owner_id|user_id/);
-  }
-});
-test('MCP worker starts over stdio with only the four add actions in entries mode', async t => {
-  const client = new Client({ name:'test', version:'1' });
-  t.after(() => client.close());
-  await client.connect(new StdioClientTransport({
-    command:process.execPath, args:['index.js','entries'],
-    env:{
-      OLT_AGENT_TOKEN: 'olt_' + randomBytes(32).toString('hex'),
-      OLT_SUPABASE_URL: 'https://example.supabase.co',
-      OLT_PUBLISHABLE_KEY:'sb_publishable_test',
-    },
-  }));
-  const { tools } = await client.listTools();
-  assert.deepEqual(tools.map(tool => tool.name).sort(),['olt_add_expense','olt_add_goal','olt_add_reminder','olt_add_rental_reminder']);
-  for (const tool of tools) {
-    assert.doesNotMatch(JSON.stringify(tool.inputSchema), /token|owner_id|user_id/);
-  }
-});
+for (const [mode, expected] of [
+  ['mcp', ['olt_claim','olt_receipt','olt_reply','olt_suggest']],
+  ['entries', ['olt_add_expense','olt_add_goal','olt_add_reminder','olt_add_rental_reminder']],
+]) {
+  test(`MCP worker exposes only the scoped tools over stdio in ${mode} mode`, async t => {
+    const client = new Client({ name:'test', version:'1' });
+    t.after(() => client.close());
+    await client.connect(new StdioClientTransport({
+      command:process.execPath, args:['index.js',mode],
+      env:{
+        OLT_AGENT_TOKEN: 'olt_' + randomBytes(32).toString('hex'),
+        OLT_SUPABASE_URL: 'https://example.supabase.co',
+        OLT_PUBLISHABLE_KEY:'sb_publishable_test',
+      },
+    }));
+    const { tools } = await client.listTools();
+    assert.deepEqual(tools.map(tool => tool.name).sort(),expected);
+    for (const tool of tools) {
+      assert.doesNotMatch(JSON.stringify(tool.inputSchema), /token|owner_id|user_id/);
+    }
+  });
+}
 
 test('official Streamable HTTP client discovers only approved reads and gets bounded JSON', async t=>{
   const { StreamableHTTPClientTransport }=await import('@modelcontextprotocol/sdk/client/streamableHttp.js');

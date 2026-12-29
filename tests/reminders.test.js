@@ -76,7 +76,6 @@ test('compact add form ends the active panel before the completed list', () => {
   assert.doesNotMatch(page, /Upcoming|Recently completed|Waiting on you|Refresh status|Last checked/);
   assert.match(page, /aria-label="Refresh reminders"/);
   assert.match(page, /whiteSpace: 'nowrap'/);
-  assert.ok(page.indexOf('data-reminder-list') < page.indexOf('reminder-add-form'));
   assert.match(page, /data-reminder-list[\s\S]*?reminder-add-form[\s\S]*?<\/section>[\s\S]*?Completed reminders/);
   assert.match(page, /section === 'active' && !done && siblings.length > 1/);
   assert.match(page, /movable && <span[\s\S]*?reminder-grip/);
