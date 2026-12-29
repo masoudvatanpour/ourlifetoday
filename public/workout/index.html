@@ -300,25 +300,33 @@ function reserveHtml() {
     const label = new Date(date+"T12:00:00").toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"});
     html += `<section class="card reserve-day"><h3>${esc(label)}</h3>`;
     const rows = st.reservations.filter(r => r.session_date === date);
-    const last = rows.sort((a,b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))[0];
+    const last = rows.sort((a,b) => Date.parse(b.updated_at) - Date.parse(a.updated_at) ||
+      Number(a.status === 'cancelled') - Number(b.status === 'cancelled'))[0];
     if (cur?.status === 'verifying' || (cur?.status==='skipped'&&cur.withdraw_state==='ineligible')) {
-      html += '<p class="reserve-note" role="alert">Check your reservation in PushPress before trying again.</p>';
+      const warning = {
+        'Stopped to avoid a possible late fee or credit loss. Check PushPress.': 'Stopped to avoid a possible fee or lost credit.',
+        'Price or plan needs review. No purchase made.': 'Check your membership or payment options. No purchase was made.'
+      }[cur.detail];
+      html += `<p class="reserve-note" role="alert">${esc(warning || "Couldn’t confirm the change.")} Check the ${time(cur.session_start)} class in PushPress before trying again.</p>`;
     } else if (display) {
       const state = display.status === "booked" ? "" : display.status + " · ";
       html += `<p class="reserve-status" role="status">${esc(state)}${time(display.session_start)}</p>`;
-    } else if (!cur && last && ['failed','expired','full'].includes(last.status)) {
-      html += '<p class="reserve-note" role="alert">Couldn’t book this class. Check PushPress.</p>';
+    }
+    if ((!cur || ['booked','waitlisted'].includes(cur.status)) && ['failed','expired','full'].includes(last?.status)) {
+      const why = last.status === 'full' ? 'The class is full.' : 'Couldn’t confirm this request.';
+      const released = !cur && rows.some(r => r.status === 'cancelled' && r.detail === 'PushPress confirmed' && Date.parse(r.updated_at) >= Date.parse(last.created_at));
+      html += `<p class="reserve-note" role="alert">${why} ${released ? 'Your previous spot was released. ' : ''}Check PushPress before trying again.</p>`;
     }
     if (cur?.status==='skipped') {
       html += skipControlsHtml(cur);
     } else {
-    const lock = pending || cur?.status==='verifying' ? 'disabled' : '';
+    const lock = pending ? 'disabled' : '';
     html += `<div class="reserve-row"><label class="reserve-note" for="rs-${date}">Time</label>
-      <select id="rs-${date}" data-reserve-date="${date}" ${staleH > 48 ? "disabled" : lock}>
+      <select id="rs-${date}" data-reserve-date="${date}" ${lock}>
       ${sessions.map(s=>`<option value="${esc(s.starts_at)}" ${selected && s.starts_at===selected.starts_at ? "selected" : ""}>${esc(s.time_label || s.local_time)}${s.coach ? " · "+esc(s.coach) : ""}${s.spots_left != null ? " · "+esc(s.spots_left)+" spots" : ""}</option>`).join("")}
       </select>
       <div class="reserve-actions">
-      <button type="button" class="state-action" data-reserve-book="${date}" ${staleH > 48 ? "disabled" : lock}>${display ? "Change" : "Reserve"}</button>
+      <button type="button" class="state-action" data-reserve-book="${date}" ${lock}>${display ? "Change" : "Reserve"}</button>
       ${display ? `<button type="button" class="options-button" data-reserve-cancel="${esc(display.id)}" ${lock}>Cancel</button>
         <button type="button" class="skip-action" data-reserve-skip="${esc(display.id)}" ${lock}>Skip</button>` : ""}
       </div></div>`;
@@ -401,6 +409,16 @@ function render() {
     btn.addEventListener("click", () => { active = ["history","reserve","log"].includes(btn.dataset.day) ? btn.dataset.day : Number(btn.dataset.day); render(); window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }));
 }
 
+async function submitReservation(button, ...args) {
+  const controls = button.closest(".reserve-day, .log-card")?.querySelectorAll("button:enabled, select:enabled") || [];
+  for (const control of controls) control.disabled = true;
+  try {
+    await window.reserveAction(...args);
+  } finally {
+    for (const control of controls) control.disabled = false;
+  }
+}
+
 document.addEventListener("click", e => {
   if (e.target.closest("[data-check-reservations]")) return window.reserveAction?.("refresh");
   const book = e.target.closest("[data-reserve-book]");
@@ -411,18 +429,18 @@ document.addEventListener("click", e => {
     const late = old && old.status !== "requested" && Date.parse(old.session_start) !== Date.parse(sel?.value)
       && Date.now() >= Date.parse(old.session_start) - 30*60000;
     if (late && !window.confirm("Your class starts within 30 minutes. Change it only if PushPress shows no fee or lost credit?")) return;
-    if (sel && window.reserveAction) window.reserveAction("book", sel.value, Boolean(late));
+    if (sel && window.reserveAction) submitReservation(book, "book", sel.value, Boolean(late));
   }
   if (cancel && window.reserveAction) {
     const old = window.reserveState?.reservations.find(r=>r.id===cancel.dataset.reserveCancel);
     const late = Boolean(old && Date.now() >= Date.parse(old.session_start) - 30*60000);
     if (late && !window.confirm("Your class starts within 30 minutes. Cancel only if PushPress shows no fee or lost credit?")) return;
-    window.reserveAction("cancel", cancel.dataset.reserveCancel, late);
+    submitReservation(cancel, "cancel", cancel.dataset.reserveCancel, late);
   }
   const skip = e.target.closest("[data-reserve-skip]");
-  if (skip && window.reserveAction) window.reserveAction("skip", skip.dataset.reserveSkip);
+  if (skip && window.reserveAction) submitReservation(skip, "skip", skip.dataset.reserveSkip);
   const unskip = e.target.closest("[data-reserve-unskip]");
-  if (unskip && window.reserveAction) window.reserveAction("unskip", unskip.dataset.reserveUnskip);
+  if (unskip && window.reserveAction) submitReservation(unskip, "unskip", unskip.dataset.reserveUnskip);
   const submit = e.target.closest("[data-log-submit]");
   if (submit && window.logAction) window.logAction("submit", submit.dataset.logSubmit,
     document.getElementById("log-division")?.value, document.getElementById("log-text")?.value);
