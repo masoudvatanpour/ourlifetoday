@@ -51,3 +51,5 @@ Run `npm run verify` on Node 24, update the public review record if evidence or 
 - Native PushPress execution is separately registered and off by default. Follow docs/pushpress-executor.md. Scope it to reservations and never use Muse credentials, store provider payloads, replay uncertain writes or turn on access without provider permission and owner verification.
 
 The owner may authorize today's gym import separately via OAuth. Keep this distinct from personal workout plans. Only return enabled, date-matched Pacific data through the bounded projection in agent_private.mcp_page. Missing data stays empty. Test with tests/delegated.test.js.
+
+PushPress setup, read checks and revocation live in Admin → External Accounts. Keep member credentials in server secrets and preserve the live reservation recovery path.

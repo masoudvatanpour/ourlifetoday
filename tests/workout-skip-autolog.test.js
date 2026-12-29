@@ -692,3 +692,53 @@ test('late cancellation requires explicit confirmation for the individual reserv
  await c.db.exec('reset role');
  assert.equal((await c.query('select late_cancel_accepted from workout_reservations where id=$1',[id]))[0].late_cancel_accepted,true);
 });
+
+test('owner can defer Ask and recover a stopped request once, with backoff and no leaked content',async t=>{
+ const c=await setup(t);
+ await c.db.exec(read('supabase/migrations/20261228204500_workout_reschedule.sql'));
+ await c.db.exec(`
+  alter function agent_private.worker(text,jsonb) rename to worker_metered_body;
+  alter table studio_access add column studio_role text default 'builder';
+  update studio_access set studio_role='owner' where user_id='${c.studio}';
+  create schema realtime;
+  create function realtime.send(jsonb,text,text,boolean) returns void language sql as $$select null::void$$;
+ `);
+ await c.db.exec(read('supabase/migrations/20261228224035_agent_bus.sql'));
+ await c.db.exec(read('supabase/migrations/20261228224131_agent_bus_priority.sql'));
+ await c.db.exec(read('supabase/migrations/20261229144807_bus_operations.sql'));
+ await c.db.exec("insert into agent_requests(connection_id,owner_id,app,agent,question) select id,owner_id,app,agent,'private question' from agent_private.connections");
+ const control=async(action='status',id=null)=>(await c.query('select agent_bus_control($1,$2) as v',[action,id]))[0].v;
+ const claim=async()=> (await c.worker('agent_bus','claim',{})).r;
+ await c.asUser(c.otherStudio);
+ await assert.rejects(control(),/unauthorized/);
+ await c.asUser(c.studio);
+ const snapshot=await control();
+ assert.ok(!JSON.stringify(snapshot).includes('private question'));
+ const {id}=snapshot.events[0];
+ await assert.rejects(control('delay',randomUUID()),/unavailable/);
+ assert.equal((await control('delay',id)).events[0].state,'scheduled');
+ await c.asWorker(c.muse);
+ assert.equal(await claim(),null);
+ await c.asUser(c.studio);
+ await control('release',id);
+ for(let i=1;i<=3;i++){
+   await c.asWorker(c.muse);
+   assert.equal((await claim()).attempt,i);
+   await c.asUser(c.studio);
+   await assert.rejects(control('replay',id),/unavailable/);
+   await c.db.exec("reset role; update agent_requests set leased_until=now()-interval '1 second'");
+   await c.asWorker(c.muse);
+   assert.equal(await claim(),null);
+   await c.asUser(c.studio);
+   assert.equal((await control()).events[0].state,i===3?'stopped':'backoff');
+   await c.db.exec("reset role; update agent_requests set leased_until=now()-interval '3 minutes'");
+ }
+ await c.asUser(c.studio);
+ assert.equal((await control('replay',id)).events[0].state,'queued');
+ await assert.rejects(control('replay',id),/unavailable/);
+ await c.asWorker(c.muse);
+ assert.equal((await claim()).attempt,1);
+ await c.db.exec("reset role; update agent_requests set leased_until=now()-interval '3 minutes'; update agent_private.bus_events set attempts=3");
+ await c.asUser(c.studio);
+ await assert.rejects(control('replay',id),/unavailable/);
+});

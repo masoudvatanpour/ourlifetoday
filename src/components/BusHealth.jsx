@@ -1,5 +1,4 @@
-import ConnectionSection from './ConnectionSection';
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
 import {supabase} from '../lib/supabase';
 
 const time=value=>value ? new Date(value).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}) : 'Never';
@@ -8,24 +7,32 @@ export default function BusHealth(){
   const [snapshot,setSnapshot]=useState(null);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState(false);
-  async function load(){
+  const [stoppedOnly,setStoppedOnly]=useState(false);
+  const [notice,setNotice]=useState('');
+  const events=snapshot?.events.filter(e=>!stoppedOnly||e.state==='stopped')||[];
+  useEffect(()=>{load();},[]);
+  async function load(action='status',job_id=null){
     if(busy)return;
+    if(action==='replay'&&!window.confirm('Send this question to its original worker again? This allows one more cycle of up to three claims.'))return;
     setBusy(true);
+    setNotice('');
     try{
-      const {data,error}=await supabase.rpc('agent_bus_health').abortSignal(AbortSignal.timeout(8000));
+      const {data,error}=await supabase.rpc('agent_bus_control',{action,job_id}).abortSignal(AbortSignal.timeout(8000));
       if(error||!data)throw Error();
       setSnapshot({...data,at:Date.now()});
       setError(false);
+      setNotice(({delay:'Deferred for one hour.',release:'Available for the next worker check.',replay:'Returned to the original queue.'})[action]||'');
     }catch{setError(true);}finally{setBusy(false);}
   }
-  return <ConnectionSection title="Agent Bridge" subtitle="Delivery status" onToggle={e=>{if(e.currentTarget.open&&!snapshot)load();}}>
+  return <section className="panel p-4">
+    <p role="status">{notice}</p>
     <div className="connection-toolbar"><p className="connection-note">A running listener checks on notification and every 15 minutes for missed work.</p>
-    <button className="olt-quiet" disabled={busy} onClick={load}>{busy?'Checking…':'Refresh status'}</button></div>
-    {error&&<p role="alert">Couldn’t check delivery. Refresh to try again.</p>}
+    <button className="olt-quiet" disabled={busy} onClick={()=>load()}>{busy?'Checking…':'Refresh status'}</button></div>
+    {error&&<p role="alert">Couldn’t confirm the latest state. Refresh before trying again.</p>}
     {snapshot&&<>
       <p className="text-sm">Snapshot · {time(snapshot.at)}</p>
       {!snapshot.routes.length&&<p>No active worker pairings.</p>}
-      {snapshot.routes.map(r=><section className="connection-activity" key={r.agent+r.app}>
+      {snapshot.routes.map((r,i)=><section className="connection-activity" key={r.agent+r.app+i}>
         <h3 className="font-bold capitalize">{r.agent} · {r.app}</h3>
         <dl className="connection-metrics">
           <div><dt>Listener setup</dt><dd>{r.opened?time(r.opened):'Not registered'}</dd></div>
@@ -35,13 +42,32 @@ export default function BusHealth(){
         {r.error&&<p role="alert">Last wake error · {time(r.error)}</p>}
         <p className="text-sm">Today (UTC) · {r.calls}/360 worker calls · {r.signals}/360 wake attempts</p>
       </section>)}
-      <h3 className="font-bold">Recent requests</h3>
-      {!snapshot.events.length&&<p>No requests yet.</p>}
-      <ul>{snapshot.events.map((e,i)=><li key={i} className="border-t py-2">
-        <strong>{names[e.kind]} · {e.state}</strong>
-        <div className="text-sm">{time(e.changed_at)} · Claims {e.attempts}</div>
-        {['stopped','expired','attention'].includes(e.state)&&<p>Review in the original app before retrying.</p>}
+      <div className="connection-toolbar">
+        <h2 className="font-bold">Request history</h2>
+        <button className="olt-quiet" aria-pressed={stoppedOnly} onClick={()=>setStoppedOnly(!stoppedOnly)}>
+          {stoppedOnly?'Show all':'Show stopped only'}
+        </button>
+      </div>
+      <p className="connection-note">Up to 50 requests, prioritizing stopped work. Select a request for its tracking ID.</p>
+      {!events.length&&<p>{stoppedOnly?'No stopped requests in this snapshot.':'No requests yet.'}</p>}
+      <ul>{events.map(e=><li key={e.kind+e.id} className="border-t py-3">
+        <details>
+          <summary className="cursor-pointer py-2">
+            <strong>{names[e.kind]} · {e.state==='backoff'?'Waiting to retry':e.state}</strong>
+            <span className="text-sm"> · {time(e.changed_at)} · {e.attempts} claims</span>
+          </summary>
+          <p className="text-sm break-all">Tracking ID · {e.id}</p>
+          <p className="text-sm">Queued · {time(e.queued_at)}</p>
+          {e.replayed_at&&<p className="text-sm">Replayed · {time(e.replayed_at)}</p>}
+          {['scheduled','backoff'].includes(e.state)&&<p>Eligible after {time(e.eligible)}</p>}
+          {e.kind==='ask'&&<div className="connection-toolbar">
+            {e.state==='queued'&&e.can_delay&&<button className="olt-quiet" disabled={busy||error} onClick={()=>load('delay',e.id)}>Defer one hour</button>}
+            {e.state==='scheduled'&&<button className="olt-quiet" disabled={busy||error} onClick={()=>load('release',e.id)}>Release now</button>}
+            {e.state==='stopped'&&!e.replayed_at&&<button className="olt-quiet" disabled={busy||error} onClick={()=>load('replay',e.id)}>Replay question</button>}
+          </div>}
+          {['stopped','expired','attention'].includes(e.state)&&<p>Check the original app before retrying.</p>}
+        </details>
       </li>)}</ul>
     </>}
-  </ConnectionSection>;
+  </section>;
 }

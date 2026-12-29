@@ -22,6 +22,8 @@ import ParentReport from './pages/ParentReport';
 const Mira = lazy(() => import('./pages/Mira'));
 const Shopping = lazy(() => import('./pages/Shopping'));
 const UsageReports = lazy(() => import('./pages/UsageReports'));
+const MessageBus = lazy(() => import('./pages/MessageBus'));
+const ExternalAccounts = lazy(() => import('./pages/ExternalAccounts'));
 const Connections = lazy(() => import('./pages/Connections'));
 const Studio = lazy(() => import('./pages/Studio'));
 const Rentals = lazy(() => import('./pages/Rentals'));
@@ -148,6 +150,8 @@ function SessionContent({ page }) {
   if (page === 'piano') return <DeferredPage key={supabaseUser.id + page}><Piano key={supabaseUser.id} /></DeferredPage>;
   if (page === 'widgets') return <DeferredPage key={supabaseUser.id + page}><Widgets key={supabaseUser.id} /></DeferredPage>;
   if (page === 'usage') return <DeferredPage key={supabaseUser.id + page}><OwnerOnly userId={supabaseUser.id}><UsageReports /></OwnerOnly></DeferredPage>;
+  if (page === 'message-bus') return <DeferredPage key={supabaseUser.id + page}><OwnerOnly userId={supabaseUser.id}><MessageBus /></OwnerOnly></DeferredPage>;
+  if (page === 'external-accounts') return <DeferredPage key={supabaseUser.id + page}><OwnerOnly userId={supabaseUser.id}><ExternalAccounts /></OwnerOnly></DeferredPage>;
   if (page === 'connections') return <DeferredPage key={supabaseUser.id + page}><Connections key={supabaseUser.id} /></DeferredPage>;
   if (page === 'shopping') return <DeferredPage key={supabaseUser.id + page}><Shopping key={supabaseUser.id} /></DeferredPage>;
   if (page === 'studio') return <DeferredPage key={supabaseUser.id + page}><Studio key={supabaseUser.id + pathname} /></DeferredPage>;
@@ -182,7 +186,7 @@ export default function App() {
   useEffect(() => installPullToRefresh({
     // Visual-only feedback. A practice session and generated credentials must not be interrupted.
     feedback: { vibrate: () => false, tick() {}, dispose() {} },
-    enabled: () => !/^\/(studio\/(piano|widgets|finglish)|admin\/(token-generator|connections))\/?$/.test(window.location.pathname),
+    enabled: () => !/^\/(studio\/(piano|widgets|finglish)|admin\/(token-generator|connections|external-accounts|message-bus))\/?$/.test(window.location.pathname),
     refresh: () => {
       const refresh = new Event('olt-pull-refresh', { cancelable: true });
       if (window.dispatchEvent(refresh)) window.location.reload();
@@ -222,6 +226,8 @@ export default function App() {
         <Route path="/studio/list" element={<Session page="shopping" />} />
         <Route path="/studio/widgets" element={<Session page="widgets" />} />
         <Route path="/admin/usage" element={<Session page="usage" />} />
+        <Route path="/admin/message-bus" element={<Session page="message-bus" />} />
+        <Route path="/admin/external-accounts" element={<Session page="external-accounts" />} />
         <Route path="/admin/connections" element={<Session page="connections" />} />
         <Route path="/studio/connections" element={<Navigate to="/admin/connections" replace />} />
         <Route path="/admin/token-generator" element={<Navigate to="/admin/connections#worker" replace />} />

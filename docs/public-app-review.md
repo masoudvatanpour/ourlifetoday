@@ -794,3 +794,30 @@ Reservation provider interface and clock correction. Reviewed items 1–20 for o
 Workout reservation display and cancellation consent. Checks 1–9: Studio access unchanged. The server binds consent to a cancellation or the active replacement. Explicit penalty and payment guards remain in force. Missing optional late metadata alone no longer prevents cancellation under the owner policy. Checks 10–14: simulated Chromium cards at 320, 390, 768 and 1280 CSS pixels keep Change, Cancel and Skip in one row with 44px targets. Previous time remains during a change, failures prompt verification. Tests cover late confirmation, skips and penalty blocks. Checks 15–20: no public claims, assets, billing, tracking or additional data collection. Physical device and live penalty-free acceptance remain unverified.
 
 Workout deadline compatibility. Rechecked the existing owner-only flow against items 1–20. Signed minute offsets are interpreted as lead times before the start. The worker recognizes explicit false encodings, rejects unclear warnings and uses fixed diagnostic categories. No raw provider values in logs or new public routes, data, consent requirements or external calls. A live reschedule confirmed cancellation and replacement in order. No fee-bearing scenarios tested live.
+
+## Admin navigation and queue controls · 2026-12-29
+
+Private owner tools in the existing US family app. Checked direct entry in Chromium at 375px with synthetic owner, builder and guest sessions. Both routes redirected guests to login and builders to All Apps without provider or queue reads. Keyboard expansion and narrow reflow passed for owner examples. No live provider actions in browser testing. Each column covers the changed surface only.
+
+| Check | All Apps and login | Connection Center | External Accounts and Workout | Message Bus and Ask |
+|---|---|---|---|---|
+| 1 Privacy | Observed existing notice link | Observed two panels removed | Observed same provider and secret boundary | Observed owner-only metadata |
+| 2 Terms | Observed same login | Observed unchanged consent | Verify provider authorization before enablement | Observed existing pairing scope |
+| 3 Storage | Observed same session | Observed no new storage | Observed server secret retained | Observed replay time on existing event until deletion |
+| 4 Cookie consent | N/A no new cookies | N/A no new cookies | N/A no new cookies | N/A no new cookies |
+| 5 Refunds | N/A no purchase change | N/A no purchase | N/A no purchase | N/A no purchase |
+| 6 Form consent | Observed generic sign-in | Observed OAuth unchanged | Observed explicit enable and revoke | Observed replay confirmation |
+| 7 Data | Observed restricted links | Observed fewer reads | Observed no library credential input | Observed no questions or leases, job IDs visible only to owner |
+| 8 Analytics | Observed no new tracking | Observed no new tracking | Observed no new tracking | Observed no new tracking |
+| 9 Embeds | Observed existing sign-in | Observed no new embeds | N/A internal library link | N/A no embeds |
+| 10 Accessibility | Verify screen reader | Verify focus order | Observed keyboard disclosure | Observed status and error regions |
+| 11 Alt | Observed icons hidden | N/A removals | Observed text titles | N/A text controls |
+| 12 Contrast | Verify rendered states | Verify rendered states | Verify warning colors | Verify focus contrast |
+| 13 Keyboard | Observed native links | Verify tab order | Observed Enter expands | Observed Enter expands |
+| 14 Labels | Observed separate destinations | Observed remaining controls unchanged | Observed read check and revoke labels | Observed explicit delay and replay labels |
+| 15 Reviews | N/A none | N/A none | N/A none | N/A none |
+| 16 Claims | Observed neutral sign-in | Observed no queue claims | Observed KCLS disconnected | Observed snapshot limit and eligibility labels |
+| 17 Business | Verify existing operator details | Verify existing operator details | Verify existing operator details | Verify existing operator details |
+| 18 Assets | Observed existing Lucide package | N/A no additions | N/A no additions | N/A no additions |
+| 19 Law | Verify existing jurisdiction review | Verify before expanding access | Verify provider requirements | Verify before expanding roles |
+| 20 Other | Observed return path tests | Observed separate clients | Observed no KCLS automation or reservation replay | Observed simulated owner isolation, lease and replay tests |

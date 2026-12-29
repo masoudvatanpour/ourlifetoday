@@ -1,7 +1,5 @@
-import PushPressExecutor from '../components/PushPressExecutor';
 import { Consent, DelegatedAccess } from "../components/DelegatedAccess";
 import { pendingConsent } from "../lib/authorization";
-import BusHealth from '../components/BusHealth';
 import { useEffect, useState } from 'react';
 import AppHeader from '../components/AppHeader';
 import { useAuth } from '../lib/AuthContext';
@@ -39,8 +37,6 @@ export default function Connections() {
       <header className="page-head"><h1>Connection Center</h1></header>
       {owner ? <>
         <StudioTeam accountId={supabaseUser.id}/>
-        <BusHealth key={supabaseUser.id}/>
-        <PushPressExecutor key={"pp-"+supabaseUser.id}/>
         <AdminCli/>
         <DelegatedAccess/>
         <IntegrationOverview owner accountId={supabaseUser.id}/>

@@ -252,7 +252,7 @@ limits. A web deploy alone cannot update Edge Functions.
 
 ## Shared worker inbox v1
 
-See [the Muse handoff](muse-agent-bus.md) for listener setup, transport options, payloads, limits, delivery semantics and cutover tests. Apply 20261228204500_workout_reschedule.sql first, then 20261228224035_agent_bus.sql and 20261228224131_agent_bus_priority.sql, before deploying the web client. The two bus migrations require the existing pairing, quota and workout migrations. They do not start external consumers. App status invalidations use a separate RLS-protected timestamp. The private index stores no questions or gym content. Monitor stopped work in Connection Center and verify provider state before recovery.
+See [the Muse handoff](muse-agent-bus.md) for listener setup, transport options, payloads, limits, delivery semantics and cutover tests. Apply 20261228204500_workout_reschedule.sql first, then 20261228224035_agent_bus.sql and 20261228224131_agent_bus_priority.sql, before deploying the web client. The two bus migrations require the existing pairing, quota and workout migrations. They do not start external consumers. App status invalidations use a separate RLS-protected timestamp. The private index stores no questions or gym content. Monitor stopped work in Admin → Message Bus and verify provider state before recovery.
 
 ## ChatGPT OAuth pilot
 
