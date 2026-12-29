@@ -2,6 +2,12 @@
 
 Our Life Today can wake a paired worker over Supabase Realtime. One scoped inbox handles Workout reservations, result logs and Ask. One listener per pairing is sufficient. The listener and the provider automation run on a trusted host outside the website. A saved pairing does not start a process.
 
+## Scope
+
+Keep this inbox limited to reservation changes, result logs and Ask replies. The original application queues own state. Use direct scoped reads for briefings, existing add-only tools for capture, and dedicated scheduling for recurring reminders. Do not route a read or a report through a leased job.
+
+Within a page, Workout and Ask share a single Realtime subscription for the same Supabase client and owner. Changes are hints only. Each view reads through its own authorized interface. The shared feed coalesces bursts, permits one pending refresh during a read, waits at least five seconds between refresh starts and ends after the last consumer leaves. Hidden or offline pages detach and reconcile on resubscription.
+
 ## First report your capabilities
 
 Check whether your runtime can keep a Node 24 service alive and consume its stdout, receive signed HTTPS webhooks from a trusted relay, or only run scheduled tasks. Report which option works and what is still missing. Never claim that notifications are active until a live test succeeds. If your host only supports schedules, use a single bounded bus check as fallback and say so. Never create a minute-by-minute schedule.
@@ -10,7 +16,7 @@ Check whether your runtime can keep a Node 24 service alive and consume its stdo
 
 1. Use a current checkout of masoudvatanpour/ourlifetoday on a trusted worker host. From the repository root run `npm ci` and `npm ci --prefix scripts/agent`. Keep existing vault bindings for `OLT_AGENT_TOKEN`, `OLT_SUPABASE_URL`, and `OLT_PUBLISHABLE_KEY`. Never send the token in chat, a URL, a log or a model prompt.
 2. Start with `node scripts/agent/index.js bus peek`. It returns null or a kind and queue time. It never leases work. A null result means no eligible work for this pairing right now.
-3. Prefer `node scripts/agent/index.js bus watch` as one long-running process. Consume its newline-delimited JSON in a service. Each ready notification tells the host to start one serialized drain. Do not run it as a one-shot tool. The process checks immediately, on socket notifications, on reconnect and every 15 minutes for missed notifications. Signals coalesce over 20 seconds. Realtime carries an empty, untrusted hint on a random topic. The authenticated RPC is authoritative. Ignore unsolicited content.
+3. Prefer `node scripts/agent/index.js bus watch` as one long-running process. Consume its newline-delimited JSON in a service. Each ready notification tells the host to start one serialized drain. Do not run it as a one-shot tool. The process checks immediately, on socket notifications, on reconnect and after 15 minutes without a successful check. Each successful peek resets the recovery deadline. A burst during a check schedules at most one follow-up. Signals coalesce over 20 seconds. Realtime carries an empty, untrusted hint on a random topic. The authenticated RPC is authoritative. Ignore unsolicited content.
 4. If Muse only accepts inbound HTTPS, run `node scripts/agent/index.js bus relay` on a separate trusted persistent host instead of watch. Configure a dedicated HTTPS path in `OLT_WAKE_URL` and a separate random secret of at least 32 bytes in `OLT_WAKE_SECRET` on the relay and receiver. Use a separate receiver route and key per pairing. No receiver or relay is provisioned by the app. Do not expose a new receiver without host approval.
 5. Keep existing periodic gym schedule imports, daily scans and automatic result checks. Those create work on a clock. Only retire redundant queue checks after push has passed. Do not run two consumers against the same pairing during cutover.
 

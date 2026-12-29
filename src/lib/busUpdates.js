@@ -1,37 +1,66 @@
-// A tick is only an invalidation. Read content via the normal owner-scoped APIs.
+// One signal-only subscription per client and account. A tick has no authority
+// or content. Each consumer still reads through its own scoped API.
+const clients = new WeakMap();
+
 export function busUpdates(client, owner, onChange) {
-  let channel, timer, closed=false, last=0, count=0;
+  if (!client || !owner) return () => {};
+  if (!clients.has(client)) clients.set(client, new Map());
+  const accounts = clients.get(client);
+  if (!accounts.has(owner)) accounts.set(owner, createFeed(client, owner));
+  const feed = accounts.get(owner);
+  // Both consumers load their own initial state. Joining must not wake siblings.
+  const listener = () => onChange();
+  feed.listeners.add(listener);
+  if (feed.listeners.size===1) feed.sync();
+  return () => {
+    if (!feed.listeners.delete(listener) || feed.listeners.size) return;
+    feed.close();
+    accounts.delete(owner);
+  };
+}
+
+function createFeed(client, owner) {
+  const listeners = new Set();
+  let channel, timer, last=0, count=0, busy=false, pending=false;
+  const visible = () => listeners.size && !document.hidden && navigator.onLine;
   function schedule() {
-    if (closed || timer || document.hidden || !navigator.onLine || count>=120) return;
-    timer=setTimeout(()=>{
+    if (!visible() || timer || count>=120) return;
+    if (busy) { pending=true; return; }
+    timer=setTimeout(async()=>{
       timer=null;
-      if(closed || document.hidden || !navigator.onLine)return;
+      if (!visible()) return;
       count++;
       last=Date.now();
-      onChange();
+      busy=true;
+      // A slow reader gets at most one trailing refresh. A failed reader
+      // cannot prevent delivery to the others.
+      await Promise.allSettled([...listeners].map(async read=>read()));
+      busy=false;
+      if (pending) { pending=false; schedule(); }
     },Math.max(500,last+5000-Date.now()));
   }
   function sync() {
-    if (closed || document.hidden || !navigator.onLine) {
+    if (!visible()) {
       clearTimeout(timer);
       timer=null;
-      if(channel)void client.removeChannel(channel);
+      pending=false;
+      const old=channel;
       channel=null;
+      if (old) void client.removeChannel(old);
     } else if (!channel) {
-      channel=client.channel('bus-ui-'+crypto.randomUUID())
-        .on('postgres_changes',{event:'*',schema:'public',table:'agent_bus_ticks',filter:'owner_id=eq.'+owner},schedule)
-        .subscribe(status=>{if(status==='SUBSCRIBED')schedule();});
+      const current=channel=client.channel('bus-ui-'+crypto.randomUUID());
+      const wake=()=>{ if (channel===current) schedule(); };
+      current.on('postgres_changes',{event:'*',schema:'public',table:'agent_bus_ticks',filter:'owner_id=eq.'+owner},wake)
+        .subscribe(status=>{if(status==='SUBSCRIBED')wake();});
     }
   }
   document.addEventListener('visibilitychange',sync);
   window.addEventListener('online',sync);
   window.addEventListener('offline',sync);
-  sync();
-  return ()=>{
-    closed=true;
+  return {listeners,sync,close(){
     sync();
     document.removeEventListener('visibilitychange',sync);
     window.removeEventListener('online',sync);
     window.removeEventListener('offline',sync);
-  };
+  }};
 }
