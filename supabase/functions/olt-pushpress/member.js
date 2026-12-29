@@ -3,7 +3,7 @@
 const endpoint='https://api.pushpress.com/v2/';
 const docs={
   profile:'query Me($c:String!,$u:String!){me:getProfile(getProfileInput:{clientUuid:$c,userUuid:$u}){clientUuid userUuid clientUserUuid firstName lastName subscriptions{subscriptionUuid active}}}',
-  schedule:'query Schedule($d:Date!){classes:getCalendarItems(getCalendarItemsInput:{startDate:$d,endDate:$d,calendarSessionTypeId:2}){uuid title typeName startDatetime endDatetime spotsAvailable mainCoach{firstName}}}',
+  schedule:'query Schedule($d:Date!,$through:Date!){classes:getCalendarItems(getCalendarItemsInput:{startDate:$d,endDate:$through,calendarSessionTypeId:2}){uuid title typeName startDatetime endDatetime spotsAvailable mainCoach{firstName}}}',
   reservations:'query MyBookings{mine:getUpcomingReservations{uuid calendarItemUuid clientUuid clientUserUuid reservationStart isActive isCancelled waitlisted lateCancel}}',
   detail:'query Terms($id:String!){item:getCalendarItem(getCalendarItemInput:{uuid:$id}){uuid startDatetime price registrationStartOffset registrationEndOffset registrationLateCancelOffset spotsAvailable calendarItemType{name}}}',
   reserve:'mutation Book($m:String!,$i:String!,$s:String!){createReservation(createReservationInput:{clientUserUuid:$m,calendarItemUuid:$i,subscriptionUuid:$s}){uuid}}',
@@ -107,15 +107,20 @@ export async function inspect(api,who,date){
   requireSafe(gym?.uuid===c,'identity');
   const gymName=gym.company??gym.name;
   requireSafe(typeof gymName==='string'&&gymName.trim().length>0&&typeof me.firstName==='string');
-  const schedule=await api('schedule',{d:date});
+  // One Pacific day spans two UTC dates. Extend the query, never the eligible day.
+  const through=new Date(Date.parse(date+'T00:00:00Z')+86400000).toISOString().slice(0,10);
+  const schedule=await api('schedule',{d:date,through});
   requireSafe(Array.isArray(schedule?.classes)&&schedule.classes.every(x=>x&&typeof x.typeName==='string'&&typeof x.title==='string'),'class_list');
-  const sessions=schedule.classes.filter(x=>x.typeName==='CrossFit'&&x.title==='CrossFit').map(x=>{
+  const crossfit=schedule.classes.filter(x=>x.typeName==='CrossFit'&&x.title==='CrossFit');
+  const sessions=[];
+  for(const x of crossfit){
     const start=providerTime(x.startDatetime,'class_start');
+    if(day(start)!==date)continue;
     const end=providerTime(x.endDatetime,'class_end');
-    requireSafe(day(start)===date,'class_date');
     requireSafe(instant(end)>instant(start),'class_end');
-    return {id:providerKey(x.uuid,'class_id'),start,end,spots:x.spotsAvailable,coach:x.mainCoach?.firstName};
-  });
+    sessions.push({id:providerKey(x.uuid,'class_id'),start,end,spots:x.spotsAvailable,coach:x.mainCoach?.firstName});
+  }
+  requireSafe(!crossfit.length||sessions.length,'class_date');
   const mine=await reservations(api,me);
   return {me,gym:gymName.trim(),sessions,mine};
 }

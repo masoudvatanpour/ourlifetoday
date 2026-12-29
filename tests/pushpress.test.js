@@ -144,3 +144,35 @@ test('schedule and reservation times normalize explicit offsets and epoch values
  assert.equal(unsafe.reason,'schema');
  assert.deepEqual(unsafe.effects,[]);
 });
+
+test('one schedule query includes Pacific evenings and excludes neighboring local dates across DST and year-end',async()=>{
+ for(const [date,through,first,evening,after] of [
+   ['2026-12-29','2026-12-30','2026-12-29T08:00Z','2026-12-30T01:30Z','2026-12-30T08:00Z'],
+   ['2026-12-31','2027-01-01','2026-12-31T08:00Z','2027-01-01T01:30Z','2027-01-01T08:00Z'],
+   ['2027-03-14','2027-03-15','2027-03-14T08:00Z','2027-03-15T00:30Z','2027-03-15T07:00Z'],
+   ['2027-11-07','2027-11-08','2027-11-07T07:00Z','2027-11-08T01:30Z','2027-11-08T08:00Z']
+ ]){
+   const times=[new Date(Date.parse(first)-1000).toISOString(),first,evening,after];
+   const classes=times.map((t,i)=>({...session,uuid:'item'+i,startDatetime:t,endDatetime:new Date(Date.parse(t)+3600000).toISOString()}));
+   classes.push({...classes[2],uuid:'other',typeName:'Open Gym'});
+   const calls=[];
+   const api=async(name,args)=>{
+     calls.push(name);
+     if(name==='profile')return {me:{firstName:'Test',clientUuid:'gym',userUuid:'user',clientUserUuid:'member'}};
+     if(name==='gym')return {uuid:'gym',company:'Test'};
+     if(name==='schedule'){assert.deepEqual(args,{d:date,through});return {classes};}
+     if(name==='reservations')return {mine:[]};
+     assert.fail('unexpected provider call');
+   };
+   const result=await inspect(api,who,date);
+   assert.deepEqual(calls,['profile','gym','schedule','reservations']);
+   assert.deepEqual(result.sessions.map(s=>s.id),['item1','item2']);
+   assert.equal(result.sessions[1].start,new Date(evening).toISOString());
+ }
+});
+test('out-of-day session cannot substitute for the claimed class',async()=>{
+ const outside={...session,uuid:'outside',startDatetime:'2031-01-03T20:00Z',endDatetime:'2031-01-03T21:00Z'};
+ assert.deepEqual((await simulate({classes:[outside]})).effects,[]);
+ assert.deepEqual((await simulate({classes:[outside,session]})).effects,[['reserve',{i:'class',m:'member',s:'plan'}]]);
+ assert.deepEqual((await simulate({classes:[outside,session,session]})).effects,[]);
+});

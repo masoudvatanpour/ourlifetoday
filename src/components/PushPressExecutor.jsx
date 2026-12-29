@@ -30,7 +30,7 @@ const messages={
   class_start_zone:'A CrossFit start time has no UTC offset. The executor cannot safely determine Pacific time.',
   class_end:'A CrossFit class has a missing or invalid end time.',
   class_end_zone:'A CrossFit end time has no UTC offset.',
-  class_date:'The schedule includes a CrossFit class outside the requested Pacific date.',
+  class_date:'No returned CrossFit class starts on the selected Pacific date. Choose a day with a scheduled class.',
   class_id:'A CrossFit class has a missing or unsupported ID.',
   booking_list:'PushPress did not return a usable reservation list.',
   booking_id:'An existing reservation has a missing or unsupported ID.',
