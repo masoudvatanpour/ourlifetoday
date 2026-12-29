@@ -6,9 +6,10 @@ export function handler({env,authorize,control,reference,send=fetch}){
   return reservationHandler({env,authorize,control,provider:{
     validate:identity,day,safeReason,
     settings(env){
-      const permission=env('PUSHPRESS_PERMISSION');
+      const norm=v=>typeof v==='string'?v.trim().replace(/^["']+|["']+$/g,'').trim().toLowerCase():undefined;
+      const permission=norm(env('PUSHPRESS_PERMISSION'));
       return {permission,credential:memberToken(env('PUSHPRESS_JWT')),
-        writes:permission==='reserve'&&env('PUSHPRESS_POLICY_CONFIRMED')==='yes'};
+        writes:permission==='reserve'&&norm(env('PUSHPRESS_POLICY_CONFIRMED'))==='yes'};
     },
     open(token,who){
       const api=Object.assign(transport(token,send),{reference});

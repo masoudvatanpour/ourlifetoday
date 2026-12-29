@@ -271,6 +271,6 @@ const readErrors=['class_clock','class_list','class_start','class_start_zone','c
   'booking_list','booking_id','booking_class','booking_start','booking_start_zone','booking_flags'];
 export function safeReason(error){
   if(ownershipErrors.includes(error?.message)||readErrors.includes(error?.message))return error.message;
-  const allowed=['network','auth','backoff','schema','session','identity','ambiguous','invalid_token','token_object','token_short','token_space','token_parts','token_chars','token_payload','token_expiry','token_gym','token_member','expired','missing_token','payment','refused','plan','conflict','started','limit','penalty','window','late','full','waitlist_review','blocked','unsupported'];
+  const allowed=['network','auth','backoff','schema','session','identity','ambiguous','invalid_token','token_object','token_short','token_space','token_parts','token_chars','token_payload','token_expiry','token_gym','token_member','expired','missing_token','payment','refused','plan','conflict','started','limit','penalty','window','late','full','waitlist_review','blocked','unsupported','control','check_first','busy','denied','inactive','stale'];
   return allowed.includes(error?.message)?error.message:'schema';
 }

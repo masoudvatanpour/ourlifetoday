@@ -273,3 +273,25 @@ test('a second synthetic provider uses the same owner check, binding, claim, fen
  assert.deepEqual(await result.json(),{ok:true});
  assert.deepEqual(ops,['check','health','start','claim','fence','finish','claim','end']);
 });
+
+test('secret permission and policy values are normalized before gating writes',async()=>{
+ const token='abc.'+Buffer.from(JSON.stringify({exp:4000000000,clientUuid:'gym',userUuid:'user'})).toString('base64url')+'.xyz';
+ for(const [permission,policy,writes] of [['reserve','yes',true],[' Reserve ',' YES ',true],['"reserve"',"'yes'",true],
+   ['reserve','no',false],['read','yes',false],['reserve ',undefined,false]]){
+   const serve=handler({env:k=>({PUSHPRESS_PERMISSION:permission,PUSHPRESS_POLICY_CONFIRMED:policy,PUSHPRESS_JWT:token})[k],
+     authorize:async()=>'owner',control:async()=>({mode:'read'}),send:async()=>{throw Error('unexpected');}});
+   const body=await (await serve(new Request('https://example.test',{method:'POST',body:JSON.stringify({op:'status'})}))).json();
+   assert.equal(body.writes,writes,`${permission}/${policy}`);
+   assert.equal(body.permission,writes?'reserve':'read');
+ }
+});
+
+test('refresh status keeps read-only proof and acknowledgement in the UI',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const ui=await readFile(new URL('../src/components/PushPressExecutor.jsx',import.meta.url),'utf8');
+ assert.match(ui,/if\(op!=='status'\)\{setProof\(null\);setConfirmed\(false\);\}/);
+ assert.match(ui,/proof\.expiresAt/);
+ assert.match(ui,/info\.writes/);
+ const migration=await readFile(new URL('../supabase/migrations/20261229030000_pushpress_status_lock.sql',import.meta.url),'utf8');
+ assert.match(migration,/if op='status' then\s+select \* into cfg from agent_private\.pp_config where owner_id=actor;/);
+});

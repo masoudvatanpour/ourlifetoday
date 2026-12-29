@@ -54,7 +54,7 @@ export function reservationHandler({env,authorize,control,provider}){
       const snapshot=await control(op,{user,origin:env('SUPABASE_URL')});
       let tokenIssue=null;
       try{provider.validate(token);}catch(e){tokenIssue=safeReason(e);}
-      return reply({snapshot,tokenIssue,configured:!tokenIssue,permission:writes?'reserve':permission==='read'||permission==='reserve'?'read':'off'});
+      return reply({snapshot,tokenIssue,configured:!tokenIssue,writes,permission:writes?'reserve':permission==='read'||permission==='reserve'?'read':'off'});
     }
     requireSafe(permission==='read'||permission==='reserve','blocked');
     if(op==='enable'){
@@ -73,7 +73,7 @@ export function reservationHandler({env,authorize,control,provider}){
       classes:schedule.classes.map(({start,spots,coach})=>({start,spots,coach}))};
     const bookings=(await schedule.bookings()).map(({start,status,crossfit})=>({start,status,crossfit}));
     await control('health',{run,binding:await bind(token),expires:who.expires,calls:api.count(),ms:Date.now()-started});
-    return reply({profile:{...preview,bookings}});
+    return reply({profile:{...preview,bookings,expiresAt:new Date(Date.now()+10*60000).toISOString()}});
   }catch(e){
     const reason=safeReason(e);
     if(run)try{await control('halt',{run,reason,expires:who?.expires,calls:(api?.count()||0)-base,ms:Date.now()-started});}catch{}

@@ -19,6 +19,12 @@ const messages={
   token_member:'No supported member ID in this token. Use the member session for the active gym.',
   invalid_token:'The saved value is not a supported member JWT. Save just the accessToken value in PUSHPRESS_JWT, without the field name or JSON, then refresh status.',
   blocked:'Access is disabled, busy, expired or over budget. Check settings and try again later.',
+  control:'Executor status could not be read from the database. Try Refresh status again; your read-only proof is kept.',
+  check_first:'Read-only proof expired or does not match. Run Check read-only again, then enable within 10 minutes.',
+  busy:'Executor is busy or the daily check limit was reached. Wait before retrying.',
+  denied:'Executor access was denied for this account.',
+  inactive:'Executor registration is inactive or expired. Register again.',
+  stale:'Executor state changed. Refresh status and run Check read-only again.',
   session:'Could not identify a unique CrossFit session. Check the schedule.',
   ambiguous:'Check PushPress before taking another action.',
   identity:'PushPress account, gym or reservation ownership could not be confirmed.',
@@ -58,7 +64,7 @@ export default function PushPressExecutor(){
  const s=info?.snapshot;
  async function invoke(op){
    if(busy)return;
-   setError('');setBusy(true);setProof(null);setConfirmed(false);
+   setError('');setBusy(true);if(op!=='status'){setProof(null);setConfirmed(false);}
    const call=async op=>{
        const {data,error}=await supabase.functions.invoke('olt-pushpress',{body:{op,date}});
        if(error){
@@ -74,8 +80,8 @@ export default function PushPressExecutor(){
      };
    try{
      const response=await call(op);
-     setInfo(op==='status'||op==='register'?response:await call('status'));
      if(op==='check')setProof(response.profile);
+     setInfo(op==='status'||op==='register'?response:await call('status'));
    }catch(e){
      setError(e.message);
      if(op==='check'){
@@ -118,7 +124,8 @@ export default function PushPressExecutor(){
       {proof.partial?<p>Reservations could not be verified. Automation stays paused.</p>:<>
       {!proof.bookings.length&&<p>No upcoming reservations returned for this date.</p>}
       {proof.bookings.map((x,i)=><p key={i}>{time(x.start)} · {x.crossfit?'CrossFit':'Other'} · {x.status}</p>)}
-      {info.permission==='reserve'&&<>
+      {(info.writes??info.permission==='reserve')&&<>
+        {proof.expiresAt&&<p role="status">Enable within 10 minutes of this check — proof expires {time(proof.expiresAt)}.</p>}
         <label><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/> I verified the account, schedule, bookings, provider permission, fee rules and membership. Existing eligible requests may run immediately.</label>
         <button className="primary" disabled={!confirmed||busy} onClick={()=>{if(confirm('Allow automatic CrossFit bookings and cancellations for this pairing?'))invoke('enable');}}>Enable automatic reservations</button>
       </>}

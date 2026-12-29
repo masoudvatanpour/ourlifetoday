@@ -22,7 +22,11 @@ Deno.serve(handler({
   },
   async control(op:string,a:Record<string,unknown>){
     const {data,error}=await service.rpc('olt_pp_control',{op,a});
-    if(error)throw Error('blocked');
+    if(error){
+      const known=['denied','inactive','busy','stale'];
+      const code=error.message==='check first'?'check_first':known.find(k=>error.message?.includes(k));
+      throw Error(code||'control');
+    }
     return data;
   }
 }));
