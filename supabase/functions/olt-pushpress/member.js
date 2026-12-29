@@ -9,12 +9,33 @@ const docs={
   reserve:'mutation Book($m:String!,$i:String!,$s:String!){createReservation(createReservationInput:{clientUserUuid:$m,calendarItemUuid:$i,subscriptionUuid:$s}){uuid}}',
   cancel:'mutation Withdraw($r:String!){cancelReservation(cancelReservationInput:{reservationId:$r}){uuid}}',
 };
-export const day=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(t));
+const pacific=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'});
+export function day(t){
+  const parts=Object.fromEntries(pacific.formatToParts(new Date(t)).map(p=>[p.type,p.value]));
+  return [parts.year,parts.month,parts.day].join('-');
+}
 export function requireSafe(value,code='schema'){if(!value)throw Error(code);}
 function key(v){requireSafe(typeof v==='string'&&/^[a-zA-Z0-9_-]{3,128}$/.test(v));return v;}
 function instant(v){
   requireSafe(typeof v==='string'&&/(Z|[+-]\d\d:\d\d)$/.test(v)&&Number.isFinite(Date.parse(v)));
   return Date.parse(v);
+}
+// Provider dates can be numeric. Never interpret a timezone-less wall clock in the server's zone.
+function providerTime(value,field){
+  const v=typeof value==='string'?value.trim():Number.isSafeInteger(value)?String(value):'';
+  if(/^\d{10}(?:\d{3})?$/.test(v))return new Date(Number(v)*(v.length===10?1000:1)).toISOString();
+  const match=/^(\d{4}-\d{2}-\d{2})[ T]([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d)(?:\.(\d{1,9}))?)?(Z|[+-]\d\d:?\d\d)?$/.exec(v);
+  requireSafe(match,field);
+  requireSafe(match[6]&& !/^-00:?00$/.test(match[6]),field+'_zone');
+  const date=Date.parse(match[1]+'T00:00:00Z');
+  requireSafe(Number.isFinite(date)&&new Date(date).toISOString().slice(0,10)===match[1],field);
+  const zone=match[6].replace(/^([+-]\d\d)(\d\d)$/,'$1:$2');
+  const ms=Date.parse(match[1]+'T'+match[2]+':'+match[3]+':'+(match[4]||'00')+'.'+(match[5]||'').padEnd(3,'0').slice(0,3)+zone);
+  requireSafe(Number.isFinite(ms),field);
+  return new Date(ms).toISOString();
+}
+function providerKey(value,field){
+  try{return key(value);}catch{throw Error(field);}
 }
 // Strip only wrappers around a single value. Never extract credentials from a JSON object.
 export function memberToken(value){
@@ -86,25 +107,29 @@ export async function inspect(api,who,date){
   requireSafe(gym?.uuid===c,'identity');
   const gymName=gym.company??gym.name;
   requireSafe(typeof gymName==='string'&&gymName.trim().length>0&&typeof me.firstName==='string');
-  const {classes}=await api('schedule',{d:date});
-  requireSafe(Array.isArray(classes));
-  const sessions=classes.filter(x=>x.typeName==='CrossFit'&&x.title==='CrossFit').map(x=>{
-    requireSafe(day(instant(x.startDatetime))===date);
-    return {id:key(x.uuid),start:x.startDatetime,end:x.endDatetime,spots:x.spotsAvailable,coach:x.mainCoach?.firstName};
+  const schedule=await api('schedule',{d:date});
+  requireSafe(Array.isArray(schedule?.classes)&&schedule.classes.every(x=>x&&typeof x.typeName==='string'&&typeof x.title==='string'),'class_list');
+  const sessions=schedule.classes.filter(x=>x.typeName==='CrossFit'&&x.title==='CrossFit').map(x=>{
+    const start=providerTime(x.startDatetime,'class_start');
+    const end=providerTime(x.endDatetime,'class_end');
+    requireSafe(day(start)===date,'class_date');
+    requireSafe(instant(end)>instant(start),'class_end');
+    return {id:providerKey(x.uuid,'class_id'),start,end,spots:x.spotsAvailable,coach:x.mainCoach?.firstName};
   });
   const mine=await reservations(api,me);
   return {me,gym:gymName.trim(),sessions,mine};
 }
 async function reservations(api,me){
-  const {mine}=await api('reservations');
-  requireSafe(Array.isArray(mine));
-  for(const r of mine){
-    requireSafe(r.clientUuid===me.clientUuid&&r.clientUserUuid===me.clientUserUuid,'identity');
-    key(r.uuid);key(r.calendarItemUuid);instant(r.reservationStart);
-    requireSafe(typeof r.isCancelled==='boolean'&&typeof r.isActive==='boolean'&&typeof r.waitlisted==='boolean');
+  const response=await api('reservations');
+  requireSafe(Array.isArray(response?.mine),'booking_list');
+  return response.mine.map(r=>{
+    requireSafe(r?.clientUuid===me.clientUuid&&r.clientUserUuid===me.clientUserUuid,'identity');
+    providerKey(r.uuid,'booking_id');providerKey(r.calendarItemUuid,'booking_class');
+    const reservationStart=providerTime(r.reservationStart,'booking_start');
+    requireSafe(typeof r.isCancelled==='boolean'&&typeof r.isActive==='boolean'&&typeof r.waitlisted==='boolean','booking_flags');
     requireSafe(!(r.isCancelled&&r.isActive)&& (r.isCancelled||r.isActive),'ambiguous');
-  }
-  return mine.filter(r=>r.isActive&&!r.isCancelled);
+    return {...r,reservationStart};
+  }).filter(r=>r.isActive&&!r.isCancelled);
 }
 function find(mine,session){
   const rows=mine.filter(x=>x.calendarItemUuid===session.id);
@@ -132,7 +157,7 @@ export async function execute(api,who,job,fence,now=Date.now){
     if(!cancel)requireSafe(!mine.some(x=>day(x.reservationStart)===job.session_date),'conflict');
     requireSafe(!job.previous_attempt,'ambiguous');
     const {item}=await api('detail',{id:session.id});
-    requireSafe(item?.uuid===session.id&&item.calendarItemType?.name==='CrossFit'&&instant(item.startDatetime)===start,'session');
+    requireSafe(item?.uuid===session.id&&item.calendarItemType?.name==='CrossFit'&&instant(providerTime(item.startDatetime,'class_start'))===start,'session');
     requireSafe(item.price===0,'payment');
     let input,cutoff;
     if(cancel){
@@ -169,11 +194,15 @@ export async function execute(api,who,job,fence,now=Date.now){
     if(!cancel&&updated?.uuid===confirmation)return outcome(updated.waitlisted?'waitlisted':'booked','verified');
     return outcome('verifying','ambiguous');
   }catch(error){
-    const reason=safeReason(error);
+    const code=safeReason(error);
+    const reason=readErrors.includes(code)?'schema':code;
     return outcome(attempted||['ambiguous','identity'].includes(reason)?'verifying':'fallback',reason);
   }
 }
+const readErrors=['class_list','class_start','class_start_zone','class_end','class_end_zone','class_id','class_date',
+  'booking_list','booking_id','booking_class','booking_start','booking_start_zone','booking_flags'];
 export function safeReason(error){
+  if(readErrors.includes(error?.message))return error.message;
   const allowed=['network','auth','backoff','schema','session','identity','ambiguous','invalid_token','token_object','token_short','token_space','token_parts','token_chars','token_payload','token_expiry','token_gym','token_member','expired','missing_token','payment','refused','plan','conflict','started','limit','penalty','window','late','full','waitlist_review','blocked','unsupported'];
   return allowed.includes(error?.message)?error.message:'schema';
 }

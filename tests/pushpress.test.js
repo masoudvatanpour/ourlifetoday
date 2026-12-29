@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {day,execute,transport,identity} from '../supabase/functions/olt-pushpress/member.js';
+import {inspect,day,execute,transport,identity} from '../supabase/functions/olt-pushpress/member.js';
 import {handler} from '../supabase/functions/olt-pushpress/handler.js';
 
 const now=Date.parse('2031-01-02T18:00:00Z');
@@ -103,7 +103,7 @@ test('owner check reads the gym company and verifies gym identity before schedul
    const date=day(Date.now());
    const time=new Date(date+'T20:00:00Z').toISOString();
    const results=[{data:{me:{clientUuid:'gym',userUuid:'user',clientUserUuid:'member',firstName:'Sample'}}},gym,
-     {data:{classes:[{...session,startDatetime:time}]}},{data:{mine:[{...row,reservationStart:time}]}}];
+     {data:{classes:[{...session,startDatetime:time,endDatetime:new Date(Date.parse(time)+3600000).toISOString()}]}},{data:{mine:[{...row,reservationStart:time}]}}];
    const serve=handler({env:k=>({PUSHPRESS_PERMISSION:'read',PUSHPRESS_JWT:token})[k],authorize:async()=>'owner',
      control:async op=>{actions.push(op);return {run:'test'};},
      send:async(_,opts)=>{methods.push(opts.method);return Response.json(results.shift());}});
@@ -118,4 +118,29 @@ test('owner check reads the gym company and verifies gym identity before schedul
      assert.deepEqual(body.profile.bookings,[{start:time,status:'booked',crossfit:true}]);
    }
  }
+});
+
+test('schedule and reservation times normalize explicit offsets and epoch values, with field-specific failures',async()=>{
+ const read=(fields={},booking={})=>inspect(async name=>({
+   profile:{me:{firstName:'Test',clientUuid:'gym',userUuid:'user',clientUserUuid:'member'}},
+   gym:{uuid:'gym',company:'Sample Gym'},schedule:{classes:[{...session,...fields}]},
+   reservations:{mine:[{...row,...booking}]}
+ })[name],who,job.session_date);
+ for(const t of [Date.parse(start),String(Date.parse(start)),Date.parse(start)/1000,'2031-01-02 12:00:00-0800','2031-01-02T20:00:00.000000Z']){
+   const result=await read({startDatetime:t},{reservationStart:t});
+   assert.equal(result.sessions[0].start,new Date(start).toISOString());
+   assert.equal(result.mine[0].reservationStart,result.sessions[0].start);
+ }
+ assert.equal(day('2031-07-02T06:59:59Z'),'2031-07-01');
+ assert.equal(day('2031-01-02T07:59:59Z'),'2031-01-01');
+ await assert.rejects(read({startDatetime:'2031-01-02T12:00:00'}),/class_start_zone/);
+ await assert.rejects(read({endDatetime:null}),/class_end/);
+ await assert.rejects(read({startDatetime:'2031-01-02T07:59:59Z'}),/class_date/);
+ await assert.rejects(read({startDatetime:'2031-02-30T20:00:00Z'}),/class_start/);
+ await assert.rejects(read({uuid:null}),/class_id/);
+ await assert.rejects(read({},{reservationStart:'2031-01-02 12:00:00'}),/booking_start_zone/);
+ await assert.rejects(read({},{waitlisted:null}),/booking_flags/);
+ const unsafe=await simulate({classes:[{...session,startDatetime:'2031-01-02T12:00:00'}]});
+ assert.equal(unsafe.reason,'schema');
+ assert.deepEqual(unsafe.effects,[]);
 });
