@@ -273,9 +273,9 @@ test('pending withdraw becomes too late once the 30-minute window opens', async 
 
 test('Muse day status returns skip-first contract fields', async t => {
   const ctx = await setup(t);
-  const date = '2026-12-29';
+  const date = (await ctx.query("select (current_date + 1)::text as d"))[0].d;
   const id = await ctx.insertReservation({
-    date, startSql: "timestamptz '2026-12-29 19:30:00+00'", endSql: "timestamptz '2026-12-29 20:30:00+00'",
+    date, startSql: "current_date + interval '36 hours'", endSql: "current_date + interval '37 hours'",
   });
   await ctx.asUser(ctx.studio);
   await ctx.rpc('skip_reservation', { id });

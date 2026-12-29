@@ -718,6 +718,12 @@ Affected surfaces are the Studio workout view, paired Ask inboxes in Workout, Di
 |19 Jurisdiction|Verify · existing review|Verify · existing review|Verify · host location before enabling relay|
 |20 Other risks|Observed · simulated lease and fee tests|Observed · simulated scope and revocation tests|Verify · live two-account and receiver tests pending|
 
+## 2026-12-29 · Shared bus listener
+
+Reassessed the preceding twenty checks separately for the Directory Ask panel, Workout Ask panel, reservation and log views, and owner controls. Previous findings apply. Checks 3, 7, 8 and 20 observed in synthetic tests. Same-account readers share one signal subscription per client, payloads stay out of callbacks, stale channels are ignored and closing the last reader removes listeners. No change to permissions, consent, storage, vendors, content, controls, billing, routing or public cards. The worker still authenticates every check and only emits readiness. No live provider transactions tested.
+
+Local Chromium at 390 and 1280 pixels without backend configuration showed the public directory, unavailable workout state and protected bus sign-in. No sockets or private records appeared. Verify live subscription recovery on signed-in mobile devices and worker-host cutover separately.
+
 ## 2026-12-28 · Optional reservation executor
 
 No public navigation, game, static workout or sign-in behavior changes. The executor panel renders only in owner Connection Center. Existing Workout renders the reservation detail. The function authenticates owners or consumes one-use database dispatches. See the executor runbook before enabling any provider interaction.
