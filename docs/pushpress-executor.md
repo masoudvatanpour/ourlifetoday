@@ -30,3 +30,18 @@ PushPress [Terms of Service](https://www.pushpress.com/legal/terms-of-service) r
 Refresh status validates the local format, required identity fields and expiration without sending a request to PushPress. A present token still requires a successful read-only check. Surrounding whitespace, matching outer quotes and a Bearer prefix are tolerated. A whole JSON object, an opaque value or missing required claims will stop locally. Never send a token to a decoder. A paused registration can repeat a read-only check after correction without being recreated. Older missing-token history also includes format failures.
 
 Owner-only format checks distinguish incomplete values, unsupported encoding, missing expiration, gym ID and member ID. These messages contain no token fragments, IDs or claim values. Do not repeatedly replace a credential when its format is unsupported. The local helper asks for the gym subdomain and expects exactly one matching active clients entry with its own accessToken and matching clientUuid and userUuid. It rejects global tokens and ambiguous accounts. This shape comes from the unofficial API map and still requires live confirmation. The helper does not retain refresh tokens.
+
+## Adding another reservation provider
+
+The server entry point selects the provider. Never take a provider URL, credentials, or routing override from a request. The shared reservationHandler in executor.js handles owner authorization, status, binding, read-only checks, wake processing, the four-job budget, accounting and completion. The synthetic second adapter test in tests/pushpress.test.js exercises both paths without a provider account.
+
+- Supply settings(env) with a scoped credential and read or reserve policy. validate performs local validation and returns an expiring identity. day defines the local calendar. safeReason must return only allowlisted categories. Keep the provider's authentication and refresh process isolated.
+- open returns a per-request client exposing count, schedule and execute. schedule returns a display name, gym, classes and a bookings function. Only verified reservations may appear. No booking approval after a partial check.
+- execute must verify identity, membership, exact date and class, payment and cancellation policy. Call the supplied fence immediately before any mutation. Verify afterwards and report verifying on uncertainty. Reuse the existing result and retry contract.
+- A new live provider needs its own scoped control implementation, routing, registration, secrets, budget and revocation, UI labels, authorization review and live tests. The current database controller and production registration are PushPress-specific. No second provider is enabled. A second gym must have its own trusted schedule source before extending this single-gym configuration.
+
+## PushPress time and ownership checks
+
+The production adapter compares the complete set of CrossFit start/end intervals against the existing imported Pacific schedule. Exactly one interpretation (absolute instant or gym clock encoded as UTC) must match. Missing, stale or ambiguous imports can stop execution. Refresh the schedule through the existing import before retrying. Never add a fixed hour offset.
+
+If a same-day reservation omits the member UUID, the adapter may read up to two corresponding class details per reservation-list pass. It requests only attendee reservation and user UUIDs, in memory, to match one exact reservation with the verified profile. Confirm that the provider permits these reads. No attendee data is returned or persisted. Any mismatch stops execution. A manual check normally costs four provider reads, plus up to two ownership reads and bounded read retries. Existing per-run caps still apply.

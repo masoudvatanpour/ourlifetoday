@@ -1,10 +1,11 @@
 // Minimal selections based on the unofficial cluffa/pushpress-cli API map.
-// No general GraphQL passthrough, member list, login, payment or score mutation.
+// No general GraphQL passthrough, stored roster, login, payment or score mutation.
 const endpoint='https://api.pushpress.com/v2/';
 const docs={
   profile:'query Me($c:String!,$u:String!){me:getProfile(getProfileInput:{clientUuid:$c,userUuid:$u}){clientUuid userUuid clientUserUuid firstName lastName subscriptions{subscriptionUuid active}}}',
   schedule:'query Schedule($d:Date!,$through:Date!){classes:getCalendarItems(getCalendarItemsInput:{startDate:$d,endDate:$through,calendarSessionTypeId:2}){uuid title typeName startDatetime endDatetime spotsAvailable mainCoach{firstName}}}',
   reservations:'query MyBookings{mine:getUpcomingReservations{uuid calendarItemUuid clientUuid clientId clientUserUuid reservationStart isActive isCancelled waitlisted lateCancel}}',
+  ownership:'query Ownership($id:String!){item:getCalendarItem(getCalendarItemInput:{uuid:$id}){uuid startDatetime attendees{uuid userUuid}}}',
   detail:'query Terms($id:String!){item:getCalendarItem(getCalendarItemInput:{uuid:$id}){uuid startDatetime price registrationStartOffset registrationEndOffset registrationLateCancelOffset spotsAvailable calendarItemType{name}}}',
   reserve:'mutation Book($m:String!,$i:String!,$s:String!){createReservation(createReservationInput:{clientUserUuid:$m,calendarItemUuid:$i,subscriptionUuid:$s}){uuid}}',
   cancel:'mutation Withdraw($r:String!){cancelReservation(cancelReservationInput:{reservationId:$r}){uuid}}',
@@ -99,6 +100,28 @@ export function transport(token,send=fetch,delay=ms=>new Promise(r=>setTimeout(r
   api.count=()=>calls;
   return api;
 }
+// Some member calendars encode local clock values as if they were UTC.
+// Accept a convention only when the entire day's exact intervals corroborate it.
+const clock=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Los_Angeles',hourCycle:'h23',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+function wall(t){return day(t)+'T'+clock.format(new Date(t))+t.slice(19);}
+function reconcile(classes,date,reference){
+  const expected=reference.map(x=>({start:providerTime(x.starts_at,'class_start'),end:providerTime(x.ends_at,'class_end')}));
+  requireSafe(expected.length&&expected.every(x=>day(x.start)===date&&x.end>x.start),'class_clock');
+  const raw=classes.map(x=>({x,start:providerTime(x.startDatetime,'class_start'),end:providerTime(x.endDatetime,'class_end')}));
+  const options=[];
+  for(const local of [false,true]){
+    const encode=local?wall:t=>t;
+    const selected=raw.filter(r=>(local?r.start.slice(0,10):day(r.start))===date);
+    if(selected.length!==expected.length)continue;
+    const matches=selected.map(r=>expected.filter(e=>encode(e.start)===r.start&&encode(e.end)===r.end));
+    if(matches.every(m=>m.length===1)&&new Set(matches.map(m=>m[0])).size===expected.length){
+      options.push(selected.map((r,i)=>({...r.x,rawStart:r.start,startDatetime:matches[i][0].start,endDatetime:matches[i][0].end})));
+    }
+  }
+  requireSafe(options.length===1,'class_clock');
+  return options[0];
+}
+function sameStart(session,value){return value===session.start||value===session.rawStart;}
 export async function inspectSchedule(api,who,date){
   const {c,u}=who;
   const {me}=await api('profile',{c,u});
@@ -113,12 +136,13 @@ export async function inspectSchedule(api,who,date){
   requireSafe(Array.isArray(schedule?.classes)&&schedule.classes.every(x=>x&&typeof x.typeName==='string'&&typeof x.title==='string'),'class_list');
   const crossfit=schedule.classes.filter(x=>x.typeName==='CrossFit'&&x.title==='CrossFit');
   const sessions=[];
-  for(const x of crossfit){
+  const selected=api.reference?reconcile(crossfit,date,await api.reference(date)):crossfit;
+  for(const x of selected){
     const start=providerTime(x.startDatetime,'class_start');
     if(day(start)!==date)continue;
     const end=providerTime(x.endDatetime,'class_end');
     requireSafe(instant(end)>instant(start),'class_end');
-    sessions.push({id:providerKey(x.uuid,'class_id'),start,end,spots:x.spotsAvailable,coach:x.mainCoach?.firstName});
+    sessions.push({rawStart:x.rawStart||start,id:providerKey(x.uuid,'class_id'),start,end,spots:x.spotsAvailable,coach:x.mainCoach?.firstName});
   }
   requireSafe(!crossfit.length||sessions.length,'class_date');
   return {me,gym:gymName.trim(),gymId:gym.id,sessions};
@@ -136,24 +160,43 @@ export async function reservations(api,me,date,gymId,sessions){
   const response=await api('reservations');
   requireSafe(Array.isArray(response?.mine),'booking_list');
   // Upcoming reservations span multiple days. An unreadable date can never be ruled out.
-  const today=response.mine.map(r=>({...r,reservationStart:providerTime(r?.reservationStart,'booking_start')}))
+  const today=response.mine.map(r=>{
+    const raw=providerTime(r?.reservationStart,'booking_start');
+    const session=sessions.find(s=>s.id===r.calendarItemUuid);
+    if(session)requireSafe(sameStart(session,raw),'ambiguous');
+    return {...r,reservationStart:session?.start||raw};
+  })
     .filter(r=>{
       const selected=day(r.reservationStart)===date;
       requireSafe(selected||!sessions.some(s=>s.id===r.calendarItemUuid),'ambiguous');
       return selected;
     });
-  return today.map(r=>{
-    requireSafe(r.clientUserUuid!=null&&r.clientUserUuid!=='','booking_member_missing');
-    requireSafe(r.clientUserUuid===me.clientUserUuid,'booking_member_mismatch');
+  const verified=[];
+  let lookups=0;
+  for(const r of today){
+    const missing=r.clientUserUuid==null||r.clientUserUuid==='';
+    if(!missing)requireSafe(r.clientUserUuid===me.clientUserUuid,'booking_member_mismatch');
     // Only use the numeric gym ID from the UUID-verified gym. Never override a conflicting ID.
     if(r.clientUuid!=null&&r.clientUuid!=='')requireSafe(r.clientUuid===me.clientUuid,'booking_gym_mismatch');
-    else requireSafe(numericId(gymId)&&numericId(r.clientId),'booking_gym_missing');
+    else requireSafe((numericId(gymId)&&numericId(r.clientId))||(missing&&sessions.some(s=>s.id===r.calendarItemUuid)),'booking_gym_missing');
     if(gymId!=null&&r.clientId!=null)requireSafe(numericId(gymId)&&numericId(gymId)===numericId(r.clientId),'booking_gym_mismatch');
     providerKey(r.uuid,'booking_id');providerKey(r.calendarItemUuid,'booking_class');
     requireSafe(typeof r.isCancelled==='boolean'&&typeof r.isActive==='boolean'&&typeof r.waitlisted==='boolean','booking_flags');
     requireSafe(!(r.isCancelled&&r.isActive)&& (r.isCancelled||r.isActive),'ambiguous');
-    return r;
-  }).filter(r=>r.isActive&&!r.isCancelled);
+    if(r.isCancelled)continue;
+    if(missing){
+      const session=sessions.find(s=>s.id===r.calendarItemUuid);
+      requireSafe(session&&++lookups<=2,'booking_member_missing');
+      // Keep only the yes/no result. Never expose attendee IDs or use names as evidence.
+      const {item}=await api('ownership',{id:session.id});
+      requireSafe(item?.uuid===session.id&&sameStart(session,providerTime(item.startDatetime,'booking_start'))&&Array.isArray(item.attendees),'booking_member_missing');
+      const links=item.attendees.filter(a=>a?.uuid===r.uuid);
+      requireSafe(links.length===1&&links[0].userUuid,'booking_member_missing');
+      requireSafe(links[0].userUuid===me.userUuid,'booking_member_mismatch');
+    }
+    verified.push(r);
+  }
+  return verified;
 }
 function find(mine,session){
   const rows=mine.filter(x=>x.calendarItemUuid===session.id);
@@ -181,7 +224,7 @@ export async function execute(api,who,job,fence,now=Date.now){
     if(!cancel)requireSafe(!mine.some(x=>day(x.reservationStart)===job.session_date),'conflict');
     requireSafe(!job.previous_attempt,'ambiguous');
     const {item}=await api('detail',{id:session.id});
-    requireSafe(item?.uuid===session.id&&item.calendarItemType?.name==='CrossFit'&&instant(providerTime(item.startDatetime,'class_start'))===start,'session');
+    requireSafe(item?.uuid===session.id&&item.calendarItemType?.name==='CrossFit'&&sameStart(session,providerTime(item.startDatetime,'class_start')),'session');
     requireSafe(item.price===0,'payment');
     let input,cutoff;
     if(cancel){
@@ -224,7 +267,7 @@ export async function execute(api,who,job,fence,now=Date.now){
   }
 }
 const ownershipErrors=['booking_member_missing','booking_member_mismatch','booking_gym_missing','booking_gym_mismatch'];
-const readErrors=['class_list','class_start','class_start_zone','class_end','class_end_zone','class_id','class_date',
+const readErrors=['class_clock','class_list','class_start','class_start_zone','class_end','class_end_zone','class_id','class_date',
   'booking_list','booking_id','booking_class','booking_start','booking_start_zone','booking_flags'];
 export function safeReason(error){
   if(ownershipErrors.includes(error?.message)||readErrors.includes(error?.message))return error.message;

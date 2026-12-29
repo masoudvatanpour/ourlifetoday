@@ -15,6 +15,7 @@ async function simulate({j=job,terms={},before=[],after=[row],classes=[session],
  const effects=[];
  let read=0;
  const api=async(name,input)=>{
+   if(name==='ownership')return {item:null};
    if(name==='profile')return {me:{firstName:'Sample',userUuid:'user',clientUuid:'gym',clientUserUuid:'member',subscriptions:[{active:true,subscriptionUuid:'plan'}]}};
    if(name==='gym')return {uuid:'gym',company:'Sample Gym'};
    if(name==='schedule')return {classes};
@@ -200,7 +201,7 @@ test('health check never reveals unverified reservations or enables writes on in
   [{clientUserUuid:'other'},'booking_member_mismatch']]){
    const results=[{data:{me:{clientUuid:'gym',userUuid:'user',clientUserUuid:'member',firstName:'Sample'}}},
      {uuid:'gym',id:42,company:'Gym'},{data:{classes:[{...session,startDatetime:time,endDatetime:date+'T21:00:00Z'}]}},
-     {data:{mine:[{...row,uuid:'private-id',reservationStart:time,...change}]}}];
+     {data:{mine:[{...row,uuid:'private-id',reservationStart:time,...change}]}},{data:{item:null}}];
    const ops=[];
    const serve=handler({env:k=>({PUSHPRESS_PERMISSION:'read',PUSHPRESS_JWT:token})[k],authorize:async()=>'owner',
      control:async op=>{ops.push(op);return {run:'test'};},send:async()=>Response.json(results.shift())});
@@ -216,4 +217,59 @@ test('health check never reveals unverified reservations or enables writes on in
      assert.equal(body.profile,undefined);
    }else assert.equal(body.profile.bookings[0].status,'booked');
  }
+});
+
+test('provider clock follows the complete trusted schedule, and membership fallback requires a unique exact link',async()=>{
+ const run=async({offset='-08:00',date='2031-01-02',attendees=[{uuid:'res',userUuid:'user'}],actual=false,drift=false}={})=>{
+   const local=date+'T17:30:00',finish=date+'T18:30:00';
+   const begins=new Date(local+offset).toISOString();
+   const raw=actual?begins:local+'Z';
+   const api=async name=>({
+     profile:{me:{firstName:'Test',clientUuid:'gym',userUuid:'user',clientUserUuid:'member'}},
+     gym:{uuid:'gym',company:'Gym'},
+     schedule:{classes:[{...session,startDatetime:raw,endDatetime:actual?new Date(finish+offset).toISOString():finish+'Z'}]},
+     reservations:{mine:[{...row,clientUserUuid:null,reservationStart:raw}]},
+     ownership:{item:{uuid:'class',startDatetime:raw,attendees}}
+   })[name];
+   api.reference=async()=>[{starts_at:local+offset,ends_at:(drift?date+'T18:45:00':finish)+offset}];
+   const result=await inspect(api,who,date);
+   assert.equal(result.sessions[0].start,begins);
+   assert.equal(result.mine[0].reservationStart,begins);
+   assert.ok(!JSON.stringify(result).includes('attendees'));
+ };
+ await run();
+ await run({actual:true});
+ await run({date:'2031-07-02',offset:'-07:00'});
+ await assert.rejects(run({drift:true}),/class_clock/);
+ await assert.rejects(run({attendees:[{uuid:'res',userUuid:'other'}]}),/booking_member_mismatch/);
+ await assert.rejects(run({attendees:[{uuid:'different',userUuid:'user'}]}),/booking_member_missing/);
+ await assert.rejects(run({attendees:Array(2).fill({uuid:'res',userUuid:'user'})}),/booking_member_missing/);
+});
+
+test('a second synthetic provider uses the same owner check, binding, claim, fence and completion',async()=>{
+ const {reservationHandler}=await import('../supabase/functions/olt-pushpress/executor.js');
+ let binding,claims=0,calls=0;
+ const ops=[];
+ const provider={
+   settings:()=>({credential:'synthetic',permission:'reserve',writes:true}),
+   validate:()=>({expires:'2099-01-01T00:00:00Z'}),day,safeReason:()=> 'blocked',
+   open:()=>({count:()=>calls,
+     schedule:async()=>({name:'Example',gym:'Example',classes:[{start,hidden:'private'}],bookings:async()=>[]}),
+     execute:async(job,fence)=>{assert.equal(job.id,1);assert.ok(await fence());calls++;return {status:'booked',reason:'verified'};}
+   })
+ };
+ const serve=reservationHandler({provider,env:()=>'',authorize:async()=> 'owner',control:async(op,args)=>{
+   ops.push(op);
+   if(op==='health')binding=args.binding;
+   if(op==='start'||op==='check')return {run:1,binding};
+   if(op==='claim')return claims++?null:{id:1,lease:'example',status:'booking'};
+   if(op==='finish'){assert.equal(args.calls,1);return {outcome:args.outcome};}
+   return true;
+ }});
+ const first=await serve(new Request('https://example.test',{method:'POST',body:JSON.stringify({op:'check'})}));
+ assert.equal(first.status,200);
+ assert.ok(!(await first.text()).includes('private'));
+ const result=await serve(new Request('https://example.test',{method:'POST',headers:{'x-olt-wake':'a'.repeat(36)}}));
+ assert.deepEqual(await result.json(),{ok:true});
+ assert.deepEqual(ops,['check','health','start','claim','fence','finish','claim','end']);
 });
