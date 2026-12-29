@@ -98,8 +98,8 @@ export default function LibraryTracker() {
         <div className="flex gap-2 flex-wrap"><a className="olt-quiet" href={catalog} target="_blank" rel="noopener noreferrer">KCLS checkouts <ExternalLink size={16} aria-hidden/></a><a className="olt-quiet" href={holds} target="_blank" rel="noopener noreferrer">KCLS holds <ExternalLink size={16} aria-hidden/></a></div>
       </header>
       <div className="panel p-4 flex flex-wrap items-center justify-between gap-3">
-        <div><strong>Record-based tracking · No automatic KCLS sync</strong><p className="text-sm text-gray-700">Enter dates from your account or notices. Confirm changes, renewals and pickup deadlines at KCLS.</p></div>
-        <button className="olt-quiet" onClick={()=>refresh()} disabled={busy}><RefreshCw size={16} aria-hidden/>Refresh tracker</button>
+        <div><strong>Saved items · No live KCLS connection</strong><p className="text-sm text-gray-700">Reloading shows saved changes. Check KCLS for the full list, renewals and pickup deadlines.</p></div>
+        <button className="olt-quiet" onClick={()=>refresh()} disabled={busy}><RefreshCw size={16} aria-hidden/>Reload saved items</button>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5">
         {[['Ready to collect or borrow',counts.ready,Library,'ready'],['Due within 3 days or overdue',counts.due,CalendarDays,'due'],['Pending / paused holds',counts.waiting,Clock,'pending']].map(([label,count,Icon,key])=>
@@ -130,7 +130,7 @@ export default function LibraryTracker() {
         {draft.status!=='loan'&&<label className="font-semibold text-sm">Pickup branch (optional)<input className="block w-full mt-1 p-3" maxLength={100} placeholder="Bothell" value={draft.pickup_branch} onChange={e=>change('pickup_branch',e.target.value)}/></label>}
         <div className="flex flex-wrap gap-2"><button className="primary" disabled={busy}>{busy?'Saving…':'Save item'}</button><button type="button" className="olt-quiet" disabled={busy} onClick={()=>{setShowForm(false);setEditing(null);setError('');}}>Cancel</button></div>
       </form>}
-      {checkedAt && <p className="text-sm text-gray-500 mt-3">Last checked: {new Date(checkedAt).toLocaleString()}</p>}
+      {checkedAt && <p className="text-sm text-gray-500 mt-3">Tracker loaded: {new Date(checkedAt).toLocaleString()}</p>}
       {!items&&!error&&<p className="mt-8" role="status">Loading library items…</p>}
       {items&&visible.length===0&&<div className="panel mt-5 p-8 text-center"><BookOpen className="mx-auto text-emerald-800" size={36} aria-hidden/><h2 className="mt-3">{items.length?'No matching items':'Your library list is empty'}</h2><p className="text-gray-700 mt-2">{items.length?'Try a different filter.':'Add your first checkout or hold to start tracking.'}</p></div>}
       {!!visible.length&&<ul className="panel divide-y mt-5">{visible.map(item=>{
