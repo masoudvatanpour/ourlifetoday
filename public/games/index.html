@@ -240,7 +240,7 @@
         <div class="collection-grid">
           <article class="collection-card memory-card">
             <div class="collection-art" style="--art:#81436e" aria-hidden="true"><svg viewBox="0 0 144 86"><use href="./collection-art.svg#memory"/></svg></div>
-            <div class="collection-caption"><h3>Memory Match</h3><p>Flip cards to find all eight pairs.</p></div>
+            <div class="collection-caption"><h3>Memory Match</h3><p>Find 8, 12, or 18 matching pairs.</p></div>
             <div class="memory-modes" role="group" aria-label="Play Memory Match">
               <button id="play" type="button" aria-label="Untimed Memory Match">Untimed</button>
               <button id="timed" type="button" aria-label="5 minutes of Memory Match">5 minutes</button>
@@ -265,6 +265,11 @@
     <section id="game" class="game" aria-labelledby="game-title" hidden>
       <h1 id="game-title" tabindex="-1">Memory Match!</h1>
       <p class="instructions">Tap any two cards to find a pair.</p>
+      <div class="board-sizes" role="group" aria-label="Start a new round by board size">
+        <button type="button" data-size="4" aria-pressed="true">4×4</button>
+        <button type="button" data-size="5" aria-pressed="false">5×5</button>
+        <button type="button" data-size="6" aria-pressed="false">6×6</button>
+      </div>
       <dl class="score">
         <div><dt>Pairs</dt><dd id="pairs">0 / 8</dd></div>
         <div><dt>Moves</dt><dd id="moves">0</dd></div>

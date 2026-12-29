@@ -1,9 +1,12 @@
 (() => {
   "use strict";
 
-  const animals = [
+  const symbols = [
     ["🦋", "Butterfly"], ["🦁", "Lion"], ["🐸", "Frog"], ["🦊", "Fox"],
     ["🐼", "Panda"], ["🦄", "Unicorn"], ["🌈", "Rainbow"], ["⭐", "Star"],
+    ["🐙", "Octopus"], ["🚀", "Rocket"], ["🍎", "Apple"], ["🐳", "Whale"],
+    ["🍕", "Pizza"], ["🐝", "Bee"], ["⚽", "Soccer ball"], ["🎈", "Balloon"],
+    ["🌻", "Sunflower"], ["🐢", "Turtle"],
   ];
   const byId = (id) => document.getElementById(id);
   const welcome = byId("welcome");
@@ -13,7 +16,9 @@
   const feedback = byId("feedback");
   const clock = byId("clock");
 
-  let cards = [];
+  const sizes = document.querySelectorAll(".board-sizes button");
+  let size = 4;
+  let pairCount;
   let open = [];
   let pairs = 0;
   let moves = 0;
@@ -42,7 +47,8 @@
   }
 
   function shuffle() {
-    const deck = [...animals, ...animals];
+    const faces = symbols.slice(0, pairCount);
+    const deck = [...faces, ...faces];
     for (let i = deck.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [deck[i], deck[j]] = [deck[j], deck[i]];
@@ -51,7 +57,7 @@
   }
 
   function score() {
-    byId("pairs").textContent = `${pairs} / ${animals.length}`;
+    byId("pairs").textContent = `${pairs} / ${pairCount}`;
     byId("moves").textContent = moves;
   }
 
@@ -86,7 +92,7 @@
     byId("result-title").textContent = won ? "You found every pair!" : "Time’s up!";
     byId("result-summary").textContent = won
       ? `Amazing memory! You finished in ${moves} moves.`
-      : `You found ${pairs} of ${animals.length} pairs. Try again whenever you like!`;
+      : `You found ${pairs} of ${pairCount} pairs. Try again whenever you like!`;
     show(result);
     byId("result-title").focus();
   }
@@ -102,14 +108,22 @@
     timed = challenge;
     phase = "playing";
     open = [];
+    pairCount = Math.floor(size * size / 2);
     pairs = moves = 0;
     feedback.textContent = "";
     score();
     byId("clock-field").hidden = !timed;
-    cards = startingCards();
-    board.replaceChildren(...cards.map((card) => card.button));
+    board.style.setProperty("--size", size);
+    const tiles = startingCards().map((card) => card.button);
+    if (size === 5) {
+      const center = document.createElement("span");
+      center.className = "free-space";
+      center.textContent = "Free";
+      tiles.splice(pairCount, 0, center);
+    }
+    board.replaceChildren(...tiles);
     show(game);
-    byId("game-title").focus();
+    if (!document.activeElement.matches(".board-sizes button")) byId("game-title").focus();
     if (timed) {
       deadline = Date.now() + 5 * 60 * 1000;
       tick();
@@ -139,8 +153,8 @@
       open = [];
       pairs++;
       score();
-      if (pairs === animals.length) finish(true);
-      else feedback.textContent = `Match! ${pairs} of ${animals.length} pairs.`;
+      if (pairs === pairCount) finish(true);
+      else feedback.textContent = `Match! ${pairs} of ${pairCount} pairs.`;
     } else {
       feedback.textContent = `${first.name} and ${second.name}. Try again!`;
       reveal = setTimeout(() => {
@@ -152,6 +166,15 @@
     }
   }
 
+  for (const button of sizes) {
+    button.addEventListener("click", () => {
+      if (size === Number(button.dataset.size)) return;
+      size = Number(button.dataset.size);
+      for (const option of sizes) option.setAttribute("aria-pressed", String(option === button));
+      start(timed);
+      feedback.textContent = `New round! Find ${pairCount} pairs.`;
+    });
+  }
   byId("again").addEventListener("click", () => start(timed));
   byId("menu").addEventListener("click", menu);
 
