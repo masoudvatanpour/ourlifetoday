@@ -7,7 +7,8 @@ const time=value=>value?new Date(value).toLocaleString('en-US',{timeZone:'Americ
 const messages={
   auth:'PushPress rejected the session. Replace the token and check again.',
   expired:'The member session or executor registration expired. Renew before continuing.',
-  missing_token:'Set the member token in Edge Function secrets.',
+  missing_token:'Set PUSHPRESS_JWT in Supabase Edge Function secrets, then refresh status.',
+  invalid_token:'The saved value is not a supported member JWT. Save just the accessToken value in PUSHPRESS_JWT, without the field name or JSON, then refresh status.',
   blocked:'Access is disabled, busy, expired or over budget. Check settings and try again later.',
   session:'Could not identify a unique CrossFit session. Check the schedule.',
   ambiguous:'Check PushPress before taking another action.',
@@ -30,8 +31,7 @@ export default function PushPressExecutor(){
  async function invoke(op){
    if(busy)return;
    setError('');setBusy(true);setProof(null);setConfirmed(false);
-   try{
-     const call=async op=>{
+   const call=async op=>{
        const {data,error}=await supabase.functions.invoke('olt-pushpress',{body:{op,date}});
        if(error){
          let code;
@@ -40,16 +40,22 @@ export default function PushPressExecutor(){
        }
        return data;
      };
+   try{
      const response=await call(op);
      setInfo(op==='status'||op==='register'?response:await call('status'));
      if(op==='check')setProof(response.profile);
-   }catch(e){setError(e.message);}
+   }catch(e){
+     setError(e.message);
+     if(op==='check'){
+       try{setInfo(await call('status'));}catch{setInfo(null);}
+     }
+   }
    finally{setBusy(false);}
  }
  return <ConnectionSection title="PushPress" subtitle="Reservation executor" onToggle={e=>{if(e.currentTarget.open&&!info)invoke('status');if(!e.currentTarget.open){setProof(null);setConfirmed(false);}}}>
   <div className="connection-toolbar">
     <div>
-      {s&&<p role="status"><strong className="connection-tag">{{off:'Off',read:'Read only',live:'Automatic reservations on',paused:'Paused'}[s.mode]}</strong> · Token {info.configured?'configured':'missing'}</p>}
+      {s&&<p role="status"><strong className="connection-tag">{{off:'Off',read:'Read only',live:'Automatic reservations on',paused:'Paused'}[s.mode]}</strong> · Token {info.tokenIssue==='invalid_token'?'format error':info.tokenIssue==='expired'?'expired':info.configured?'present':'missing'}</p>}
       <p className="connection-note">Reservations only · Pacific time</p>
     </div>
     <button className="olt-quiet" disabled={busy} onClick={()=>invoke('status')}>{busy?'Checking…':'Refresh status'}</button>
@@ -62,7 +68,8 @@ export default function PushPressExecutor(){
       <div><dt>Provider calls today (UTC)</dt><dd>{s.calls}</dd></div>
       <div><dt>Wake attempts today (UTC)</dt><dd>{s.wakes} / 60</dd></div>
     </dl>
-    {s.issue&&<p role="alert">{messages[s.issue]||s.issue}</p>}
+    {!error && info.tokenIssue && <p role="alert">{messages[info.tokenIssue]}</p>}
+    {!error && !info.tokenIssue && s.issue && <p role="alert">Last check or run failed. {['missing_token','invalid_token','expired'].includes(s.issue)?'Run a new read-only check to verify the current token.':messages[s.issue]||s.issue}</p>}
     {[s.expires,s.pairingExpires].some(v=>v&&Date.parse(v)-Date.now()<=14*86400000)&&<p role="alert"><strong>{[s.expires,s.pairingExpires].some(v=>v&&Date.parse(v)-Date.now()<=3*86400000)?'Urgent · ':''}Renew the expiring credential.</strong></p>}
     {info.permission==='off'&&<p>Provider access is off. PushPress requires prior written permission for automation.</p>}
     {s.mode==='off'?<button disabled={busy} className="olt-quiet" onClick={()=>invoke('register')}>Register read-only executor</button>:<>
@@ -89,7 +96,7 @@ export default function PushPressExecutor(){
     {s.history.map((x,i)=><div key={i} className="border-t py-2">
       <strong>{x.transition} · {x.outcome}</strong> {x.session_start&&time(x.session_start)}
       <p className="text-sm">{time(x.at)} · Attempt {x.attempt} · {x.duration_ms} ms · {x.calls} calls</p>
-      {x.reason&&<p>{messages[x.reason]||x.reason}</p>}
+      {x.reason&&<p>{x.reason==='missing_token'?'Member token missing or unreadable at the time of this run.':messages[x.reason]||x.reason}</p>}
     </div>)}
     </section>
     <div className="connection-toolbar connection-footer">
