@@ -895,3 +895,22 @@ Reassessed the 20 checks in the December 28 owner OAuth matrix separately for Co
 - 3, 6, 7, 9 and 14 observed for Connection Center and Google return. Local production build in clean Chromium at 390 and 1280 px showed sign-in for direct access, malformed requests and valid synthetic requests. Only a valid request populated tab consent. Display name and callback come from fixed registration data. Consent choices remain unchecked. Database tests exercise grant isolation and renewal across migration.
 - 7 and 20 observed for each read scope at the grant boundary. Registration stays owner-only and read-only. A second registration exists only in a disposable test. Previous field and vendor review findings remain in force.
 - Verify live Google return, signed-in keyboard and screen reader flow, deployed renewal and disconnect, host logging and provider terms. No real authorization or provider request during local review.
+
+### 2026-12-29 · Little Wins Arcade · Memory Match sizes
+
+Public family game including children. Catalog, embedded player and direct free/timed entry share the same static game. No changes to accounts, routes or other games. Scoped review against the existing Arcade record.
+
+- 1–2 Observed · Same local play and site notices. No new terms or collection.
+- 3–4 Observed · Selection exists only in the running game. No new storage or consent path.
+- 5–6 N/A · Free play without purchase, submission or permission request.
+- 7–9 Observed · Board size, flips and timer stay in memory. No new requests, analytics or embeds.
+- 10 Observed · Native grouped buttons with pressed state, status updates and untimed option. Verify physical phone and screen reader behavior.
+- 11 Observed · Named card faces, plain text free square and decorative glyphs hidden from assistive technology.
+- 12 Verify · Plum and white selected state with gold inset ring. Check rendered focus, contrast and zoom on device.
+- 13–14 Observed · Native keyboard controls with visible sizes and a new-round group label. Verify embedded focus traversal.
+- 15 N/A · No reviews.
+- 16 Observed · Node game tests check 8, 12 and 18 distinct pairs, replay and timed reset.
+- 17 Verify · Existing operator and support review unchanged.
+- 18 Observed · Unicode symbols rendered by system fonts. No new downloaded assets.
+- 19 Verify · Existing child audience and jurisdiction review still applies.
+- 20 Observed · Fixed sizes only, no new user content, vendor or private data access.
