@@ -1,0 +1,11 @@
+.family-plan { overflow-wrap: anywhere; padding-bottom: 6rem; }
+.family-plan button, .family-plan summary { min-height: 44px; padding: .6rem .8rem; font-weight: 700; border-radius: 1rem; cursor: pointer; }
+.family-plan nav button { flex: 1; background: #e3efe9; color: #204a40; }
+.family-plan nav button[aria-pressed=true], .family-plan button.primary { background: #195442; color:white; }
+.family-plan label { display:block; font-weight:600; margin-top:.4rem; }
+.family-plan input:not([type=checkbox]), .family-plan select { display:block; min-height:44px; width:100%; min-width:0; background:white; color:#19362e; border:1px solid #73877f; padding:.5rem; border-radius:.75rem; }
+.family-plan input[type=checkbox] { width:24px; height:24px; margin:.65rem .4rem; vertical-align:middle; accent-color:#195442; }
+.family-editor { width:min(28rem,94vw); max-height:90dvh; margin:auto; color:#19362e; }
+.family-editor::backdrop { background:#10252088; }
+.family-editor form { grid-template-columns:minmax(0,1fr); }
+.family-plan [role=alert] { color:#94231c; }

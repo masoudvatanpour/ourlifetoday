@@ -12,6 +12,7 @@ import DirectoryHeader from '../components/DirectoryHeader';
 import { groupLabels, prioritizePersonalApps } from '../lib/directoryCatalog';
 import { libraryCountFilter } from '../lib/libraryTracker';
 import { counterToday } from '../lib/counters';
+import { familyItem, plannerCard } from '../lib/familyPlanner';
 import { openStudioFile } from '../lib/studio';
 import { isStudioOwner } from '../lib/studioOwner';
 import { emptyResource, resourceTransition, directoryStatus, countStatus } from '../lib/directoryStatus';
@@ -100,7 +101,8 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
           { title:'External Accounts', href:'/admin/external-accounts', icon:'Cable', privateOnly:true },
           { title:'Message Bus', href:'/admin/message-bus', icon:'Activity', privateOnly:true }] : []),
         { title:'Connection Center', href:'/admin/connections', icon:'ShieldCheck', color:'#d6ed9c', detail:'Pair, inspect and revoke agents, MCP clients and widgets' },
-        ...JSON.parse(catalog.content).filter(item => item.href !== '/benefits' && item.href !== '/studio/mira'),
+        ...[plannerCard(catalog)].filter(Boolean),
+        ...JSON.parse(catalog.content).filter(item => !familyItem(item) && item.href !== '/benefits' && item.href !== '/studio/mira'),
       ];
     }
     async function loadWorkout(signal) {
