@@ -9,6 +9,7 @@ import { supabase } from '../lib/supabase';
 import ManagedConnections from '../components/ManagedConnections';
 import StudioTeam from '../components/StudioTeam';
 import IntegrationOverview from '../components/IntegrationOverview';
+import AdminCli from '../components/AdminCli';
 
 export default function Connections() {
   const {supabaseUser} = useAuth();
@@ -40,6 +41,7 @@ export default function Connections() {
         <StudioTeam accountId={supabaseUser.id}/>
         <BusHealth key={supabaseUser.id}/>
         <PushPressExecutor key={"pp-"+supabaseUser.id}/>
+        <AdminCli/>
         <DelegatedAccess/>
         <IntegrationOverview owner accountId={supabaseUser.id}/>
       </> : <ManagedConnections member={supabaseUser.id}/>}
