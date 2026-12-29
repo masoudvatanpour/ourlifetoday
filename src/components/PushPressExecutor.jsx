@@ -21,7 +21,11 @@ const messages={
   blocked:'Access is disabled, busy, expired or over budget. Check settings and try again later.',
   session:'Could not identify a unique CrossFit session. Check the schedule.',
   ambiguous:'Check PushPress before taking another action.',
-  identity:'Member or session changed. Verify your account again.',
+  identity:'PushPress account, gym or reservation ownership could not be confirmed.',
+  booking_member_missing:'PushPress omitted the member ID on a reservation for this day.',
+  booking_member_mismatch:'A reservation on this day has a different member ID. Check the active member in PushPress.',
+  booking_gym_missing:'A reservation on this day has no verifiable gym ID.',
+  booking_gym_mismatch:'A reservation on this day has a conflicting gym ID.',
   penalty:'Withdrawal could cost a credit or incur a fee.',
   payment:'Price could not be confirmed as zero.',
   late:'Withdrawal stopped to avoid a fee.',
@@ -58,7 +62,11 @@ export default function PushPressExecutor(){
        const {data,error}=await supabase.functions.invoke('olt-pushpress',{body:{op,date}});
        if(error){
          let code;
-         try{code=(await error.context.json()).error;}catch{}
+         try{
+           const failure=await error.context.json();
+           code=failure.error;
+           if(op==='check'&&failure.preview)setProof({...failure.preview,partial:true});
+         }catch{}
          throw Error(messages[code]||'Cannot confirm executor status. Refresh before retrying.');
        }
        return data;
@@ -97,7 +105,7 @@ export default function PushPressExecutor(){
     {info.permission==='off'&&<p>Provider access is off. PushPress requires prior written permission for automation.</p>}
     {s.mode==='off'?<button disabled={busy} className="olt-quiet" onClick={()=>invoke('register')}>Register read-only executor</button>:<>
       {s.mode!=='live'&&<div className="connection-check">
-        <label><span>Schedule date</span><input type="date" value={date} onChange={e=>{setDate(e.target.value);setProof(null);setConfirmed(false);}} /></label>
+        <label><span>Schedule date</span><input type="date" disabled={busy} value={date} onChange={e=>{setDate(e.target.value);setProof(null);setConfirmed(false);}} /></label>
         <button className="primary" disabled={busy||!date||!info.configured||info.permission==='off'} onClick={()=>invoke('check')}>Check read-only</button>
       </div>}
     </>}
@@ -106,11 +114,13 @@ export default function PushPressExecutor(){
       <p>CrossFit sessions</p>
       {proof.classes.map((x,i)=><p key={i}>{time(x.start)} · {x.coach} · {x.spots??'Unknown'} spots</p>)}
       <p className="font-bold mt-2">My reservations</p>
+      {proof.partial?<p>Reservations could not be verified. Automation stays paused.</p>:<>
       {!proof.bookings.length&&<p>No upcoming reservations returned for this date.</p>}
       {proof.bookings.map((x,i)=><p key={i}>{time(x.start)} · {x.crossfit?'CrossFit':'Other'} · {x.status}</p>)}
       {info.permission==='reserve'&&<>
         <label><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/> I verified the account, schedule, bookings, provider permission, fee rules and membership. Existing eligible requests may run immediately.</label>
         <button className="primary" disabled={!confirmed||busy} onClick={()=>{if(confirm('Allow automatic CrossFit bookings and cancellations for this pairing?'))invoke('enable');}}>Enable automatic reservations</button>
+      </>}
       </>}
     </section>}
     <section className="connection-activity">
