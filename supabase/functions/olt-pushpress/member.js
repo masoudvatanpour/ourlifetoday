@@ -4,7 +4,7 @@ const endpoint='https://api.pushpress.com/v2/';
 const docs={
   profile:'query Me($c:String!,$u:String!){me:getProfile(getProfileInput:{clientUuid:$c,userUuid:$u}){clientUuid userUuid clientUserUuid firstName lastName subscriptions{subscriptionUuid active}}}',
   schedule:'query Schedule($d:Date!,$through:Date!){classes:getCalendarItems(getCalendarItemsInput:{startDate:$d,endDate:$through,calendarSessionTypeId:2}){uuid title typeName startDatetime endDatetime spotsAvailable mainCoach{firstName}}}',
-  reservations:'query MyBookings{mine:getUpcomingReservations{uuid calendarItemUuid clientUuid clientUserUuid reservationStart isActive isCancelled waitlisted lateCancel}}',
+  reservations:'query MyBookings{mine:getUpcomingReservations{uuid calendarItemUuid clientUuid clientId clientUserUuid reservationStart isActive isCancelled waitlisted lateCancel}}',
   detail:'query Terms($id:String!){item:getCalendarItem(getCalendarItemInput:{uuid:$id}){uuid startDatetime price registrationStartOffset registrationEndOffset registrationLateCancelOffset spotsAvailable calendarItemType{name}}}',
   reserve:'mutation Book($m:String!,$i:String!,$s:String!){createReservation(createReservationInput:{clientUserUuid:$m,calendarItemUuid:$i,subscriptionUuid:$s}){uuid}}',
   cancel:'mutation Withdraw($r:String!){cancelReservation(cancelReservationInput:{reservationId:$r}){uuid}}',
@@ -99,7 +99,7 @@ export function transport(token,send=fetch,delay=ms=>new Promise(r=>setTimeout(r
   api.count=()=>calls;
   return api;
 }
-export async function inspect(api,who,date){
+export async function inspectSchedule(api,who,date){
   const {c,u}=who;
   const {me}=await api('profile',{c,u});
   requireSafe(me?.clientUuid===c&&me?.userUuid===u&&key(me.clientUserUuid),'identity');
@@ -121,19 +121,38 @@ export async function inspect(api,who,date){
     sessions.push({id:providerKey(x.uuid,'class_id'),start,end,spots:x.spotsAvailable,coach:x.mainCoach?.firstName});
   }
   requireSafe(!crossfit.length||sessions.length,'class_date');
-  const mine=await reservations(api,me);
-  return {me,gym:gymName.trim(),sessions,mine};
+  return {me,gym:gymName.trim(),gymId:gym.id,sessions};
 }
-async function reservations(api,me){
+export async function inspect(api,who,date){
+  const schedule=await inspectSchedule(api,who,date);
+  const mine=await reservations(api,schedule.me,date,schedule.gymId,schedule.sessions);
+  return {...schedule,mine};
+}
+function numericId(id){
+  if(typeof id==='number'&&!Number.isSafeInteger(id))return null;
+  return (typeof id==='number'||typeof id==='string')&&/^[1-9]\d*$/.test(String(id))?String(id):null;
+}
+export async function reservations(api,me,date,gymId,sessions){
   const response=await api('reservations');
   requireSafe(Array.isArray(response?.mine),'booking_list');
-  return response.mine.map(r=>{
-    requireSafe(r?.clientUuid===me.clientUuid&&r.clientUserUuid===me.clientUserUuid,'identity');
+  // Upcoming reservations span multiple days. An unreadable date can never be ruled out.
+  const today=response.mine.map(r=>({...r,reservationStart:providerTime(r?.reservationStart,'booking_start')}))
+    .filter(r=>{
+      const selected=day(r.reservationStart)===date;
+      requireSafe(selected||!sessions.some(s=>s.id===r.calendarItemUuid),'ambiguous');
+      return selected;
+    });
+  return today.map(r=>{
+    requireSafe(r.clientUserUuid!=null&&r.clientUserUuid!=='','booking_member_missing');
+    requireSafe(r.clientUserUuid===me.clientUserUuid,'booking_member_mismatch');
+    // Only use the numeric gym ID from the UUID-verified gym. Never override a conflicting ID.
+    if(r.clientUuid!=null&&r.clientUuid!=='')requireSafe(r.clientUuid===me.clientUuid,'booking_gym_mismatch');
+    else requireSafe(numericId(gymId)&&numericId(r.clientId),'booking_gym_missing');
+    if(gymId!=null&&r.clientId!=null)requireSafe(numericId(gymId)&&numericId(gymId)===numericId(r.clientId),'booking_gym_mismatch');
     providerKey(r.uuid,'booking_id');providerKey(r.calendarItemUuid,'booking_class');
-    const reservationStart=providerTime(r.reservationStart,'booking_start');
     requireSafe(typeof r.isCancelled==='boolean'&&typeof r.isActive==='boolean'&&typeof r.waitlisted==='boolean','booking_flags');
     requireSafe(!(r.isCancelled&&r.isActive)&& (r.isCancelled||r.isActive),'ambiguous');
-    return {...r,reservationStart};
+    return r;
   }).filter(r=>r.isActive&&!r.isCancelled);
 }
 function find(mine,session){
@@ -151,7 +170,7 @@ export async function execute(api,who,job,fence,now=Date.now){
     requireSafe(job.class_type==='CrossFit'&&day(start)===job.session_date,'session');
     requireSafe(start>now(),'started');
     if(cancel)requireSafe(start-now()>31*60000,'late');
-    const {me,sessions,mine}=await inspect(api,who,job.session_date);
+    const {me,sessions,mine,gymId}=await inspect(api,who,job.session_date);
     const candidates=sessions.filter(x=>instant(x.start)===start);
     requireSafe(candidates.length===1,'session');
     const session=candidates[0];
@@ -194,20 +213,21 @@ export async function execute(api,who,job,fence,now=Date.now){
     const response=await api(cancel?'cancel':'reserve',input);
     const confirmation=key((cancel?response.cancelReservation:response.createReservation)?.uuid);
     if(cancel)requireSafe(confirmation===current.uuid,'ambiguous');
-    const updated=find(await reservations(api,me),session);
+    const updated=find(await reservations(api,me,job.session_date,gymId,sessions),session);
     if(cancel&&!updated)return outcome('cancelled','verified');
     if(!cancel&&updated?.uuid===confirmation)return outcome(updated.waitlisted?'waitlisted':'booked','verified');
     return outcome('verifying','ambiguous');
   }catch(error){
     const code=safeReason(error);
-    const reason=readErrors.includes(code)?'schema':code;
+    const reason=ownershipErrors.includes(code)?'identity':readErrors.includes(code)?'schema':code;
     return outcome(attempted||['ambiguous','identity'].includes(reason)?'verifying':'fallback',reason);
   }
 }
+const ownershipErrors=['booking_member_missing','booking_member_mismatch','booking_gym_missing','booking_gym_mismatch'];
 const readErrors=['class_list','class_start','class_start_zone','class_end','class_end_zone','class_id','class_date',
   'booking_list','booking_id','booking_class','booking_start','booking_start_zone','booking_flags'];
 export function safeReason(error){
-  if(readErrors.includes(error?.message))return error.message;
+  if(ownershipErrors.includes(error?.message)||readErrors.includes(error?.message))return error.message;
   const allowed=['network','auth','backoff','schema','session','identity','ambiguous','invalid_token','token_object','token_short','token_space','token_parts','token_chars','token_payload','token_expiry','token_gym','token_member','expired','missing_token','payment','refused','plan','conflict','started','limit','penalty','window','late','full','waitlist_review','blocked','unsupported'];
   return allowed.includes(error?.message)?error.message:'schema';
 }

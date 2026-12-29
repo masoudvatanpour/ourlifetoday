@@ -1,4 +1,4 @@
-import {memberToken,identity,inspect,transport,execute,day,requireSafe,safeReason} from './member.js';
+import {memberToken,identity,inspectSchedule,reservations,transport,execute,day,requireSafe,safeReason} from './member.js';
 
 const origins=new Set(['https://ourlifetoday.com','https://kids.ourlifetoday.com','https://www.ourlifetoday.com']);
 async function bind(token){
@@ -15,7 +15,7 @@ export function handler({env,authorize,control,send=fetch}){
   if(req.method==='OPTIONS')return new Response(null,{headers,status:204});
   if(req.method!=='POST')return reply({error:'denied'},405);
   const started=Date.now(), nonce=req.headers.get('x-olt-wake');
-  let run,api,who,base=0;
+  let run,api,who,preview,base=0;
   try{
     const permission=env('PUSHPRESS_PERMISSION');
     const writes=permission==='reserve'&&env('PUSHPRESS_POLICY_CONFIRMED')==='yes';
@@ -68,17 +68,20 @@ export function handler({env,authorize,control,send=fetch}){
     run=(await control('check',{user})).run;
     who=identity(token);
     api=transport(token,send);
-    const {me,gym,sessions,mine}=await inspect(api,who,dateKey);
+    const {me,gym,sessions,gymId}=await inspectSchedule(api,who,dateKey);
     requireSafe(sessions.length>0,'session');
-    const bookings=mine.filter(x=>day(x.reservationStart)===dateKey).map(x=>({start:x.reservationStart,
+    preview={name:[me.firstName,me.lastName].filter(v=>typeof v==='string').join(' '),gym,date:dateKey,
+      classes:sessions.map(x=>({start:x.start,spots:Number.isInteger(x.spots)?x.spots:null,coach:typeof x.coach==='string'?x.coach:null}))};
+    const mine=await reservations(api,me,dateKey,gymId,sessions);
+    const bookings=mine.map(x=>({start:x.reservationStart,
      status:x.waitlisted?'waitlisted':'booked',crossfit:sessions.some(s=>s.id===x.calendarItemUuid)}));
     await control('health',{run,binding:await bind(token),expires:who.expires,calls:api.count(),ms:Date.now()-started});
-    return reply({profile:{name:[me.firstName,me.lastName].filter(v=>typeof v==='string').join(' '),gym,date:dateKey,
-      classes:sessions.map(x=>({start:x.start,spots:Number.isInteger(x.spots)?x.spots:null,coach:typeof x.coach==='string'?x.coach:null})),bookings}});
+    return reply({profile:{...preview,bookings}});
   }catch(e){
     const reason=safeReason(e);
     if(run)try{await control('halt',{run,reason,expires:who?.expires,calls:(api?.count()||0)-base,ms:Date.now()-started});}catch{}
     if(nonce)return reply({error:'denied'},403);
+    if(preview&&reason.startsWith('booking_'))return reply({error:reason,preview},400);
     return reply({error:reason},reason==='blocked'?403:400);
   }
  };

@@ -176,3 +176,44 @@ test('out-of-day session cannot substitute for the claimed class',async()=>{
  assert.deepEqual((await simulate({classes:[outside,session]})).effects,[['reserve',{i:'class',m:'member',s:'plan'}]]);
  assert.deepEqual((await simulate({classes:[outside,session,session]})).effects,[]);
 });
+
+test('day-scoped ownership checks require the matching member and verified gym before and after writes',async()=>{
+ const other={...row,clientUserUuid:'other',calendarItemUuid:'other-day',reservationStart:'2031-01-03T20:00:00Z'};
+ assert.equal((await simulate({before:[other,row]})).status,'booked');
+ assert.equal((await simulate({before:[{...other,calendarItemUuid:'class'}]})).status,'verifying');
+ for(const change of [{clientUserUuid:null},{clientUserUuid:'other'},{clientUuid:null},{clientUuid:'other'}]){
+   const bad={...row,...change};
+   for(const j of [job,cancel]){
+     const stopped=await simulate({j,before:[bad]});
+     assert.equal(stopped.reason,'identity');
+     assert.deepEqual(stopped.effects,[]);
+   }
+   assert.equal((await simulate({after:[bad]})).status,'verifying');
+ }
+});
+test('health check never reveals unverified reservations or enables writes on incomplete proof',async()=>{
+ const token='abc.'+Buffer.from(JSON.stringify({exp:4000000000,clientUuid:'gym',userUuid:'user'})).toString('base64url')+'.abc';
+ const date=day(Date.now()),time=date+'T20:00:00Z';
+ for(const [change,reason] of [[{clientUuid:null,clientId:'42'},null],[{clientUuid:null},'booking_gym_missing'],
+  [{clientUuid:'wrong',clientId:42},'booking_gym_mismatch'],[{clientId:43},'booking_gym_mismatch'],
+  [{clientUuid:null,clientId:43},'booking_gym_mismatch'],[{clientUserUuid:null},'booking_member_missing'],
+  [{clientUserUuid:'other'},'booking_member_mismatch']]){
+   const results=[{data:{me:{clientUuid:'gym',userUuid:'user',clientUserUuid:'member',firstName:'Sample'}}},
+     {uuid:'gym',id:42,company:'Gym'},{data:{classes:[{...session,startDatetime:time,endDatetime:date+'T21:00:00Z'}]}},
+     {data:{mine:[{...row,uuid:'private-id',reservationStart:time,...change}]}}];
+   const ops=[];
+   const serve=handler({env:k=>({PUSHPRESS_PERMISSION:'read',PUSHPRESS_JWT:token})[k],authorize:async()=>'owner',
+     control:async op=>{ops.push(op);return {run:'test'};},send:async()=>Response.json(results.shift())});
+   const response=await serve(new Request('https://example.test',{method:'POST',body:JSON.stringify({op:'check',date})}));
+   const body=await response.json();
+   assert.deepEqual(ops,['check',reason?'halt':'health']);
+   assert.equal(JSON.stringify(body).includes('private-id'),false);
+   if(reason){
+     assert.equal(response.status,400);
+     assert.equal(body.error,reason);
+     assert.equal(body.preview.classes.length,1);
+     assert.equal(body.preview.bookings,undefined);
+     assert.equal(body.profile,undefined);
+   }else assert.equal(body.profile.bookings[0].status,'booked');
+ }
+});
