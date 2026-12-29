@@ -770,3 +770,9 @@ Adult Studio owner only. The directory, games, billing, worker and manual pairin
 |18 Rights|N/A no media|Verify user text reuse|Verify gym rights|
 |19 Local rules|Verify jurisdictions before expansion|Verify family privacy|Verify fitness data handling|
 |20 Other|Observed signed-out gate and rotation in fixtures|Verify downstream retention especially family and answer data|Observed disabled feed empty|
+
+### Connection Center disclosure layout
+
+- 1–9. Existing owner access, consent, provider calls, data handling, and spending controls are unchanged. No new collection or services.
+- 10–14. Tested the actual components with simulated data in Chromium at 320, 390, 768 and 1280 CSS pixels. Checked matching header insets and no horizontal overflow with the reservation and delivery panels expanded. Tested keyboard disclosure and a simulated date check. Revocation is separated from routine actions. Physical iOS and live provider results remain unverified in this review.
+- 15–20. No new testimonials, performance promises, media, third parties, or operating regions. Existing provider permission and privacy requirements still apply.

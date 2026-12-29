@@ -454,7 +454,7 @@ test('workout_day_status is rate limited at 12 calls per minute', async t => {
 
 test('PR #54 metering wrappers keep skip_withdraw, mark_auto_logged and 12/min limits', async t => {
   const ctx = await setup(t, { withPr54: true });
-  const date = '2026-12-28';
+  const date = (await ctx.query("select (now() + interval '3 hours')::date::text as d"))[0].d;
   const id = await ctx.insertReservation({
     date, startSql: "now() + interval '3 hours'", endSql: "now() + interval '4 hours'",
   });

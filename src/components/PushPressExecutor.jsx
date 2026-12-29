@@ -1,3 +1,4 @@
+import ConnectionSection from './ConnectionSection';
 import {useState} from 'react';
 import {supabase} from '../lib/supabase';
 import {today} from '../lib/dateUtils';
@@ -45,25 +46,32 @@ export default function PushPressExecutor(){
    }catch(e){setError(e.message);}
    finally{setBusy(false);}
  }
- return <details className="panel my-4" onToggle={e=>{if(e.currentTarget.open&&!info)invoke('status');if(!e.currentTarget.open){setProof(null);setConfirmed(false);}}}>
-  <summary className="font-bold cursor-pointer py-3">PushPress · Reservation executor</summary>
-  <p className="text-sm">Reservations only · Pacific time. Routine work uses no AI. Never enter a token here.</p>
-  <button className="olt-quiet my-2" disabled={busy} onClick={()=>invoke('status')}>{busy?'Checking…':'Refresh status'}</button>
+ return <ConnectionSection title="PushPress" subtitle="Reservation executor" onToggle={e=>{if(e.currentTarget.open&&!info)invoke('status');if(!e.currentTarget.open){setProof(null);setConfirmed(false);}}}>
+  <div className="connection-toolbar">
+    <div>
+      {s&&<p role="status"><strong className="connection-tag">{{off:'Off',read:'Read only',live:'Automatic reservations on',paused:'Paused'}[s.mode]}</strong> · Token {info.configured?'configured':'missing'}</p>}
+      <p className="connection-note">Reservations only · Pacific time</p>
+    </div>
+    <button className="olt-quiet" disabled={busy} onClick={()=>invoke('status')}>{busy?'Checking…':'Refresh status'}</button>
+  </div>
   {error&&<p role="alert">{error}</p>}
   {s&&<>
-    <p role="status"><strong>{{off:'Off',read:'Read only',live:'Automatic reservations on',paused:'Paused'}[s.mode]}</strong> · Token {info.configured?'configured':'missing'}</p>
-    <p>Registration expires {time(s.pairingExpires)} · Token expires {time(s.expires)}</p>
+    <dl className="connection-metrics">
+      <div><dt>Registration expires</dt><dd>{time(s.pairingExpires)}</dd></div>
+      <div><dt>Token expires</dt><dd>{s.expires?time(s.expires):'Not checked'}</dd></div>
+      <div><dt>Provider calls today (UTC)</dt><dd>{s.calls}</dd></div>
+      <div><dt>Wake attempts today (UTC)</dt><dd>{s.wakes} / 60</dd></div>
+    </dl>
     {s.issue&&<p role="alert">{messages[s.issue]||s.issue}</p>}
     {[s.expires,s.pairingExpires].some(v=>v&&Date.parse(v)-Date.now()<=14*86400000)&&<p role="alert"><strong>{[s.expires,s.pairingExpires].some(v=>v&&Date.parse(v)-Date.now()<=3*86400000)?'Urgent · ':''}Renew the expiring credential.</strong></p>}
     {info.permission==='off'&&<p>Provider access is off. PushPress requires prior written permission for automation.</p>}
     {s.mode==='off'?<button disabled={busy} className="olt-quiet" onClick={()=>invoke('register')}>Register read-only executor</button>:<>
-      <button disabled={busy} className="olt-quiet" onClick={()=>{if(confirm('Disable the executor and revoke its registration? Existing reservations will remain.'))invoke('disable');}}>Disable and revoke</button>
-      {s.mode!=='live'&&<div className="flex flex-wrap items-center gap-3 my-3">
-        <label>Schedule date <input type="date" value={date} onChange={e=>{setDate(e.target.value);setProof(null);setConfirmed(false);}} /></label>
-        <button className="olt-quiet" disabled={busy||!date||!info.configured||info.permission==='off'} onClick={()=>invoke('check')}>Check read-only</button>
+      {s.mode!=='live'&&<div className="connection-check">
+        <label><span>Schedule date</span><input type="date" value={date} onChange={e=>{setDate(e.target.value);setProof(null);setConfirmed(false);}} /></label>
+        <button className="primary" disabled={busy||!date||!info.configured||info.permission==='off'} onClick={()=>invoke('check')}>Check read-only</button>
       </div>}
     </>}
-    {proof&&<section className="my-3" aria-live="polite">
+    {proof&&<section className="connection-proof" aria-live="polite">
       <h3 className="font-bold">{proof.name} · {proof.gym}</h3>
       <p>CrossFit sessions</p>
       {proof.classes.map((x,i)=><p key={i}>{time(x.start)} · {x.coach} · {x.spots??'Unknown'} spots</p>)}
@@ -75,14 +83,19 @@ export default function PushPressExecutor(){
         <button className="primary" disabled={!confirmed||busy} onClick={()=>{if(confirm('Allow automatic CrossFit bookings and cancellations for this pairing?'))invoke('enable');}}>Enable automatic reservations</button>
       </>}
     </section>}
-    <p className="text-sm mt-3">Today (UTC) · {s.calls} provider calls · {s.wakes}/60 wake attempts · Missed work checked every 15 minutes</p>
-    <h3 className="font-bold mt-3">Recent activity</h3>
-    {!s.history.length&&<p>No runs recorded.</p>}
+    <section className="connection-activity">
+    <h3 className="font-bold">Recent activity</h3>
+    {!s.history.length&&<p className="connection-note">No runs recorded.</p>}
     {s.history.map((x,i)=><div key={i} className="border-t py-2">
       <strong>{x.transition} · {x.outcome}</strong> {x.session_start&&time(x.session_start)}
       <p className="text-sm">{time(x.at)} · Attempt {x.attempt} · {x.duration_ms} ms · {x.calls} calls</p>
       {x.reason&&<p>{messages[x.reason]||x.reason}</p>}
     </div>)}
+    </section>
+    <div className="connection-toolbar connection-footer">
+      <p className="connection-note">Missed work is checked every 15 minutes. Never enter a token here.</p>
+      {s.mode!=='off'&&<button disabled={busy} className="olt-quiet connection-revoke" onClick={()=>{if(confirm('Disable the executor and revoke its registration? Existing reservations will remain.'))invoke('disable');}}>Disable and revoke</button>}
+    </div>
   </>}
- </details>;
+ </ConnectionSection>;
 }
