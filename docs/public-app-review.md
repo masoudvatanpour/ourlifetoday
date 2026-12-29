@@ -745,6 +745,10 @@ No public navigation, game, static workout or sign-in behavior changes. The exec
 |19 Jurisdiction | Verify · current operator terms. | Verify · existing privacy review. |
 |20 Other risks | Observed · unauthenticated status denied. Verify live account isolation. | Observed · simulated replay and late guards. Verify approved provider behavior. |
 
+## 2026-12-29 · Offline assistant inventory
+
+Reviewed the twenty checks against the change for Connection Center, OAuth return, each existing read projection, Add-only, Ask and Workout. Existing findings stand. Changes are confined to operator documentation, offline Node tooling and synthetic tests. No change to deployed routes, directory, sign-in, static assets, client bundle, grants, API responses, billing or vendors. The simulated briefing rejected unauthorized history, entry creation and job claims. The catalog uses synthetic credentials and no live user records. Live grants and provider behavior remain unverified.
+
 ## 2026-12-28 · Owner OAuth pilot
 Adult Studio owner only. The directory, games, billing, worker and manual pairing permissions are unchanged. Read columns apply individually to Shopping, Reminders, Rental Brain, Family Goals, saved answers and personal workouts. Their existing bounded projections are reused. Today’s gym import is separately selectable. All require explicit owner consent. Verify provider and legal conditions again before broadening access.
 

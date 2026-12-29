@@ -1,8 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
-import { Client } from '@modelcontextprotocol/sdk/client/index.js';
-import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import { catalog, withReads } from './catalog.js';
 
 test('workout-day helper posts a bounded date to the metered Muse read contract', async () => {
   const { createWorker } = await import('./worker.js');
@@ -18,46 +17,57 @@ test('workout-day helper posts a bounded date to the metered Muse read contract'
   assert.equal(status.check_skipped_first, true);
 });
 
-for (const [mode, expected] of [
-  ['mcp', ['olt_claim','olt_receipt','olt_reply','olt_suggest']],
-  ['entries', ['olt_add_expense','olt_add_goal','olt_add_reminder','olt_add_rental_reminder']],
-]) {
-  test(`MCP worker exposes only the scoped tools over stdio in ${mode} mode`, async t => {
-    const client = new Client({ name:'test', version:'1' });
-    t.after(() => client.close());
-    await client.connect(new StdioClientTransport({
-      command:process.execPath, args:['index.js',mode],
-      env:{
-        OLT_AGENT_TOKEN: 'olt_' + randomBytes(32).toString('hex'),
-        OLT_SUPABASE_URL: 'https://example.supabase.co',
-        OLT_PUBLISHABLE_KEY:'sb_publishable_test',
-      },
-    }));
-    const { tools } = await client.listTools();
-    assert.deepEqual(tools.map(tool => tool.name).sort(),expected);
-    for (const tool of tools) {
+test('offline catalog separates the four MCP surfaces and their schemas', async () => {
+  const tools=await catalog();
+  const shared=['goals','history','reminders','rentals','shopping','workouts'].map(s=>'olt_read_'+s);
+  for (const [mode,expected] of Object.entries({
+    manual:shared, oauth:[...shared,'olt_read_today'],
+    worker:['olt_claim','olt_receipt','olt_reply','olt_suggest'],
+    entries:['olt_add_expense','olt_add_goal','olt_add_reminder','olt_add_rental_reminder'],
+  })) {
+    assert.deepEqual(tools[mode].map(t=>t.name).sort(),expected.sort());
+    for(const tool of tools[mode]){
       assert.doesNotMatch(JSON.stringify(tool.inputSchema), /token|owner_id|user_id/);
+      if(mode==='manual'||mode==='oauth'){
+        assert.equal(tool.annotations.readOnlyHint,true);
+        assert.deepEqual(Object.keys(tool.inputSchema.properties),['offset']);
+        assert.equal(tool.inputSchema.additionalProperties,false);
+      }
     }
-  });
-}
+  }
+});
 
-test('official Streamable HTTP client discovers only approved reads and gets bounded JSON', async t=>{
-  const { StreamableHTTPClientTransport }=await import('@modelcontextprotocol/sdk/client/streamableHttp.js');
-  const { handle }=await import('../../supabase/functions/olt-mcp/handler.js');
-  const client=new Client({name:'test',version:'1'});
-  t.after(()=>client.close());
-  const transport=new StreamableHTTPClientTransport(new URL('https://example.test/functions/v1/olt-mcp'),{
-    requestInit:{headers:{Authorization:'Bearer olt_read_'+randomBytes(32).toString('hex')}},
-    fetch:(url,init)=>handle(new Request(url,init),async(_,op)=>op==='discover'?
-      {scopes:['shopping']}:{items:Array(11).fill({title:'bread'})}),
+test('a limited OAuth briefing uses the proxy, pages reminders and cannot invoke writes',async()=>{
+  const calls=[];
+  await withReads(true,['reminders','today'],(op,offset)=>{
+    calls.push([op,offset]);
+    if(op==='today')return {items:[{date:'2026-01-01',parts:[],stale:true}]};
+    return {items:Array.from({length:11-offset},(_,i)=>({title:'Task '+(offset+i)}))};
+  },async client=>{
+    const names=(await client.listTools()).tools.map(t=>t.name).sort();
+    assert.deepEqual(names,['olt_read_reminders','olt_read_today']);
+    const page=async(name,offset=0)=>JSON.parse((await client.callTool({name,arguments:{offset}})).content[0].text);
+    const first=await page('olt_read_reminders');
+    assert.equal(first.records.length,10);
+    assert.equal(first.nextOffset,10);
+    const last=await page('olt_read_reminders',first.nextOffset);
+    assert.deepEqual(last,{records:[{title:'Task 10'}],nextOffset:null});
+    const gym=(await page('olt_read_today')).records[0];
+    assert.equal(gym.stale,true);
+    assert.equal(Object.hasOwn(gym,'reserved'),false);
+    for(const name of ['olt_read_history','olt_add_reminder','olt_claim']){
+      await assert.rejects(page(name),error=>error.code===-32602);
+    }
+    assert.deepEqual(calls,[['reminders',0],['reminders',10],['today',0]]);
   });
-  await client.connect(transport);
-  const {tools}=await client.listTools();
-  assert.deepEqual(tools.map(t=>t.name),['olt_read_shopping']);
-  const result=await client.callTool({name:tools[0].name,arguments:{}});
-  const page=JSON.parse(result.content[0].text);
-  assert.equal(page.records.length,10);
-  assert.equal(page.nextOffset,10);
+});
+
+test('manual discovery still respects a single granted scope',async()=>{
+  await withReads(false,['shopping'],()=>({items:[{title:'bread'}]}),async client=>{
+    assert.deepEqual((await client.listTools()).tools.map(t=>t.name),['olt_read_shopping']);
+    const result=await client.callTool({name:'olt_read_shopping',arguments:{}});
+    assert.equal(JSON.parse(result.content[0].text).records[0].title,'bread');
+  });
 });
 
 test('bus wake is a hint only, coalesces bursts, and never passes credentials or claims jobs',async()=>{
