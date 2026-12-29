@@ -35,3 +35,7 @@ Use the applicable skill(s) below **in addition to** the public-app-review skill
 | Piano Coach | [olt-piano-coach](.agents/skills/olt-piano-coach/SKILL.md) |
 
 When adding an app or materially changing its contracts, create or update its focused skill under `.agents/skills/`, keep this routing table aligned, and extend the existing review record as required. Do not duplicate the 20-point review, store private data in skills, or overwrite unrelated guides. Keep agent guidance in version control with the code it describes.
+
+## AI infrastructure
+
+Follow [the AI integration decisions](docs/ai-boundaries.md). Maintain existing paths. Defer new general-purpose assistants, memory stores, workflow engines and credential stores unless the task explicitly revisits that decision. Prefer a personal workflow for reasoning and existing application services for household state and transactions.

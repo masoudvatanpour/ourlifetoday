@@ -44,3 +44,5 @@ Owner OAuth pilot: see docs/agent-bridge.md. Keep the registered client, resourc
 Keep provider controls in Admin → External Accounts and queue controls in Admin → Message Bus, both owner-only. Connection Center handles clients and grants. Preserve the original worker, owner and expiry on recovery. Never expose a lease or enable generic replay of provider effects. Test the bus control migration in tests/workout-skip-autolog.test.js.
 
 Keep Vault resolution service-only, use the active nonce run or verified owner, and never return token data to the browser. Delay only pending, unclaimed Ask and result work via agent_bus_schedule. Preserve the 24-hour Ask deadline, active pairing and existing worker quotas.
+
+For delegated access, follow the client binding rollout in docs/agent-bridge.md. Preserve client-specific consent, exchange, renewal, replay handling and revocation. Run tests/delegated.test.js and tests/ai-boundary.test.js. Review docs/ai-boundaries.md before expanding AI integrations.
