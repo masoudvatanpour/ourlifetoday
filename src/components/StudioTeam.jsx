@@ -1,3 +1,4 @@
+import ConnectionSection from './ConnectionSection';
 import { useEffect, useRef, useState } from 'react';
 import ManagedConnections from './ManagedConnections';
 import { supabase } from '../lib/supabase';
@@ -6,10 +7,9 @@ import { makeCopies, packageId } from '../lib/studioCopies';
 
 export default function StudioTeam({ accountId }) {
   const [open,setOpen] = useState(false);
-  return <details className="panel p-4 my-4" onToggle={event=>setOpen(event.currentTarget.open)}>
-    <summary className="cursor-pointer font-bold py-3">Manage admins <span className="font-normal">· Super admin</span></summary>
+  return <ConnectionSection title="Manage admins" subtitle="Super admin" onToggle={event=>setOpen(event.currentTarget.open)}>
     {open && <TeamForm accountId={accountId}/>}
-  </details>;
+  </ConnectionSection>;
 }
 
 function TeamForm({accountId}) {
