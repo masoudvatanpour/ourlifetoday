@@ -222,7 +222,8 @@ export async function execute(api,who,job,fence,now=Date.now){
     const start=instant(job.session_start);
     requireSafe(job.class_type==='CrossFit'&&day(start)===job.session_date,'session');
     requireSafe(start>now(),'started');
-    if(cancel)requireSafe(start-now()>31*60000,'late');
+    const confirmed=job.status==='cancel_requested'&&job.kind!=='skip_withdraw'&&job.late_confirmed===true;
+    if(cancel)requireSafe(confirmed||start-now()>30*60000,'late');
     const {me,sessions,mine,gymId}=await inspect(api,who,job.session_date);
     const candidates=sessions.filter(x=>instant(x.start)===start);
     requireSafe(candidates.length===1,'session');
@@ -238,8 +239,12 @@ export async function execute(api,who,job,fence,now=Date.now){
     requireSafe(item.price===0,'payment');
     let input,cutoff;
     if(cancel){
-      requireSafe(current.lateCancel===false&&Number.isSafeInteger(item.registrationLateCancelOffset)&&item.registrationLateCancelOffset>=0,'penalty');
-      cutoff=start-(Math.max(30,item.registrationLateCancelOffset)+1)*60000;
+      // Missing optional metadata is distinct from a warning. Never accept a provider penalty.
+      const raw=item.registrationLateCancelOffset;
+      const offset=raw==null?0:typeof raw==='string'&&/^\d+$/.test(raw)?Number(raw):raw;
+      requireSafe((current.lateCancel==null||current.lateCancel===false)&&Number.isSafeInteger(offset)&&offset>=0,'penalty');
+      // An explicit provider window is a separate restriction from the owner's confirmation.
+      cutoff=start-Math.max(confirmed?0:30,offset)*60000;
       requireSafe(now()<cutoff,'late');
       if(job.replacement){
         const target=job.replacement, at=instant(target.start);

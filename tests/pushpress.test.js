@@ -314,3 +314,16 @@ test('transport retries a dropped read once and never repeats a dropped write',a
  await assert.rejects(api('cancel'),/network/);
  assert.equal(n,3);
 });
+
+test('30-minute consent is per cancellation and never overrides an explicit penalty', async()=>{
+ const run=(minutes,confirmed=false,lateCancel=null,offset=null,extra={})=>simulate({
+   j:{...cancel,late_confirmed:confirmed,...extra},clock:Date.parse(start)-minutes*60000,
+   before:[{...row,lateCancel}],after:[],terms:{registrationLateCancelOffset:offset}});
+ assert.equal((await run(30.1,false)).status,'cancelled');
+ assert.equal((await run(35,false,false,'30')).status,'cancelled');
+ assert.equal((await run(30)).reason,'late');
+ assert.equal((await run(29,true)).status,'cancelled');
+ for(const args of [[15,true,true],[15,true,false,30],[31,false,false,'60'],[60,false,true],[35,false,null,'bad'],[15,true,null,null,{kind:'skip_withdraw'}],[0,true]]){
+   assert.deepEqual((await run(...args)).effects,[]);
+ }
+});

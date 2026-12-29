@@ -121,6 +121,7 @@ async function start() {
   window.reserveState = { enabled: Boolean(studio), sessions: [], reservations: [], checkedAt: null, error: null, actionError: null };
   let submitting = false;
   let reserveVersion = 0;
+  const lastConfirmed = Object.create(null);
   async function loadReserve() {
     const version = ++reserveVersion;
     if (!studio) return;
@@ -140,7 +141,13 @@ async function start() {
       const { data: sched, error: e1 } = await schedReq;
       if (version !== reserveVersion) return;
       if (e1 || e2) throw e1 || e2;
-      window.reserveState = { enabled: true, sessions: sched?.payload?.sessions || [],
+      for (const r of rows || []) {
+        if (['booked','waitlisted'].includes(r.status)) lastConfirmed[r.session_date] = r;
+      }
+      for (const date of Object.keys(lastConfirmed)) {
+        if (!rows?.some(r=>r.session_date===date && ['booked','waitlisted','cancel_requested','requested','booking'].includes(r.status))) delete lastConfirmed[date];
+      }
+      window.reserveState = { enabled: true, lastConfirmed, sessions: sched?.payload?.sessions || [],
         reservations: rows || [], checkedAt: sched?.payload?.checked_at || sched?.updated_at || null,
         error: null, actionError };
     } catch {
@@ -154,7 +161,7 @@ async function start() {
     submitting = true;
     let actionError = null;
     const notice = document.getElementById('reservation-feedback');
-    if (notice) notice.textContent = kind === 'refresh' ? 'Checking status…' : 'Saving…';
+    if (notice && kind === 'refresh') notice.textContent = 'Checking status…';
     try {
       if (kind !== 'refresh') {
         const { data: receipt, error } = kind === 'book'
@@ -165,7 +172,7 @@ async function start() {
           ? await supabase.rpc('skip_reservation', { args: { id: value } })
           : kind === 'unskip'
           ? await supabase.rpc('unskip_reservation', { args: { id: value } })
-          : await supabase.rpc('cancel_reservation', { args: { id: value } });
+          : await supabase.rpc('cancel_reservation', { args: { id: value, accept_late_cancel: late } });
         if (error) throw error;
         if (!receipt?.id || !receipt.status) throw new Error('Missing receipt');
       }
