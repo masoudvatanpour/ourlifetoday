@@ -208,8 +208,15 @@ function find(mine,session){
   return rows[0];
 }
 function outcome(status,reason,extra={}){return {status,reason,...extra};}
+// Signed minutes before class and positive lead times both use the earlier cutoff.
+// Never turn a negative value into permission to act after class.
+function leadMinutes(value,reason){
+  const n=typeof value==='string'&&/^[+-]?\d+$/.test(value)?Number(value):value;
+  requireSafe(Number.isSafeInteger(n)&&Math.abs(n)<=525600,reason);
+  return Math.abs(n);
+}
 function bookingWindow(item,start){
-  const minutes=v=>typeof v==='string'&&/^\d+$/.test(v)?Number(v):v;
+  const minutes=v=>leadMinutes(v,'window');
   const open=minutes(item.registrationStartOffset), close=minutes(item.registrationEndOffset);
   requireSafe(Number.isSafeInteger(open)&&Number.isSafeInteger(close)&&open>close&&close>=0,'window');
   return {opens:start-open*60000,closes:start-close*60000};
@@ -241,8 +248,11 @@ export async function execute(api,who,job,fence,now=Date.now){
     if(cancel){
       // Missing optional metadata is distinct from a warning. Never accept a provider penalty.
       const raw=item.registrationLateCancelOffset;
-      const offset=raw==null?0:typeof raw==='string'&&/^\d+$/.test(raw)?Number(raw):raw;
-      requireSafe((current.lateCancel==null||current.lateCancel===false)&&Number.isSafeInteger(offset)&&offset>=0,'penalty');
+      const offset=raw==null?0:leadMinutes(raw,'penalty_offset');
+      const flag=current.lateCancel;
+      requireSafe(![true,1,'1','true'].includes(flag),'penalty');
+      requireSafe(flag==null||[false,0,'0','false'].includes(flag),'penalty_flag');
+      requireSafe(Number.isSafeInteger(offset)&&offset>=0,'penalty_offset');
       // An explicit provider window is a separate restriction from the owner's confirmation.
       cutoff=start-Math.max(confirmed?0:30,offset)*60000;
       requireSafe(now()<cutoff,'late');
@@ -301,6 +311,6 @@ const readErrors=['class_clock','class_list','class_start','class_start_zone','c
   'booking_list','booking_id','booking_class','booking_start','booking_start_zone','booking_flags'];
 export function safeReason(error){
   if(ownershipErrors.includes(error?.message)||readErrors.includes(error?.message))return error.message;
-  const allowed=['network','auth','backoff','schema','session','identity','ambiguous','invalid_token','token_object','token_short','token_space','token_parts','token_chars','token_payload','token_expiry','token_gym','token_member','expired','missing_token','payment','refused','plan','conflict','started','limit','penalty','window','late','full','waitlist_review','blocked','unsupported','control','check_first','busy','denied','inactive','stale'];
+  const allowed=['network','auth','backoff','schema','session','identity','ambiguous','invalid_token','token_object','token_short','token_space','token_parts','token_chars','token_payload','token_expiry','token_gym','token_member','expired','missing_token','payment','refused','plan','conflict','started','limit','penalty','penalty_flag','penalty_offset','window','late','full','waitlist_review','blocked','unsupported','control','check_first','busy','denied','inactive','stale'];
   return allowed.includes(error?.message)?error.message:'schema';
 }
