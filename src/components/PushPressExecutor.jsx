@@ -51,7 +51,7 @@ const messages={
   booking_flags:'An existing reservation has unsupported cancellation, activity or waitlist indicators.',
   refused:'PushPress declined the request. Check recent activity before retrying.',
   schema:'The member API response could not be verified.',
-  waitlist_review:'Full class. Check the waitlist with Muse.',
+  waitlist_review:'Check waitlist options in PushPress.',
   backoff:'Provider unavailable or rate limited. Review before resuming.',
 };
 export default function PushPressExecutor(){
@@ -136,12 +136,12 @@ export default function PushPressExecutor(){
     {!s.history.length&&<p className="connection-note">No runs recorded.</p>}
     {s.history.map((x,i)=><div key={i} className="border-t py-2">
       <strong>{x.transition} · {x.outcome}</strong> {x.session_start&&time(x.session_start)}
-      <p className="text-sm">{time(x.at)} · Attempt {x.attempt} · {x.duration_ms} ms · {x.calls} calls</p>
+      <p className="text-sm">{time(x.at)} · {x.job&&'Job '+x.job.slice(0,8)} {x.attempt!=null&&'· Attempt '+x.attempt} {x.duration_ms!=null&&'· '+x.duration_ms+' ms · '+x.calls+' calls'}</p>
       {x.reason&&<p>{x.reason==='missing_token'?'Member token missing or unreadable at the time of this run.':messages[x.reason]||x.reason}</p>}
     </div>)}
     </section>
     <div className="connection-toolbar connection-footer">
-      <p className="connection-note">Missed work is checked every 15 minutes. Never enter a token here.</p>
+      <p className="connection-note">Reservations wake the worker immediately. Recovery runs every 2 minutes. Never enter a token here.</p>
       {s.mode!=='off'&&<button disabled={busy} className="olt-quiet connection-revoke" onClick={()=>{if(confirm('Disable the executor and revoke its registration? Existing reservations will remain.'))invoke('disable');}}>Disable and revoke</button>}
     </div>
   </>}

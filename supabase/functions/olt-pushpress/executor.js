@@ -33,7 +33,7 @@ export function reservationHandler({env,authorize,control,provider}){
         const job=await control('claim',{run});
         if(!job){more=false;break;}
         const before=Date.now();
-        const args={run,id:job.id,lease:job.lease,expected:job.status};
+        const args={run,id:job.id,lease:job.lease,expected:job.status,replacement_id:job.replacement?.id};
         const result=await api.execute(job,()=>control('fence',args));
         const receipt=await control('finish',{...args,outcome:result.status,reason:result.reason,retry_at:result.retry_at,
           calls:api.count()-base,ms:Date.now()-before});

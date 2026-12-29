@@ -77,11 +77,15 @@ export function transport(token,send=fetch,delay=ms=>new Promise(r=>setTimeout(r
           headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
           body:name==='gym'?undefined:JSON.stringify({query:docs[name],variables}),
         });
-      } catch {throw Error('network');}
+       } catch {
+        if(!write&&!n){await delay(500+Math.random()*500);continue;}
+        throw Error('network');
+      }
       if([401,403].includes(response.status)){blocked=true;throw Error('auth');}
       if(response.status===429||response.status>=500){
         const retry=response.headers.get('retry-after');
-        if(n||write||(retry!==null&&!(Number(retry)>=0&&Number(retry)<=2)))throw Error('backoff');
+        if(write||(retry!==null&&!(Number(retry)>=0&&Number(retry)<=2)))throw Error('backoff');
+        if(n)throw Error('network');
         await delay(Math.max(500,Number(retry)*1000)+Math.random()*500);
         continue;
       }
@@ -204,6 +208,12 @@ function find(mine,session){
   return rows[0];
 }
 function outcome(status,reason,extra={}){return {status,reason,...extra};}
+function bookingWindow(item,start){
+  const minutes=v=>typeof v==='string'&&/^\d+$/.test(v)?Number(v):v;
+  const open=minutes(item.registrationStartOffset), close=minutes(item.registrationEndOffset);
+  requireSafe(Number.isSafeInteger(open)&&Number.isSafeInteger(close)&&open>close&&close>=0,'window');
+  return {opens:start-open*60000,closes:start-close*60000};
+}
 export async function execute(api,who,job,fence,now=Date.now){
   let attempted=false;
   try{
@@ -231,13 +241,28 @@ export async function execute(api,who,job,fence,now=Date.now){
       requireSafe(current.lateCancel===false&&Number.isSafeInteger(item.registrationLateCancelOffset)&&item.registrationLateCancelOffset>=0,'penalty');
       cutoff=start-(Math.max(30,item.registrationLateCancelOffset)+1)*60000;
       requireSafe(now()<cutoff,'late');
+      if(job.replacement){
+        const target=job.replacement, at=instant(target.start);
+        const matches=sessions.filter(x=>instant(x.start)===at&&instant(x.end)===instant(target.end));
+        requireSafe(matches.length===1&&at>now()&&day(at)===job.session_date&&at!==start,'session');
+        const next=matches[0];
+        const {item:terms}=await api('detail',{id:next.id});
+        requireSafe(terms?.uuid===next.id&&terms.calendarItemType?.name==='CrossFit'&&sameStart(next,providerTime(terms.startDatetime,'class_start')),'session');
+        requireSafe(terms.price===0,'payment');
+        requireSafe(Number.isSafeInteger(terms.spotsAvailable)&&terms.spotsAvailable>0,'full');
+        requireSafe(target.waitlist===true,'waitlist_review');
+        requireSafe(me.subscriptions?.filter(x=>x.active===true).length===1,'plan');
+        requireSafe(mine.every(x=>x.uuid===current.uuid||day(x.reservationStart)!==job.session_date),'conflict');
+        const {opens,closes}=bookingWindow(terms,at);
+        cutoff=Math.min(cutoff,closes);
+        requireSafe(now()<cutoff&&opens<cutoff,'window');
+        if(now()<opens)return outcome('defer','not_open',{retry_at:new Date(opens).toISOString()});
+      }
       input={r:current.uuid};
     }else{
-      const open=item.registrationStartOffset, close=item.registrationEndOffset;
-      requireSafe(Number.isSafeInteger(open)&&Number.isSafeInteger(close)&&open>close&&close>=0,'window');
-      const opens=start-open*60000;
+      const {opens,closes}=bookingWindow(item,start);
       if(now()<opens)return outcome('defer','not_open',{retry_at:new Date(opens).toISOString()});
-      cutoff=start-close*60000;
+      cutoff=closes;
       requireSafe(now()<cutoff,'window');
       requireSafe(Number.isSafeInteger(item.spotsAvailable)&&item.spotsAvailable>=0);
       if(item.spotsAvailable===0){

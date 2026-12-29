@@ -20,7 +20,7 @@ async function simulate({j=job,terms={},before=[],after=[row],classes=[session],
    if(name==='gym')return {uuid:'gym',company:'Sample Gym'};
    if(name==='schedule')return {classes};
    if(name==='reservations')return {mine:read++?after:before};
-   if(name==='detail')return {item:{...session,calendarItemType:{name:'CrossFit'},price:0,registrationStartOffset:1440,registrationEndOffset:0,registrationLateCancelOffset:30,...terms}};
+   if(name==='detail')return {item:{...classes.find(x=>x.uuid===input.id),calendarItemType:{name:'CrossFit'},price:0,registrationStartOffset:1440,registrationEndOffset:0,registrationLateCancelOffset:30,...terms}};
    effects.push([name,input]);
    if(timeout)throw Error('private upstream text');
    return {createReservation:{uuid:'res'},cancelReservation:{uuid:'res'}};
@@ -294,4 +294,23 @@ test('refresh status keeps read-only proof and acknowledgement in the UI',async(
  assert.match(ui,/info\.writes/);
  const migration=await readFile(new URL('../supabase/migrations/20261229030000_pushpress_status_lock.sql',import.meta.url),'utf8');
  assert.match(migration,/if op='status' then\s+select \* into cfg from agent_private\.pp_config where owner_id=actor;/);
+});
+
+test('change checks the replacement before cancelling and accepts numeric minute strings',async()=>{
+ const other={...session,uuid:'second',startDatetime:'2031-01-02T22:00:00Z',endDatetime:'2031-01-02T23:00:00Z'};
+ const j={...cancel,replacement:{start:other.startDatetime,end:other.endDatetime,waitlist:true}};
+ const run=(changes={},terms={})=>simulate({j,before:[row],after:[],classes:[session,{...other,...changes}],terms});
+ assert.equal((await run({spotsAvailable:0})).effects.length,0);
+ assert.equal((await run({},{registrationStartOffset:null})).effects.length,0);
+ assert.equal((await run({},{registrationStartOffset:30})).reason,'window');
+ assert.equal((await run({},{registrationStartOffset:200})).status,'defer');
+ assert.equal((await run({},{registrationStartOffset:'1440',registrationEndOffset:'0'})).status,'cancelled');
+});
+test('transport retries a dropped read once and never repeats a dropped write',async()=>{
+ let n=0;
+ const api=transport('sample',async()=>{n++;throw Error('disconnect');},async()=>{});
+ await assert.rejects(api('profile'),/network/);
+ assert.equal(n,2);
+ await assert.rejects(api('cancel'),/network/);
+ assert.equal(n,3);
 });
