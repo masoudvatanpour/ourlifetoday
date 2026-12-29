@@ -289,7 +289,7 @@ test('secret permission and policy values are normalized before gating writes',a
 test('refresh status keeps read-only proof and acknowledgement in the UI',async()=>{
  const {readFile}=await import('node:fs/promises');
  const ui=await readFile(new URL('../src/components/PushPressExecutor.jsx',import.meta.url),'utf8');
- assert.match(ui,/if\(op!=='status'\)\{setProof\(null\);setConfirmed\(false\);\}/);
+ assert.ok(ui.includes("if(!['status','import'].includes(op)){setProof(null);setConfirmed(false);}"));
  assert.match(ui,/proof\.expiresAt/);
  assert.match(ui,/info\.writes/);
  const migration=await readFile(new URL('../supabase/migrations/20261229030000_pushpress_status_lock.sql',import.meta.url),'utf8');
@@ -343,4 +343,30 @@ test('signed minute offsets always keep the cutoff before class',async()=>{
  assert.equal((await run('-100',100)).reason,'late');
  assert.equal((await simulate({terms:{registrationStartOffset:'-1440',registrationEndOffset:'-10'}})).status,'booked');
  assert.equal((await simulate({terms:{registrationStartOffset:-1440,registrationEndOffset:-130}})).reason,'window');
+});
+
+test('vault import uses only the server secret and resolution fails closed without leaking it',async()=>{
+ const sample='abc.'+Buffer.from(JSON.stringify({exp:4000000000,clientUuid:'demoClient',userUuid:'demoUser'})).toString('base64url')+'.xyz';
+ let auth=false,stored=false,failed=false,reads=0;
+ const serve=handler({
+   env:key=>key==='PUSHPRESS_JWT'?sample:'read',authorize:async()=>auth?'owner':null,
+   control:async()=>({mode:'read'}),
+   credential:async(op,actor,run,value)=>{
+     reads++;assert.equal(actor,'owner');assert.equal(run,null);
+     if(failed)throw Error('control');
+     if(op==='import'){assert.equal(value,sample);stored=true;}
+     return stored?{source:'vault',credential:sample}:{source:'environment'};
+   }
+ });
+ const request=async op=>(await serve(new Request('https://example.test',{method:'POST',body:JSON.stringify({op,candidate:'ignore'})}))).json();
+ assert.equal((await request('import')).error,'denied');
+ assert.equal(reads,0);
+ auth=true;
+ assert.equal((await request('status')).source,'environment');
+ assert.deepEqual(await request('import'),{ok:true});
+ const info=await request('status');
+ assert.equal(info.source,'vault');
+ assert.ok(!JSON.stringify(info).includes(sample));
+ failed=true;
+ assert.deepEqual(await request('status'),{error:'control'});
 });

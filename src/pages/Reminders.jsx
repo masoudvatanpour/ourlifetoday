@@ -1,3 +1,4 @@
+import ReminderSchedules from '../components/ReminderSchedules';
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, ChevronRight, EllipsisVertical, X, Plus, RefreshCw } from 'lucide-react';
 import { supabase } from '../lib/supabase';
@@ -412,6 +413,7 @@ export default function Reminders() {
           </button>
         </form>
       </section>
+      <ReminderSchedules />
       {completed.length > 0 && (
         <section className="reminder-completed" aria-labelledby="completed-heading">
           <h2 id="completed-heading">Completed <span>{completed.length}</span></h2>

@@ -848,3 +848,32 @@ All Apps and sign-in retain the generic guest surface. Studio checks the catalog
 | P18 Rights | Observed · existing icon | Observed · native controls and emoji |
 | P19 Jurisdiction | Verify · existing regional review | Verify · reassess before child-directed or hosted storage |
 | P20 Other | Observed · exact return allowlist | Verify · shared-device storage readable outside app and old origins inaccessible |
+
+## Account storage, scheduling and notifications · 2026-12-29
+
+Private account features for signed-in family organizers and Studio owners. No new public route or vendor. Browser checks used mock responses at 360 and 1280 px. Database tests used synthetic accounts. No real credential imports or provider actions. Existing unresolved jurisdiction and operator questions still apply. Each column covers only these changes.
+
+| Check | Directory bell and privacy page | Reminders | External Accounts and Workout | Message Bus |
+|---|---|---|---|---|
+|1 Privacy|Observed notice updated for markers|Observed schedule retention notice|Observed Vault import and deletion notice|Observed same job metadata|
+|2 Terms|Observed existing access|Observed same account|Verify gym permission before use|Observed existing worker grant|
+|3 Storage|Observed bounded refresh budget and per-account markers|Observed private schedules until delivered or canceled|Observed encrypted copy bound to registration|Observed existing eligibility timestamp|
+|4 Cookie consent|N/A no new cookies|N/A no new cookies|N/A no new cookies|N/A no new cookies|
+|5 Refunds|N/A no commerce|N/A no commerce|N/A no commerce|N/A no commerce|
+|6 Forms|Observed explicit read and snooze|Observed repeat choice and cancel confirmation|Observed optional import and revoke|Observed explicit deferral|
+|7 Data|Observed guest exclusion and counts only|Observed owner isolation and cap|Observed service-only grants and deletion test|Observed owner and lease guards|
+|8 Analytics|Observed no new telemetry|Observed no new telemetry|Observed no token in response test|Observed no new telemetry|
+|9 Embeds|N/A native dialog|N/A native inputs|N/A existing server provider|N/A no embed|
+|10 Accessibility|Observed Escape and narrow reflow|Observed narrow form reflow|Observed narrow disclosure|Observed narrow scheduling controls|
+|11 Alt|Observed named bell and close|N/A text labels|N/A text button|N/A text controls|
+|12 Contrast|Verify badge in device themes|Verify native time picker|Verify disabled state|Verify focus contrast|
+|13 Keyboard|Observed dialog dismissal|Verify iOS picker|Observed native button|Observed native select|
+|14 Labels|Observed read and undo|Observed Pacific time and skip explanation|Observed separate server setting disclosure|Observed explicit delay units|
+|15 Reviews|N/A none|N/A none|N/A none|N/A none|
+|16 Claims|Observed saved library items wording|Observed occurrence semantics|Observed no renewal claims|Observed eligibility distinct from execution|
+|17 Business|Verify existing details|Verify existing details|Verify existing details|Verify existing details|
+|18 Rights|Observed existing Lucide icons|N/A no new assets|N/A no new assets|N/A no new assets|
+|19 Local laws|Verify existing audience assessment|Verify retention requirements|Verify provider terms|Verify before widening roles|
+|20 Other|Observed no browser push, source RLS retained|Observed active repeats skipped|Observed no client secret input|Observed no reservation delay or replay|
+
+Source-by-source boundary for the bell, with checks 1–20 as in the directory column above. Library Tracker counts saved deadlines and ready items only. Benefits Hub keeps its owner policy. Rental Brain uses Google-gated rental reminders and lease dates, with no addresses. Workout uses visible upcoming reservation exceptions and respects disabled settings. The private adapter reports only owner-level credential and stopped work counts. Reminders count active due items. No app content enters browser storage through this feature.

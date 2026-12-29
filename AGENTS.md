@@ -14,7 +14,7 @@ Use the applicable skill(s) below **in addition to** the public-app-review skill
 
 | Area | Skill |
 |---|---|
-| Directory, Google login, route return, badges, mobile refresh | [olt-app-shell](.agents/skills/olt-app-shell/SKILL.md) |
+| Directory, in-app notifications, Google login, route return, badges, mobile refresh | [olt-app-shell](.agents/skills/olt-app-shell/SKILL.md) |
 | Family Goals, progress, rewards, parent tools | [olt-family-goals](.agents/skills/olt-family-goals/SKILL.md) |
 | Little Wins Arcade and individual games | [olt-arcade](.agents/skills/olt-arcade/SKILL.md) |
 | Dice Roller | [olt-dice-roller](.agents/skills/olt-dice-roller/SKILL.md) |
@@ -22,7 +22,7 @@ Use the applicable skill(s) below **in addition to** the public-app-review skill
 | Library Tracker | [olt-library-tracker](.agents/skills/olt-library-tracker/SKILL.md) |
 | Benefits Hub | [olt-benefits-hub](.agents/skills/olt-benefits-hub/SKILL.md) |
 | Counters | [olt-daily-counters](.agents/skills/olt-daily-counters/SKILL.md) |
-| Reminders | [olt-reminders](.agents/skills/olt-reminders/SKILL.md) |
+| Reminders and schedules | [olt-reminders](.agents/skills/olt-reminders/SKILL.md) |
 | Family Storybooks and classic narration | [olt-family-storybooks](.agents/skills/olt-family-storybooks/SKILL.md) |
 | Family OS, local planner and backups | [olt-studio-access](.agents/skills/olt-studio-access/SKILL.md) |
 | My Studio catalog, access and encrypted packages | [olt-studio-access](.agents/skills/olt-studio-access/SKILL.md) |

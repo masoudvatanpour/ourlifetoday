@@ -46,3 +46,5 @@ Use groupLabels for Kids Apps, Family Apps and My Studio. Keep daily tools and f
 Keep the owner briefing and reviewed capture together at /apps/#daybook. The directory and selected private headers expose the launcher. Check user identity, owner access, destination grants and RLS before expanding. Drafts and receipts stay in the dialog. Avoid putting their content into URLs, logs or AI context. Use existing app tables and validate with tests/daybook.test.js and a mocked partial failure before changing writes.
 
 External Accounts and Message Bus are separate owner-only Admin destinations. Keep both out of the public manifest and Connection Center.
+
+NotificationBell is keyed by signed-in user. notification_feed must preserve invoker RLS and return aggregate groups only. Keep fixed app destinations, bounded polling and per-user read/snooze markers.

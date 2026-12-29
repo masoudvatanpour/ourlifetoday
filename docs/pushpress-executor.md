@@ -45,3 +45,9 @@ The server entry point selects the provider. Never take a provider URL, credenti
 The production adapter compares the complete set of CrossFit start/end intervals against the existing imported Pacific schedule. Exactly one interpretation (absolute instant or gym clock encoded as UTC) must match. Missing, stale or ambiguous imports can stop execution. Refresh the schedule through the existing import before retrying. Never add a fixed hour offset.
 
 If a same-day reservation omits the member UUID, the adapter may read up to two corresponding class details per reservation-list pass. It requests only attendee reservation and user UUIDs, in memory, to match one exact reservation with the verified profile. Confirm that the provider permits these reads. No attendee data is returned or persisted. Any mismatch stops execution. A manual check normally costs four provider reads, plus up to two ownership reads and bounded read retries. Existing per-run caps still apply.
+
+## Optional encrypted storage
+
+Deploy 20261229162330_platform_services.sql and the matching olt-pushpress adapter first. In External Accounts, **Import into Vault** copies the configured server secret only if its fingerprint matches a successful read check on this active registration. The browser sends only an operation, never a credential. The adapter uses the encrypted copy while it exists. Only the service role can resolve it after owner authorization or dispatch validation. A failed resolution stops that attempt.
+
+To rotate, disable and revoke the registration, update the server secret, register again and verify the account and schedule before importing and enabling. Revocation deletes the encrypted copy via the connection foreign key. It does not delete the environment secret or end a session at the provider. Expiry warnings still apply. There is no assumed provider renewal grant.
