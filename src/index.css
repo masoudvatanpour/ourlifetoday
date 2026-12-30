@@ -102,7 +102,7 @@ small, .text-gray-400, .text-gray-500 { color: var(--muted); }
 }
 .workspace .entry-bar { justify-content: flex-end; }
 .workspace .entry-bar .brand { display: none; }
-.entry-bar .ask-launch, .directory .ask-box button { background: #e4f1e7; color: var(--green); }
+.directory .ask-box button { background: #e4f1e7; color: var(--green); }
 .directory .ask-box { background: #fff; color: var(--ink); border-radius: 16px; }
 .directory .ask-box :is(.ask-send,[aria-pressed=true]) { background: var(--green); color: white; }
 .content { max-width: 1120px; margin: auto; padding: 36px var(--gutter) 64px; }

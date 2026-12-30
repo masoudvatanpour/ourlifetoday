@@ -1,5 +1,6 @@
 import {lazy,Suspense} from 'react';
-import './miraLauncher.css';
+import AgentPanel from '../components/AgentPanel';
+import { directory } from '../lib/agentApps';
 const Daybook=lazy(()=>import('../components/Daybook'));
 const MiraPanel=lazy(()=>import('./Mira').catch(()=>({default:({close})=><button onClick={close}>Mira unavailable · Close</button>})));
 import { useAuth } from '../lib/AuthContext';
@@ -172,7 +173,7 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
     <div className="shell directory">
       <div className="workspace">
         <DirectoryHeader filters={filters} current={current} user={user}
-          sessionLoading={sessionLoading} adminApps={adminApps} canAsk={studio.length > 0}
+          sessionLoading={sessionLoading} adminApps={adminApps}
           onCategoryChange={label => { setCategory(label); setQuery(''); window.scrollTo(0, 0); }} />
         <main className="content">
           <header className="page-head">
@@ -231,12 +232,17 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
               {saving ? 'Saving…' : 'Enable Workouts'}</button>
           </div>}
           <footer className="site-links"><a href="/weekly-family-planner/">Weekly family planner</a><a href="/privacy/">Privacy &amp; help</a></footer>
-          {user && !sessionError && !sessionLoading && studio.some(app=>app.href==='/studio/mira') &&
-            <div className="mira-dock">
-              <button aria-haspopup="dialog" onClick={()=>openMira(true)}><Sparkles size={20} aria-hidden/> Mira</button>
-              {miraOpen && <Suspense fallback={<button onClick={()=>openMira(false)}>Cancel</button>}>
-                <MiraPanel close={()=>openMira(false)}/>
-              </Suspense>}
+          {user && !sessionError && !sessionLoading && studio.length > 0 &&
+            <div className="assistant-space">
+              <div className="assistant-dock">
+                <AgentPanel app={directory} />
+                {studio.some(app=>app.href==='/studio/mira') && <>
+                  <button aria-haspopup="dialog" onClick={()=>openMira(true)}><Sparkles size={20} aria-hidden/> Mira</button>
+                  {miraOpen && <Suspense fallback={<button onClick={()=>openMira(false)}>Cancel</button>}>
+                    <MiraPanel close={()=>openMira(false)}/>
+                  </Suspense>}
+                </>}
+              </div>
             </div>}
         </main>
       </div>

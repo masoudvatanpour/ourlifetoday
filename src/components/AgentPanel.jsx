@@ -1,3 +1,4 @@
+import { Sparkles } from 'lucide-react';
 import { busUpdates } from '../lib/busUpdates';
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
@@ -8,7 +9,7 @@ import styles from './AgentPanel.css?inline';
 const agents = { codex: 'Codex', muse: 'Muse', ai: 'OpenAI API' };
 const day = 86400000;
 
-export default function AgentPanel({ app, iconOnly = false }) {
+export default function AgentPanel({ app }) {
   const dialog = useRef();
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState(null);
@@ -19,10 +20,8 @@ export default function AgentPanel({ app, iconOnly = false }) {
   }, []);
   return <>
     <style>{styles}</style>
-    <button type="button" className="ask-launch" aria-label="Ask an agent" aria-haspopup="dialog" title={iconOnly ? 'Ask' : undefined} onClick={() => { setOpen(true); dialog.current.showModal(); }}>
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-        <path d="M21 11a9 9 0 0 1-9 9H4l1.4-3.6A9 9 0 1 1 21 11Z"/><path d="M8 11h2m1 0h2m1 0h2"/>
-      </svg>{!iconOnly && 'Ask'}
+    <button type="button" className="ask-launch" aria-label="Ask an agent" aria-haspopup="dialog" onClick={() => { setOpen(true); dialog.current.showModal(); }}>
+      <Sparkles size={20} aria-hidden/> Ask
     </button>
     <dialog ref={dialog} className="ask-box" aria-label="Ask an agent" onClose={() => setOpen(false)}>
       <header><h2>Ask about this page</h2><button aria-label="Close" onClick={() => dialog.current.close()}>×</button></header>

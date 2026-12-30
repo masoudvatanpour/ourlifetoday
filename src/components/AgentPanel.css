@@ -1,10 +1,19 @@
-.ask-launch,.ask-box button {
+.ask-box button {
   border:0; border-radius:var(--radius-md, 12px); padding:10px 15px; cursor:pointer; font:700 15px/1.4 var(--font-body, "DM Sans", sans-serif);
   background:#e4f1e7; color:var(--green, #164e3d); min-height:var(--control-h, 44px);
   box-shadow:0 var(--press-depth, 3px) 0 var(--quiet-edge, #c5d2cb);
 }
-.ask-launch { display:inline-flex; align-items:center; gap:7px; }
-#workout-agent { margin-right:auto; }
+.assistant-space { height:calc(78px + env(safe-area-inset-bottom)); }
+.assistant-dock {
+  position:fixed; bottom:calc(16px + env(safe-area-inset-bottom)); right:18px; z-index:20;
+  display:flex; align-items:center; gap:8px;
+}
+.assistant-dock > button {
+  display:flex; align-items:center; gap:8px; padding:0 20px; min-height:52px; cursor:pointer;
+  background:#104d49; color:white; font:700 17px/1.4 "DM Sans",system-ui,sans-serif;
+  border:1px solid #9cdbd3; border-radius:32px; box-shadow:0 6px 22px #0b393b42;
+}
+.assistant-dock > button:focus-visible { outline:3px solid #2160bf; outline-offset:3px; }
 .ask-box { background:var(--surface, #fff); color:var(--ink, #172420); width:min(440px,94vw); box-sizing:border-box; border:none;
   margin:auto; border-radius:24px; padding:22px; font:500 15px/1.5 var(--font-body, "DM Sans", sans-serif); max-height:90dvh; overflow:auto;
   box-shadow:0 22px 70px #19182e40; overflow-wrap:anywhere; }

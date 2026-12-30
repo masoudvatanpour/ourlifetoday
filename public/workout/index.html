@@ -129,7 +129,7 @@
 </style>
 </head>
 <body class="app-static">
-<div class="olt-back-bar"><div id="workout-agent"></div><a class="olt-back" href="/apps/">← Back to apps</a></div>
+<div class="olt-back-bar"><a class="olt-back" href="/apps/">← Back to apps</a></div>
 <div class="wrap">
   <div role="status" aria-live="polite"><p id="source-warning" hidden></p></div>
   <p id="personal-warning" role="alert" hidden>Personal plans couldn’t refresh. Showing the last loaded plans.</p>
@@ -451,6 +451,7 @@ document.addEventListener("click", e => {
 });
 window.setWorkout = (payload, index) => { data = payload; if (index !== undefined) active = index; render(); };
 </script>
+<div class="assistant-space"><div class="assistant-dock" id="workout-agent"></div></div>
 <script type="module" src="/src/workout-agent.js"></script>
 </body>
 </html>
