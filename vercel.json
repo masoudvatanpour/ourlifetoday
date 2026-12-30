@@ -273,6 +273,8 @@
       "source": "/games/mines/",
       "destination": "/games/mines/index.html"
     },
+    { "source": "/games/pinball", "destination": "/games/pinball/index.html" },
+    { "source": "/games/pinball/", "destination": "/games/pinball/index.html" },
     {
       "source": "/games/claw",
       "destination": "/games/claw/index.html"

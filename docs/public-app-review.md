@@ -45,7 +45,7 @@ This supersedes prior notes about per-game links, catalog and app footers, and t
 
 | Surface | Route to help and local guidance |
 | --- | --- |
-| Arcade and each of the 37 games in the inventory below | Exit to Arcade and use Back to apps. No floating link covers controls. Online invitations retain sharing guidance. |
+| Arcade and each of the 38 games in the inventory below | Exit to Arcade and use Back to apps. No floating link covers controls. Online invitations retain sharing guidance. |
 | Dice Roller and retired Storybooks | Return to All Apps. The retirement page contains no book data. |
 | Library Tracker, Finglish, iPhone widgets | App header returns to All Apps. Keep the card-number warning, OpenAI disclosure and cached widget explanation respectively. |
 | Family Storybooks and Connection Center | Return via All Apps. Shared-device advice and connection management remain available. No changes to Studio packages or permissions. |
@@ -117,7 +117,7 @@ Only the signed-in plan view changes. The existing session gate and guest catalo
 
 ## Arcade detail
 
-All 37 titles inherit the Arcade column. The table records the specific evidence and next check for each title. Paths are relative to `/games/`. Launch checks do not establish accessibility throughout a game. The 13 gradient warnings were checked against computed foreground colors and the lightest background stops. Solid fallback colors now cover missing gradients. Ratios below apply only to the originally flagged launch text.
+All 38 titles inherit the Arcade column. The table records the specific evidence and next check for each title. Paths are relative to `/games/`. Launch checks do not establish accessibility throughout a game. The 13 gradient warnings were checked against computed foreground colors and the lightest background stops. Solid fallback colors now cover missing gradients. Ratios below apply only to the originally flagged launch text.
 
 | Path | Game | Individual finding or next check |
 |---|---|---||---
@@ -128,6 +128,7 @@ All 37 titles inherit the Arcade column. The table records the specific evidence
 | `reversi/` | Reversi | 7.12 to 1. Verify cell names, turns and color-independent markers. |
 | `mines/` | Minesweeper | 5.83 to 1. Check flags and hidden cells without long press. |
 | `splendor/` | Splendor | 25 Dec original procedural table, cards, tokens and nobles. Direct-URL dock clears the 44px Privacy chip. Optional room-code relay stays unloaded until Create or Join. Verify keyboard inspect, discard, noble choice, reduced motion and hidden reserved cards. |
+| `pinball/` | Solar Rush Pinball | Local score, WebGL, keyboard and simultaneous touch inputs. Verify assistive play and two-finger input on devices. |
 | `claw/` | Plush Claw | Session-only play with aiming cues, keyboard and touch controls. Verify nonvisual spatial navigation on devices. |
 | `basketball/` | Court Basketball | 24 Dec direct-URL Hold to shoot clears the 44px Privacy chip. Verify release cues, power feedback, reduced motion and canvas alternatives. |
 | `bowling/` | Ten-Pin Bowling | 9.12 to 1. Check slider control and a text score equivalent. |
@@ -1059,3 +1060,30 @@ Private family tool on the main origin. The directory replaces an authorized leg
 | 18 Rights | Observed starter recipes from previous deployment, verify rights before broader release | Observed existing icon |
 | 19 Jurisdiction | Verify before audience expansion | Verify before audience expansion |
 | 20 Other | Observed browser storage readable locally. No automatic cross-origin transfer. Starter recipe assets are public. | Observed legacy card replaced after catalog check |
+
+### Solar Rush Pinball · 30 December 2026
+
+Public family audience including children. Arcade now shows 27 cards. The other titles in the inventory include hidden direct routes. Checked both pinball rewrites, the built module, local assets and player wiring. Shared operator and jurisdiction questions in the main review remain open.
+
+|Check|Directory|Arcade catalog, player and direct pinball|
+|---|---|---|
+|1 Privacy notice|Observed count-only edit|Verify coverage of shared browser best score|
+|2 Terms|No new terms|No registration or purchases|
+|3 Cookie notice|No new storage|Verify local storage treatment by jurisdiction|
+|4 Consent|No change|Verify local score retention choice. No ad tracking added|
+|5 Forms|No inputs added|Game controls only|
+|6 Form consent|N/A|N/A, no submissions|
+|7 Minimization|No new data|Only numeric solarBest persists until site data is cleared. Shared across this browser profile. No account link|
+|8 Analytics|No new events|No tracking calls in game. Verify host logs separately|
+|9 Embeds|Existing Arcade link|Same-origin frame and bundled Three.js, no vendor widget|
+|10 Accessibility|Existing card|Pause, mute and reduced effects. Verify device input, zoom and nonvisual play. WebGL 2 required|
+|11 Alternatives|Count is text|Decorative cover beside title. Labelled canvas, no full nonvisual equivalent|
+|12 Contrast|Unchanged styles|Verify small playfield labels against neon lighting|
+|13 Keyboard|Existing link|Arrows, Space, N and P. Verify focus return on devices|
+|14 Labels|Observed updated count|Named controls, visible exit and mission status|
+|15 Reviews|None added|None added|
+|16 Claims|Count checked by tests|Card matches orbit and jackpot mechanics|
+|17 Business details|Unchanged|Existing return through Arcade, verify shared operator information|
+|18 Rights|No new assets|Generated cover, original procedural scene and synthesized effects. Existing Three.js license|
+|19 Local law|No audience change|Verify child-directed storage and accessibility requirements with counsel|
+|20 Other risks|No auth changes|No uploads, personal fixtures or backend. Verify real mobile performance and embedded exit|
