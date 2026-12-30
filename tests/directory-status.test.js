@@ -53,7 +53,7 @@ test('directory preserves account boundary and handles retry and pull without na
   assert.match(page,/prioritizePersonalApps\(\{ training, studio, signedIn: !!user \}\)/);
   assert.match(page,/Object\.values\(pollers\)\.forEach\(p=>p\.stop\(\)\)/);
   assert.match(page,/event\.preventDefault\(\); refresh\(\)/);
-  assert.match(page,/Refresh apps/);
+  assert.match(page,/refreshRef\.current\?\.\(\)\}>Try again/);
 });
 
 test('directory shares tile sizing, shows warnings and offers to enable disabled workouts',()=>{

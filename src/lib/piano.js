@@ -1,9 +1,12 @@
+import { pieces } from './pianoPieces.js';
+
 export const lessons = [
   { name: 'Five-finger warm-up', notes: [60, 62, 64, 65, 67, 65, 64, 62, 60] },
   { name: 'C major scale', notes: [60, 62, 64, 65, 67, 69, 71, 72] },
   { name: 'Broken chords', notes: [60, 64, 67, 72, 69, 65, 62, 60] },
   { name: 'Evening bells', notes: [64, 67, 69, 67, 62, 65, 64, 60] },
   { name: 'Black key steps', notes: [61, 63, 66, 68, 70, 68, 66, 63, 61] },
+  ...pieces,
 ];
 const letters = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
 export const label = note => letters[note % 12] + (Math.floor(note / 12) - 1);
@@ -23,12 +26,12 @@ export function play(state, notes, note, time) {
 }
 
 // Use the median beat interval to reduce sensitivity to a single long pause.
-export function summary(state) {
+export function summary(state, beats = []) {
   if (state.mistakes) {
     return state.mistakes + (state.mistakes === 1 ? ' retry' : ' retries') +
       ' · Practice ' + label(state.retry) + ' again slowly.';
   }
-  const gaps = state.times.slice(1).map((t,i) => t-state.times[i]).sort((a,b) => a-b);
+  const gaps = state.times.slice(1).map((t,i) => (t-state.times[i]) / (beats[i] ?? 1)).sort((a,b) => a-b);
   const mid = Math.floor(gaps.length / 2);
   const beat = gaps.length % 2 ? gaps[mid] : (gaps[mid-1]+gaps[mid])/2;
   const bpm = Math.round(60000 / beat);
@@ -36,7 +39,7 @@ export function summary(state) {
   if (!(bpm >= 20 && bpm <= 240)) return success;
   const steady = gaps.every(t => Math.abs(t-beat) <= 0.22*beat);
   return success + ' About ' + bpm + ' bpm. ' +
-    (steady ? 'Nice steady beat.' : 'Try spacing the notes evenly.');
+    (steady ? 'Nice steady beat.' : 'Try following the rhythm at a slower tempo.');
 }
 
 // A YIN-style normalized difference estimate. This deliberately returns no
@@ -72,20 +75,20 @@ export function detectPitch(frame, rate) {
   return null;
 }
 
-// Require three matching frames and suppress sustained notes until
+// Require two matching frames and suppress sustained notes until
 // the key changes or there's a gap. No audio leaves the browser.
 export function noteTracker() {
   let candidate = null, hits = 0, quiet = 0, active = null;
   return pitch => {
     if (pitch == null) {
       hits = 0;
-      if (++quiet >= 4) active = null;
+      if (++quiet >= 2) active = null;
       return null;
     }
     quiet = 0;
     const key = Math.round(pitch);
     if (key !== candidate) { candidate = key; hits = 0; }
-    if (++hits !== 3 || active === key) return null;
+    if (++hits !== 2 || active === key) return null;
     active = key;
     return key;
   };

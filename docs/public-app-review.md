@@ -1,5 +1,9 @@
 # Our Life Today public app review
 
+### Piano Coach practice library · 30 December 2026
+
+Rechecked items 1–20 for Piano Coach. The new original notation and shorter pitch sampling windows run locally in the existing Studio practice view. No new external assets, rights dependencies, recording, audio transfers or retention. Microphone and MIDI remain user initiated and stop on hide or exit. No change to signed-out routes, access checks or directory. Synthetic inputs cover short notes and releases. Physical piano and phone testing remains open.
+
 ### Help dialogs and task controls · 30 December 2026
 
 Reviewed 1–20 for Finglish, Shopping, Library Tracker, Dice Roller, Rentals, Piano Coach, Widgets, Benefits Hub, Workouts, Connections, External Accounts and reports. Help opens on request in labelled dialogs with a close button. Existing disclosures and links are retained. Reviewed the same checks for All Apps, Daybook, notifications, Ask, Counters, Reminders and Family Goals. Refresh uses existing reads and error recovery. Admin panels refresh in place to protect pending setup. Benefits tasks keep their status and actions together in reading order. No changes to access, storage, providers, payments or data sent. Other findings below stand. Physical phone checks remain open.

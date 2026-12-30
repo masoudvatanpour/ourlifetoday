@@ -39,3 +39,39 @@ test('mistakes never skip the target and completed exercises stop scoring', () =
   assert.equal(returnRoute('/studio/piano'),'/studio/piano');
   assert.equal(returnRoute('/studio/piano/..'),'/apps/');
 });
+
+test('long pieces use playable keys and tempo accounts for written rhythm', () => {
+  for (const group of ['Kids', 'Intermediate & advanced']) {
+    const songs = lessons.filter(l => l.group === group);
+    assert.ok(songs.length >= 6);
+    for (const { notes, beats, name } of songs) {
+      assert.ok(notes.length >= 26 && notes.length === beats.length, name);
+      assert.ok(notes.every(n => Number.isInteger(n) && n >= 60 && n <= 72), name);
+      let t = 0, state = start;
+      for (const [i, key] of notes.entries()) {
+        state = play(state, notes, key, t);
+        t += beats[i] * 500;
+      }
+      assert.match(summary(state, beats), /120 bpm.*steady/);
+    }
+  }
+});
+
+test('short piano attacks, fast changes, repeated keys and a sustained ending', () => {
+  for (const rate of [44100,48000,96000]) {
+    const track = noteTracker(), heard = [], samples = [];
+    for (const [key, ms] of [[60,70],[64,70],[67,70],[null,40],[67,70],[72,400]]) {
+      for (let i=0; i<rate*ms/1000; i++) {
+        const phase = i*2*Math.PI*frequency(key)/rate;
+        samples.push(key ? .15*Math.sin(phase)+.05*Math.sin(2*phase) : 0);
+      }
+    }
+    const size = rate > 48000 ? 2048 : 1024;
+    for (let end=rate/25; end<=samples.length; end+=rate/100) {
+      const frame = new Float32Array(samples.slice(end-size,end));
+      const note = track(detectPitch(frame, rate));
+      if (note !== null) heard.push(note);
+    }
+    assert.deepEqual(heard, [60,64,67,67,72]);
+  }
+});

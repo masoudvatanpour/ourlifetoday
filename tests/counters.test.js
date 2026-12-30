@@ -76,7 +76,8 @@ test('label-only add form leads with the selected-day navigator immediately belo
   assert.doesNotMatch(page, /Person \(optional\)|counter-people|Unassigned|groupCounters/);
   assert.match(page, /insert\(\[\{ day, label: cleaned, person: '' \}\], false\)/);
   assert.match(page, /copyCounters\(rows, previous, day\)/);
-  assert.match(page, /aria-label="Refresh counters"/);
+  assert.doesNotMatch(page, /aria-label="Refresh counters"/);
+  assert.match(page, /addEventListener\('olt-pull-refresh', pull\)/);
   assert.match(page, /row\.displayLabel/);
 });
 

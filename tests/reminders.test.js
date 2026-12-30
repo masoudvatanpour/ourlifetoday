@@ -73,7 +73,8 @@ test('compact add form ends the active panel before the completed list', () => {
   const page = readFileSync(new URL('../src/pages/Reminders.jsx', import.meta.url), 'utf8');
   assert.doesNotMatch(page, /studio_access|Manage AI connections|\/admin\/connections/);
   assert.doesNotMatch(page, /Upcoming|Recently completed|Waiting on you|Refresh status|Last checked/);
-  assert.match(page, /aria-label="Refresh reminders"/);
+  assert.doesNotMatch(page, /aria-label="Refresh reminders"/);
+  assert.match(page, /addEventListener\('olt-pull-refresh', pull\)/);
   assert.match(page, /whiteSpace: 'nowrap'/);
   assert.match(page, /data-reminder-list[\s\S]*?reminder-add-form[\s\S]*?<\/section>[\s\S]*?Completed reminders/);
   assert.match(page, /section === 'active' && !done && siblings.length > 1/);

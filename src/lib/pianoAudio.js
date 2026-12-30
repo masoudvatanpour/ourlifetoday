@@ -40,15 +40,16 @@ export function createPianoAudio() {
     }
   }
 
-  function preview(notes, bpm, onStep, onEnd) {
+  function preview(notes, bpm, onStep, onEnd, beats = []) {
     stop();
     const interval = 60000 / bpm;
     let index = 0, timer;
     const next = () => {
       if (index === notes.length) { onEnd(); return; }
-      tone(notes[index], interval / 1000);
+      const duration = interval * (beats[index] ?? 1);
+      tone(notes[index], duration / 1000);
       onStep(index++);
-      timer = setTimeout(next, interval);
+      timer = setTimeout(next, duration);
     };
     cleanup = () => clearTimeout(timer);
     next();
@@ -94,7 +95,8 @@ export function createPianoAudio() {
       cleanup = release;
       const input = ctx.createMediaStreamSource(stream);
       const analyser = ctx.createAnalyser();
-      analyser.fftSize = 4096;
+      // About 21–23 ms at common device sample rates.
+      analyser.fftSize = ctx.sampleRate > 48000 ? 2048 : 1024;
       input.connect(analyser);
       const frame = new Float32Array(analyser.fftSize);
       const trackNote = noteTracker();
@@ -102,7 +104,7 @@ export function createPianoAudio() {
         analyser.getFloatTimeDomainData(frame);
         const note = trackNote(detectPitch(frame, ctx.sampleRate));
         if (note !== null) onNote(note);
-      }, 16);
+      }, 10);
       cleanup = () => { clearInterval(timer); input.disconnect(); release(); };
       stream.getAudioTracks()[0].onended = () => {
         if (id === generation) onEnd('Microphone disconnected.');
