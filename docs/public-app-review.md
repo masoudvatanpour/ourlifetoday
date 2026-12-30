@@ -1,5 +1,9 @@
 # Our Life Today public app review
 
+### Directory and sign-in · 29 December 2026
+
+Reviewed checks 1–20 for each header. The house and Our Life Today name share one keyboard-accessible link to the existing public All apps route. Directory activation clears the category and search and closes the menu. Sign-in uses the existing return destination. Checks 10–14 cover the link name, decorative icon and 44px minimum height. Verify focus and reflow on a phone. Checks 1–9 and 15–20 remain unchanged for both surfaces. No new data, providers, artwork, access or purchase paths.
+
 **26 December 2026 · Shared privacy navigation · Engineering review**
 
 ### Reminders · 26 December 2026

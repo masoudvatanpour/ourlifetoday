@@ -45,7 +45,11 @@ export default function DirectoryHeader({ filters, current, onCategoryChange, us
 
   return (
     <header className="entry-bar directory-header">
-      <Brand />
+      <Brand home onHome={event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        setOpen(false);
+        onCategoryChange('All apps');
+      }} />
       <div className="directory-header-actions">
         {user && <NotificationBell key={user.id} uid={user.id} />}
         {user

@@ -29,7 +29,7 @@ export default function Login() {
   return (
     <>
     <header className="entry-bar">
-      <Brand />
+      <Brand home />
       <Link className="olt-quiet" to="/apps/" replace><ArrowLeft size={16} aria-hidden />All apps</Link>
     </header>
     <main className="login">
