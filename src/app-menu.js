@@ -49,7 +49,9 @@ async function showAccount(signal) {
   };
   panel.replaceChildren(email, leave);
   const { isStudioOwner } = await import('./lib/studioOwner');
-  if (!signal.aborted && await isStudioOwner(user.id, signal) && !signal.aborted) {
+  if (signal.aborted) return;
+  const owner = await isStudioOwner(user.id, signal);
+  if (owner && !signal.aborted) {
     panel.prepend(link('Daybook', '/apps/#daybook'));
   }
 }

@@ -15,7 +15,9 @@ test('directory menu preserves category and Ask eligibility checks', () => {
   assert.doesNotMatch(header, /AgentPanel/);
   assert.match(page, /user && !sessionError && !sessionLoading && studio\.length > 0 &&\s*<div className="assistant-space">\s*<div className="assistant-dock">\s*<AgentPanel app=\{directory\} \/>\s*\{studio\.some/);
   assert.match(read('public/workout/index.html'), /class="assistant-dock" id="workout-agent"/);
-  assert.match(header, /<Link className="olt-quiet" to="\/login">Sign in<\/Link>/);
+  const menu = header.slice(header.indexOf('<nav id={menuId}'), header.indexOf('</nav>'));
+  assert.ok(menu.includes('<Link className="directory-category" to="/login">Sign in</Link>'));
+  assert.doesNotMatch(header.slice(0, header.indexOf('<nav id={menuId}')), /<NotificationBell|<SignOut|to="\/login"/);
 });
 
 test('directory menu keeps native navigation buttons, disclosure state and sign-out together', () => {

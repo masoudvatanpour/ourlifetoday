@@ -53,6 +53,12 @@ export function AppMenu({ filters = [], current, onCategoryChange, user, session
     };
   }, [open]);
 
+  useEffect(() => {
+    if (onCategoryChange && !open && location.hash === '#account') {
+      history.replaceState(history.state, '', location.pathname + location.search);
+    }
+  }, [open, onCategoryChange]);
+
   const uid = user?.id;
   const [owner, setOwner] = useState(undefined);
   useEffect(() => {
