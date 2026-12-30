@@ -88,18 +88,25 @@ test('login privacy link and privacy header keep 44px shell targets', () => {
   const loginCss = read('src/index.css');
   const privacy = read('public/privacy/index.html');
   assert.match(loginCss, /\.sign-in-note a \{[^}]*min-height:\s*var\(--control-h/);
-  assert.match(privacy, /class="app-shell-bar"/);
-  assert.match(privacy, /class="app-brand"/);
-  assert.match(privacy, /class="app-back"/);
-  assert.match(privacy, /Our Life Today/);
+  const css = read('public/back-bar.css');
+  assert.match(css, /\.olt-back-bar > \.olt-back \{[^}]*min-height:\s*44px/);
+  for (const path of ['privacy', 'weekly-family-planner', 'workout', 'stories', 'games']) {
+    const html = read('public/' + path + '/index.html');
+    assert.ok(html.includes('href="/back-bar.css"'), path);
+    assert.match(html, /class="olt-app-title">[^<]+<\/strong>\s*<a class="olt-back" href="\/apps\/">← Back to All Apps<\/a>/, path);
+  }
+  assert.match(privacy, /Privacy &amp; help/);
   assert.match(privacy, /nav\[aria-label="On this page"\] a\{[^}]*min-height:\s*44px/);
 });
 
 test('shared app header keeps All apps and sign-out on utility pages', () => {
   const header = read('src/components/AppHeader.jsx');
-  assert.match(header, /All apps/);
+  assert.match(header, /<Link className="olt-quiet apps-return" to="\/apps\/"[^>]*>\s*<ArrowLeft aria-hidden \/>Back to All Apps/);
+  assert.ok(header.indexOf('<Brand ') < header.indexOf('<SignOut />'));
+  assert.ok(header.indexOf('<SignOut />') < header.indexOf('apps-return'));
+  assert.match(read('src/components/BackButton.jsx'), /<AppHeader title="Family Goals"/);
   assert.match(header, /<SignOut \/>/);
-  for (const page of ['Piano.jsx', 'Widgets.jsx', 'Connections.jsx', 'LibraryTracker.jsx', 'Counters.jsx', 'Benefits.jsx', 'Shopping.jsx', 'Reminders.jsx', 'Finglish.jsx']) {
+  for (const page of ['Piano.jsx', 'Widgets.jsx', 'Connections.jsx', 'LibraryTracker.jsx', 'Counters.jsx', 'Benefits.jsx', 'Shopping.jsx', 'Reminders.jsx', 'Finglish.jsx', 'FamilyBooks.jsx', 'Rentals.jsx', 'Studio.jsx', 'Login.jsx', 'Mira.jsx', 'FamilyPlanner.jsx', 'DiceRoller.jsx', 'MessageBus.jsx', 'ExternalAccounts.jsx', 'UsageReports.jsx']) {
     assert.match(read('src/pages/' + page), /AppHeader/);
   }
 });

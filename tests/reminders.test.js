@@ -50,8 +50,7 @@ test('connection management remains in My Studio, not the Reminders screen', () 
   const page = read('src/pages/Reminders.jsx');
   assert.doesNotMatch(page, /studio_access|Manage AI connections|\/admin\/connections/);
   assert.match(page, /AppHeader/);
-  assert.match(read('src/components/AppHeader.jsx'), /href=\{backHref\}/);
-  assert.match(read('src/components/AppHeader.jsx'), /backHref = '\/apps\/'/);
+  assert.match(read('src/components/AppHeader.jsx'), /apps-return" to="\/apps\/"[^>]*>[\s\S]*?Back to All Apps/);
   assert.match(page, /from\('personal_reminders'\)/);
   assert.match(read('src/pages/AllApps.jsx'), /\/admin\/connections/);
   assert.doesNotMatch(read('src/pages/AllApps.jsx'), /Admin \/ Advanced/);
