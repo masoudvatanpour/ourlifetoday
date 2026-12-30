@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { ArrowUpRight, RefreshCw, X, Plus, Sunrise } from 'lucide-react';
+import { ArrowUpRight, RefreshCw, X, Plus, Sunrise, ChevronDown } from 'lucide-react';
 import { supabase as db } from '../lib/supabase';
 import { isStudioOwner } from '../lib/studioOwner';
 import { counterToday, counterLabel, counterDayOffset } from '../lib/counters';
@@ -29,6 +29,64 @@ const dateHint = (item, day) =>
   ]
     .filter(Boolean)
     .join(' · ');
+
+const tones = {
+  'Needs attention': 'urgent',
+  Today: 'today',
+  'Next 7 days': 'upcoming',
+};
+
+function Briefing({ groups, day, shopping, partial }) {
+  const attention = groups['Needs attention'].length;
+  const today = groups.Today.length;
+  const next = groups['Next 7 days'].length;
+  return (
+    <>
+      {attention + today + next > 0 ? (
+        <div className="db-overview" role="group" aria-label={partial ? 'Available results' : 'At a glance'}>
+          <span data-tone={attention ? 'urgent' : undefined}><b>{attention}</b>Priority</span>
+          <span data-tone={today ? 'today' : undefined}><b>{today}</b>Today</span>
+          <span data-tone="upcoming"><b>{next}</b>Next 7 days</span>
+        </div>
+      ) : !partial && !shopping?.length && !Object.values(groups).some((list) => list.length) && (
+        <p>No open tasks or plans listed.</p>
+      )}
+      {Object.entries(groups).map(([name, list]) => list.length > 0 && (
+        <details className="db-group" key={name} data-tone={tones[name]}
+          open={name === 'Needs attention' || name === 'Today'}>
+          <summary>
+            {name} <span>{list.length}</span>
+            <ChevronDown aria-hidden size={18} />
+          </summary>
+          {list.map((item, i) => (
+            <a key={i} href={item.href}>
+              <span>
+                {item.title}
+                <small>
+                  <strong>{dateHint(item, day)}</strong> · {item.source}
+                </small>
+                {item.warning && <small>{item.warning}</small>}
+              </span>
+              <ArrowUpRight aria-hidden size={18} />
+            </a>
+          ))}
+        </details>
+      ))}
+      {!!shopping?.length && (
+        <a className="db-shopping" href={links.Shopping}>
+          <span>
+            <strong>Shopping · {shopping.length} open</strong>
+            <small>
+              {shopping.slice(0, 4).map((i) => i.title).join(', ')}
+              {shopping.length > 4 ? '…' : ''}
+            </small>
+          </span>
+          <ArrowUpRight aria-hidden size={18} />
+        </a>
+      )}
+    </>
+  );
+}
 
 function Review({ rows, setRows, properties, day }) {
   return rows.map((row, index) => {
@@ -267,6 +325,9 @@ export default function Daybook({ uid, close }) {
         {data && Object.values(data).some((list) => list.length > 100) && (
           <p>Showing up to 101 records per source. Open the app for more.</p>
         )}
+        {data && (
+          <Briefing groups={groups} day={day} shopping={shopping} partial={snapshot.failed.length > 0} />
+        )}
         <form onSubmit={save} autoComplete="off">
           <fieldset disabled={saving}>
             {!rows.length ? (
@@ -344,44 +405,6 @@ export default function Daybook({ uid, close }) {
             </details>
           )}
         </form>
-        {Object.entries(groups).map(
-          ([name, list]) =>
-            list.length > 0 && (
-              <section key={name}>
-                <h3 data-urgent={name === 'Needs attention' ? true : undefined}>
-                  {name} · {list.length}
-                </h3>
-                {list.map((item, i) => (
-                  <a key={i} href={item.href}>
-                    <span>
-                      <small>
-                        {item.source} · {dateHint(item, day)}
-                      </small>
-                      {item.title}
-                      {item.warning && <small>{item.warning}</small>}
-                    </span>
-                    <ArrowUpRight aria-hidden size={18} />
-                  </a>
-                ))}
-              </section>
-            ),
-        )}
-        {data && !snapshot.failed.length && !Object.values(groups).flat().length && (
-          <p>No open tasks or plans listed.</p>
-        )}
-        {!!shopping?.length && (
-          <a href={links.Shopping}>
-            <span>
-              <small>Shopping · {shopping.length} open</small>
-              {shopping
-                .slice(0, 4)
-                .map((i) => i.title)
-                .join(', ')}
-              {shopping.length > 4 ? '…' : ''}
-            </span>
-            <ArrowUpRight aria-hidden size={18} />
-          </a>
-        )}
       </div>
     </dialog>
   );
