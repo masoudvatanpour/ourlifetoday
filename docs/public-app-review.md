@@ -925,3 +925,13 @@ Affected public surfaces: signed-out direct and embedded Plush Claw (both traili
 - 15–16: No reviews or claims of exact physics; actual physical chute deliveries increment trophies; 22 toys and 30-second countdown are simulation values, same guard and cabinet dimensions in both views.
 - 17–20: Operator, original artwork and local dependencies unchanged, no new data recipients, payments or private assets; children's privacy and jurisdiction review remain pending.
 Privacy & help separately reassessed checks 1–9 and 15–20: only descriptive notice changed, no storage added on the notice page, no new recipients, claims beyond implemented behavior, payments or assets. Checks 10–14: existing semantic paragraphs and navigation retained.
+
+### 2026-12-29 · Arcade covers and control layout
+
+Scope includes the signed-out family Arcade at /games/, its legacy redirect, 26 visible games, and 11 unlisted direct entries. The directory link, authentication, route visibility, player transport, site notice and access boundaries stay the same. Each entry was reviewed against the existing Arcade checklist. The following findings apply across the catalog and games.
+
+- 1–4, 6–9 observed. Local WebP files and interface changes introduce no new form, permission, storage, cookies, trackers, embeds or recipients. The collection storage note, story retention notice and optional room disclosure remain. The browser pass used local play without invitations.
+- 5 N/A. No purchase flow. 15–16 observed. No reviews or benefit claims added. The 26 listed games retain their search eligibility and hidden games stay excluded.
+- 10–14 observed. Titles name the cards, decorative art uses empty alternatives, and captions sit on opaque white. Keyboard focus, reduced motion, button labels, game-specific clues and results remain. Checked signed-out direct starts at 390 and 1280 CSS pixels in Chromium with WebGL disabled, including both memory modes. Verify actual device zoom, assistive technology, nonvisual play and later game states separately.
+- 18 observed. Original AI-generated 3D-style illustrations, exported as 37 local WebP covers. No family media, third-party artwork or new dependencies. These are illustrations, not gameplay screenshots.
+- 17, 19–20 verify. Existing operator, jurisdiction and child-audience review items stand. No change to account, payment, invite or hosting practices.

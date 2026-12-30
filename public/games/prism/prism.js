@@ -30,7 +30,7 @@
   function scoreboard(){n("wave",wave);n("score",score);n("lives",lives);}
   function reset(){
     wave=1;score=0;lives=3;left=right=false;bricks=layout();sparks=[];scoreboard();
-    ready("Drag the paddle or use the arrow keys. Launch when ready.");
+    ready("");
   }
   function start(){
     if(phase==="running"){state("pause","Paused. Resume when ready.");return;}

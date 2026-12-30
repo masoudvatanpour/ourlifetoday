@@ -55,7 +55,7 @@ function draw(focusIndex){
 }
 function start(){
   level=levels[tier];target=(1<<level.names.length)-1;mask=0;boat=0;selected=0;history=[];
-  $('rule').textContent=level.rule;$('status').textContent='All passengers start on the near bank.';draw();
+  $('rule').textContent=level.rule;$('status').textContent='';draw();
 }
 $('sail').onclick=()=>{
   const next=legal(mask,boat,selected);if(!next)return;

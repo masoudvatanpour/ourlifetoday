@@ -62,7 +62,7 @@ function start(fresh){
     b.onclick=()=>{ const d=links[at].indexOf(i);if(d>=0)go(d,true);else $('status').textContent='Move one connected square at a time.'; };
     return b;
   });board.replaceChildren(...tiles);
-  $('status').textContent='Follow openings in the walls to the flag.';draw();
+  $('status').textContent='';draw();
 }
 function go(dir,focus=false){
   if(at===links.length-1)return;

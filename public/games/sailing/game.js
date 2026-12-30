@@ -12,7 +12,7 @@ function reset(index = s?.index || 0) {
   clear();
   s = start(index);
   label('sail', 'Set sail');
-  label('status', s.name + ' · Pass between the buoys');
+  label('status', s.name);
   dirty();
 }
 function courses() {
@@ -29,7 +29,7 @@ function pause() {
   clear();
   dialog(
     s.name,
-    'Steer with ← → or A and D. Use Space to start or slow down. Turn across the wind to regain speed.',
+    '',
     [
       [
         'Resume',
@@ -114,7 +114,7 @@ function step(dt) {
           : s.reef
             ? 'Slow sail'
             : Math.cos(s.wind - s.a) < -0.79
-              ? 'Turn across the wind'
+              ? 'Headwind'
               : '',
     );
   $('way').hidden = s.done;

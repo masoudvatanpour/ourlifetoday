@@ -140,7 +140,7 @@
     setCard(card, "up");
     open.push(card);
     if (open.length === 1) {
-      feedback.textContent = `${card.name}! Pick another card.`;
+      feedback.textContent = `${card.name}`;
       return;
     }
 
@@ -172,7 +172,7 @@
       size = Number(button.dataset.size);
       for (const option of sizes) option.setAttribute("aria-pressed", String(option === button));
       start(timed);
-      feedback.textContent = `New round! Find ${pairCount} pairs.`;
+      feedback.textContent = `New round`;
     });
   }
   byId("again").addEventListener("click", () => start(timed));

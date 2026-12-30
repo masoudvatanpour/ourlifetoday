@@ -33,7 +33,7 @@ button:disabled{opacity:.45;cursor:default}
 <a class="exit-game" href="../" aria-label="Exit game and return to Arcade">×</a>
 
 <main><header><span class="badge">LITTLE WINS ARCADE</span></header>
-<div class="top"><span class="badge">RESCUE MISSION</span></div><h1>Orbit Rescue</h1><p id="instructions">Steer your ship to catch green rescue pods. Dodge the orange asteroids. Rescue 12 pods before losing 3 shields.</p>
+<div class="top"><span class="badge">RESCUE MISSION</span></div><h1>Orbit Rescue</h1><p hidden id="instructions">Steer your ship to catch green rescue pods. Dodge the orange asteroids. Rescue 12 pods before losing 3 shields.</p>
 <div class="hud" id="hud"></div>
 <div class="stage"><canvas id="field" width="720" height="730" tabindex="0" aria-label="Orbit Rescue playfield" aria-describedby="instructions shortcuts">Your browser does not support the game canvas.</canvas></div>
 <div class="dpad" role="group" aria-label="Move">
@@ -43,7 +43,7 @@ button:disabled{opacity:.45;cursor:default}
   <button type="button" class="left" data-key="Left" aria-label="Left"></button>
 </div>
 <div class="actions"><label>Difficulty <select id="difficulty"><option value="easy">Relaxed</option><option value="normal" selected>Standard</option><option value="hard">Expert</option></select></label><div class="control-row"><button type="button" id="start">Start</button><button type="button" id="pause" disabled>Pause</button></div></div>
-<p id="notice" role="status">Ready when you are.</p><p id="shortcuts">Slide sideways or use the pad or arrow keys to fly in four directions.</p></main>
+<p id="notice" role="status">Ready</p><p hidden id="shortcuts">Slide sideways or use the pad or arrow keys to fly in four directions.</p></main>
 <script>(()=>{"use strict";
 
 const $=id=>document.getElementById(id), c=$('field').getContext('2d'), w=360,h=365, held=new Set(), pointerKeys=new Map();
@@ -67,7 +67,7 @@ function clearKeys(){held.clear();pointerKeys.clear();refresh();}
 function setPhase(p){phase=p;$('pause').disabled=!['play','pause'].includes(p);$('pause').textContent=p==='pause'?'Resume':'Pause';$('start').textContent=p==='ready'?'Start':p==='done'?'Play again':'Restart';}
 function finish(msg){status(msg);setPhase('done');clearKeys();$('start').focus({preventScroll:true});}
 function start(){mode=$('difficulty').value;clearKeys();elapsed=0;reset();setPhase('play');status('Playing · '+names[mode]);kickLoop();}
-function pause(){if(phase==='play'){setPhase('pause');clearKeys();status('Paused. Resume whenever you’re ready.');}else if(phase==='pause'){setPhase('play');status('Playing · '+names[mode]);kickLoop();}}
+function pause(){if(phase==='play'){setPhase('pause');clearKeys();status('Paused');}else if(phase==='pause'){setPhase('play');status('Playing · '+names[mode]);kickLoop();}}
 const keyMap={ArrowLeft:'Left',ArrowRight:'Right',ArrowUp:'Up',ArrowDown:'Down',' ':'Thrust',a:'Left',d:'Right',w:'Up',s:'Down'};
 window.addEventListener('keydown',e=>{if(phase!=='play'||e.altKey||e.ctrlKey||e.metaKey||e.target.matches?.('button,select,a'))return;const k=keyMap[e.key];if(k){e.preventDefault();held.add(k);if(!e.repeat)press(k);refresh();}});
 window.addEventListener('keyup',e=>{held.delete(keyMap[e.key]);refresh();});
@@ -132,7 +132,7 @@ function draw(){
   c.save();c.translate(x,y);if(grace>0&&Math.floor(grace*13)%2)c.globalAlpha=.46;
   glow(0,5,38,'#6ff4dc60');c.fillStyle='#a2fff2';c.beginPath();c.moveTo(0,-20);c.quadraticCurveTo(13,-5,18,15);c.lineTo(3,10);c.lineTo(0,14);c.lineTo(-3,10);c.lineTo(-18,15);c.quadraticCurveTo(-13,-5,0,-20);c.fill();circle(0,-2,6,'#286d98');circle(-1,-3,2,'#e6fff6');c.restore();
   for(const b of burst){c.globalAlpha=reducedMotion()?1:1-b.t/.75;glow(b.x,b.y,25,b.color+'80');text(b.x,reducedMotion()?b.y:b.y-b.t*38,b.label,19,b.color);}c.globalAlpha=1;
-  if(phase==='ready'){text(180,140,'The crew is counting on you',19,accent);text(180,168,'Slide the ship · Green pods only',13,'#d8d7ff');}
+
 }
 
 reset();kickLoop();
