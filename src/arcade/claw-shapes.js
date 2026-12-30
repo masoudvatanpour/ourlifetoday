@@ -1,11 +1,19 @@
 // Shared dimensions are the source of truth for the visual mesh and collision bodies.
 // The plush is deliberately constructed from soft, rounded volumes; its collision
 // volumes cover the fabric, not a single invisible bounding sphere.
-export const total = 18;
+export const total = 22;
 export const kinds = ['bear', 'bunny', 'panda', 'kitten'];
-export const bin = { x: 3.35, z: 2.55, height: 5.35 };
+export const bin = { x: 3.35, z: 2.55, height: 5.95 };
 export const chute = { x: -2.27, z: 1.47, width: 2.0, depth: 1.90 };
-export const rest = 4.43;
+// Glass walls stand just outside the opening, leaving the full chute clear.
+export const guardHeight = 1.25;
+export const guardThickness = .10;
+export const guardPanels = [
+  {x:chute.x+chute.width/2+guardThickness/2,z:chute.z,w:guardThickness,d:chute.depth+guardThickness},
+  {x:chute.x,z:chute.z-chute.depth/2-guardThickness/2,w:chute.width,d:guardThickness},
+];
+export const aimSeconds = 30;
+export const rest = 5.03;
 export const fingerRadius = .10;
 export const pivotRadius = .245;
 export const openAngle = -.52;

@@ -2,7 +2,7 @@ import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { bin, chute, rest, fingerPath, fingerRadius, toyParts, toySpec, total } from './claw-shapes.js';
+import { bin, chute, rest, guardPanels, guardHeight, fingerPath, fingerRadius, toyParts, toySpec, total } from './claw-shapes.js';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function create(canvas,state){
@@ -156,7 +156,7 @@ export function create(canvas,state){
     return {root:g,body};
   }
   const cabinet=group(scene);
-  const W=bin.x*2+.42,D=bin.z*2+.42;
+  const W=bin.x*2+.42,D=bin.z*2+.42, H=bin.height, extra=H-5.35, railHeight=5+extra;
   // Cabinet plinth, coin-free prize door, kickplate and four feet.
   const holeL=chute.x-chute.width/2,holeR=chute.x+chute.width/2,
     holeB=chute.z-chute.depth/2,holeF=chute.z+chute.depth/2;
@@ -203,42 +203,48 @@ export function create(canvas,state){
     box(cabinet,metal,chute.x,.01,z,chute.width+.055,.075,.065,.024);
     panel(cabinet,dark,chute.x,-.19,z,chute.width,.25,.045);
   }
+  // Transparent, collision-matched chute panels with an illuminated top edge.
+  const guardGlass=new T.MeshPhysicalMaterial({color:'#b5e6e8',transparent:true,opacity:.26,roughness:.12,depthWrite:false,side:T.DoubleSide});
+  for(const g of guardPanels){
+    panel(cabinet,guardGlass,g.x,guardHeight/2,g.z,g.w,guardHeight,g.d);
+    panel(cabinet,metal,g.x,guardHeight-.025,g.z,g.w,.05,g.d);
+  }
   // Four transparent sides, not an opaque back wall: the scene can be orbited 360°.
   for(const x of [-bin.x-.11,bin.x+.11]){
     for(const z of [-bin.z-.11,bin.z+.11]){
-      box(cabinet,green,x,2.67,z,.22,5.39,.22,.055);
-      box(cabinet,metal,x-Math.sign(x)*.115,2.65,z,.055,5.2,.072,.012);
-      box(cabinet,light,x-Math.sign(x)*.15,2.63,z-Math.sign(z)*.13,.035,5.08,.036,.012);
-      for(const y of [.14,5.12])ell(cabinet,metal,x,y,z+Math.sign(z)*.12,.042);
+      box(cabinet,green,x,(2.67+extra/2),z,.22,(5.39+extra),.22,.055);
+      box(cabinet,metal,x-Math.sign(x)*.115,(2.65+extra/2),z,.055,(5.2+extra),.072,.012);
+      box(cabinet,light,x-Math.sign(x)*.15,(2.63+extra/2),z-Math.sign(z)*.13,.035,(5.08+extra),.036,.012);
+      for(const y of [.14,(5.12+extra)])ell(cabinet,metal,x,y,z+Math.sign(z)*.12,.042);
     }
-    panel(cabinet,glass,x,2.64,0,.025,5.2,5.12);
-    for(const y of [.085,5.27])box(cabinet,cream,x,y,0,.18,.17,5.32,.045);
+    panel(cabinet,glass,x,(2.64+extra/2),0,.025,(5.2+extra),5.12);
+    for(const y of [.085,(5.27+extra)])box(cabinet,cream,x,y,0,.18,.17,5.32,.045);
   }
   for(const z of [-bin.z-.11,bin.z+.11]){
-    panel(cabinet,glass,0,2.64,z,6.72,5.2,.025);
-    for(const y of [.085,5.27])box(cabinet,cream,0,y,z,6.91,.17,.19,.045);
+    panel(cabinet,glass,0,(2.64+extra/2),z,6.72,(5.2+extra),.025);
+    for(const y of [.085,(5.27+extra)])box(cabinet,cream,0,y,z,6.91,.17,.19,.045);
   }
   // Compact crown, translucent roof, warm LED tracks and steel support rails.
-  for(const x of [-W/2+.10,W/2-.10])box(cabinet,green,x,5.50,0,.24,.33,D,.08);
-  for(const z of [-D/2+.10,D/2-.10])box(cabinet,green,0,5.50,z,W,.33,.25,.08);
-  panel(cabinet,glass,0,5.30,0,6.62,.035,5.16);
+  for(const x of [-W/2+.10,W/2-.10])box(cabinet,green,x,(5.50+extra),0,.24,.33,D,.08);
+  for(const z of [-D/2+.10,D/2-.10])box(cabinet,green,0,(5.50+extra),z,W,.33,.25,.08);
+  panel(cabinet,glass,0,(5.30+extra),0,6.62,.035,5.16);
   for(const x of [-3.09,3.09]){
-    box(cabinet,warmLight,x,5.14,0,.055,.045,4.9,.012);
-    box(cabinet,metal,x,5.03,0,.13,.12,4.98,.025);
+    box(cabinet,warmLight,x,(5.14+extra),0,.055,.045,4.9,.012);
+    box(cabinet,metal,x,(5.03+extra),0,.13,.12,4.98,.025);
   }
-  for(const z of [-2.36,2.36])box(cabinet,warmLight,0,5.12,z,6.18,.05,.052,.012);
+  for(const z of [-2.36,2.36])box(cabinet,warmLight,0,(5.12+extra),z,6.18,.05,.052,.012);
   const logo=texture(1024,128,(c,w,h)=>{
     c.fillStyle='#285e61';c.fillRect(0,0,w,h);c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff2d8';
     c.font='bold 65px system-ui';c.fillText('P L U S H   C L A W',w/2,h/2);
   });
-  mesh(cabinet,new T.PlaneGeometry(6.65,.26),new T.MeshBasicMaterial({map:logo}),0,5.5,front+.045);
+  mesh(cabinet,new T.PlaneGeometry(6.65,.26),new T.MeshBasicMaterial({map:logo}),0,(5.5+extra),front+.045);
   // Discrete reflections on glass edges, not opaque glare.
   const highlight=new T.MeshBasicMaterial({color:'#e0fcff',transparent:true,opacity:.12,depthWrite:false});
   for(const z of [-bin.z-.127,bin.z+.127]){
-    const reflection=panel(cabinet,highlight,-2.88,2.78,z,.052,4.45,.001);reflection.rotation.z=-.075;
+    const reflection=panel(cabinet,highlight,-2.88,(2.78+extra/2),z,.052,(4.45+extra),.001);reflection.rotation.z=-.075;
   }
   batch(cabinet);
-  const rail=group(scene,0,5.00);
+  const rail=group(scene,0,railHeight);
   box(rail,metal,0,0,0,6.54,.14,.20,.03);
   box(rail,darkMetal,0,.085,0,6.46,.065,.14,.02);
   for(const x of [-3.04,3.04])box(rail,green,x,0,0,.24,.27,.40,.06);
@@ -254,13 +260,11 @@ export function create(canvas,state){
   const fingerMeshes=[];
   for(let i=0;i<3;i++){
     const f=group(scene);
-    // The mesh follows the same polyline as the sphere collision chain.
-    line(f,metal,fingerPath,fingerRadius*.78);
-    for(const pt of fingerPath)ell(f,metal,...pt,fingerRadius*.78);
-    const last=fingerPath.at(-1),before=fingerPath.at(-2);
-    line(f,darkMetal,[before,last],fingerRadius*.83);
-    ell(f,darkMetal,...last,fingerRadius*.83);
-    ell(f,metal,0,0,0,.111);
+    // Each prong is a single swept steel bar with rounded ends, no knuckles.
+    const curve=new T.CatmullRomCurve3(fingerPath.map(p=>new T.Vector3(...p)));
+    mesh(f,new T.TubeGeometry(curve,40,fingerRadius*.92,12,false),metal);
+    ell(f,metal,...fingerPath[0],fingerRadius*.92);
+    ell(f,metal,...fingerPath.at(-1),fingerRadius*.92);
     batch(f);
     fingerMeshes.push(f);
   }
@@ -278,7 +282,7 @@ export function create(canvas,state){
   ground.rotation.x=-Math.PI/2;
   const size=new T.Vector2(),corner=new T.Vector3();
   const bounds=[];
-  for(const x of [-3.63,3.63])for(const y of [-2.47,5.72])for(const z of [-2.86,2.86])bounds.push(new T.Vector3(x,y,z));
+  for(const x of [-3.63,3.63])for(const y of [-2.47,5.72+extra])for(const z of [-2.86,2.86])bounds.push(new T.Vector3(x,y,z));
   let fitKey='',fitDistance=16;
   let quality=Math.min(devicePixelRatio,1.5),slowFrames=0,lastRender=0;
   return (s,view={yaw:.36,pitch:.37})=>{
@@ -297,7 +301,7 @@ export function create(canvas,state){
       renderer.setPixelRatio(quality);renderer.setSize(w,h,false);
       camera.aspect=w/h;camera.updateProjectionMatrix();
     }
-    const yaw=view.yaw,pitch=clamp(view.pitch,.13,.92),target=1.45;
+    const yaw=view.yaw,pitch=clamp(view.pitch,.13,.92),target=1.45+extra/2;
     function position(distance){
       camera.position.set(Math.sin(yaw)*Math.cos(pitch)*distance,target+Math.sin(pitch)*distance,Math.cos(yaw)*Math.cos(pitch)*distance);
       camera.lookAt(0,target,0);camera.updateMatrixWorld();
@@ -331,7 +335,7 @@ export function create(canvas,state){
     }
     rail.position.z=s.z;slide.position.x=s.x;
     palm.position.set(s.x,s.y,s.z);
-    cable.position.set(s.x,(s.y+5.0)/2,s.z);cable.scale.y=Math.max(.05,5.0-s.y);
+    cable.position.set(s.x,(s.y+railHeight)/2,s.z);cable.scale.y=Math.max(.05,railHeight-s.y);
     for(let i=0;i<3;i++){
       const body=s.fingers[i].body,m=fingerMeshes[i];
       m.position.set(body.position.x,body.position.y,body.position.z);

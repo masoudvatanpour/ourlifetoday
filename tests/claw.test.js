@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { start, step, drop, chute, total,cameraInput } from '../src/arcade/claw-physics.js';
+import { start, step, drop, advanceAim, chute, total,cameraInput } from '../src/arcade/claw-physics.js';
 import { fingerSamples, fingerRadius, toyParts } from '../src/arcade/claw-shapes.js';
+import {readCollection,addPrize,saveCollection,collectionEntries} from '../public/games/claw/collection.js';
 
 const h=1/120;
 function run(s,until,observe=()=>{}){
@@ -103,4 +104,38 @@ test('camera-relative joystick preserves travel direction at any orbit angle',()
   [x,z]=cameraInput(.3,.7,2*Math.PI);near(x,.3);near(z,.7);
   const s=start(1,0);for(let i=0;i<360;i++)step(s,h,-1,1);
   near(s.x,-2.8);near(s.z,2.02);
+});
+
+test('30-second aim timer drops once and resets for the next attempt',()=>{
+  const s=start(42,1);
+  assert.equal(s.aimRemaining,30);
+  assert.equal(advanceAim(s,29.9),false);
+  assert.equal(s.phase,'aim');
+  assert.equal(advanceAim(s,.11),true);
+  assert.equal(s.phase,'lower');
+  assert.equal(s.tries,1);
+  assert.equal(advanceAim(s,60),false);
+  assert.equal(s.tries,1);
+  finish(s);
+  if(s.phase==='aim')assert.equal(s.aimRemaining,30);
+});
+test('physical chute glass blocks a plush on the tray while keeping the prize hole open',()=>{
+  const s=start(42,1),t=s.toys[0],b=t.body;
+  b.position.set(chute.x+chute.width/2+.8,.55,chute.z);
+  b.quaternion.set(0,0,0,1);b.velocity.set(-2,0,0);b.angularVelocity.setZero();b.aabbNeedsUpdate=true;b.wakeUp();
+  for(let i=0;i<240;i++)step(s,h);
+  assert.ok(t.y>0&&t.x>chute.x+chute.width/2);
+  assert.equal(s.won,0);
+});
+test('collection stores only known won variants, merges duplicates, and tolerates denied storage',()=>{
+  const memory=new Map(),storage={getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v)};
+  const s=single();drop(s);finish(s);
+  assert.equal(s.prizes.length,1);
+  const c=readCollection(storage);addPrize(c,s.prizes[0]);addPrize(c,s.prizes[0]);
+  addPrize(c,{kind:'unknown',color:'#000000'});
+  assert.equal(saveCollection(storage,c),true);
+  assert.equal(collectionEntries(readCollection(storage))[0].count,2);
+  assert.deepEqual(readCollection(null),{});
+  assert.equal(saveCollection(null,c),false);
+  saveCollection(storage,{});assert.deepEqual(readCollection(storage),{});
 });
