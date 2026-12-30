@@ -176,8 +176,9 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
   return (
     <div className="shell directory">
       <div className="workspace">
-        <DirectoryHeader filters={filters} current={current} user={user}
+        <DirectoryHeader filtered={current !== 'All apps' || !!query.trim()} filters={filters} current={current} user={user}
           sessionLoading={sessionLoading} adminApps={adminApps}
+          canUseDaybook={canUseDaybook} onDaybook={() => setDaybook('opening')}
           onCategoryChange={label => { setCategory(label); setQuery(''); window.scrollTo(0, 0); }} />
         <main className="content">
           <header className="page-head">

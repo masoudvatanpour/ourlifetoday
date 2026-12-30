@@ -21,7 +21,7 @@
 @media screen {
   .olt-back-bar:has(.olt-app-title):not([hidden]) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) fit-content(52%);
+    grid-template-columns: minmax(0, 1fr) fit-content(44%) 44px;
     gap: 8px;
   }
   [data-game] .olt-back-bar:has(.olt-app-title):not([hidden]) { display: contents; }
@@ -77,4 +77,58 @@
   .olt-light > .olt-back { background:white; border:1px solid #dfe6e1; color:#164e3d; }
   .olt-light > .olt-back:hover { background:#edf3ed; }
   .olt-light > .olt-back:focus-visible { outline-color:#164e3d; }
+}
+
+.olt-back-bar .olt-menu-toggle {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #dfe6e1;
+  border-radius: 12px;
+  background: #fff;
+  color: #172420;
+  cursor: pointer;
+}
+[data-game] .olt-back-bar .olt-menu-toggle,
+.olt-back-bar .olt-back[hidden] ~ .olt-menu-toggle { display: none; }
+#olt-app-menu {
+  position: fixed;
+  inset: calc(var(--olt-bar-height) + 6px) max(12px, env(safe-area-inset-right)) auto auto;
+  box-sizing: border-box;
+  width: min(260px, calc(100vw - 24px));
+  max-height: 75dvh;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid #dfe6e1;
+  border-radius: 14px;
+  background: white;
+  color: #172420;
+  box-shadow: 0 8px 24px #17242026;
+  font: 700 14px/1.4 system-ui, sans-serif;
+  text-align: left;
+}
+#olt-app-menu:not(:popover-open) { display: none; }
+#olt-app-menu p { margin: 8px; overflow-wrap: anywhere; color: #5c6c65; }
+#olt-app-menu :is(a,button) {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: white;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+#olt-app-menu :is(a,button):hover { background: #edf3ed; }
+.olt-menu-toggle:focus-visible, #olt-app-menu :focus-visible { outline: 3px solid #418779; }
+@media (max-width:420px) {
+  .olt-back-bar > .olt-back { padding-inline: 5px; font-size: 13px; }
 }

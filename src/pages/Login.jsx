@@ -28,7 +28,7 @@ export default function Login() {
 
   return (
     <>
-    <AppHeader home signOut={false} />
+    <AppHeader home />
     <main className="login">
       <div className="login-panel panel">
         <AppGarden />

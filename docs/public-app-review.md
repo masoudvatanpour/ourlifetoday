@@ -1,5 +1,13 @@
 # Our Life Today public app review
 
+### Shared app menu · 29 December 2026
+
+Reassessed items 1–20 for each surface in the navigation review below. The visible header contains the title, a directory return when applicable and a menu. Account email, sign-out, authorized Daybook access and page actions are inside. Notifications remain in the directory menu.
+
+- 1–4, 7–9, 20 · Existing session and owner checks only. Dice remains public with optional account context. Standalone app menus defer session lookup until opened and discard account text on close. The script-free privacy page links to the directory account menu. No new stored fields or vendors.
+- 10–14 · Menu buttons have accessible names and 44px targets. React menus close on Escape or outside focus. Standalone pages use native popovers. Verify signed-in actions, device safe areas and screen readers on hardware.
+- 5–6, 15–19 · Existing findings stand for each app. No changes to forms, purchases, claims, media, audiences or terms.
+
 ### Shared app navigation · 29 December 2026
 
 Rechecked items 1–20 separately for All Apps, sign-in, Family Goals, Rental Brain, Reminders, Counters, Library Tracker, Dice Roller, Today's Workout, Little Wins Arcade, Weekly family planner, Privacy & help, the retired story link, Studio and its package viewer, Family Storybooks, Family OS, Finglish, Shopping list, Piano Coach, Mira, Benefits Hub, Widgets, Usage Reports, Message Bus, External Accounts and Connection Center.

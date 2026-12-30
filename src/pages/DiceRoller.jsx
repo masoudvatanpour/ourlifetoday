@@ -211,7 +211,7 @@ export default function DiceRoller() {
   }
 
   return <>
-    <AppHeader title="Dice Roller" signOut={false} />
+    <AppHeader title="Dice Roller" />
     <main className="content dice-page">
       <header className="page-head dice-head">
         <div>

@@ -21,8 +21,14 @@ aside{padding:0 1rem}footer a{padding:.6rem 0}
 @media(max-width:480px){th,td{font-size:.86rem;padding:.32rem}th:first-child{width:22%}}
 @media print{body{background:white;font-size:11pt}main{padding:0}nav,footer,.example{display:none}h1{font-size:24pt;margin:0}td{height: .68in}section{break-inside:avoid}}
 </style>
+<script type="module" src="/src/app-menu.js"></script>
 </head>
-<body><header class="olt-back-bar olt-light"><strong class="olt-app-title">Weekly family planner</strong><a class="olt-back" href="/apps/">← Back to All Apps</a></header><main>
+<body><header class="olt-back-bar olt-light"><strong class="olt-app-title">Weekly family planner</strong><a class="olt-back" href="/apps/">← Back to All Apps</a><button type="button" class="olt-menu-toggle" aria-label="Open app menu" popovertarget="olt-app-menu">
+  <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+</button>
+<div id="olt-app-menu" popover="auto" role="navigation" aria-label="App menu">
+  <a href="/apps/#account">Account menu</a>
+</div></header><main>
 <nav style="justify-content:flex-end"><button hidden id="print">Print planner</button></nav>
 <h1>Weekly family planner</h1>
 <p>Start with the busiest day. Write down what has a fixed time, who will handle it and what needs to be ready the night before. Leave a little space for changes.</p>

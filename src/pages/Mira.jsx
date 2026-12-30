@@ -116,7 +116,7 @@ export default function Mira({close}) {
   }
   const Frame=close?'dialog':'main';
   return <>
-    {!close && <AppHeader title="Mira" signOut={false} />}
+    {!close && <AppHeader title="Mira" />}
     <Frame ref={dialog} className="mira-frame" aria-label="Mira AI assistant" onCancel={()=>{stop();close?.()}}>
     <header><span className="mira-mark"><AudioLines aria-hidden/></span>
       <div><h1>Mira</h1><small>AI assistant · English</small></div>

@@ -57,10 +57,10 @@ export default function NotificationBell({uid}) {
   }
   const count=items?.filter(x=>!x.seen&&!x.snoozed).length||0;
   return <>
-    <button type="button" className="olt-quiet directory-menu-toggle relative"
+    <button type="button" className="directory-category relative"
       aria-label={error?'Notifications, refresh needed':`Notifications, ${count} unread groups`}
       onClick={()=>{dialog.current.showModal();poll.current?.refresh();}}>
-      <Bell aria-hidden/>
+      <Bell aria-hidden/>Notifications
       {(count>0||error)&&<span aria-hidden className="absolute top-0 right-0 rounded-full bg-red-800 text-white text-xs font-bold px-1.5">{error?'!':count}</span>}
     </button>
     <dialog ref={dialog} aria-labelledby="notification-heading" className="olt-alerts">

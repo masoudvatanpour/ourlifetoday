@@ -100,7 +100,8 @@ test('dice roller is a public directory app with local-only session state', () =
   assert.equal(formatTally({ rolls: 1, sum: 4 }), 'Avg 4.0 · 1 roll');
   assert.equal(allDiceHeld([{ held: true }, { held: true }]), true);
   assert.equal(allDiceHeld([{ held: true }, { held: false }]), false);
-  assert.match(page, /signOut=\{false\}/);
+  assert.ok(page.includes('<AppHeader title="Dice Roller" />'));
+  assert.ok(app.includes('<AuthProvider><DeferredPage><DiceRoller /></DeferredPage></AuthProvider>'));
   assert.match(page, /title="Dice Roller"/);
   assert.doesNotMatch(page, /localStorage|sessionStorage|indexedDB|supabase|fetch\(/);
   assert.doesNotMatch(lib, /localStorage|sessionStorage|Math\.random/);

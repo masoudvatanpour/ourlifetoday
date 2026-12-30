@@ -116,22 +116,12 @@ small, .text-gray-400, .text-gray-500 { color: var(--muted); }
 .entry-bar .brand span { flex: none; }
 .entry-bar.app-header {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, auto) fit-content(49%);
-  gap: 6px;
+  grid-template-columns: minmax(0, 1fr) fit-content(44%) 44px;
+  gap: 8px;
   flex: none;
 }
-.app-header .app-tools {
-  grid-area: 1 / 2;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
 .entry-bar.app-header .apps-return {
-  grid-area: 1 / 3;
+  grid-area: 1 / 2;
   justify-self: end;
   text-align: center;
   min-height: 44px;
@@ -141,13 +131,16 @@ small, .text-gray-400, .text-gray-500 { color: var(--muted); }
 }
 .entry-bar .apps-return svg { flex: none; }
 @media (max-width: 660px) {
-  .entry-bar.app-header { grid-template-columns: minmax(0, 1fr) fit-content(52%); }
-  .entry-bar.app-header .apps-return { grid-area: 1 / 2; padding-inline: 8px; }
-  .app-header .app-tools { grid-area: 2 / 1 / auto / -1; }
+  .entry-bar.app-header .apps-return { padding-inline: 8px; }
   .entry-bar .brand, .entry-bar a.brand { font-size: 16px; gap: 7px; }
 }
-@media (max-width: 360px) {
+@media (max-width: 420px) {
   .entry-bar .apps-return svg { display: none; }
+  .entry-bar.app-header { gap: 6px; grid-template-columns: minmax(0, 1fr) fit-content(40%) 44px; }
+  .entry-bar.app-header .apps-return { padding-inline: 5px; font-size: 13px; }
+}
+@media (max-width: 360px) {
+  .entry-bar.app-header .brand:not(a) span { display: none; }
 }
 /* On desktop the rail already owns the upper-left app name. */
 .rail + .workspace .entry-bar .brand { display: none; }

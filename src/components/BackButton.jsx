@@ -11,7 +11,7 @@ export default function BackButton({ profiles = false }) {
     navigate('/goals', { replace: true });
   }
   return (
-    <AppHeader title="Family Goals" signOut={!profiles}
+    <AppHeader title="Family Goals"
       extra={profiles && <button className="olt-quiet" onClick={back}><ArrowLeft aria-hidden />Profiles</button>} />
   );
 }

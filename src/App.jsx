@@ -237,7 +237,7 @@ export default function App() {
         <Route path="/studio/:id" element={<Session page="studio" />} />
         <Route path="/rentals/*" element={<Session page="rentals" />} />
         <Route path="/login" element={<Session page="login" />} />
-        <Route path="/dice" element={<DeferredPage><DiceRoller /></DeferredPage>} />
+        <Route path="/dice" element={<AuthProvider><DeferredPage><DiceRoller /></DeferredPage></AuthProvider>} />
         <Route path="/" element={<AuthProvider><Home /></AuthProvider>} />
         <Route path="/apps" element={<AuthProvider><AllApps /></AuthProvider>} />
         <Route path="*" element={<Navigate to="/apps/" replace />} />

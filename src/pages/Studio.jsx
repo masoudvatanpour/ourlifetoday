@@ -23,7 +23,7 @@ export default function Studio() {
     const title = id === 'classic-stories' ? 'Classic Storybooks'
       : page.content.match(/<title\b[^>]*>([^<]{1,100})<\/title>/i)?.[1].trim() || 'My Studio';
     return <div className="flex flex-col h-dvh">
-      <AppHeader title={title} signOut={false} />
+      <AppHeader title={title} />
       <iframe title={title} className="w-full min-h-0 flex-1 block" sandbox={page.shared ? 'allow-scripts allow-forms allow-downloads allow-modals allow-top-navigation-by-user-activation' : undefined} srcDoc={page.content} />
     </div>;
   }

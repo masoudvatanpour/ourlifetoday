@@ -1,4 +1,4 @@
-/* Directory-only navigation. Keep the Family Goals rails and other app headers unchanged. */
+/* Shared navigation and directory layout. */
 .directory .workspace { margin-left: 0; }
 .directory .workspace .directory-header { justify-content: space-between; }
 .directory .workspace .directory-header .brand {
@@ -9,24 +9,21 @@
   overflow-wrap: anywhere;
 }
 .directory-header .brand span { flex-shrink: 0; }
-.directory .directory-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-left: auto;
-}
-.directory .directory-header .directory-menu-toggle {
+.entry-bar .directory-menu-region .directory-menu-toggle {
   width: 44px;
   min-width: 44px;
   min-height: 44px;
   padding: 0;
   flex: none;
 }
-.directory .directory-header .directory-menu-toggle svg {
+.entry-bar .directory-menu-region .directory-menu-toggle svg {
   width: 22px;
   height: 22px;
 }
-.directory-menu-region { position: relative; }
+.directory-menu-region { position: relative; flex: none; }
+.app-header .directory-menu-region { grid-area: 1 / 3; }
+.directory-menu-region .directory-menu-toggle { display:flex; justify-content:center; align-items:center; }
+.directory-menu .directory-category { text-decoration:none; }
 .directory-menu {
   position: absolute;
   z-index: 30;
@@ -40,7 +37,7 @@
   box-shadow: 0 8px 24px #17242026;
 }
 .directory-menu[hidden] { display: none; }
-.directory .directory-menu .directory-category {
+.entry-bar .directory-menu .directory-category {
   display: flex;
   width: 100%;
   justify-content: flex-start;
@@ -63,9 +60,7 @@
   overflow-wrap: anywhere;
 }
 .directory-menu-account .olt-quiet { width: 100%; }
-@media (max-width: 735px) {
-  .directory .directory-header-actions { gap: 6px; }
-}
+
 .directory-admin { border-block:1px solid var(--line); margin-block:6px; padding-block:8px; }
 .directory-admin h2 { margin:2px 12px 4px; color:var(--muted); font-size:.875rem; font-weight:700; }
 .directory .directory-menu .directory-admin a { align-items:center; font-weight:600; border-radius:8px; white-space:normal; }

@@ -18,9 +18,9 @@ const gameEntries = {
 export default defineConfig({
   build: {
     rollupOptions: {
-      input: { main: 'index.html', workoutAgent: 'src/workout-agent.js' },
+      input: { main: 'index.html', workoutAgent: 'src/workout-agent.js', appMenu: 'src/app-menu.js' },
       output: {
-        entryFileNames: chunk => chunk.name === 'workoutAgent'
+        entryFileNames: chunk => chunk.name === 'appMenu' ? 'src/app-menu.js' : chunk.name === 'workoutAgent'
           ? 'src/workout-agent.js' : 'assets/[name]-[hash].js',
       },
     },

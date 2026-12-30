@@ -8,7 +8,6 @@ import { portfolio, money, types } from '../lib/rentals';
 import { today, formatDateDisplay } from '../lib/dateUtils';
 import { Brand } from '../components/Brand';
 import Editor from '../components/Editor';
-import SignOut from '../components/SignOut';
 import AppHeader from '../components/AppHeader';
 import './Rentals.css';
 
@@ -63,14 +62,14 @@ export default function Rentals() {
     <main className="content">
       <h1 className="mt-6">Rental Brain</h1>
       {!data && <p role="status">Loading portfolio…</p>}
-      {data === 'restricted' && <div className="space-y-4 mt-3"><p>This Google account doesn’t have rental access.</p><SignOut /></div>}
+      {data === 'restricted' && <div className="space-y-4 mt-3"><p>This Google account doesn’t have rental access.</p></div>}
       {data === 'error' && <button className="primary mt-4" onClick={() => { setData(null); setAttempt(n => n + 1); }}>Retry loading portfolio</button>}
     </main>
   </>);
-  return <Portfolio data={data} setData={setData} account={supabaseUser.email} />;
+  return <Portfolio data={data} setData={setData} />;
 }
 
-function Portfolio({ data, setData, account }) {
+function Portfolio({ data, setData }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const section = pathname.split('/')[2] || '';
@@ -183,7 +182,7 @@ function Portfolio({ data, setData, account }) {
         ))}
       </nav>
       <div className="workspace">
-        <AppHeader title="Rental Brain" extra={<small>{account}</small>} />
+        <AppHeader title="Rental Brain" />
         <main className="content">
           {isProperty && <Link to="/rentals/properties" className="inline-flex gap-2 items-center mb-5 text-sm"><ArrowLeft size={16} />Properties</Link>}
           <header className="page-head">

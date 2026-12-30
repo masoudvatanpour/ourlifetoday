@@ -127,9 +127,15 @@
   @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } .tab, .state-action, .skip-action, .undo-skip, .olt-back { transform:none !important; } }
 
 </style>
+<script type="module" src="/src/app-menu.js"></script>
 </head>
 <body class="app-static">
-<div class="olt-back-bar olt-light"><strong class="olt-app-title">Today's Workout</strong><a class="olt-back" href="/apps/">← Back to All Apps</a></div>
+<div class="olt-back-bar olt-light"><strong class="olt-app-title">Today's Workout</strong><a class="olt-back" href="/apps/">← Back to All Apps</a><button type="button" class="olt-menu-toggle" aria-label="Open app menu" popovertarget="olt-app-menu">
+  <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+</button>
+<div id="olt-app-menu" popover="auto" role="navigation" aria-label="App menu">
+  <a href="/apps/#account">Account menu</a>
+</div></div>
 <div class="wrap">
   <div role="status" aria-live="polite"><p id="source-warning" hidden></p></div>
   <p id="personal-warning" role="alert" hidden>Personal plans couldn’t refresh. Showing the last loaded plans.</p>

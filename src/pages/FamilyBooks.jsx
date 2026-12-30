@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { BookOpen, ChevronLeft, ChevronRight, LockKeyhole, Trash2 } from 'lucide-react';
+import { BookOpen, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import AppHeader from '../components/AppHeader';
 import './FamilyBooks.css';
@@ -107,10 +107,11 @@ export default function FamilyBooks() {
   const spread = book && page > 0 ? book.pages[page-1] : null;
   const image = art?.page === page && art?.bookId === book?.id ? art : null;
   return <>
-    <AppHeader title="Family Storybooks" extra={<span className="flex items-center gap-2 text-sm"><LockKeyhole size={15} aria-hidden /> Private family shelf</span>} />
+    <AppHeader title="Family Storybooks" />
     <main className="family-books">
     {!selected && <section className="fb-shelf">
       <div className="fb-hero">
+        <small>Private family shelf</small>
         <BookOpen size={30} aria-hidden />
         <h1 ref={shelfHeading} tabIndex={-1}>Our family stories</h1>
         <p>Keep the adventures that belong to your family.</p>
