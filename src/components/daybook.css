@@ -38,11 +38,6 @@ dialog.daybook {
   flex: 1;
   color: inherit;
 }
-.daybook h3 {
-  font-size: 1rem;
-  margin: 20px 0 4px;
-  color: #17463c;
-}
 .daybook button {
   display: inline-grid;
   place-items: center;
@@ -155,7 +150,94 @@ dialog.daybook {
 .daybook a svg {
   flex: none;
 }
-.daybook [role='alert'],
-.daybook section:first-of-type h3[data-urgent] {
+.daybook [role='alert'] {
   color: #913909;
+}
+.daybook {
+  scroll-padding-top: 74px;
+  --ink: #39564f;
+  --wash: #e6ede9;
+}
+.daybook [data-tone='urgent'] {
+  --ink: #982636;
+  --wash: #fce6e6;
+}
+.daybook [data-tone='today'] {
+  --ink: #804208;
+  --wash: #ffedcd;
+}
+.daybook [data-tone='upcoming'] {
+  --ink: #20547c;
+  --wash: #e1effb;
+}
+.daybook .db-overview {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 16px 0 20px;
+}
+.daybook .db-overview span {
+  text-align: center;
+  padding: 9px 2px;
+  border-radius: 12px;
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--wash);
+}
+.daybook .db-overview b {
+  display: block;
+  font-size: 1.4rem;
+  line-height: 1.25;
+}
+.daybook .db-group,
+.daybook .db-shopping {
+  margin-top: 12px;
+  background: white;
+  border-radius: 14px;
+}
+.daybook .db-group summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 11px 14px;
+  font-weight: 700;
+  background: var(--wash);
+  color: var(--ink);
+  border-radius: 14px;
+  list-style: none;
+}
+.daybook .db-group[open] summary {
+  border-radius: 14px 14px 0 0;
+}
+.daybook .db-group summary::-webkit-details-marker {
+  display: none;
+}
+.daybook .db-group summary span {
+  font-size: .85rem;
+  padding: 1px 8px;
+  background: white;
+  border-radius: 20px;
+}
+.daybook .db-group summary svg {
+  flex: none;
+  margin-left: auto;
+}
+.daybook .db-group[open] summary svg {
+  transform: rotate(180deg);
+}
+.daybook .db-group a,
+.daybook .db-shopping {
+  padding: 12px 14px;
+  border-bottom: none;
+}
+.daybook .db-group a + a {
+  border-top: 1px solid #d7e1da;
+}
+.daybook .db-group small {
+  margin-top: 3px;
+}
+.daybook .db-group strong {
+  color: var(--ink);
 }
