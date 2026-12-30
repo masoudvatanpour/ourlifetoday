@@ -1,18 +1,16 @@
 import {useState,useEffect} from 'react';
 import {useAuth} from '../lib/AuthContext';
 import {isStudioOwner} from '../lib/studioOwner';
-import {CalendarDays} from 'lucide-react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, CalendarDays } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Brand } from './Brand';
 import SignOut from './SignOut';
 
 export default function AppHeader({
   title = 'Our Life Today',
-  backHref = '/apps/',
-  backLabel = 'All apps',
+  home = false,
   signOut = true,
   extra = null,
-  brand = true,
 }) {
   const uid=useAuth()?.supabaseUser?.id;
   const [owner,setOwner]=useState(null);
@@ -25,15 +23,18 @@ export default function AppHeader({
     }).catch(()=>{});
     return ()=>controller.abort();
   },[uid,supported]);
+  const showDaybook = supported && uid && owner === uid;
   return (
-    <header className="entry-bar">
-      {brand ? <Brand title={title} /> : <span />}
-      <div className="flex items-center gap-2">
+    <header className="entry-bar app-header">
+      <Brand title={title} home={home} />
+      {(extra || showDaybook || signOut) && <div className="app-tools">
         {extra}
-        {supported && uid && owner===uid && <a className="olt-quiet" href="/apps/#daybook" aria-label="Open Daybook" title="Daybook"><CalendarDays aria-hidden size={19}/></a>}
-        <a className="olt-quiet" href={backHref}><ArrowLeft aria-hidden />{backLabel}</a>
+        {showDaybook && <a className="olt-quiet" href="/apps/#daybook" aria-label="Open Daybook" title="Daybook"><CalendarDays aria-hidden size={19}/></a>}
         {signOut && <SignOut />}
-      </div>
+      </div>}
+      <Link className="olt-quiet apps-return" to="/apps/" replace={home} reloadDocument={!home}>
+        <ArrowLeft aria-hidden />Back to All Apps
+      </Link>
     </header>
   );
 }

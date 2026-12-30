@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Weekly family planner</title>
+<link rel="stylesheet" href="/back-bar.css">
 <style>
 *{box-sizing:border-box}body{background:#f5f8f4;color:#162c24;font:1.05rem/1.55 system-ui;margin:0}
 main{max-width:50rem;margin:auto;padding:clamp(1rem,4vw,2.5rem)}
@@ -21,8 +22,8 @@ aside{padding:0 1rem}footer a{padding:.6rem 0}
 @media print{body{background:white;font-size:11pt}main{padding:0}nav,footer,.example{display:none}h1{font-size:24pt;margin:0}td{height: .68in}section{break-inside:avoid}}
 </style>
 </head>
-<body><main>
-<nav><a href="/">Our Life Today</a><button hidden id="print">Print planner</button></nav>
+<body><header class="olt-back-bar olt-light"><strong class="olt-app-title">Weekly family planner</strong><a class="olt-back" href="/apps/">← Back to All Apps</a></header><main>
+<nav style="justify-content:flex-end"><button hidden id="print">Print planner</button></nav>
 <h1>Weekly family planner</h1>
 <p>Start with the busiest day. Write down what has a fixed time, who will handle it and what needs to be ready the night before. Leave a little space for changes.</p>
 <p class="example"><strong>Example for Tuesday</strong> · Library pickup at 4 pm · Sam · Put the returns by the door on Monday night.</p>

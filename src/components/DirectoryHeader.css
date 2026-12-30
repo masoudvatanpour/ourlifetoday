@@ -4,7 +4,8 @@
 .directory .workspace .directory-header .brand {
   display: flex;
   min-width: 0;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
+  justify-content: flex-start;
   overflow-wrap: anywhere;
 }
 .directory-header .brand span { flex-shrink: 0; }
@@ -76,6 +77,4 @@ dialog.olt-alerts {
 }
 .olt-alerts::backdrop { background:#132a2480; }
 .olt-alerts a { display:flex; align-items:center; min-height:44px; }
-@media(max-width:420px) {
-  .directory-header .brand span { flex-shrink:1; min-width:0; }
-}
+

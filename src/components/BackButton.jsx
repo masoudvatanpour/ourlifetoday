@@ -1,8 +1,7 @@
 import { ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/AuthContext';
-import { Brand } from './Brand';
-import SignOut from './SignOut';
+import AppHeader from './AppHeader';
 
 export default function BackButton({ profiles = false }) {
   const navigate = useNavigate();
@@ -12,13 +11,7 @@ export default function BackButton({ profiles = false }) {
     navigate('/goals', { replace: true });
   }
   return (
-    <header className="entry-bar">
-      <Brand title="Family Goals" />
-      <div className="flex gap-3 items-center">
-        {profiles ? <button className="olt-quiet" onClick={back}><ArrowLeft />Profiles</button> :
-          <a className="olt-quiet" href="/apps/"><ArrowLeft />All apps</a>}
-        {!profiles && <SignOut />}
-      </div>
-    </header>
+    <AppHeader title="Family Goals" signOut={!profiles}
+      extra={profiles && <button className="olt-quiet" onClick={back}><ArrowLeft aria-hidden />Profiles</button>} />
   );
 }

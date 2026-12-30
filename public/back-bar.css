@@ -18,6 +18,27 @@
   box-shadow: 0 2px 8px #11132933;
 }
 
+@media screen {
+  .olt-back-bar:has(.olt-app-title):not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) fit-content(52%);
+    gap: 8px;
+  }
+  [data-game] .olt-back-bar:has(.olt-app-title):not([hidden]) { display: contents; }
+}
+.olt-app-title {
+  color: white;
+  font: 800 clamp(16px, 3vw, 19px)/1.2 system-ui, sans-serif;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+[data-game] .olt-app-title { display: none; }
+.olt-app-title + .olt-back {
+  justify-self: end;
+  text-align: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .olt-back-bar > .olt-back {
   box-sizing: border-box;
   display: inline-flex;
@@ -25,12 +46,12 @@
   justify-content: center;
   min-height: 44px;
   margin: 0;
-  padding: 0 20px;
+  padding: 6px clamp(8px, 2vw, 16px);
   border: 0;
   border-radius: 12px;
   background: #ffda57;
   color: #19182e;
-  font: 800 17px/1.25 system-ui, sans-serif;
+  font: 800 14px/1.25 system-ui, sans-serif;
   text-decoration: none;
   cursor: pointer;
   touch-action: manipulation;
@@ -50,6 +71,10 @@
   font:650 14px/1.4 system-ui,sans-serif; padding:12px 4px;
 }
 .olt-help:focus-visible { outline:3px solid white; }
-@media(max-width:350px) {
-  .olt-back-bar > .olt-back { font-size:15px; padding:0 12px; }
+@media screen {
+  .olt-back-bar.olt-light { background:white; border-bottom:1px solid #dfe6e1; box-shadow:none; }
+  .olt-light .olt-app-title { color:#172420; }
+  .olt-light > .olt-back { background:white; border:1px solid #dfe6e1; color:#164e3d; }
+  .olt-light > .olt-back:hover { background:#edf3ed; }
+  .olt-light > .olt-back:focus-visible { outline-color:#164e3d; }
 }

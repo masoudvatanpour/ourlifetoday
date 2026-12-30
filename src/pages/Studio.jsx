@@ -19,7 +19,14 @@ export default function Studio() {
     open();
     return () => controller.abort();
   }, [id]);
-  if (page) return <iframe title={id === 'classic-stories' ? 'Classic Storybooks' : 'My Studio'} className="w-full h-dvh block" sandbox={page.shared ? 'allow-scripts allow-forms allow-downloads allow-modals allow-top-navigation-by-user-activation' : undefined} srcDoc={page.content} />;
+  if (page) {
+    const title = id === 'classic-stories' ? 'Classic Storybooks'
+      : page.content.match(/<title\b[^>]*>([^<]{1,100})<\/title>/i)?.[1].trim() || 'My Studio';
+    return <div className="flex flex-col h-dvh">
+      <AppHeader title={title} signOut={false} />
+      <iframe title={title} className="w-full min-h-0 flex-1 block" sandbox={page.shared ? 'allow-scripts allow-forms allow-downloads allow-modals allow-top-navigation-by-user-activation' : undefined} srcDoc={page.content} />
+    </div>;
+  }
   return <><AppHeader title="My Studio" /><main className="content">
     <p role="status" className="mt-5">{page === null ? 'Opening…' : 'This app is unavailable for this account.'}</p></main></>;
 }

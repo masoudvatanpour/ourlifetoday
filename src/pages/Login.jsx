@@ -1,9 +1,9 @@
-import { Link, useLocation } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
+import AppHeader from '../components/AppHeader';
 import { returnRoute } from '../lib/returnRoute';
 import { useState } from 'react';
 import { useAuth } from '../lib/AuthContext';
-import { Brand, AppGarden } from '../components/Brand';
+import { AppGarden } from '../components/Brand';
 
 export default function Login() {
   const location = useLocation();
@@ -28,10 +28,7 @@ export default function Login() {
 
   return (
     <>
-    <header className="entry-bar">
-      <Brand home />
-      <Link className="olt-quiet" to="/apps/" replace><ArrowLeft size={16} aria-hidden />All apps</Link>
-    </header>
+    <AppHeader home signOut={false} />
     <main className="login">
       <div className="login-panel panel">
         <AppGarden />

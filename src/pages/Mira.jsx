@@ -3,6 +3,7 @@ import {Mic,MicOff,PhoneOff,X,AudioLines} from 'lucide-react';
 import {useAuth} from '../lib/AuthContext';
 import {supabase} from '../lib/supabase';
 import {sources,lookupForCall} from '../lib/mira';
+import AppHeader from '../components/AppHeader';
 import './mira.css';
 
 export default function Mira({close}) {
@@ -114,10 +115,12 @@ export default function Mira({close}) {
     }catch{if(current.current===s)stop('Microphone unavailable.')}
   }
   const Frame=close?'dialog':'main';
-  return <Frame ref={dialog} className="mira-frame" aria-label="Mira AI assistant" onCancel={()=>{stop();close?.()}}>
+  return <>
+    {!close && <AppHeader title="Mira" signOut={false} />}
+    <Frame ref={dialog} className="mira-frame" aria-label="Mira AI assistant" onCancel={()=>{stop();close?.()}}>
     <header><span className="mira-mark"><AudioLines aria-hidden/></span>
       <div><h1>Mira</h1><small>AI assistant · English</small></div>
-      {close?<button aria-label="Close Mira" onClick={()=>{stop();close()}}><X/></button>:<a href="/apps/">All apps</a>}
+      {close && <button aria-label="Close Mira" onClick={()=>{stop();close()}}><X/></button>}
     </header>
     <div hidden={!busy}>
       <video ref={video} autoPlay playsInline muted/>
@@ -145,5 +148,5 @@ export default function Mira({close}) {
         <button className="mira-end" onClick={()=>stop()}><PhoneOff/>{live?'End call':'Cancel'}</button>
       </>}
     </div>
-  </Frame>
+  </Frame></>
 }

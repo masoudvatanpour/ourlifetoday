@@ -183,10 +183,7 @@ function Portfolio({ data, setData, account }) {
         ))}
       </nav>
       <div className="workspace">
-        <header className="entry-bar">
-          <a className="olt-quiet" href="/apps/"><ArrowLeft />All apps</a>
-          <div className="flex gap-3 items-center"><small>{account}</small><SignOut /></div>
-        </header>
+        <AppHeader title="Rental Brain" extra={<small>{account}</small>} />
         <main className="content">
           {isProperty && <Link to="/rentals/properties" className="inline-flex gap-2 items-center mb-5 text-sm"><ArrowLeft size={16} />Properties</Link>}
           <header className="page-head">

@@ -1,5 +1,12 @@
 # Our Life Today public app review
 
+### Shared app navigation · 29 December 2026
+
+Rechecked items 1–20 separately for All Apps, sign-in, Family Goals, Rental Brain, Reminders, Counters, Library Tracker, Dice Roller, Today's Workout, Little Wins Arcade, Weekly family planner, Privacy & help, the retired story link, Studio and its package viewer, Family Storybooks, Family OS, Finglish, Shopping list, Piano Coach, Mira, Benefits Hub, Widgets, Usage Reports, Message Bus, External Accounts and Connection Center.
+
+- 10–14 · Observed in source and representative Chromium layouts from 320 to 1440px. The directory brand aligns left. App names and Back to All Apps occupy opposite ends of the header. Secondary controls can wrap below. Existing keyboard links and focus styles remain. Verify physical iOS safe areas, signed-in account controls and screen reader behavior on device.
+- 1–9 and 15–20 · Existing findings unchanged per surface. The link goes to the public directory without user data. Studio titles are rendered as text after access checks. No new storage, third parties, purchases, media or access grants. In-game exits and embedded dialog controls retain their existing destinations.
+
 ### Directory and sign-in · 29 December 2026
 
 Reviewed checks 1–20 for each header. The house and Our Life Today name share one keyboard-accessible link to the existing public All apps route. Directory activation clears the category and search and closes the menu. Sign-in uses the existing return destination. Checks 10–14 cover the link name, decorative icon and 44px minimum height. Verify focus and reflow on a phone. Checks 1–9 and 15–20 remain unchanged for both surfaces. No new data, providers, artwork, access or purchase paths.

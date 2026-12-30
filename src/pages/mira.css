@@ -2,7 +2,7 @@
 dialog.mira-frame{position:fixed;inset:auto max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) auto;margin:0;max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain}
 .mira-frame::backdrop{background:#0c253754}
 .mira-frame header,.mira-actions,.mira-frame button,.mira-frame label,.mira-mark{display:flex;align-items:center;gap:10px}
-.mira-frame header>:last-child{margin-left:auto}
+dialog.mira-frame header>button{margin-left:auto}
 .mira-frame h1,.mira-frame h2{font-size:22px;font-weight:750;line-height:1.2;margin:0}
 .mira-frame h2{margin-top:24px}
 .mira-frame p{margin:12px 0;font-size:15px;overflow-wrap:anywhere}
