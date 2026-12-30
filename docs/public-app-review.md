@@ -1032,3 +1032,30 @@ The signed-in Studio owner sees previously saved entries for the selected Pacifi
 | 18 Rights | N/A — no additional assets. |
 | 19 Local laws | Verify — existing jurisdiction review remains open. |
 | 20 Other | Verify — escaped text and existing Studio owner policy. Live account switch and device checks pending. |
+
+### 2026-12-30 · Meal Planner and All Apps
+
+Private family tool on the main origin. The directory replaces an authorized legacy destination once. Direct entry uses Session and repeats the Studio catalog check. Browser tests used synthetic identities and local storage. Verify hosted OAuth and actual grants separately.
+
+| Check | Meal Planner | All Apps |
+|---|---|---|
+| 1 Privacy | Observed local storage notice in backup controls | Observed existing footer unchanged |
+| 2 Terms | Observed existing account terms unchanged | Observed unchanged |
+| 3 Storage | Observed account-specific local records until site data cleared | Observed no new storage |
+| 4 Consent | N/A no new optional cookies | N/A unchanged |
+| 5 Refunds | N/A no sale | N/A no new offer |
+| 6 Forms | Observed user-selected backup and confirmation | N/A no new fields |
+| 7 Minimization | Observed device-only plans and history, no records in links | Observed authorized card only |
+| 8 Tracking | Observed no added tracker | Observed no added tracker |
+| 9 Embeds | Observed old external fonts and login removed | Observed internal destination |
+| 10 Accessibility | Observed 360px layout, verify screen reader | Observed standard tile |
+| 11 Alternatives | Observed text recipe names | Observed titled card |
+| 12 Contrast | Verify focus and contrast on devices | Verify tile on devices |
+| 13 Keyboard | Observed native selects and forms, verify full tab sequence | Observed existing link control |
+| 14 Labels | Observed explicit delete and restore prompts | Observed destination name |
+| 15 Reviews | N/A none | N/A none |
+| 16 Claims | Observed no nutrition claims | Observed descriptive label |
+| 17 Operator | Verify existing support details | Verify existing support details |
+| 18 Rights | Observed starter recipes from previous deployment, verify rights before broader release | Observed existing icon |
+| 19 Jurisdiction | Verify before audience expansion | Verify before audience expansion |
+| 20 Other | Observed browser storage readable locally. No automatic cross-origin transfer. Starter recipe assets are public. | Observed legacy card replaced after catalog check |

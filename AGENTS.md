@@ -24,6 +24,7 @@ Use the applicable skill(s) below **in addition to** the public-app-review skill
 | Counters | [olt-daily-counters](.agents/skills/olt-daily-counters/SKILL.md) |
 | Reminders and schedules | [olt-reminders](.agents/skills/olt-reminders/SKILL.md) |
 | Family Storybooks and classic narration | [olt-family-storybooks](.agents/skills/olt-family-storybooks/SKILL.md) |
+| Meal Planner, recipes and backups | [olt-studio-access](.agents/skills/olt-studio-access/SKILL.md) |
 | Family OS, local planner and backups | [olt-studio-access](.agents/skills/olt-studio-access/SKILL.md) |
 | My Studio catalog, access and encrypted packages | [olt-studio-access](.agents/skills/olt-studio-access/SKILL.md) |
 | External Accounts, Today’s Workout and scheduled gym feed | [olt-workout-feed](.agents/skills/olt-workout-feed/SKILL.md) |

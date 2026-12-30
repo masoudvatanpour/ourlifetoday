@@ -19,6 +19,7 @@ import ParentKids from './pages/ParentKids';
 import ParentGoals from './pages/ParentGoals';
 import ParentReport from './pages/ParentReport';
 
+const MealPlanner = lazy(() => import('./pages/MealPlanner'));
 const FamilyPlanner = lazy(() => import('./pages/FamilyPlanner'));
 const Mira = lazy(() => import('./pages/Mira'));
 const Shopping = lazy(() => import('./pages/Shopping'));
@@ -155,6 +156,7 @@ function SessionContent({ page }) {
   if (page === 'external-accounts') return <DeferredPage key={supabaseUser.id + page}><OwnerOnly userId={supabaseUser.id}><ExternalAccounts /></OwnerOnly></DeferredPage>;
   if (page === 'connections') return <DeferredPage key={supabaseUser.id + page}><Connections key={supabaseUser.id} /></DeferredPage>;
   if (page === 'shopping') return <DeferredPage key={supabaseUser.id + page}><Shopping key={supabaseUser.id} /></DeferredPage>;
+  if (page === 'meals') return <DeferredPage key={supabaseUser.id + page}><MealPlanner uid={supabaseUser.id} /></DeferredPage>;
   if (page === 'planner') return <DeferredPage key={supabaseUser.id + page}><FamilyPlanner uid={supabaseUser.id} /></DeferredPage>;
   if (page === 'studio') return <DeferredPage key={supabaseUser.id + page}><Studio key={supabaseUser.id + pathname} /></DeferredPage>;
   if (page === 'reminders') return <DeferredPage key={supabaseUser.id + page}><Reminders key={supabaseUser.id} /></DeferredPage>;
@@ -233,6 +235,7 @@ export default function App() {
         <Route path="/admin/connections" element={<Session page="connections" />} />
         <Route path="/studio/connections" element={<Navigate to="/admin/connections" replace />} />
         <Route path="/admin/token-generator" element={<Navigate to="/admin/connections#worker" replace />} />
+        <Route path="/studio/meal-planner" element={<Session page="meals" />} />
         <Route path="/studio/family-os" element={<Session page="planner" />} />
         <Route path="/studio/:id" element={<Session page="studio" />} />
         <Route path="/rentals/*" element={<Session page="rentals" />} />

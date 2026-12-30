@@ -1,0 +1,53 @@
+.meals {
+  color: #193e35;
+  overflow-wrap: anywhere;
+}
+.meals nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-bottom: 1rem;
+}
+.meals nav button {
+  flex: 1;
+}
+.meals :is(button, input:not([type="checkbox"]), select, textarea, section) {
+  background: white;
+  border: 1px solid #70887f;
+  color: inherit;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0.5rem;
+  border-radius: 0.75rem;
+}
+.meals section {
+  padding: 1rem;
+  border-color: #d0dfd8;
+}
+.meals button {
+  font-weight: 600;
+  min-width: 44px;
+}
+.meals button:disabled {
+  opacity: 0.6;
+}
+.meals button:is([aria-pressed="true"], .primary) {
+  background: #165745;
+  color: white;
+}
+.meals h2,
+.meals h3 {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+.meals h3 {
+  margin-top: 1rem;
+}
+.meals textarea {
+  display: block;
+  width: 100%;
+}
+.meals :focus-visible {
+  outline: 3px solid #a34506;
+  outline-offset: 2px;
+}
