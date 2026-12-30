@@ -914,3 +914,14 @@ Public family game including children. Catalog, embedded player and direct free/
 - 18 Observed · Unicode symbols rendered by system fonts. No new downloaded assets.
 - 19 Verify · Existing child audience and jurisdiction review still applies.
 - 20 Observed · Fixed sizes only, no new user content, vendor or private data access.
+
+### 29 December 2026 — Plush Claw countdown, glass guard and trophies
+
+Affected public surfaces: signed-out direct and embedded Plush Claw (both trailing slash variants), and shared Privacy & help notice. Arcade catalog and All Apps entry unchanged.
+- 1–4: Privacy notice and collection dialog now disclose local browser toy variant counts, shared-device visibility and removal; no account, cookies, tracking or consent inputs added. Existing legal review remains open.
+- 5–6: N/A free gameplay; no purchases, forms or permissions.
+- 7–9: Only anonymous known toy varieties and counts stored in a single local key; explicit clear and browser storage removal, no new vendor, transmission or tracking. Storage denial gracefully retains session memory. Existing host logging verification remains.
+- 10–14: Native trophy and close buttons, focus return, Escape closes collection, status and numeric timer, keyboard/touch aim and pause, collection freezes countdown, clear requires confirmation. Canvas has a named plan-view alternative; verify physical-device, contrast and nonvisual spatial play.
+- 15–16: No reviews or claims of exact physics; actual physical chute deliveries increment trophies; 22 toys and 30-second countdown are simulation values, same guard and cabinet dimensions in both views.
+- 17–20: Operator, original artwork and local dependencies unchanged, no new data recipients, payments or private assets; children's privacy and jurisdiction review remain pending.
+Privacy & help separately reassessed checks 1–9 and 15–20: only descriptive notice changed, no storage added on the notice page, no new recipients, claims beyond implemented behavior, payments or assets. Checks 10–14: existing semantic paragraphs and navigation retained.

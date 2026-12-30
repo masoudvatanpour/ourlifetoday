@@ -1,15 +1,48 @@
-import { start, step, drop, total, chute, isSettled, cameraInput } from './physics.js';
+import { start, step, drop, total, chute, guardPanels, advanceAim, isSettled, cameraInput } from './physics.js';
+import {readCollection,addPrize,saveCollection,collectionEntries} from './collection.js';
 
 const el=id=>document.getElementById(id);
-const stick=el('stick'),button=el('drop'),pause=el('pause');
+const stick=el('stick'),button=el('drop'),pause=el('pause'),prizes=el('prizes');
+const storage=(()=>{try{return localStorage;}catch{return null;}})();
+let collection=readCollection(storage),recorded=0,storageOK=!!storage;
+function blocked(){return paused||prizes.open;}
+function newRound(){state=start();recorded=0;}
+function showCollection(){
+  const entries=collectionEntries(collection),shelf=el('shelf');
+  shelf.replaceChildren();
+  for(const entry of entries){
+    const card=document.createElement('li'),art=document.createElement('span'),name=document.createElement('strong'),count=document.createElement('span');
+    art.className='prize-art';art.style.setProperty('--plush',entry.color);art.textContent=entry.icon;art.setAttribute('aria-hidden','true');
+    name.textContent=entry.name;count.className='prize-count';count.textContent='×'+entry.count;
+    card.append(art,name,count);shelf.append(card);
+  }
+  el('empty-collection').hidden=entries.length>0;
+  el('clear-collection').disabled=!entries.length;
+  el('collection-count').textContent=entries.reduce((n,e)=>n+e.count,0)+' prizes · '+entries.length+' varieties';
+  el('collection-storage').textContent=storageOK?'Saved in this browser on this device.':'Collection can only be kept during this play session.';
+}
+el('collection').onclick=()=>{showCollection();prizes.showModal();sync();};
+el('close-collection').onclick=()=>prizes.close();
+prizes.onclose=()=>{el('collection').focus();sync();};
+prizes.oncancel=e=>{e.preventDefault();prizes.close();};
+el('clear-collection').onclick=()=>{
+  if(!confirm('Clear all collected plushies from this browser?'))return;
+  collection={};storageOK=saveCollection(storage,collection);showCollection();
+};
+// The embedding Arcade also uses Escape to exit, so close our dialog first.
+window.addEventListener('keydown',e=>{
+  if(prizes.open&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();prizes.close();}
+},true);
+
 const defaultView={yaw:.32,pitch:.40,zoom:1};
 const view={...defaultView};
 let canvas=document.querySelector('canvas'),state=start(),paused=false,sleeping=false;
-let pointer=null,x=0,z=0,frame,last=0,accumulator=0;
+let pointer=null,x=0,z=0,frame,last=0,accumulator=0,dirty=true;
 const keys=new Set();
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function wake(){
-  if(paused||document.hidden){if(render)render(state,view);return;}
+  dirty=true;
+  if(blocked()||document.hidden){if(render)render(state,view);return;}
   if(!sleeping)return;
   sleeping=false;last=performance.now();accumulator=0;frame=requestAnimationFrame(tick);
 }
@@ -23,7 +56,7 @@ function move(e){
   x=u/d;z=v/d;stick.firstChild.style.transform='translate('+x*49+'%,'+z*49+'%)';
 }
 stick.onpointerdown=e=>{
-  if(pointer!==null||paused||state.phase!=='aim')return;
+  if(pointer!==null||blocked()||state.phase!=='aim')return;
   wake();pointer=e.pointerId;stick.setPointerCapture(pointer);move(e);
 };
 stick.onpointermove=move;
@@ -69,28 +102,28 @@ function orbitInput(c){
 window.onresize=()=>{if(render)render(state,view);wake();};
 window.onblur=resetInput;
 window.onkeydown=e=>{
-  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(prizes.open||e.altKey||e.ctrlKey||e.metaKey)return;
   if(e.key.startsWith('Arrow')){
     e.preventDefault();keys.add(e.key);wake();
   }else if(e.code==='KeyQ'||e.code==='KeyE'){
     e.preventDefault();rotate(e.code==='KeyQ'?-.11:.11);
   }else if(e.code==='KeyR'&&!e.repeat){home();}
-  else if(e.code==='Space'&&![pause,el('restart'),el('orbit-left'),el('orbit-right'),el('orbit-home')].includes(e.target)){
+  else if(e.code==='Space'&&![pause,el('restart'),el('orbit-left'),el('orbit-right'),el('orbit-home'),el('collection')].includes(e.target)){
     e.preventDefault();if(!e.repeat)button.click();
   }else if(e.code==='KeyP'&&!e.repeat)pause.click();
 };
 window.onkeyup=e=>keys.delete(e.key);
 button.onclick=()=>{
-  if(paused)return;
+  if(blocked())return;
   resetInput();
-  if(state.phase==='complete')state=start();else drop(state);
+  if(state.phase==='complete')newRound();else drop(state);
   wake();
 };
-el('restart').onclick=()=>{state=start();paused=false;sync();};
+el('restart').onclick=()=>{newRound();paused=false;sync();};
 pause.onclick=()=>{paused=!paused;sync();};
 document.onvisibilitychange=sync;
 function sync(){
-  sleeping=false;cancelAnimationFrame(frame);resetInput();last=0;accumulator=0;
+  dirty=true;sleeping=false;cancelAnimationFrame(frame);resetInput();last=0;accumulator=0;
   pause.textContent=paused?'▶':'Ⅱ';
   pause.title=paused?'Resume':'Pause';pause.setAttribute('aria-label',pause.title+' game');
   if(!document.hidden)frame=requestAnimationFrame(tick);
@@ -109,7 +142,9 @@ function plan(c){
       ctx.save();ctx.translate(a.x*100,a.z*100);ctx.rotate(-v.yaw);
       ctx.fillText({bear:'🐻',kitten:'🐱',bunny:'🐰',panda:'🐼'}[a.kind],0,0);ctx.restore();
     }
-    // Project actual finger joint positions, not a proximity ring.
+    ctx.fillStyle='#b4e8ea';
+    for(const g of guardPanels)ctx.fillRect((g.x-g.w/2)*100,(g.z-g.d/2)*100,g.w*100,g.d*100);
+    // Project actual finger positions, not a proximity ring.
     ctx.lineWidth=15;ctx.strokeStyle='#dce4e7';ctx.lineCap='round';
     for(const f of s.fingers){
       ctx.beginPath();ctx.moveTo(s.x*100,s.z*100);
@@ -132,28 +167,37 @@ orbitInput(canvas);
 function set(node,value){if(node.textContent!==value)node.textContent=value;}
 function tick(now){
   const s=state,key=k=>Number(keys.has('Arrow'+k));
-  const dt=last?Math.min(.25,(now-last)/1000):0;last=now;
+  const elapsed=last?Math.max(0,(now-last)/1000):0,dt=Math.min(.25,elapsed);last=now;
   // Fixed timestep: regular collision sweeps and consistent motor forces at
   // every device refresh rate, with bounded work on slow frames.
-  if(!paused){
-    accumulator=Math.min(.25,accumulator+dt);
+  const idle=s.phase==='aim'&&s.time>2&&!keys.size&&!x&&!z&&Math.hypot(s.vx,s.vz)<.001&&isSettled(s);
+  if(!blocked()){
+    if(advanceAim(s,elapsed)){resetInput();dirty=true;}
+    accumulator=idle&&s.phase==='aim'?0:Math.min(.25,accumulator+dt);
     const u=x+key('Right')-key('Left'),v=z+key('Down')-key('Up');
     const [dx,dz]=cameraInput(u,v,view.yaw);
     for(let i=0;i<30&&accumulator>=1/120;i++){
       step(s,1/120,dx,dz);accumulator-=1/120;
     }
   }
+  while(recorded<s.prizes.length){
+    addPrize(collection,s.prizes[recorded++]);storageOK=saveCollection(storage,collection);
+  }
   const finished=s.phase==='complete';
+  const timer=el('timer'),remaining=Math.ceil(s.aimRemaining);
+  set(timer,s.phase==='aim'?remaining+'s':'—');
+  timer.classList.toggle('urgent',s.phase==='aim'&&remaining<=5);
+
   const messages={aim:'Position the claw',lower:'Lowering…',close:'Gripping…',
     lift:'Lifting…',carry:'Returning to chute…',release:'Releasing…',
     reset:s.collected?'Prize collected!':'Try again',complete:'All '+total+' collected!'};
   set(el('status'),paused?'Paused':messages[s.phase]);
   set(el('score'),s.won+' / '+s.total);
   set(button,finished?'PLAY':'DROP');
-  button.disabled=paused||(!finished&&s.phase!=='aim');
-  render(s,view);
-  sleeping=finished||(s.phase==='aim'&&s.time>2&&!keys.size&&!x&&!z&&Math.hypot(s.vx,s.vz)<.001&&isSettled(s));
-  if(!sleeping&&!paused&&!document.hidden)frame=requestAnimationFrame(tick);
+  button.disabled=blocked()||(!finished&&s.phase!=='aim');
+  if(dirty||!idle||s.phase!=='aim')render(s,view);dirty=false;
+  sleeping=finished;
+  if(!sleeping&&!blocked()&&!document.hidden)frame=requestAnimationFrame(tick);
 }
-if(matchMedia('(pointer:fine)').matches)set(el('help'),'Drag to orbit · Q / E rotate · Arrows aim · Space drops');
+if(matchMedia('(pointer:fine)').matches)set(el('help'),'Drag to orbit · Q / E rotate · Arrows aim · Space drops · Auto-drop at 0');
 sync();

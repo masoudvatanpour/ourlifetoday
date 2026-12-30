@@ -17,7 +17,9 @@
   <main class="machine">
     <header>
       <strong>Plush <em>Claw</em></strong>
-      <span id="score"></span>
+      <span id="score" aria-label="Prizes this round"></span>
+      <span id="timer" role="timer" aria-label="Seconds left to aim">30s</span>
+      <button id="collection" aria-label="Open prize collection" title="Collection">🏆</button>
       <button id="restart" aria-label="Restart game" title="Restart">↻</button>
       <button id="pause" aria-label="Pause game" title="Pause">II</button>
     </header>
@@ -36,7 +38,19 @@
       <button id="stick" aria-label="Move claw with joystick or arrow keys" aria-describedby="help"><i></i></button>
       <button id="drop">DROP</button>
     </footer>
-    <small id="help">Drag machine to rotate · Pinch to zoom · Joystick aims</small>
+    <small id="help">Drag machine to rotate · Pinch to zoom · Joystick aims · Auto-drop at 0</small>
   </main>
+  <dialog id="prizes" aria-labelledby="collection-title">
+    <div class="collection-head">
+      <div><h1 id="collection-title">My collection</h1><p id="collection-count"></p></div>
+      <button id="close-collection" aria-label="Close collection">×</button>
+    </div>
+    <div id="recap-content"><ul id="shelf" aria-label="Collected plushies"></ul>
+      <p id="empty-collection">No prizes yet. Catch a plushie to start your collection!</p></div>
+    <div class="collection-foot">
+      <small id="collection-storage">Saved on this device only.</small>
+      <button id="clear-collection" type="button">Clear collection</button>
+    </div>
+  </dialog>
 </body>
 </html>

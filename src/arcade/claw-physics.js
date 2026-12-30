@@ -1,7 +1,7 @@
 import * as C from 'cannon-es';
 import { total, kinds, bin, chute, rest, fingerRadius, pivotRadius, openAngle, closedAngle,
-  fingerYaw, fingerSamples, toyParts, toySpec } from './claw-shapes.js';
-export { total, kinds, chute, rest };
+  guardPanels, guardHeight, aimSeconds, fingerYaw, fingerSamples, toyParts, toySpec } from './claw-shapes.js';
+export { total, kinds, chute, rest, guardPanels, guardHeight, aimSeconds };
 export { cameraInput } from './claw-shapes.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const V=(x=0,y=0,z=0)=>new C.Vec3(x,y,z);
@@ -26,8 +26,9 @@ function cabinet(world,mat){
   for(const [xa,xb,za,zb] of [[l,x0,b,f],[x1,r,b,f],[x0,x1,b,z0],[x0,x1,z1,f]]){
     box(world,mat,(xa+xb)/2,-.10,(za+zb)/2,xb-xa,.20,zb-za);
   }
-  for(const x of [l-.10,r+.10])box(world,mat,x,2.55,0,.20,5.5,5.5);
-  for(const z of [b-.10,f+.10])box(world,mat,0,2.55,z,7.1,5.5,.20);
+  for(const x of [l-.10,r+.10])box(world,mat,x,bin.height/2,0,.20,bin.height+.2,5.5);
+  for(const z of [b-.10,f+.10])box(world,mat,0,bin.height/2,z,7.1,bin.height+.2,.20);
+  for(const g of guardPanels)box(world,mat,g.x,guardHeight/2,g.z,g.w,guardHeight,g.d);
   // A short rim opens into a wider receiving compartment. A long straight
   // shaft would wedge a sideways plush against high-friction walls.
   for(const x of [x0-.08,x1+.08])box(world,mat,x,-.19,chute.z,.16,.25,chute.depth+.16);
@@ -95,7 +96,7 @@ function worldSetup(){
   cabinet(world,tray);
   return {world,fabric,steel};
 }
-function phase(s,name){s.phase=name;s.time=0;}
+function phase(s,name){s.phase=name;s.time=0;if(name==='aim')s.aimRemaining=aimSeconds;}
 function syncToys(s){
   for(const t of s.toys){
     const b=t.body;
@@ -107,9 +108,9 @@ export function start(seed=Math.floor(Math.random()*4294967296),count=total){
   const rand=random(seed),{world,fabric,steel}=worldSetup();
   const slots=[[-2.45,-1.65],[-.9,-1.7],[.55,-1.7],[2.1,-1.6],[-2.45,-.1],[-.9,-.1],
     [.65,-.1],[2.2,-.05],[-.85,1.55],[.65,1.60],[2.2,1.55],
-    [-1.65,-1.05],[0,-1.02],[1.5,-.9],[-.05,.73],[1.45,.76],[-1.7,-.12],[2.1,1.1]];
+    [-1.65,-1.05],[0,-1.02],[1.5,-.9],[-.05,.73],[1.45,.76],[-1.7,-.12],[2.1,1.1],[-2.1,-1.7],[-.4,-.7],[1.7,-1.7],[1.9,.1]];
   const toys=slots.slice(0,count).map(([x,z],id)=>toy(world,fabric,toySpec(id),
-    V(x+(rand()-.5)*.28,id<11?1.0:2.8,z+(rand()-.5)*.28),rand));
+    V(x+(rand()-.5)*.28,id<11?1.0:id<18?2.8:4.2,z+(rand()-.5)*.28),rand));
   // Settle only prizes; no moving machine can interfere with loading.
   for(let i=0;i<300;i++)world.step(DT);
   for(let pass=0;pass<3;pass++){
@@ -123,9 +124,16 @@ export function start(seed=Math.floor(Math.random()*4294967296),count=total){
   }
   const machine=claw(world,steel);
   const s={world,fabric,...machine,toys,total:count,x:0,y:rest,z:0,vx:0,vz:0,
-    grip:0,phase:'aim',time:0,tries:0,won:0,held:null,collected:false,contactCount:0};
+    grip:0,phase:'aim',time:0,aimRemaining:aimSeconds,prizes:[],tries:0,won:0,held:null,collected:false,contactCount:0};
 
   syncToys(s);return s;
+}
+// Real visible play time, independent of slow physics/render frames.
+export function advanceAim(s,seconds){
+  if(s.phase!=='aim')return false;
+  s.aimRemaining=Math.max(0,s.aimRemaining-Math.max(0,seconds));
+  if(s.aimRemaining>0)return false;
+  drop(s);return true;
 }
 export function drop(s){
   if(s.phase!=='aim')return;
@@ -175,10 +183,10 @@ function collect(s){
   for(const t of [...s.toys]){
     const p=t.body.position;
     if(p.y<-1.17 && Math.abs(p.x-chute.x)<chute.width/2+.29 && Math.abs(p.z-chute.z)<chute.depth/2+.29){
-      if(!s.tries){
+      if(!s.tries||s.phase==='aim'){
         pose(t.body,1.2,2.65,-.6,t.body.quaternion);t.body.wakeUp();continue;
       }
-      s.world.removeBody(t.body);s.toys.splice(s.toys.indexOf(t),1);s.won++;s.collected=true;
+      s.world.removeBody(t.body);s.toys.splice(s.toys.indexOf(t),1);s.won++;s.collected=true;s.prizes.push({kind:t.kind,color:t.color});
       if(s.held===t)s.held=null;
     } else if(p.y<-3){ // Defensive recovery for a numerical escape, never an awarded prize.
       pose(t.body,1.2,2.0,-.5,t.body.quaternion);t.body.wakeUp();
@@ -205,7 +213,7 @@ export function step(s,h=DT,dx=0,dz=0){
       force=3.6;
       s.blocked=prior.downBlocked?(s.blocked||0)+h:0;
       ty=Math.max(1.27,p.y-(prior.downBlocked?.35:1.65)*h);
-      if(prior.palmContact||p.y<=1.275||s.blocked>.50||s.time>3.3){phase(s,'close');ty=p.y;}
+      if(prior.palmContact||p.y<=1.275||s.blocked>.50||s.time>3.9){phase(s,'close');ty=p.y;}
       break;
     case 'close':
       angle=closedAngle;force=4.5;
