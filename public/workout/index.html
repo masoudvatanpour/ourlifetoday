@@ -121,6 +121,10 @@
   .skip-action:active, .undo-skip:active { transform:translateY(var(--press-depth, 3px)); box-shadow:none; }
   .too-late { color:#713b12; font-weight:800; }
   .log-card { padding:1rem; margin-top:.8rem; }
+  .day-result { margin:.8rem 0; padding:1rem; background:#effaf4; color:#154533; border-color:#b7ddcd; overflow-wrap:anywhere; }
+  .day-result h2 { margin:0; color:inherit; font-size:1rem; }
+  .day-result p { margin:.35rem 0 0; white-space:pre-wrap; line-height:1.5; }
+  .day-result small { display:block; margin-top:.4rem; }
   .log-card textarea { width:100%; font:inherit; border:1px solid #cbd5cf; border-radius:.625rem; padding:.6rem; box-sizing:border-box; }
   .log-row { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin:.6rem 0; }
   .log-row select { font:inherit; font-weight:700; min-height:44px; border:1px solid #cbd5cf; border-radius:.625rem; padding:.5rem; background:#fff; }
@@ -220,11 +224,24 @@ function tabsHtml() {
   return (data.days.length > 1 || histTab || reserveTab || logTab) ? `<div class="tabs" role="tablist">${dayTabs}${histTab}${reserveTab}${logTab}</div>` : "";
 }
 
+function dayResultsHtml(date) {
+  const state = window.logState;
+  if (!state?.enabled || !date) return "";
+  return (state.logs || []).filter(log => log.session_date === date).map(log => `
+    <section class="card day-result">
+      <h2>My result · ${log.division === "scaled" ? "Scaled" : "Rx"}</h2>
+      <p>${esc(log.result_text)}</p>
+      ${log.clarification_answer ? `<p>${esc(log.clarification_answer)}</p>` : ""}
+      ${log.status === "failed" ? "<small>PushPress sync failed. See Log for details.</small>" : ""}
+    </section>`).join("");
+}
+
 function dayHtml(day) {
   const tabs = tabsHtml();
   return `
     ${tabs}
     ${tabs ? "" : `<p class="eyebrow day-label">${esc(day.label)} · ${esc(day.weekday)} ${esc(day.dateLabel)}</p>`}
+    ${dayResultsHtml(day.date)}
     ${partsHtml(day)}
     ${day.label === "Today" ? logPromptHtml() : ""}`;
 }
