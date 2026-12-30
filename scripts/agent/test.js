@@ -21,7 +21,8 @@ test('offline catalog separates the four MCP surfaces and their schemas', async 
   const tools=await catalog();
   const shared=['goals','history','reminders','rentals','shopping','workouts'].map(s=>'olt_read_'+s);
   for (const [mode,expected] of Object.entries({
-    manual:shared, oauth:[...shared,'olt_read_today'],
+    manual:shared, oauth:[...shared,'olt_read_today','olt_get_workout','olt_get_workout_status','olt_list_properties',
+      'olt_rental_summary','olt_add_expense','olt_add_reminder','olt_add_rental_reminder','olt_add_shopping_item'],
     worker:['olt_claim','olt_receipt','olt_reply','olt_suggest'],
     entries:['olt_add_expense','olt_add_goal','olt_add_reminder','olt_add_rental_reminder'],
   })) {
@@ -29,8 +30,8 @@ test('offline catalog separates the four MCP surfaces and their schemas', async 
     for(const tool of tools[mode]){
       assert.doesNotMatch(JSON.stringify(tool.inputSchema), /token|owner_id|user_id/);
       if(mode==='manual'||mode==='oauth'){
-        assert.equal(tool.annotations.readOnlyHint,true);
-        assert.deepEqual(Object.keys(tool.inputSchema.properties),['offset']);
+        assert.equal(tool.annotations.readOnlyHint,!tool.name.startsWith('olt_add_'));
+        if(tool.name.startsWith('olt_read_'))assert.deepEqual(Object.keys(tool.inputSchema.properties),['offset']);
         assert.equal(tool.inputSchema.additionalProperties,false);
       }
     }
@@ -109,4 +110,18 @@ test('signed relay sends only ready, retries with the same delivery ID, refuses 
   assert.equal(ids.length,2);
   assert.equal(ids[0],ids[1]);
   assert.throws(()=>relay({...env,OLT_WAKE_URL:'http://receiver.invalid'}));
+});
+
+test('OAuth add-only client sees one tool and gets a bounded receipt through the proxy',async()=>{
+  const inputs=[];
+  await withReads(true,['add_reminder'],(op,offset,args)=>{
+    inputs.push({op,args});return {status:'added'};
+  },async client=>{
+    assert.deepEqual((await client.listTools()).tools.map(t=>t.name),['olt_add_reminder']);
+    const args={title:'Fixture',source_ref:'calendar:1'};
+    const result=await client.callTool({name:'olt_add_reminder',arguments:args});
+    assert.deepEqual(JSON.parse(result.content[0].text),{status:'added'});
+    await assert.rejects(client.callTool({name:'olt_read_reminders',arguments:{}}));
+    assert.deepEqual(inputs,[{op:'add_reminder',args}]);
+  });
 });

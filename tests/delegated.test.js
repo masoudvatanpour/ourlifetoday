@@ -24,10 +24,13 @@ test('owner isolation, scoped reads, expiry, exchange, rotation, replay and revo
         'https://ourlifetoday.com/mcp',array['today'],'fixture','legacy-access','legacy-refresh',now()+interval '1 day');
   `);
   await db.exec(sql('supabase/migrations/20261229180500_oauth_client_binding.sql').replaceAll('public.','fixture.'));
+  await db.exec(sql('supabase/migrations/20261229230000_mcp_operations.sql').replaceAll('public.','fixture.'));
   const legacy=await db.query("select fixture.olt_exchange('refresh_token','legacy-refresh',null,'renewed','rotated') as ok");
   assert.equal(legacy.rows[0].ok,true);
+  assert.equal((await db.query("select fixture.olt_delegated_call('renewed','add_reminder',0,'{}')->>'status' as outcome")).rows[0].outcome,"denied");
   await db.exec(sql('tests/delegated.assert.sql'));
   await db.exec(sql('tests/client-isolation.sql'));
+  await db.exec(sql('tests/operations.assert.sql'));
   const {rows}=await db.query("select has_function_privilege('authenticated','fixture.olt_exchange(text,text,text,text,text,text)','execute') as allowed");
   assert.equal(rows[0].allowed,false);
 });
@@ -66,10 +69,10 @@ test('HTTP authorization, discovery, gym read and rotation through the app proxy
   let access,refresh;
   const sha=x=>createHash('sha256').update(x).digest('hex');
   const rpc=async(name,args)=>{
-    assert.equal(name,'olt_exchange');
+    assert.equal(name,'olt_exchange_v2');
     assert.equal(args.requested_client,client);
     if(args.kind==='authorization_code'?(args.proof!==challenge||args.presented!==fingerprint):args.presented!==refresh)return false;
-    access=args.access_digest;refresh=args.refresh_digest;return true;
+    access=args.access_digest;refresh=args.refresh_digest;return 'olt.read';
   };
   const read=async(hash,op)=>hash!==access?null:op==='discover'?{scopes:['today']}:{items:[{parts:['fixture']}]};
   const send=(path,data,headers={})=>proxy(new Request(issuer+'/'+path,{method:'POST',body:data,headers:{cookie:'never-forward',...headers}}),
@@ -97,4 +100,39 @@ test('HTTP authorization, discovery, gym read and rotation through the app proxy
   assert.notEqual(first.refresh_token,second.refresh_token);
   assert.equal((await mcp(first.access_token,'ping')).status,401);
   assert.equal((await mcp(second.access_token,'ping')).status,200);
+});
+
+test('add consent is explicit, valid only with the registered client and advertised separately',()=>{
+  assert.equal(authorization(url(params)).allowAdd,undefined);
+  assert.equal(authorization(url({...params,scope:'olt.read olt.add offline_access'})).allowAdd,true);
+  assert.equal(authorization(url({...params,scope:'olt.read olt.delete'})),null);
+  for(const name of ['issuer','resource'])assert.ok(JSON.parse(readFileSync('public/oauth-'+name+'.json')).scopes_supported.includes('olt.add'));
+});
+
+test('only a scoped OAuth addition reaches the write handler, never a manual token or malformed request',async()=>{
+  const calls=[];
+  async function run(name,args,delegated=true){
+    const req=new Request('https://example.test/olt-mcp'+(delegated?'/mcp':''),{
+      method:'POST',headers:{authorization:'Bearer '+(delegated?'olt_at_':'olt_read_')+'e'.repeat(64),'content-type':'application/json'},
+      body:JSON.stringify({id:1,jsonrpc:'2.0',method:'tools/call',params:{name,arguments:args}})});
+    return (await handle(req,async(_,op,offset,input)=>{
+      calls.push([op,offset,input]);
+      return {status:op==='add_reminder'?'added':'denied'};
+    },delegated)).json();
+  }
+  const good={title:'Test',date:'2028-02-29',source_ref:'item:abc-1'};
+  const expense={...good,amount:4.25,property_id:'00000000-0000-4000-8000-000000000001'};
+  for(const [name,args,delegated] of [
+    ['olt_add_reminder',good,false],['olt_add_reminder',{...good,owner_id:'other'}],
+    ['olt_add_reminder',{...good,date:'2026-02-29'}],['olt_add_reminder',{...good,source_ref:' '}],
+    ['olt_add_expense',{...expense,amount:0}],['olt_add_expense',{...expense,amount:1.002}],
+    ['olt_add_expense',{...expense,property_id:'guess'}],['olt_get_workout',{}],
+    ['olt_rental_summary',{month:'2026-15'}],['olt_add_shopping_item',{title:'a'.repeat(161)}],
+    ['olt_list_properties',{offset:991}],['olt_add_reminder',{title:' '}],
+  ])assert.equal((await run(name,args,delegated)).error.code,-32602);
+  assert.equal(calls.length,0);
+  const result=(await run('olt_add_reminder',good)).result;
+  assert.deepEqual(JSON.parse(result.content[0].text),{status:'added'});
+  assert.deepEqual(calls,[['add_reminder',0,good]]);
+  assert.equal((await run('olt_add_expense',expense)).error.code,-32602);
 });

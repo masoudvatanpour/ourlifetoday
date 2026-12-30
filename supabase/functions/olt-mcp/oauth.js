@@ -12,7 +12,7 @@ const once=p=>new Set(p.keys()).size===p.size;
 const binding=p=>once(p) && registration(p.get('client_id')) &&
   (!p.has('resource') || p.get('resource')===resource) &&
   !['request','request_uri','client_secret','client_assertion','authorization_details'].some(k=>p.has(k)) &&
-  (!p.has('scope') || p.get('scope').split(' ').every(s=>[scope,'offline_access'].includes(s)) && p.get('scope').split(' ').includes(scope));
+  (!p.has('scope') || p.get('scope').split(' ').every(s=>[scope,'olt.add','offline_access'].includes(s)) && p.get('scope').split(' ').includes(scope));
 
 export function authorization(search) {
   if(!search || search.length>8192) return null;
@@ -21,7 +21,7 @@ export function authorization(search) {
     (p.has('response_mode') && p.get('response_mode')!=='query') ||
     p.get('code_challenge_method')!=='S256' || !/^[A-Za-z0-9_-]{43}$/.test(p.get('code_challenge')||'') ||
     !p.get('state') || p.get('state').length>4096) return null;
-  return {clientId:p.get('client_id'),challenge:p.get('code_challenge'),state:p.get('state')};
+  return {...(p.get('scope')?.split(' ').includes('olt.add')?{allowAdd:true}:{}),clientId:p.get('client_id'),challenge:p.get('code_challenge'),state:p.get('state')};
 }
 export function returnURL(clientId,state,code) {
   const url=new URL(registration(clientId).callback);
@@ -62,8 +62,9 @@ export async function exchange(req,rpc){
     if(!/^olt_rt_[a-f0-9]{64}$/.test(credential||'')) return error('invalid_grant');
   } else return error('unsupported_grant_type');
   const access_token='olt_at_'+random(),refresh_token='olt_rt_'+random();
-  const ok=await rpc('olt_exchange',{requested_client:p.get('client_id'),kind,proof,presented:hex(await digest(credential)),
+  const granted=await rpc('olt_exchange_v2',{wants_add:p.has('scope')?p.get('scope').split(' ').includes('olt.add'):null,requested_client:p.get('client_id'),kind,proof,presented:hex(await digest(credential)),
     access_digest:hex(await digest(access_token)),refresh_digest:hex(await digest(refresh_token))});
-  if(ok!==true) return error('invalid_grant');
-  return reply(200,{access_token,refresh_token,token_type:'Bearer',expires_in:900,scope});
+  if(granted==='invalid_scope')return error('invalid_scope');
+  if(![scope,'olt.read olt.add'].includes(granted)) return error('invalid_grant');
+  return reply(200,{access_token,refresh_token,token_type:'Bearer',expires_in:900,scope:granted});
 }

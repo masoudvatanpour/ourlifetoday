@@ -55,3 +55,5 @@ The owner may authorize today's gym import separately via OAuth. Keep this disti
 PushPress setup, read checks and revocation live in Admin → External Accounts. Keep member credentials in server secrets and preserve the live reservation recovery path.
 
 Use docs/pushpress-executor.md for optional encrypted import and rotation. Never put Vault data or token inputs in status responses or client code.
+
+For OAuth MCP v2 see docs/assistant-operations.md. Preserve separate read and add selections, owner isolation and read-only manual tokens. Exercise tests/delegated.test.js after changing these contracts.

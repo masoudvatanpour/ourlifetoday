@@ -8,5 +8,5 @@
   "code_challenge_methods_supported": ["S256"],
   "authorization_response_iss_parameter_supported": true,
   "client_id_metadata_document_supported": true,
-  "scopes_supported": ["olt.read", "offline_access"]
+  "scopes_supported": ["olt.read", "olt.add", "offline_access"]
 }

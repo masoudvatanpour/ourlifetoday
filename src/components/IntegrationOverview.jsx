@@ -16,10 +16,10 @@ export function ConnectionExpiry({ expiresAt, now }) {
   const state = expiryStatus(expiresAt,now);
   return <span className="connection-tag" data-tone={state.tone}>{state.text}</span>;
 }
-export function ScopePicker({choices,initial=[],disabled,onChange}) {
+export function ScopePicker({choices,initial=[],disabled,onChange,legend='Permissions'}) {
   const [scopes,setScopes]=useState(initial);
   return <fieldset disabled={disabled} className="grid gap-2">
-    <legend className="font-bold mb-2">Permissions</legend>
+    <legend className="font-bold mb-2">{legend}</legend>
     {Object.entries(choices).map(([key,detail])=><label key={key} className="flex items-start gap-3 py-1">
       <input type="checkbox" name="scope" value={key} checked={scopes.includes(key)}
         onChange={e=>{const next=e.target.checked?[...scopes,key]:scopes.filter(s=>s!==key);setScopes(next);onChange?.(next);}}/>
