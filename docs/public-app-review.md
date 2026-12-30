@@ -528,6 +528,8 @@ Private Super admin disclosure on the existing route. No new public entry, redir
 
 ### Daybook · 2026-12-27
 
+**2026-12-29 opening and color review.** Rechecked the 20 rows below for the directory and Daybook. Only presentation and loading changed. The local signed-out hash route exposed no launcher or dialog. Synthetic Chromium checks at 320, 390 and 1200 px verified delayed opening, cancellation, partial results, access failure and retry, and draft retention on refresh. Next 7 days and Later retain text labels alongside distinct blue and green backgrounds. Existing data flows and open verification items remain unchanged.
+
 **2026-12-29 briefing review.** Rechecked all 20 rows below for each surface above. The owner dialog now groups existing entries and moves capture below the list. No change to data sources, permissions, storage, destinations or public assets containing data. For checks 10–14 and 16, synthetic Chromium checks covered 320, 390 and 1200 px widths, long titles, keyboard disclosure, labeled priorities, mutually exclusive counts, a missing source and returning from review. The empty state was checked at 360 px. Signed-out /apps/#daybook showed neither launcher nor dialog in the local build. Verify VoiceOver and live account behavior separately. Other findings stand.
 
 All apps and the shared header link to an adult Studio owner dialog. The hash contains no personal inputs. The following findings apply separately to each listed surface. Signed-out directory hash entry did not mount the dialog in Chromium. No new public route, static data, billing or provider. Existing operator and jurisdiction questions remain open.

@@ -34,6 +34,7 @@ const tones = {
   'Needs attention': 'urgent',
   Today: 'today',
   'Next 7 days': 'upcoming',
+  Later: 'later',
 };
 
 function Briefing({ groups, day, shopping, partial }) {
@@ -177,7 +178,7 @@ function Review({ rows, setRows, properties, day }) {
   });
 }
 
-export default function Daybook({ uid, close }) {
+export default function Daybook({ uid, close, onOpen }) {
   const dialog = useRef(),
     pending = useRef(),
     busy = useRef(false);
@@ -196,7 +197,7 @@ export default function Daybook({ uid, close }) {
   };
   useEffect(() => {
     const el = dialog.current;
-    el.showModal();
+
     const update = () => {
       connect(navigator.onLine);
       setDay(counterToday());
@@ -215,7 +216,7 @@ export default function Daybook({ uid, close }) {
   useEffect(() => {
     const controller = new AbortController();
     const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(12000)]);
-    show(null);
+    show((previous) => previous && { ...previous, refreshing: true });
     async function load() {
       if (!(await isStudioOwner(uid, signal))) throw Error();
       const data = {},
@@ -241,6 +242,12 @@ export default function Daybook({ uid, close }) {
     });
     return () => controller.abort();
   }, [uid, version, day]);
+  useEffect(() => {
+    if (snapshot && !dialog.current.open) {
+      dialog.current.showModal();
+      onOpen();
+    }
+  }, [snapshot, onOpen]);
   function dismiss() {
     if (
       !busy.current &&
@@ -299,7 +306,7 @@ export default function Daybook({ uid, close }) {
         <h2 id="db-title">Daybook</h2>
         <button
           aria-label="Refresh briefing"
-          disabled={saving || !snapshot || !online}
+          disabled={saving || !snapshot || snapshot.refreshing || !online}
           onClick={refresh}
         >
           <RefreshCw aria-hidden size={18} />
@@ -313,7 +320,7 @@ export default function Daybook({ uid, close }) {
         <small role="status">
           {!online
             ? 'Offline · check again when connected'
-            : !snapshot
+            : !snapshot || snapshot.refreshing
               ? 'Checking your apps…'
               : snapshot.error
                 ? 'Couldn’t verify access. Try refreshing.'
@@ -328,8 +335,8 @@ export default function Daybook({ uid, close }) {
         {data && (
           <Briefing groups={groups} day={day} shopping={shopping} partial={snapshot.failed.length > 0} />
         )}
-        <form onSubmit={save} autoComplete="off">
-          <fieldset disabled={saving}>
+        <form hidden={!data} onSubmit={save} autoComplete="off">
+          <fieldset disabled={saving || snapshot?.refreshing}>
             {!rows.length ? (
               <>
                 <label>
