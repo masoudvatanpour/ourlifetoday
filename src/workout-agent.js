@@ -211,20 +211,42 @@ async function start() {
         error: 'Result logging unavailable — the result-log migration may not have run yet.' };
     }
   }
-  window.logAction = async (kind, value, division, text) => {
-    try {
-      if (!text?.trim()) throw new Error('empty');
-      const { error } = kind === 'submit'
-        ? await supabase.rpc('submit_result_log', { args: {
-            session_date: value, division, result_text: text.trim(),
-            client_request_id: 'app-log-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10) } })
-        : await supabase.rpc('answer_result_clarification', { args: { id: value, answer: text.trim() } });
-      if (error) throw error;
-    } catch {
-      window.logState = { ...window.logState, error: 'Could not save that result. Please try again.' };
-    }
-    await loadLogs();
-    show(document.querySelector('.tab[data-day="log"][aria-selected="true"]') ? 'log' : (window.workoutView()?.day?.date || today()));
+  let busy=false;
+  window.scoreView={};
+  window.logAction = async (kind,value,division,text)=>{
+    if(busy||!studio)return;
+    const el=id=>document.getElementById(id);
+    const date=el('score-date')?.value||value;
+    const input=[el('strength-result')?.value.trim() && 'Strength: '+el('strength-result').value.trim(),
+      el('metcon-result')?.value.trim() && 'Metcon '+el('score-type').value+': '+el('metcon-result').value.trim(),text?.trim()].filter(Boolean).join('\n');
+    const read=kind==='read';
+    const display=(message,error=false)=>{
+      window.scoreView={message,error};
+      const box=el('score-feedback');
+      if(box){box.textContent=message;box.setAttribute('role',error?'alert':'status');box.style.color=error?'#b42318':''}
+    };
+    if(!read&&(!input||!division))return display('Choose a division and enter your result.',true);
+    busy=true;
+    display(read?'Reading PushPress…':'Logging and checking PushPress…');
+    try{
+      const {data,error}=await supabase.functions.invoke('olt-score',{body:{op:read?'read':'log',date,division,input:read?'':input,requestId:crypto.randomUUID()},signal:AbortSignal.timeout(65000)});
+      if(error||!data)throw Error();
+      const lines=[data.error||(read?'PushPress · '+date:'Verified in PushPress · '+date)];
+      for(const part of data.results||[]){
+        lines.push((part.title||part.type)+(part.scores.length>1?' · '+part.scores.length+' entries':''));
+        if(!part.scores.length)lines.push('No score');
+        for(const score of part.scores){
+          const sets=score.sets?.length?score.sets:[score];
+          lines.push(score.division+' · '+sets.map(({primaryScore:a,secondaryScore:b})=>
+            /time/i.test(part.type)?a+':'+String(b).padStart(2,'0'):
+            /weight/i.test(part.type)?a+' × '+b+' '+(score.unit==='IMPERIAL'?'lb':score.unit==='METRIC'?'kg':''):
+            b==null?String(a):a+' + '+b).join(', '));
+          if(score.athleteComment)lines.push(score.athleteComment);
+        }
+      }
+      display(lines.join('\n'),Boolean(data.error));
+    }catch{display('PushPress could not be confirmed. Check scores before submitting again.',true)}
+    finally{busy=false}
   };
   await Promise.all([loadReserve(), loadLogs(), loadFeed(), loadPlans()]);
   show(today());

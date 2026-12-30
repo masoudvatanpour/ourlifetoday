@@ -1087,3 +1087,7 @@ Public family audience including children. Arcade now shows 27 cards. The other 
 |18 Rights|No new assets|Generated cover, original procedural scene and synthesized effects. Existing Three.js license|
 |19 Local law|No audience change|Verify child-directed storage and accessibility requirements with counsel|
 |20 Other risks|No auth changes|No uploads, personal fixtures or backend. Verify real mobile performance and embedded exit|
+
+### 2026-12-30 · Workout score submission
+
+Studio workout form only. No directory, signed-out route, payment, tracking or other app changes. Server verifies user, owner, enabled workout settings, active binding and daily limit. Only service role can invoke score gate. Explicit Log sends workout fields and entry to OpenAI for interpretation and saves entry to PushPress notes. Check scores reads own entries only. No new local storage. Run metadata contains request ID, time, outcome and count, pruned on subsequent starts. Keyboard controls and status text supplied. Signed-out deployment, assistive technology, gym-specific units/divisions and live writes still need verification.
