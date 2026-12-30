@@ -26,8 +26,10 @@ test('log tab, prompt timing, keyboard dictation, Rx/scaled', () => {
   assert.match(page, /keyboard mic/);
   assert.match(page, /<option value="rx">Rx<\/option>/);
   assert.match(page, /My 1RMs/);
-  assert.match(agent, /submit_result_log/);
-  assert.match(agent, /answer_result_clarification/);
+  assert.match(agent, /functions\.invoke\('olt-score'/);
+  assert.doesNotMatch(agent, /submit_result_log|answer_result_clarification/);
+  assert.match(page, /data-score-read/);
+  assert.match(page, /id="score-feedback"/);
 });
 
 test('day cards show only the selected date’s private entries above the plan', () => {

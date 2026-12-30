@@ -397,7 +397,7 @@ function workoutHelp(key) {
 function workoutHelpText(key) {
   return {
     schedule: ["Schedule updates", "Muse checks for a schedule twice a day with the workout update."],
-    log: ["How to log a result", "Enter each set as reps × pounds. OpenAI matches your result to the workout. Your entry is saved in PushPress notes. Check scores before retrying."],
+    log: ["How to log a result", "Use your keyboard mic or type. Enter each set as reps × pounds. OpenAI matches your result to the workout. Your entry is saved in PushPress notes. Check scores before retrying."],
     skip: ["Skipping a day", "Skip this day if you will not attend. Muse checks for skipped reservations before logging results and won’t auto-log a skipped day."]
   }[key];
 }
@@ -405,7 +405,7 @@ function workoutHelpText(key) {
 function logFormHtml(dateStr, heading) {
   return `<section class="card log-card"><h3>${esc(heading)}${workoutHelp("log")}</h3>
     <label>Date <input type="date" id="score-date" value="${esc(dateStr)}"></label>
-    <select id="log-division" aria-label="Division"><option value="">Division</option><option value="scaled">Scaled</option><option value="rx">Rx · fully prescribed</option></select>
+    <select id="log-division" aria-label="Division"><option value="">Division</option><option value="scaled">Scaled</option><option value="rx">Rx</option></select>
     <textarea id="strength-result" rows="1" aria-label="Strength sets" placeholder="Strength · 3 × 85 lb, 2 × 90 lb"></textarea>
     <select id="score-type" aria-label="Metcon score type"><option>Time</option><option>Rounds + reps</option><option>Reps</option><option>Load</option></select>
     <textarea id="metcon-result" rows="1" aria-label="Metcon score" placeholder="Metcon · 9:20 or 5 + 12"></textarea>
