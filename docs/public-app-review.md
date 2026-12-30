@@ -528,6 +528,8 @@ Private Super admin disclosure on the existing route. No new public entry, redir
 
 ### Daybook · 2026-12-27
 
+**2026-12-29 briefing review.** Rechecked all 20 rows below for each surface above. The owner dialog now groups existing entries and moves capture below the list. No change to data sources, permissions, storage, destinations or public assets containing data. For checks 10–14 and 16, synthetic Chromium checks covered 320, 390 and 1200 px widths, long titles, keyboard disclosure, labeled priorities, mutually exclusive counts, a missing source and returning from review. The empty state was checked at 360 px. Signed-out /apps/#daybook showed neither launcher nor dialog in the local build. Verify VoiceOver and live account behavior separately. Other findings stand.
+
 All apps and the shared header link to an adult Studio owner dialog. The hash contains no personal inputs. The following findings apply separately to each listed surface. Signed-out directory hash entry did not mount the dialog in Chromium. No new public route, static data, billing or provider. Existing operator and jurisdiction questions remain open.
 
 | Surface | Purpose and boundary |
