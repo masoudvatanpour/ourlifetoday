@@ -976,3 +976,30 @@ Tested with isolated SQL fixtures, SDK and local Chromium with synthetic auth. N
 - All Apps — Ask stays behind a signed-in, loaded Studio catalog. Mira still requires its own catalog entry. The header no longer contains Ask.
 - Today’s Workout — the empty mount moved below the content. The Studio check still precedes rendering and the static page contains no question or account data.
 - Both surfaces — checks 10–14 cover the visible Ask label, decorative sparkle, white text on dark teal, focus outline and native dialog. Local Chromium with auth unavailable showed no Ask on either route. A component fixture at 320, 390 and 1280 CSS pixels verified spacing, Enter, Escape and focus return. Live account and iOS checks remain open. Checks 1–9 and 15–20 retain the existing findings for each surface. No change to forms, requests, storage, providers, payments, claims or content rights.
+
+### Today’s Workout · December 29, 2026 · Day results
+
+The signed-in Studio owner sees previously saved entries for the selected Pacific date. Direct entry, login, the directory, games and the protected gym feed are unchanged. The static page contains the renderer only. Synthetic regression coverage exercises the disabled state, date matching and escaping.
+
+| Check | Day result review |
+|---|---|
+| 1 Privacy | Observed — same private log purpose and recipients. |
+| 2 Terms | N/A — no change to agreements. |
+| 3 Cookies | Observed — no additional storage. |
+| 4 Consent | N/A — no optional cookies added. |
+| 5 Refunds | N/A — no purchase. |
+| 6 Forms | Observed — read-only card, existing logging form unchanged. |
+| 7 Minimization | Observed — reuses owner-scoped logs without another request. |
+| 8 Analytics | Observed — no new events. |
+| 9 Embeds | Observed — result text stays outside Ask and the gym feed. |
+| 10 Accessibility | Verify — headings and wrapping provided, check zoom on device. |
+| 11 Alt text | N/A — text only. |
+| 12 Contrast | Observed — dark green on pale green with explicit division text. |
+| 13 Keyboard | Observed — no additional focus targets. |
+| 14 Buttons | N/A — no new actions. |
+| 15 Reviews | N/A — private entries only. |
+| 16 Claims | Observed — verbatim user input, no inferred performance or sync success. |
+| 17 Business | N/A — operator unchanged. |
+| 18 Rights | N/A — no additional assets. |
+| 19 Local laws | Verify — existing jurisdiction review remains open. |
+| 20 Other | Verify — escaped text and existing Studio owner policy. Live account switch and device checks pending. |
