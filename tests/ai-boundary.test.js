@@ -4,6 +4,8 @@ import { globSync, readFileSync } from 'node:fs';
 
 // Review tripwire, not a network filter. Removals are always allowed.
 const approved = new Map([
+  ['supabase/functions/olt-score/index.js', ['OPENAI_API_KEY']],
+  ['supabase/functions/olt-score/score.js', ['https://api.openai.com/v1/chat/completions']],
   ['src/pages/Mira.jsx', ['@nuancelabs/js-sdk']],
   ['supabase/functions/olt-mira/index.ts', ['NUANCE_API_KEY','https://api.nuancelabs.ai/session-tokens']],
   ['supabase/functions/olt-ask/index.ts', ['OPENAI_API_KEY','https://api.openai.com/v1/responses']],

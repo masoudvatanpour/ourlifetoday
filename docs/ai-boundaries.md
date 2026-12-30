@@ -23,3 +23,9 @@ Freeze expansion of general assistant infrastructure. Maintain existing features
 Before expanding, identify the user action, which household records must persist, why a connected app or workflow cannot handle it, and who owns retries, consent, retention and cost. Document the decision here. Reuse a scoped operation when possible. Review permissions and failure behavior independently of the model.
 
 The verification suite flags additional literal provider calls and API key references in application code. This is a review prompt. Dynamic URLs, new SDKs, changes to prompts or orchestration inside existing calls and external automations still need human review. Removing an integration is allowed. Check active consumers and recovery paths first.
+
+## Workout Log · 2026-12-30
+
+The Studio owner explicitly submits a score from Workout. Immediate feedback and provider reconciliation require a synchronous call. A connected chat would require a separate session. One OpenAI chat completion interprets the typed or dictated entry, selected division and programmed scoring fields. The provider receives no stored results, account identifiers or PushPress credentials from the adapter. The model has no tools. Check scores skips AI.
+
+The project pays for up to 24 runs per rolling day including reads. OpenAI storage is disabled for completions. Provider retention policies still apply. PushPress stores the submitted note and score. Private operational metadata is pruned after 30 days on subsequent starts. The executor checks owner, permission, active binding and input values, skips existing scores and never retries a write. Review ambiguous or partial outcomes in the app before a manual retry. No automatic Muse handoff.
