@@ -26,3 +26,5 @@ Delete only the selected slug after inline confirmation. Migration 2026122619300
 Run `npm run verify` on Node 24, update the public review record if evidence or behavior changes, and report verified tests and unresolved deployment or account checks. Work with synthetic data and never publish real personal records, credentials or private assets. Follow the repository's PR/preview workflow; migration/function deployment is separate from a web build.
 
 Scheduled reminders use reminder_schedule and a private cron worker. Keep wall-clock Pacific scheduling, at most 20 schedules, no duplicate active repeats, and retain created reminders on cancellation.
+
+For OAuth MCP v2 see docs/assistant-operations.md. Preserve separate read and add selections, owner isolation and read-only manual tokens. Exercise tests/delegated.test.js after changing these contracts.

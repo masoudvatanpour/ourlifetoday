@@ -935,3 +935,32 @@ Scope includes the signed-out family Arcade at /games/, its legacy redirect, 26 
 - 10–14 observed. Titles name the cards, decorative art uses empty alternatives, and captions sit on opaque white. Keyboard focus, reduced motion, button labels, game-specific clues and results remain. Checked signed-out direct starts at 390 and 1280 CSS pixels in Chromium with WebGL disabled, including both memory modes. Verify actual device zoom, assistive technology, nonvisual play and later game states separately.
 - 18 observed. Original AI-generated 3D-style illustrations, exported as 37 local WebP covers. No family media, third-party artwork or new dependencies. These are illustrations, not gameplay screenshots.
 - 17, 19–20 verify. Existing operator, jurisdiction and child-audience review items stand. No change to account, payment, invite or hosting practices.
+
+## 2026-12-29 · Scoped assistant operations
+
+Adult Google Studio owner only. This review applies separately to the Connection Center and Google return, gym feed and status, Reminders, Shopping and Rental Brain. Public access remains limited to the privacy notice, discovery metadata and sign-in. No directory, game, payment, child-facing or widget changes.
+
+| Check | Consent and return | Workout | Reminders | Shopping | Rental Brain |
+|---|---|---|---|---|---|
+| 1 Privacy | Observed updated OAuth notice | Observed status disclosure | Observed additions | Observed additions | Observed lease and finance disclosure |
+| 2 Terms | Verify client terms before adding providers | Verify feed reuse | Observed prior terms | Observed prior terms | Verify onward use |
+| 3 Storage | Observed existing tab request and grants | Observed metadata audit | Observed hashed receipts | Observed hashed receipts | Observed hashed receipts |
+| 4 Tracking consent | N/A no new tracking | N/A same | N/A same | N/A same | N/A same |
+| 5 Refunds | N/A no purchase | N/A same | N/A same | N/A same | N/A ledger only |
+| 6 Forms | Observed unchecked choices and denial | Observed independent selections | Observed separate add | Observed separate add | Observed four separate choices |
+| 7 Minimization | Observed existing grants unchanged | Observed no correction text | Observed title and date | Observed title only | Observed no tenant contacts |
+| 8 Analytics | Verify vendor logs | Observed no payload in audit | Observed same | Observed same | Observed same |
+| 9 Embeds | Observed pinned redirect | N/A JSON | N/A JSON | N/A JSON | N/A JSON |
+| 10 Accessibility | Observed 390 and 1280 pixel layouts, verify screen readers | N/A no UI change | N/A same | N/A same | N/A same |
+| 11 Alternatives | N/A no images | N/A same | N/A same | N/A same | N/A same |
+| 12 Contrast | Verify existing component colors | N/A no visual change | N/A same | N/A same | N/A same |
+| 13 Keyboard | Observed Space and Enter in synthetic account | N/A no fields | N/A same | N/A same | N/A same |
+| 14 Labels | Observed read and add legends | Observed status label | Observed add label | Observed add label | Observed expense effect |
+| 15 Reviews | N/A no reviews | N/A same | N/A same | N/A same | N/A same |
+| 16 Claims | Observed expiry and disconnect limits | Observed waitlist distinction | Observed receipt outcomes | Observed receipt outcomes | Observed estimate caveats |
+| 17 Operator | Verify existing details | Verify same | Verify same | Verify same | Verify same |
+| 18 Rights | N/A no new assets | Verify gym rights | N/A no new assets | N/A same | N/A same |
+| 19 Local laws | Verify applicable jurisdictions | Verify activity data | Verify personal data | Verify personal data | Verify property data |
+| 20 Other | Verify live reconsent and renewal | Observed no bookings | Observed duplicate guard | Observed add only | Observed owner checks and ledger-only effect |
+
+Tested with isolated SQL fixtures, SDK and local Chromium with synthetic auth. No live additions or real tenant data used. Verify actual client support for optional scope requests before retiring any paired clients.

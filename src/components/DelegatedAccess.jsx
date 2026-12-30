@@ -6,7 +6,18 @@ import { pendingConsent, clearConsent } from '../lib/authorization';
 import { client, registration, resource, returnURL } from '../../supabase/functions/olt-mcp/oauth.js';
 import { ScopePicker, mcpChoices } from './IntegrationOverview';
 
-const choices={today:'Today’s imported gym session, including scaled movements',...mcpChoices};
+const choices={today:'Today’s imported gym session, including scaled movements',...mcpChoices,
+  get_workout:'Imported workouts for other dates, including available history',
+  get_workout_status:'Class times, bookings, skips and result status by date',
+  list_properties:'Property IDs, addresses, occupancy and lease dates',
+  rental_summary:'Monthly rent estimates, recorded income, expenses and net totals',
+};
+const additions={
+  add_reminder:'Create personal reminders with optional due dates',
+  add_shopping_item:'Add unchecked items to your shopping list',
+  add_rental_reminder:'Create dated reminders for a specific property',
+  add_expense:'Save an expense to a property ledger. No money moves.',
+};
 async function grants(clientId,action,params={}){
   const {data,error}=await supabase.rpc('olt_client_grants',{action,...params,requested_client:clientId});
   if(error || data==null) throw Error();
@@ -14,7 +25,9 @@ async function grants(clientId,action,params={}){
 }
 
 export function Consent({request,user}){
-  const [selected,setSelected]=useState([]);
+  const [reads,setReads]=useState([]);
+  const [adds,setAdds]=useState([]);
+  const selected=request.allowAdd?[...reads,...adds]:reads;
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
   const app=registration(request.clientId);
@@ -27,7 +40,7 @@ export function Consent({request,user}){
     setBusy(true);
     try {
       const current=pendingConsent();
-      if(current?.clientId!==request.clientId || current?.state!==request.state || current.challenge!==request.challenge ||
+      if(current?.clientId!==request.clientId || current?.state!==request.state || current.challenge!==request.challenge || current.allowAdd!==request.allowAdd ||
         (await supabase.auth.getUser()).data.user?.id!==user.id) throw Error();
       const {token,fingerprint}=await generateCredential('code');
       await grants(request.clientId,'approve',{challenge:request.challenge,permissions:selected,fingerprint});
@@ -44,9 +57,13 @@ export function Consent({request,user}){
   </section>;
   return <section className="panel grid gap-4 p-5 max-w-xl mx-auto">
     <h1 className="text-2xl font-bold">Connect {app.name}?</h1>
-    <p className="break-words">Signed in as {user.email}. Choose what {app.name} can read.</p>
-    <ScopePicker choices={choices} disabled={busy} onChange={setSelected}/>
-    <p>{app.name} can keep reading these items until you disconnect it or 90 days pass without renewal.
+    <p className="break-words">Signed in as {user.email}. Select what {app.name} can access.</p>
+    <ScopePicker choices={choices} legend="Read access" disabled={busy} onChange={setReads}/>
+    {request.allowAdd && <>
+      <p>Each addition permission lets {app.name} save new items without changing or deleting existing ones. Additions remain after disconnecting.</p>
+      <ScopePicker choices={additions} legend="Add access" disabled={busy} onChange={setAdds}/>
+    </>}
+    <p>{app.name} can use these permissions until you disconnect it or 90 days pass without renewal.
       Approval replaces the previous {app.name} grant when connected. Data already shared may remain with {app.provider}.</p>
     {error&&<p role="alert">{error}</p>}
     <div className="flex gap-3 flex-wrap">
@@ -69,14 +86,14 @@ export function DelegatedAccess({clientId=client}){
     return ()=>{active=false;};
   },[revision,clientId]);
   async function revoke(id){
-    if(!confirm(`Disconnect ${app.name}? Future reads and renewals will stop. Previously shared data may remain.`))return;
+    if(!confirm(`Disconnect ${app.name}? Future requests and renewals will stop. Previously shared data may remain.`))return;
     setBusy(true);
     try{setRows(await grants(clientId,'revoke',{grant_id:id}));setMessage(`${app.name} disconnected.`);}
     catch{setMessage('Couldn’t confirm disconnection. Refresh to check.');}
     finally{setBusy(false);}
   }
   return <section className="panel p-4 grid gap-3 my-4" aria-label="OAuth connections">
-    <h2 className="font-bold text-xl">{app.name} · Read-only access</h2>
+    <h2 className="font-bold text-xl">{app.name} · OAuth access</h2>
     {rows?.map(row=><div key={row.id} className="grid gap-2">
       <strong>{Date.parse(row.active_until)>Date.now()?'Authorized':'Expired'}</strong>
       <p>{row.scopes.map(s=>scopeLabels[s]).join(' · ')}</p>

@@ -8,7 +8,8 @@ import { proxy } from '../../api/mcp.js';
 import { handle } from '../../supabase/functions/olt-mcp/handler.js';
 
 const manual = ['shopping','reminders','rentals','workouts','goals','history'];
-const delegated = ['today', ...manual];
+import { operations } from '../../supabase/functions/olt-mcp/operations.js';
+const delegated = ['today', ...manual, ...Object.keys(operations)];
 const secret = () => randomBytes(32).toString('hex');
 
 // Use the web proxy for OAuth and the function root for manual credentials.
@@ -16,9 +17,9 @@ const secret = () => randomBytes(32).toString('hex');
 export async function withReads(oauth, scopes, read, inspect) {
   const path = oauth ? 'https://olt.invalid/mcp' : 'https://db.invalid/functions/v1/olt-mcp';
   const client = new Client({name:'olt-offline-catalog',version:'1'});
-  const run = req => handle(req, (_,op,offset) => {
+  const run = req => handle(req, (_,op,offset,args) => {
     if (op === 'discover') return {scopes};
-    return scopes.includes(op) ? read(op,offset) : {status:'denied'};
+    return scopes.includes(op) ? read(op,offset,args) : {status:'denied'};
   }, oauth);
   const transport = new StreamableHTTPClientTransport(new URL(path), {
     requestInit:{headers:{authorization:'Bearer '+(oauth?'olt_at_':'olt_read_')+secret()}},

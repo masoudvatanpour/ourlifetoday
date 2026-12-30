@@ -17,8 +17,8 @@ Deno.serve(async req => {
     const path = new URL(req.url).pathname;
     if (path.endsWith('/olt-mcp/token')) return await exchange(req, rpc);
     const delegated = path.endsWith('/olt-mcp/mcp');
-    const read = (digest_hex: string, operation: string, skip_rows: number) =>
-      rpc(delegated ? 'olt_delegated_read' : 'olt_mcp_read', {digest_hex, operation, skip_rows});
+    const read = (digest_hex: string, operation: string, skip_rows: number, args: Record<string,unknown>) =>
+      delegated ? rpc('olt_delegated_call',{digest_hex,operation,skip_rows,args}) : rpc('olt_mcp_read',{digest_hex,operation,skip_rows});
     return await handle(req, read, delegated);
   } catch {
     return new Response(null, {status:503, headers:{'Cache-Control':'no-store'}});

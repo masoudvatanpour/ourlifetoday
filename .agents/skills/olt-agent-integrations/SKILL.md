@@ -48,3 +48,5 @@ Keep provider controls in Admin → External Accounts and queue controls in Admi
 Keep Vault resolution service-only, use the active nonce run or verified owner, and never return token data to the browser. Delay only pending, unclaimed Ask and result work via agent_bus_schedule. Preserve the 24-hour Ask deadline, active pairing and existing worker quotas.
 
 For delegated access, follow the client binding rollout in docs/agent-bridge.md. Preserve client-specific consent, exchange, renewal, replay handling and revocation. Run tests/delegated.test.js and tests/ai-boundary.test.js. Review docs/ai-boundaries.md before expanding AI integrations.
+
+MCP v2 supersedes the read-only OAuth guidance only for explicitly selected additions. Manual MCP remains read-only. Keep registration pinned and new permissions off by default. Run tests/delegated.test.js and the worker catalog suite when editing operations.js, authorization or receipt semantics. See docs/assistant-operations.md for the rollout and limitations.
