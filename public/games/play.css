@@ -583,8 +583,10 @@ html:is([data-game='checkers'], [data-game='chess']) body {
   right: var(--right);
 }
 #bar button {
+  flex: 1 1 0;
+  max-width: 10rem;
+  padding-inline: 4px;
   font-size: 14px;
-  padding: 0 clamp(8px, 3vw, 24px);
 }
 @media (max-width: 360px) {
   .name {
@@ -597,6 +599,7 @@ html:is([data-game='checkers'], [data-game='chess']) body {
     gap: 4px;
   }
   #bar button {
+    flex: none;
     font-size: 13px;
     padding: 0 8px;
   }
@@ -617,6 +620,7 @@ html:is([data-game='checkers'], [data-game='chess']) body {
     flex-direction: column;
   }
   #bar button {
+    flex: none;
     padding: 0 3px;
   }
   :is([data-game='chess'], [data-game='checkers']) .hud {

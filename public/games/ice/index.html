@@ -8,7 +8,7 @@
 <script src="../player.js" defer></script>
 <link rel="stylesheet" href="../primitives.css">
 </head><body>
-<a class="exit-game" href="../" aria-label="Exit game and return to Arcade">×</a><main><header><small>POLAR EXPEDITION / PUZZLE</small><h1>Penguin Ice Slide</h1><p>Slide Pippin onto the star. Once you start sliding, only a snowbank or the board’s edge can stop you!</p></header>
+<a class="exit-game" href="../" aria-label="Exit game and return to Arcade">×</a><main><header><h1>Penguin Ice Slide</h1></header>
 <div class="deck"><div class="hud"><strong id="title"></strong><span id="moves"></span></div><div id="board" class="board" role="group" aria-label="Ice puzzle board"></div>
 <div class="dpad" role="group" aria-label="Slide controls">
   <button type="button" class="up" data-d="0" aria-label="Slide up"></button>
@@ -16,7 +16,7 @@
   <button type="button" class="down" data-d="2" aria-label="Slide down"></button>
   <button type="button" class="left" data-d="3" aria-label="Slide left"></button>
 </div><p class="status" id="status" role="status"></p>
-<div class="foot control-row"><button id="undo">Undo</button><button id="reset">Restart</button><button id="hint">Hint</button><button id="next" class="next" hidden>Next level</button></div></div><nav id="rounds" class="rounds" aria-label="Choose a puzzle"></nav><p class="assist">Swipe across the ice, tap an arrow, or use your keyboard. No timer.</p></main>
+<div class="foot control-row"><button id="undo">Undo</button><button id="reset">Restart</button><button id="hint">Hint</button><button id="next" class="next" hidden>Next level</button></div></div><nav id="rounds" class="rounds" aria-label="Choose a puzzle"></nav></main>
 <script>
 'use strict';
 const maps=[["P.#..","....#",".....","#...#",".G#.."],["P..#G",".....","...#.",".....","....."],["P.G...","....#.",".#....",".....#","......",".#...#"],["P....#","...#.#","G.....","...#..","....#.",".##..."],["P.#..#.","...#...","..#....",".......","..#....",".......","...##G."],["P.....G.","........","...##...",".......#","..#...#.","###....#",".....###","...#.##."],["P.#.....","#.#..#..","......#.","##....#.","#G....#.","#.....#.","#..#....","#..#.#.#"]];
@@ -31,7 +31,7 @@ function draw(){token.style.setProperty('--x',at%n);token.style.setProperty('--y
 function say(msg){$('status').textContent=msg}
 function clear(){tiles.forEach(t=>t.classList.remove('trace'))}
 function rounds(){document.querySelectorAll('#rounds button').forEach((b,i)=>{b.setAttribute('aria-current',String(i===level));b.dataset.solved=String(solved.has(i));b.textContent=i+1; b.setAttribute('aria-label','Level '+(i+1)+': '+names[i]+(solved.has(i)?', solved':''))})}
-function start(i){level=i;map=maps[i];n=map.length;history=[];won=false;board.replaceChildren();board.style.gridTemplateColumns='repeat('+n+',1fr)';board.style.setProperty('--n',n);tiles=map.join('').split('').map((c,j)=>{const t=document.createElement('div');t.className='tile'+(c==='#'?' rock':c==='G'?' goal':'');t.setAttribute('aria-hidden','true');t.style.setProperty('--twist',((j*13)%52-20)+'deg');if(c==='P')at=j;if(c==='G')goal=j;board.append(t);return t});token=document.createElement('div');token.className='penguin jump';token.innerHTML=art;board.append(token);$('title').textContent=(i+1)+' / '+names[i];$('next').hidden=true;$('hint').disabled=false;say('Star landing: '+route(at).length+' slides is the shortest route.');draw();rounds();requestAnimationFrame(()=>requestAnimationFrame(()=>token.classList.remove('jump')))}
+function start(i){level=i;map=maps[i];n=map.length;history=[];won=false;board.replaceChildren();board.style.gridTemplateColumns='repeat('+n+',1fr)';board.style.setProperty('--n',n);tiles=map.join('').split('').map((c,j)=>{const t=document.createElement('div');t.className='tile'+(c==='#'?' rock':c==='G'?' goal':'');t.setAttribute('aria-hidden','true');t.style.setProperty('--twist',((j*13)%52-20)+'deg');if(c==='P')at=j;if(c==='G')goal=j;board.append(t);return t});token=document.createElement('div');token.className='penguin jump';token.innerHTML=art;board.append(token);$('title').textContent=(i+1)+' / '+names[i];$('next').hidden=true;$('hint').disabled=false;say('Best route · '+route(at).length+' slides');draw();rounds();requestAnimationFrame(()=>requestAnimationFrame(()=>token.classList.remove('jump')))}
 function move(d){if(won)return;clear();const to=slide(at,d);if(to===at){say('Snowbank! Try a different direction.');return}history.push(at);at=to;draw();if(at===goal){won=true;solved.add(level);rounds();$('hint').disabled=true;$('next').hidden=false;$('next').textContent=level===maps.length-1?'Play again':'Next level';say(solved.size===maps.length?'Every summit cleared!':history.length===route(history[0]).length?'Star reached! You found the shortest route.':'Star reached! Nicely slid.')}else say('')}
 document.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click',()=>move(Number(b.dataset.d))));
 document.addEventListener('keydown',e=>{if(e.altKey||e.metaKey||e.ctrlKey)return;const d=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'].indexOf(e.key);if(d>=0){e.preventDefault();move(d)}});

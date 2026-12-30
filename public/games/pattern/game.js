@@ -44,7 +44,7 @@ async function show() {
     button.classList.remove('lit');
     await sleep(180);
   }
-  mode = 'play'; render('Your turn. Tap the same shapes in order.');
+  mode = 'play'; render('Your turn.');
   buttons[0].focus();
 }
 function tap(shape) {
@@ -83,4 +83,4 @@ byId('next').addEventListener('click', () => {
  pattern.push(randomShape(pattern.at(-1)));
  show();
 });
-render('Press Start to watch the first pattern.');
+render('');

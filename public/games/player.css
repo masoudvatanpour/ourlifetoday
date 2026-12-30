@@ -262,3 +262,44 @@ html:is([data-game=four],[data-game=checkers],[data-game=reversi],[data-game=min
   [data-game=basketball],[data-game=bowling],[data-game=cloud],[data-game=robot],
   [data-game=detective],[data-game=dragon],[data-game=orbit],[data-game=lander],
   [data-game=snake],[data-game=splendor]) body { background-color:var(--game-ink); }
+
+/* Align action groups independently of the game boards and direction pads. */
+html[data-game] .control-row {
+  grid-auto-columns: minmax(0, 1fr);
+  gap: .5rem;
+}
+html[data-game] .control-row > :is(button, a) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+  justify-content: center;
+}
+html[data-game] .control-row > :only-child { width: min(100%, 16rem); }
+html[data-game] :is(.status, .p-status, #status, #goal, #help):empty {
+  margin-block: 0;
+  padding-block: 0;
+  min-height: 0;
+  border: 0;
+}
+html[data-game="cloud"] footer { justify-content: center; }
+html[data-game="cloud"] #retry { width: min(100%, 16rem); margin-inline: auto; }
+html[data-game="prism"] #go { width: 100%; margin: .5rem auto; }
+html[data-game="prism"] footer > * { flex: 1; }
+html[data-game="prism"] footer label { display: flex; gap: .5rem; align-items: center; }
+html[data-game="mines"] #flag { width: 100%; }
+html:is([data-game="four"], [data-game="reversi"]) .bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .5rem;
+}
+html:is([data-game="four"], [data-game="reversi"]) .bar select { min-width: 0; width: 100%; }
+html:is([data-game="freekick"], [data-game="fishing"]) .bar,
+html[data-game="bowling"] .buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .6rem;
+  align-items: stretch;
+}
+html[data-game="bowling"] .buttons label { grid-column: 1 / -1; }
+html[data-game="bowling"] .buttons input { flex: 1; }

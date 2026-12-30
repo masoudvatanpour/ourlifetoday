@@ -45,7 +45,7 @@ html[data-game] :is(
 }
 .collection-card {
   border-radius: var(--game-radius-lg);
-  box-shadow: var(--game-shadow-card);
+  box-shadow: 0 2px 4px #19182e0a, 0 6px 18px #33275e12;
   transition:
     transform var(--game-motion-fast) var(--game-ease-spring),
     box-shadow var(--game-motion-fast) var(--game-ease-spring);
@@ -54,13 +54,6 @@ a.collection-card:active,
 .collection-card:active {
   transform: translateY(var(--game-press-depth-sm)) scale(.985);
   box-shadow: 0 1px 0 var(--game-card-edge);
-}
-@media (hover: hover) {
-  a.collection-card:hover:not(:active),
-  .collection-card:hover:not(:active) {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 0 var(--game-card-edge), 0 14px 28px #57397722;
-  }
 }
 .memory-modes button,
 .olt-back-bar > .olt-back {

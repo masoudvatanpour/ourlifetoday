@@ -8,13 +8,13 @@
 </head><body>
 <a class="exit-game" href="./" aria-label="Exit game and return to Arcade">×</a>
 
-<main><header><span>THREE HEROES CLUB</span></header><h1>Mystery at Moonlight Manor</h1><p class="sub">A turn-based detective game. Examine evidence, interview suspects and solve the mystery without guessing.</p><div class="panel"><h2>Choose your detective</h2><div class="grid" id="heroes"></div></div><div class="club-hud" aria-label="Game statistics">
+<main><header><span>THREE HEROES CLUB</span></header><h1>Mystery at Moonlight Manor</h1><div class="panel"><h2>Choose your detective</h2><div class="grid" id="heroes"></div></div><div class="club-hud" aria-label="Game statistics">
   <div class="stat">Hero<b id="agent"></b></div>
   <div class="stat">Case<b id="caseNumber"></b></div>
   <div class="stat">Clues<b id="found"></b></div>
   <div class="stat">Guesses<b id="guesses"></b></div>
 </div>
-<section class="panel"><h2 id="caseTitle"></h2><p id="brief"></p><div class="grid" id="suspects"></div></section><section class="panel"><h2>Evidence notebook</h2><p class="muted">Investigate three clues. Match all three to one suspect.</p><div class="grid" id="clueButtons"></div><ul id="clues" aria-live="polite"></ul></section><section class="panel"><h2>Make an accusation</h2><div class="grid" id="accuse"></div><p id="msg" role="status"></p><button id="next" class="primary" hidden>Next case</button></section></main><script>const $=id=>document.getElementById(id);
+<section class="panel"><h2 id="caseTitle"></h2><p id="brief"></p><div class="grid" id="suspects"></div></section><section class="panel"><h2>Evidence notebook</h2><div class="grid" id="clueButtons"></div><ul id="clues" aria-live="polite"></ul></section><section class="panel"><h2>Make an accusation</h2><div class="grid" id="accuse"></div><p id="msg" role="status"></p><button id="next" class="primary" hidden>Next case</button></section></main><script>const $=id=>document.getElementById(id);
 const heroes=['Orbit','Spark','Bolt'];let hero='Orbit',level=0,opened=new Set(),solved=false,attempts=0, culprit=0, suspects=[];
 const cases=[['The vanished moonstone','The museum’s glowing moonstone has vanished. Find who borrowed it!'],['The missing dragon egg','Sprout’s spotted egg is missing from the nest.'],['The secret library map','Someone moved the treasure map from the library.'],['The lost guinea pig crown','Pebble and Biscuit’s tiny crown has disappeared.']];
 const names=['🦊 Fern','🐻 Maple','🦉 Pip','🐰 Clover'];

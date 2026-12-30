@@ -46,7 +46,7 @@ page('/games/','games/index.html',arcade,'Free browser games for families | Litt
 const visible=arcade.replace(/<!--[\s\S]*?-->/g,'');
 const cards=arcade.matchAll(/<a class="collection-card" href="[.]\/([a-z]+(?:\/|[.]html))">([\s\S]*?)<\/a>/g);
 for(const [,slug,card] of cards){
-  const [,name,summary]=card.match(/<h3>([^<]+)<\/h3><p>([^<]+)<\/p>/);
+  const [,summary,name]=card.match(/<h3 data-summary="([^"]+)">([^<]+)<\/h3>/);
   const file='games/'+slug+(slug.endsWith('/')?'index.html':'');
   if(!visible.includes('href="./'+slug+'"')){
     write(file,read(file).replace('<title>','<meta name="robots" content="noindex"><title>'));

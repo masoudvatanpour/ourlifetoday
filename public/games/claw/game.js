@@ -188,7 +188,7 @@ function tick(now){
   set(timer,s.phase==='aim'?remaining+'s':'—');
   timer.classList.toggle('urgent',s.phase==='aim'&&remaining<=5);
 
-  const messages={aim:'Position the claw',lower:'Lowering…',close:'Gripping…',
+  const messages={aim:'Ready',lower:'Lowering…',close:'Gripping…',
     lift:'Lifting…',carry:'Returning to chute…',release:'Releasing…',
     reset:s.collected?'Prize collected!':'Try again',complete:'All '+total+' collected!'};
   set(el('status'),paused?'Paused':messages[s.phase]);

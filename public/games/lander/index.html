@@ -33,7 +33,7 @@ button:disabled{opacity:.45;cursor:default}
 <a class="exit-game" href="../" aria-label="Exit game and return to Arcade">×</a>
 
 <main><header><span class="badge">LITTLE WINS ARCADE</span></header>
-<div class="top"><span class="badge">LUNAR TRAINING</span></div><h1>Moon Lander</h1><p id="instructions">Use left and right to steer and hold ▲ to slow your fall. Land gently on the glowing pad. Keep descent at or below the safe speed shown.</p>
+<div class="top"><span class="badge">LUNAR TRAINING</span></div><h1>Moon Lander</h1><p hidden id="instructions">Use left and right to steer and hold ▲ to slow your fall. Land gently on the glowing pad. Keep descent at or below the safe speed shown.</p>
 <div class="hud" id="hud"></div>
 <div class="stage"><canvas id="field" width="720" height="730" tabindex="0" aria-label="Moon Lander playfield" aria-describedby="instructions shortcuts">Your browser does not support the game canvas.</canvas></div>
 <div class="dpad" role="group" aria-label="Move">
@@ -43,7 +43,7 @@ button:disabled{opacity:.45;cursor:default}
   <button type="button" class="left" data-key="Left" aria-label="Left"></button>
 </div>
 <div class="actions"><label>Difficulty <select id="difficulty"><option value="easy">Relaxed</option><option value="normal" selected>Standard</option><option value="hard">Expert</option></select></label><div class="control-row"><button type="button" id="start">Start</button><button type="button" id="pause" disabled>Pause</button></div></div>
-<p id="notice" role="status">Ready when you are.</p><p id="shortcuts">Use Left and Right to steer. Hold Up or Space to brake and Down to descend faster.</p></main>
+<p id="notice" role="status">Ready</p><p hidden id="shortcuts">Use Left and Right to steer. Hold Up or Space to brake and Down to descend faster.</p></main>
 <script>(()=>{"use strict";
 
 const $=id=>document.getElementById(id), c=$('field').getContext('2d'), w=360,h=365, held=new Set(), pointerKeys=new Map();
@@ -67,7 +67,7 @@ function clearKeys(){held.clear();pointerKeys.clear();refresh();}
 function setPhase(p){phase=p;$('pause').disabled=!['play','pause'].includes(p);$('pause').textContent=p==='pause'?'Resume':'Pause';$('start').textContent=p==='ready'?'Start':p==='done'?'Play again':'Restart';}
 function finish(msg){status(msg);setPhase('done');clearKeys();$('start').focus({preventScroll:true});}
 function start(){mode=$('difficulty').value;clearKeys();elapsed=0;reset();setPhase('play');status('Playing · '+names[mode]);kickLoop();}
-function pause(){if(phase==='play'){setPhase('pause');clearKeys();status('Paused. Resume whenever you’re ready.');}else if(phase==='pause'){setPhase('play');status('Playing · '+names[mode]);kickLoop();}}
+function pause(){if(phase==='play'){setPhase('pause');clearKeys();status('Paused');}else if(phase==='pause'){setPhase('play');status('Playing · '+names[mode]);kickLoop();}}
 const keyMap={ArrowLeft:'Left',ArrowRight:'Right',ArrowUp:'Up',ArrowDown:'Down',' ':'Thrust',a:'Left',d:'Right',w:'Up',s:'Down'};
 window.addEventListener('keydown',e=>{if(phase!=='play'||e.altKey||e.ctrlKey||e.metaKey||e.target.matches?.('button,select,a'))return;const k=keyMap[e.key];if(k){e.preventDefault();held.add(k);if(!e.repeat)press(k);refresh();}});
 window.addEventListener('keyup',e=>{held.delete(keyMap[e.key]);refresh();});
@@ -102,7 +102,7 @@ function report(){
  hud(`Pad ${level}/3 · Fuel ${Math.ceil(fuel)}% · Descent ${speed}/${{easy:48,normal:38,hard:30}[mode]}`);
 }
 function step(dt){
- if(settled){stageClear-=dt;if(stageClear<=0){level++;place();status('Next pad. Watch your descent speed.');}return;}
+ if(settled){stageClear-=dt;if(stageClear<=0){level++;place();status('Next pad.');}return;}
  const brakes=(down('Thrust')||down('Up'))&&fuel>0,m=Number(down('Right'))-Number(down('Left'));
  vx=clamp((vx+m*118*dt)*Math.pow(.21,dt),-87,87);
  const g={easy:45,normal:60,hard:73}[mode]+3*(level-1);
@@ -122,7 +122,7 @@ function step(dt){
    else{status('Gentle landing! Heading to the next pad…');stageClear=1.4;}
  }else{
    y=Math.min(y,floorAt(x)-12);
-   finish(!aimed?'Missed the pad. Use the side controls to line up.':`Hard landing. Use short thrust pulses to get below ${cap} before touching down.`);
+   finish(!aimed?'Missed the pad.':`Hard landing. Use short thrust pulses to get below ${cap} before touching down.`);
  }
 }
 function trace(points){c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));}
@@ -141,7 +141,7 @@ function draw(){
  c.save();c.translate(x,y);
  if(phase==='play'&&!settled&&(down('Thrust')||down('Up'))&&fuel>0){glow(0,15,23,'#ff943c87');trace([[-6,7],[0,reducedMotion()?22:22+Math.sin(visual*60)*5],[6,7]]);c.fillStyle='#ffb85c';c.fill();}
  c.strokeStyle='#ffdb9e';c.lineWidth=2;trace([[-10,12],[-6,3],[6,3],[10,12]]);c.stroke();c.fillStyle='#ffe6b9';c.beginPath();c.roundRect(-8,-10,16,17,3);c.fill();circle(0,-3,4,'#374974');c.fillStyle='#e9bcb3';c.fillRect(-12,11,5,2);c.fillRect(7,11,5,2);c.restore();
- if(phase==='ready'){text(180,151,'Soft landing challenge',23,accent);text(180,174,'Three glowing pads. One careful pilot.',13,'#fff1df');}
+
 }
 
 reset();kickLoop();

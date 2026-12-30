@@ -164,10 +164,7 @@ function pause() {
       ' in ' +
       Math.ceil(s.elapsed) +
       's'
-    : (cafe
-        ? 'Take the marked vegetable to the waiting guest. Use Space to pick up and serve.'
-        : 'Walk into eggs to collect them. Use Space to jump over rocks.') +
-      ' Move with the pad, WASD or arrows. Drag to look around, or use Q and E. M opens the map.';
+    : '';
   $('nav').replaceChildren(
     ...names.map((n, i) => {
       const b = document.createElement('button');
@@ -314,9 +311,9 @@ function hud(goal, pos, a) {
       ? notice
       : cafe
         ? s.held < 0
-          ? 'Pick up ' + label.toLowerCase() + ' for ' + guests[s.score % 2]
-          : 'Serve ' + label + ' the ' + treats[s.held].toLowerCase()
-        : 'Collect every spotted egg',
+          ? guests[s.score % 2] + ' · ' + label
+          : label + ' · ' + treats[s.held]
+        : '',
   );
   marker.hidden = !pos;
   if (!pos) return;

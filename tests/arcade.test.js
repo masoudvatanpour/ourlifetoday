@@ -31,7 +31,7 @@ test('old directory URLs use the same session-aware entry as the home page', () 
 
 test('each game has one card, a full-screen player and an accessible exit', () => {
   const entries = readdirSync(new URL('../public/games/', import.meta.url), {withFileTypes: true});
-  const folders = entries.filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
+  const folders = entries.filter(entry => entry.isDirectory() && entry.name !== 'covers').map(entry => entry.name).sort();
   // Hidden for now (cards commented out, folders/direct URLs kept).
   const hiddenFolders = ['animal','bowling','fishing','freekick','mosaic','river','splendor','spy','story'];
   const hiddenFiles = ['detective.html','dragon.html'];
@@ -91,12 +91,14 @@ test('Arcade opens on games, with optional category shortcuts and no redundant c
 });
 
 test('category shortcuts and card illustrations resolve', () => {
-  const artwork = read('public/games/collection-art.svg');
+
   for (const [, id] of arcade.matchAll(/href="#([\w-]+)"/g)) {
     assert.ok(arcade.includes('id="' + id + '"'), id);
   }
-  for (const [, id] of arcade.matchAll(/collection-art\.svg#([\w-]+)/g)) {
-    assert.ok(artwork.includes('id="' + id + '"'), id);
+  const covers = [...arcade.matchAll(/<img class="collection-art" src="\.\/(covers\/[a-z]+\.webp)" alt=""/g)];
+  assert.equal(new Set(covers.map(m => m[1])).size, arcade.match(/class="collection-card\b/g).length);
+  for (const [, path] of covers) {
+    assert.equal(readFileSync(new URL('../public/games/' + path, import.meta.url)).toString('ascii', 8, 12), 'WEBP', path);
   }
 });
 

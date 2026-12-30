@@ -9,7 +9,7 @@ let shot,
   side = 0,
   streak = 0;
 const sweet = (i) => 0.48 + 0.059 * i;
-const prompt = () => label('status', 'Swipe up to shoot');
+const prompt = () => label('status', '');
 function clear() {
   aim = null;
   $('meter').hidden = true;
@@ -41,7 +41,7 @@ function pause() {
   if (!shot) prompt();
   dialog(
     'Time out',
-    'Swipe toward the rim. Release in the gold zone. On a keyboard, hold Space and steer with ← →.',
+    '',
     [
       [
         'Resume',

@@ -7,11 +7,11 @@
 <script src="../player.js" defer></script>
 <link rel="stylesheet" href="../primitives.css">
 </head><body>
-<a class="exit-game" href="../" aria-label="Exit game and return to Arcade">×</a><main><div class="eyebrow">Moonlight music club</div><h1>Firefly Orchestra</h1><p>Tap a matching pad when its firefly reaches the glowing line. Follow the light or turn on the music.</p>
+<a class="exit-game" href="../" aria-label="Exit game and return to Arcade">×</a><main><div class="eyebrow">Moonlight music club</div><h1>Firefly Orchestra</h1>
 <div class="bar"><div class="settings"><label for="song">Song</label><select id="song"><option>First Light</option><option>Brook Waltz</option><option>Midnight Parade</option></select><label for="mode">Timing</label><select id="mode"><option>Practice</option><option>Concert</option></select></div><div class="control-row"><button id="sound" aria-pressed="false">Sound off</button><button id="start">Start song</button></div></div>
 <canvas id="stage" aria-label="Four firefly lanes. Notes travel downward to the glowing timing line."></canvas>
 <div class="pads" aria-label="Instrument pads"><button style="--note:#ffda83" data-pad="0">● Gold<span>A / 1</span></button><button style="--note:#8ff5c7" data-pad="1">◆ Mint<span>S / 2</span></button><button style="--note:#95d6ff" data-pad="2">▲ Sky<span>D / 3</span></button><button style="--note:#ffc0ec" data-pad="3">■ Pink<span>F / 4</span></button></div>
-<div class="stats"><span id="score">0 caught</span><span id="combo">Streak 0</span></div><progress id="progress" value="0" max="1" aria-label="Song progress"></progress><p id="status" role="status">Pick a song. Practice gives you a bigger window and a slower tempo.</p><footer>No timer between tries. Use the pads, A S D F, or 1 2 3 4.</footer>
+<div class="stats"><span id="score">0 caught</span><span id="combo">Streak 0</span></div><progress id="progress" value="0" max="1" aria-label="Song progress"></progress><p id="status" role="status"></p>
 </main><script>
 'use strict';
 const el=id=>document.getElementById(id), stage=el('stage'),ctx=stage.getContext('2d'), pads=[...document.querySelectorAll('[data-pad]')],palette=['#ffda83','#8ff5c7','#95d6ff','#ffc0ec'];
@@ -27,7 +27,7 @@ el('sound').onclick=toggle;
 function say(s){el('status').textContent=s}
 function sync(){el('score').textContent=caught+' caught';el('combo').textContent='Streak '+combo}
 function controls(){el('start').textContent=active?'Stop song':'Start song';el('song').disabled=el('mode').disabled=active}
-function start(){if(active){active=false;cancelAnimationFrame(frame);controls();draw(0);say('Stopped. Start again whenever you like.');return}let s=songs[el('song').selectedIndex],practice=el('mode').selectedIndex===0,dt=60/s.bpm*s.step*(practice?1.22:1);windowSec=practice?.38:.19;notes=[...s.patterns.join('')].map((n,i)=>({lane:Number(n),t:2+i*dt,done:false})).filter((n,i)=>s.patterns.join('')[i]!==' ');began=performance.now();end=notes.at(-1).t+.75;caught=combo=best=played=0;flash='';active=true;el('progress').value=0;controls();sync();say('Get ready… watch the glowing line.');frame=requestAnimationFrame(tick)}
+function start(){if(active){active=false;cancelAnimationFrame(frame);controls();draw(0);say('Stopped.');return}let s=songs[el('song').selectedIndex],practice=el('mode').selectedIndex===0,dt=60/s.bpm*s.step*(practice?1.22:1);windowSec=practice?.38:.19;notes=[...s.patterns.join('')].map((n,i)=>({lane:Number(n),t:2+i*dt,done:false})).filter((n,i)=>s.patterns.join('')[i]!==' ');began=performance.now();end=notes.at(-1).t+.75;caught=combo=best=played=0;flash='';active=true;el('progress').value=0;controls();sync();say('Get ready…');frame=requestAnimationFrame(tick)}
 el('start').onclick=start;
 function tap(lane){let now=(performance.now()-began)/1000;const b=pads[lane];b.classList.add('lit');clearTimeout(b.timer);b.timer=setTimeout(()=>b.classList.remove('lit'),140);if(!active){tone([523,587,659,784][lane]);return}let n=notes.filter(n=>n.lane===lane&&!n.done&&Math.abs(n.t-now)<=windowSec).sort((a,b)=>Math.abs(a.t-now)-Math.abs(b.t-now))[0];if(n){n.done=true;caught++;combo++;best=Math.max(best,combo);flash=Math.abs(n.t-now)<.10?'Perfect!':'Caught!';tone([523,587,659,784][lane],.29)}else{flash='Watch the line'}flashAt=now;sync()}
 pads.forEach((b,i)=>b.onclick=()=>tap(i));addEventListener('keydown',e=>{if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.target.tagName==='SELECT')return;let i='asdf'.indexOf(e.key.toLowerCase());if(i<0)i='1234'.indexOf(e.key);if(i>=0){e.preventDefault();tap(i)}});
