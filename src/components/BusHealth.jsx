@@ -1,3 +1,5 @@
+import { usePanelRefresh } from '../lib/usePanelRefresh';
+import InfoPopup from './InfoPopup';
 import {useEffect,useState} from 'react';
 import {supabase} from '../lib/supabase';
 
@@ -11,6 +13,7 @@ export default function BusHealth(){
   const [notice,setNotice]=useState('');
   const events=snapshot?.events.filter(e=>!stoppedOnly||e.state==='stopped')||[];
   useEffect(()=>{load();},[]);
+  usePanelRefresh(() => { if (!busy) load(); });
   async function load(action='status',job_id=null,schedule=null){
     if(busy)return;
     if(action==='replay'&&!window.confirm('Send this question to its original worker again? This allows one more cycle of up to three claims.'))return;
@@ -27,9 +30,9 @@ export default function BusHealth(){
   }
   return <section className="panel p-4">
     <p role="status">{notice}</p>
-    <div className="connection-toolbar"><p className="connection-note">A running listener checks on notification and every 15 minutes for missed work.</p>
-    <button className="olt-quiet" disabled={busy} onClick={()=>load()}>{busy?'Checking…':'Refresh status'}</button></div>
-    {error&&<p role="alert">Couldn’t confirm the latest state. Refresh before trying again.</p>}
+    <div className="connection-toolbar"><h2 className="font-bold">Worker status<InfoPopup title="When workers check for requests">A running listener checks on notification and every 15 minutes for missed work.</InfoPopup></h2>
+    {busy && <span role="status">Checking…</span>}</div>
+    {error&&<p role="alert">Couldn’t confirm the latest state. <button type="button" className="underline" disabled={busy} onClick={()=>load()}>Try again</button></p>}
     {snapshot&&<>
       <p className="text-sm">Snapshot · {time(snapshot.at)}</p>
       {!snapshot.routes.length&&<p>No active worker pairings.</p>}
@@ -44,12 +47,12 @@ export default function BusHealth(){
         <p className="text-sm">Today (UTC) · {r.calls}/360 worker calls · {r.signals}/360 wake attempts</p>
       </section>)}
       <div className="connection-toolbar">
-        <h2 className="font-bold">Request history</h2>
+        <h2 className="font-bold">Request history<InfoPopup title="Request history">Up to 50 requests, prioritizing stopped work. Select a request for its tracking ID.</InfoPopup></h2>
         <button className="olt-quiet" aria-pressed={stoppedOnly} onClick={()=>setStoppedOnly(!stoppedOnly)}>
           {stoppedOnly?'Show all':'Show stopped only'}
         </button>
       </div>
-      <p className="connection-note">Up to 50 requests, prioritizing stopped work. Select a request for its tracking ID.</p>
+      
       {!events.length&&<p>{stoppedOnly?'No stopped requests in this snapshot.':'No requests yet.'}</p>}
       <ul>{events.map(e=><li key={e.kind+e.id} className="border-t py-3">
         <details>

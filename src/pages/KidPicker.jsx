@@ -14,7 +14,7 @@ import CelebrationModal from '../components/CelebrationModal';
 // front of the parent.
 export default function KidPicker() {
   const date = today();
-  const [filter, setFilter] = useState('both');
+  const [filter, setFilter] = useState('all');
   const [version, setVersion] = useState(0);
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
@@ -22,7 +22,7 @@ export default function KidPicker() {
   const [oneOff, setOneOff] = useState({});
   const busy = useRef(false);
   const kids = getKids();
-  const shown = filter === 'both' ? kids : kids.filter((k) => k.id === filter);
+  const shown = filter === 'all' ? kids : kids.filter((k) => k.id === filter);
 
   const refresh = useCallback(() => setVersion((v) => v + 1), []);
   useEffect(() => { refresh(); }, [refresh]);
@@ -101,7 +101,7 @@ export default function KidPicker() {
         </header>
 
         <div className="board-filter" role="group" aria-label="Show goals for">
-          <button aria-pressed={filter === 'both'} onClick={() => setFilter('both')}>Both</button>
+          <button aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>All</button>
           {kids.map((kid) => (
             <button key={kid.id} aria-pressed={filter === kid.id} onClick={() => setFilter(kid.id)}>
               {kid.avatar} {kid.name}

@@ -1,3 +1,4 @@
+import InfoPopup from './InfoPopup';
 import ConnectionSection from './ConnectionSection';
 import {useState} from 'react';
 
@@ -14,7 +15,7 @@ export default function AdminCli(){
     try{await navigator.clipboard.writeText(c.command);setCopied(c.id);}catch{setCopied('');}
   }
   return <ConnectionSection title="Admin CLI" subtitle="Preset commands, no AI needed">
-    <p className="connection-note">Run in a terminal with GitHub CLI, or GitHub → Actions → Admin CLI → Run workflow. One-time setup: repo secrets SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF, SUPABASE_DB_PASSWORD. No secrets in browser, no arbitrary shell.</p>
+    <h3 className="font-bold">Setup<InfoPopup title="Running admin commands">Run in a terminal with GitHub CLI, or GitHub → Actions → Admin CLI → Run workflow. One-time setup: repo secrets SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF, SUPABASE_DB_PASSWORD. No secrets in browser, no arbitrary shell.</InfoPopup></h3>
     {ADMIN_COMMANDS.map(c=><section className="connection-activity" key={c.id}>
       <h3 className="font-bold">{c.label}</h3>
       <p className="text-sm">{c.note}</p>

@@ -18,7 +18,6 @@ import { openStudioFile } from '../lib/studio';
 import { isStudioOwner } from '../lib/studioOwner';
 import { emptyResource, resourceTransition, directoryStatus, countStatus } from '../lib/directoryStatus';
 import { startBoundedPoll, pollPolicies } from '../lib/boundedPolling';
-import { RefreshCw } from 'lucide-react';
 
 const icons = { Wallet, Hash, Piano, Mic, PanelsTopLeft, Gamepad2, Dices, BookOpen, Dumbbell, ShieldCheck, CalendarDays, Target,
   ChefHat, Building2, Bell, ShoppingCart, Car, Sparkles, Wrench };
@@ -208,7 +207,7 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
               {resources.workout.phase === 'error' && <p>Workout preference could not be verified.</p>}
             </div>
             <button className="olt-quiet" disabled={!online || saving || Object.values(resources).some(item=>item.phase==='loading')}
-              onClick={()=>refreshRef.current?.()}><RefreshCw size={16} aria-hidden/>Refresh apps</button>
+              onClick={()=>refreshRef.current?.()}>Try again</button>
           </div>}
           {error && <p className="directory-status" data-tone="warning" role="alert">{error}</p>}
           <span className="sr-only" role="status">{query && results.length > 0

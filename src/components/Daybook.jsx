@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { ArrowUpRight, RefreshCw, X, Plus, Sunrise, ChevronDown } from 'lucide-react';
+import { ArrowUpRight, X, Plus, Sunrise, ChevronDown } from 'lucide-react';
 import { supabase as db } from '../lib/supabase';
 import { isStudioOwner } from '../lib/studioOwner';
 import { counterToday, counterLabel, counterDayOffset } from '../lib/counters';
@@ -304,13 +304,6 @@ export default function Daybook({ uid, close, onOpen }) {
       <div className="db-head">
         <Sunrise aria-hidden />
         <h2 id="db-title">Daybook</h2>
-        <button
-          aria-label="Refresh briefing"
-          disabled={saving || !snapshot || snapshot.refreshing || !online}
-          onClick={refresh}
-        >
-          <RefreshCw aria-hidden size={18} />
-        </button>
         <button aria-label="Close Daybook" disabled={saving} onClick={dismiss}>
           <X aria-hidden />
         </button>
@@ -323,12 +316,13 @@ export default function Daybook({ uid, close, onOpen }) {
             : !snapshot || snapshot.refreshing
               ? 'Checking your apps…'
               : snapshot.error
-                ? 'Couldn’t verify access. Try refreshing.'
+                ? 'Couldn’t verify access.'
                 : 'Checked ' + snapshot.time}
         </small>
         {!!snapshot?.failed?.length && (
-          <p role="alert">Unavailable · {snapshot.failed.join(', ')}. Refresh to retry.</p>
+          <p role="alert">Unavailable · {snapshot.failed.join(', ')}.</p>
         )}
+        {(snapshot?.error || !!snapshot?.failed?.length) && <button className="olt-quiet" disabled={saving || snapshot.refreshing || !online} onClick={refresh}>Try again</button>}
         {data && Object.values(data).some((list) => list.length > 100) && (
           <p>Showing up to 101 records per source. Open the app for more.</p>
         )}

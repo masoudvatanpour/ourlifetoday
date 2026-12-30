@@ -1,6 +1,6 @@
 import ReminderSchedules from '../components/ReminderSchedules';
 import { useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown, ChevronRight, EllipsisVertical, X, Plus, RefreshCw } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, EllipsisVertical, X, Plus } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { orderReminders, dueLabel, reminderDropIndex } from '../lib/reminders';
 import AppHeader from '../components/AppHeader';
@@ -391,11 +391,8 @@ export default function Reminders() {
     <main className="content" style={{ maxWidth: 760 }}>
       <header className="page-head" style={{ marginBottom: 14 }}>
         <h1>Reminders</h1>
-        <button type="button" className="olt-quiet" aria-label="Refresh reminders" onClick={refresh}>
-          <RefreshCw size={17} />
-        </button>
       </header>
-      {error && <p role="alert" className="ui-banner mb-4 text-red-800 font-semibold">{error} <button className="underline" onClick={refresh}>Reload</button></p>}
+      {error && <p role="alert" className="ui-banner mb-4 text-red-800 font-semibold">{error} <button className="underline" onClick={refresh}>Try again</button></p>}
       {!error && !items && <p role="status">Loading…</p>}
       <section className="panel" aria-label="Active reminders">
         <ul className="divide-y" data-reminder-list aria-label="Active">

@@ -1,5 +1,9 @@
 # Our Life Today public app review
 
+### Help dialogs and task controls · 30 December 2026
+
+Reviewed 1–20 for Finglish, Shopping, Library Tracker, Dice Roller, Rentals, Piano Coach, Widgets, Benefits Hub, Workouts, Connections, External Accounts and reports. Help opens on request in labelled dialogs with a close button. Existing disclosures and links are retained. Reviewed the same checks for All Apps, Daybook, notifications, Ask, Counters, Reminders and Family Goals. Refresh uses existing reads and error recovery. Admin panels refresh in place to protect pending setup. Benefits tasks keep their status and actions together in reading order. No changes to access, storage, providers, payments or data sent. Other findings below stand. Physical phone checks remain open.
+
 ### Workout branding and Daybook access · 30 December 2026
 
 Reviewed checks 1–20 for each app in the shared navigation inventory below. Only All Apps provides Daybook actions, with the existing access check. Opening other app menus no longer requests Studio ownership for Daybook (7, 20). Today’s Workout uses the existing local Manrope font and a decorative house matching the shared brand, with the app name in text (10–14, 18). No new data, services, forms, purchases, access grants or claims. Other findings stand. Physical iPhone verification remains open.

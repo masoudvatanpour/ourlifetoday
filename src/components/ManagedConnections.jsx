@@ -1,3 +1,4 @@
+import { usePanelRefresh } from '../lib/usePanelRefresh';
 import {useState,useEffect} from 'react';
 import {Bot, Smartphone, Database, PencilLine} from 'lucide-react';
 import {supabase} from '../lib/supabase';
@@ -76,9 +77,10 @@ export default function ManagedConnections({member,manager=false}) {
     catch {setMessage('Clipboard unavailable.');}
   }
   const locked=busy||!!secret;
+  usePanelRefresh(() => { if (!manager && !locked) setRevision(n=>n+1); });
   const visible=rows?.filter(row=>manager || Date.parse(row.expires)>now);
   return <section className="managed" aria-label="Assigned connections">
-    {error?<p role="alert">{error} <button className="olt-quiet" onClick={()=>setRevision(n=>n+1)}>Refresh</button></p>
+    {error?<p role="alert">{error} <button className="olt-quiet" onClick={()=>setRevision(n=>n+1)}>Try again</button></p>
       :!rows?<p role="status">Checking connections…</p>:null}
     {message&&<p role="status">{message}</p>}
     {secret&&<div className="panel connection-token">

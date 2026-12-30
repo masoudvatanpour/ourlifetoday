@@ -1,5 +1,7 @@
+import { usePanelRefresh } from '../lib/usePanelRefresh';
+import InfoPopup from './InfoPopup';
 import { useEffect, useRef, useState } from 'react';
-import { RefreshCw, Plus, ShieldCheck, ChevronDown, Bot, Smartphone, PencilLine, Database, AlertTriangle, KeyRound, Copy } from 'lucide-react';
+import { Plus, ShieldCheck, ChevronDown, Bot, Smartphone, PencilLine, Database, AlertTriangle, KeyRound, Copy } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { PAIRING_APPS } from '../lib/pairingToken';
 import { connectionFields, expiryStatus, scopeLabels, activityStatus, quotaStatus, connectionDate, expiryCountdown, needsConnectionReview } from '../lib/connectionStatus';
@@ -171,6 +173,7 @@ export default function IntegrationOverview({ accountId, owner }) {
     if(['entries','widget','mcp','worker'].includes(id))document.getElementById(id)?.scrollIntoView({block:'start'});
   },[groups,loading]);
   const disabled=busy||loading||!online||Boolean(secret);
+  usePanelRefresh(() => { if (!disabled) refresh(); });
   async function mutate(run,success){
     if(disabled)return false;
     setBusy(true);setMessage('');
@@ -206,7 +209,7 @@ export default function IntegrationOverview({ accountId, owner }) {
     catch{setMessage('Clipboard unavailable. Use a supported secure browser.');}
   }
   const list=(kind,title,description,Icon,render,extra)=>{const items=groups?.[kind];return <section id={kind} className="connection-group" aria-labelledby={kind+'-heading'}>
-    <header className="connection-group-heading"><div className="connection-group-icon"><Icon size={22} aria-hidden/></div><div><h2 id={kind+'-heading'}>{title}</h2><p>{description}</p></div><span className="connection-group-count" aria-label={items==null?'Count unavailable':items.length+' connections'}>{items?.length??'—'}</span></header>
+    <header className="connection-group-heading"><div className="connection-group-icon"><Icon size={22} aria-hidden/></div><div><h2 id={kind+'-heading'}>{title}<InfoPopup title={'About '+title}>{description}</InfoPopup></h2></div><span className="connection-group-count" aria-label={items==null?'Count unavailable':items.length+' connections'}>{items?.length??'—'}</span></header>
     {items==null?<div className="panel connection-empty" role="status">{loading?'Checking connections…':'Couldn’t check these connections. Refresh to retry.'}</div>:<>
       {items.length?<ul className="connection-cards">{items.map(render)}</ul>:<div className="panel connection-empty"><strong>No connections yet</strong></div>}
       <div className="connection-group-actions">
@@ -228,7 +231,7 @@ export default function IntegrationOverview({ accountId, owner }) {
       <div className="connection-summary-top">
         <div className="connection-summary-stat"><ShieldCheck size={25} aria-hidden/><div><strong>{groups?count:'—'}</strong><span>{incomplete?'Confirmed connections':'Connections'}</span></div></div>
         <div className="connection-summary-stat" data-tone={review?'warning':'neutral'}><AlertTriangle size={22} aria-hidden/><div><strong>{groups&&!loading?review:'—'}</strong><span>{partial?'Known issues':'Need review'}</span></div></div>
-        <button type="button" className="olt-quiet" onClick={refresh} disabled={disabled}><RefreshCw size={17} aria-hidden/>Refresh</button>
+        {!loading && (incomplete || meters===null) && <button type="button" className="olt-quiet" onClick={refresh} disabled={disabled}>Try again</button>}
       </div>
       <div className="connection-summary-status" role="status">
         <span>{!online?'Offline — connection status unavailable.':loading?(checkedAt&&groups?'Refreshing · previous metadata from '+format(checkedAt):'Checking connection status…'):incomplete?'Some checks failed. Refresh to retry.':'Updated '+format(checkedAt)}</span>

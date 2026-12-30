@@ -79,7 +79,7 @@ export default function NotificationBell({uid}) {
           {!x.snoozed&&<button className="olt-quiet" disabled={busy} onClick={()=>mark(x,'snooze')}>Snooze 1 hour</button>}
         </div>
       </section>)}
-      <button className="olt-quiet mt-3" disabled={busy} onClick={()=>poll.current?.refresh()}>Refresh alerts</button>
+      {error && <button className="olt-quiet mt-3" disabled={busy} onClick={()=>poll.current?.refresh()}>Try again</button>}
     </dialog>
   </>;
 }

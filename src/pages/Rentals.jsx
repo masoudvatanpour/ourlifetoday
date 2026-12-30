@@ -1,3 +1,4 @@
+import InfoPopup from '../components/InfoPopup';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Bell, Building2, CalendarDays, Check, ChevronRight, CircleDollarSign,
@@ -186,7 +187,7 @@ function Portfolio({ data, setData }) {
         <main className="content">
           {isProperty && <Link to="/rentals/properties" className="inline-flex gap-2 items-center mb-5 text-sm"><ArrowLeft size={16} />Properties</Link>}
           <header className="page-head">
-            <div><h1>{title}</h1><p>{selected ? selected.status : formatDateDisplay(date)}</p></div>
+            <div><h1>{title}{finances && <InfoPopup title="How totals are calculated">Totals include this month’s recorded transactions. Maintenance counts toward costs.</InfoPopup>}</h1><p>{selected ? selected.status : formatDateDisplay(date)}</p></div>
             {(!id || selected) && <button className="primary" onClick={() => isList || !properties.length ? edit(propertyDefaults) : addEntry()}>
               <Plus size={17} />{isList || !properties.length ? 'Add property' : reminders ? 'Add reminder' : 'Add entry'}
             </button>}
@@ -201,7 +202,7 @@ function Portfolio({ data, setData }) {
               : [['Properties', properties.length], ['Monthly rent', money(stats.rent)], ['Open reminders', upcoming.length], ['Overdue', stats.overdue]])
               .map(([label,value]) => <div className="panel" key={label}><small>{label}</small><strong>{value}</strong></div>)}
           </div>}
-          {finances && <p className="mb-5 text-sm text-gray-500">Totals include this month’s recorded transactions. Maintenance counts toward costs.</p>}
+          
           {selected && <section className="panel p-5 mb-6">
             <div className="flex justify-between items-center"><h2>Lease details</h2><button className="olt-quiet" onClick={() => edit(selected)}><Pencil size={16} />Edit</button></div>
             <dl className="lease-details">

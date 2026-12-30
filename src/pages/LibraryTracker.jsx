@@ -1,5 +1,6 @@
+import InfoPopup from '../components/InfoPopup';
 import { useEffect, useRef, useState } from 'react';
-import { BookOpen, CalendarDays, Clock, Library, Plus, RefreshCw, ExternalLink } from 'lucide-react';
+import { BookOpen, CalendarDays, Clock, Library, Plus, ExternalLink } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { libraryStatuses, libraryToday, daysUntil, needsAttention, libraryDeadlineLabel, sortLibrary } from '../lib/libraryTracker';
 import AppHeader from '../components/AppHeader';
@@ -94,12 +95,11 @@ export default function LibraryTracker() {
     <AppHeader title="Library Tracker" />
     <main className="content pb-12" style={{maxWidth:900}}>
       <header className="page-head flex-wrap gap-3">
-        <div><p className="text-sm font-semibold text-emerald-800">King County Library System</p><h1>Library Tracker</h1><p>Keep track of family checkouts and holds.</p></div>
+        <div><p className="text-sm font-semibold text-emerald-800">King County Library System</p><h1>Library Tracker<InfoPopup title="About saved library items"><p>Keep track of family checkouts and holds.</p><p>Reloading shows saved changes. Check KCLS for the full list, renewals and pickup deadlines.</p></InfoPopup></h1></div>
         <div className="flex gap-2 flex-wrap"><a className="olt-quiet" href={catalog} target="_blank" rel="noopener noreferrer">KCLS checkouts <ExternalLink size={16} aria-hidden/></a><a className="olt-quiet" href={holds} target="_blank" rel="noopener noreferrer">KCLS holds <ExternalLink size={16} aria-hidden/></a></div>
       </header>
       <div className="panel p-4 flex flex-wrap items-center justify-between gap-3">
-        <div><strong>Saved items · No live KCLS connection</strong><p className="text-sm text-gray-700">Reloading shows saved changes. Check KCLS for the full list, renewals and pickup deadlines.</p></div>
-        <button className="olt-quiet" onClick={()=>refresh()} disabled={busy}><RefreshCw size={16} aria-hidden/>Reload saved items</button>
+        <div><strong>Saved items · No live KCLS connection</strong></div>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5">
         {[['Ready to collect or borrow',counts.ready,Library,'ready'],['Due within 3 days or overdue',counts.due,CalendarDays,'due'],['Pending / paused holds',counts.waiting,Clock,'pending']].map(([label,count,Icon,key])=>
@@ -117,7 +117,7 @@ export default function LibraryTracker() {
         </div>
         <button className="primary" disabled={busy||!items} onClick={()=>start()}><Plus size={17} aria-hidden/>Add item</button>
       </div>
-      {error&&<p className="mt-4 font-semibold text-red-800" role="alert">{error}</p>}
+      {error&&<p className="mt-4 font-semibold text-red-800" role="alert">{error} <button className="underline" disabled={busy} onClick={refresh}>Check saved items</button></p>}
       {feedback&&<p className="mt-4 text-emerald-800" role="status">{feedback}</p>}
       {showForm&&<form className="panel p-5 mt-5 grid gap-4" onSubmit={save}>
         <h2>{editing?'Edit tracked item':'Add a library item'}</h2>

@@ -148,7 +148,7 @@ function Inbox({ app, user, agent, question, share, setQuestion }) {
     {error && <p role="alert">{error}</p>}
     {checkedAt && <p>Last checked: {new Date(checkedAt).toLocaleString()}</p>}
     {connection?.active && <div className="ask-row"><strong>Inbox</strong>
-      <button disabled={busy} onClick={() => { setError(''); refresh(); }}>Refresh</button></div>}
+      {error && <button disabled={busy} onClick={() => { setError(''); refresh(); }}>Try again</button>}</div>}
     {connection?.active && <div aria-live="polite">
       {!messages.length && <p>Replies appear here when {name} checks in.</p>}
       {messages.map(m => {
@@ -252,7 +252,7 @@ function AnswerHistory({ onBack }) {
     <div className="ask-row"><strong>OpenAI history</strong>
       <button autoFocus onClick={onBack}>Back to Ask</button></div>
     <small>All apps and Workouts · Newest first</small>
-    {error && <p role="alert">{error} <button onClick={() => reload(value => value+1)}>Refresh</button></p>}
+    {error && <p role="alert">{error} <button onClick={() => reload(value => value+1)}>Try again</button></p>}
     {loading ? <p role="status">Loading history…</p> : <>
       {!rows.length && !error && <p>No saved answers yet.</p>}
       {rows.slice(0,size).map(row => <details key={row.id}>

@@ -1,3 +1,4 @@
+import InfoPopup from '../components/InfoPopup';
 import {useEffect,useState} from 'react';
 import AppHeader from '../components/AppHeader';
 import {supabase} from '../lib/supabase';
@@ -23,7 +24,7 @@ export default function Widgets(){
   return <>
     <AppHeader title="iPhone widgets" />
     <main className="content" style={{maxWidth:740}}>
-      <header className="page-head"><div><h1>iPhone widgets</h1><p>Combine counters, workout, reminders and other apps on your Home Screen.</p></div></header>
+      <header className="page-head"><div><h1>iPhone widgets<InfoPopup title="About iPhone widgets">Combine counters, workout, reminders and other apps on your Home Screen.</InfoPopup></h1></div></header>
       {ready&&<>
         <section className="panel p-5 grid gap-4">
           <h2>1. Install the widget script</h2>
@@ -36,15 +37,15 @@ export default function Widgets(){
           <a href="/admin/connections#widget" className="primary justify-self-start">View widget connection</a>
         </section>
         <section className="panel p-5 grid gap-4 mt-5">
-          <h2>3. Add Home Screen widgets</h2>
+          <h2>3. Add Home Screen widgets<InfoPopup title="Shortcuts, refresh and storage"><p>Use separate Scriptable widgets with different parameters. The Finglish and Shopping list shortcuts open the signed-in apps directly; they do not read data or use the microphone from the widget. Script layout or shortcut changes may require replacing the script.</p><p>The replacement script shares one device snapshot across widget layouts and attempts a network refresh at most every 30 minutes. iOS controls refresh scheduling. On a temporary failure it labels saved data stale for up to 24 hours; the snapshot lives in Scriptable Keychain and is removed when you replace or forget the token. Tap the app for current data. Revocation stops future authorized reads, but iOS may retain a rendered or cached view until the next check.</p></InfoPopup></h2>
           <ol className="list-decimal pl-5 space-y-2"><li>Long-press the Home Screen, choose Edit → Add Widget and search for Scriptable.</li><li>Pick large for the daily dashboard, or small/medium for a single app. Long-press the placed widget → Edit Widget.</li><li>Set Script to Our Life Today, then enter a Parameter from below. Repeat for other widgets.</li></ol>
           <div className="flex items-center justify-between gap-3"><span><strong>Daily dashboard</strong><span className="block text-sm">Counters, reminders, a larger workout tile and shortcuts to Finglish and Shopping list (large widget)</span></span><button className="olt-quiet" onClick={()=>copy('dashboard','Dashboard parameter copied.')}>Copy dashboard</button></div>
-          <fieldset><legend className="font-bold">Build a custom widget</legend><p className="text-sm">Choose apps in display order. Deselect and reselect to move an app to the end.</p>
+          <fieldset><legend className="font-bold">Build a custom widget<InfoPopup title="Custom widget order">Choose apps in display order. Deselect and reselect to move an app to the end.</InfoPopup></legend>
             {Object.entries(choices).map(([k,[title]])=><label key={k} className="flex gap-3 items-center py-2"><input type="checkbox" checked={layout.includes(k)} onChange={e=>setLayout(e.target.checked?[...layout,k]:layout.filter(v=>v!==k))}/>{title}{layout.includes(k)&&<span className="text-sm text-gray-600">({layout.indexOf(k)+1})</span>}</label>)}
           </fieldset><button className="primary" disabled={!layout.length} onClick={()=>copy(layout.join(','),'Custom parameter copied.')}>Copy custom parameter</button>
-          <p className="text-sm">Use separate Scriptable widgets with different parameters. The Finglish and Shopping list shortcuts open the signed-in apps directly; they do not read data or use the microphone from the widget. Script layout or shortcut changes may require replacing the script.</p>
+          
           {Object.entries(choices).map(([k,[title]])=><div className="flex items-center justify-between gap-3" key={k}><span>{title}</span><button className="olt-quiet" onClick={()=>copy(k,'Parameter copied.')}>Copy {k}</button></div>)}
-          <p className="text-sm">The replacement script shares one device snapshot across widget layouts and attempts a network refresh at most every 30 minutes. iOS controls refresh scheduling. On a temporary failure it labels saved data stale for up to 24 hours; the snapshot lives in Scriptable Keychain and is removed when you replace or forget the token. Tap the app for current data. Revocation stops future authorized reads, but iOS may retain a rendered or cached view until the next check.</p>
+          
         </section>
       </>}
       <p className="mt-4" role="status">{message||(!ready&&'Checking access…')}</p>

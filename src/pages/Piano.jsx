@@ -1,3 +1,4 @@
+import InfoPopup from '../components/InfoPopup';
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, Headphones, KeyboardMusic, Mic, RotateCcw, Square } from 'lucide-react';
 import { supabase } from '../lib/supabase';
@@ -164,7 +165,7 @@ function Practice() {
     </section>
     <section className="pc-input panel">
       <div>
-        <h2>{input ? status : 'Playing a real piano?'}</h2>
+        <h2>{input ? status : 'Playing a real piano?'}<InfoPopup title="Keyboard shortcuts">Computer keyboard · A S D F G H J K for white keys · W E T Y U for black keys</InfoPopup></h2>
         <p>{input ? 'Leave a small gap between notes. Audio stays on this device.' : 'Use the microphone or tap the keys above.'}</p>
       </div>
       <div className="pc-actions">
@@ -175,7 +176,7 @@ function Practice() {
       </div>
       {status && !input && <p className="w-full" role="alert">{status}</p>}
     </section>
-    <p className="pc-hint">Computer keyboard · A S D F G H J K for white keys · W E T Y U for black keys</p>
+    
   </main>;
 }
 

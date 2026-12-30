@@ -186,12 +186,12 @@ function ArcadeRedirect() {
 
 export default function App() {
   useEffect(() => installPullToRefresh({
-    // Visual-only feedback. A practice session and generated credentials must not be interrupted.
+    // Admin screens opt into in-place reads only. Keep drafts and one-time credentials intact.
     feedback: { vibrate: () => false, tick() {}, dispose() {} },
-    enabled: () => !/^\/(studio\/(piano|widgets|finglish)|admin\/(token-generator|connections|external-accounts|message-bus))\/?$/.test(window.location.pathname),
+    enabled: () => !/^\/(studio\/(piano|widgets|finglish)|admin\/token-generator)\/?$/.test(window.location.pathname),
     refresh: () => {
       const refresh = new Event('olt-pull-refresh', { cancelable: true });
-      if (window.dispatchEvent(refresh)) window.location.reload();
+      if (window.dispatchEvent(refresh) && !window.location.pathname.startsWith('/admin/')) window.location.reload();
     },
   }), []);
   return (

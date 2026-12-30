@@ -1,3 +1,4 @@
+import { usePanelRefresh } from '../lib/usePanelRefresh';
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { generateCredential } from '../lib/connectionManagement';
@@ -78,7 +79,9 @@ export function DelegatedAccess({clientId=client}){
   const [rows,setRows]=useState(null);
   const [message,setMessage]=useState('');
   const [revision,reload]=useState(0);
+  const retry = () => { setMessage(''); reload(n=>n+1); };
   const [busy,setBusy]=useState(false);
+  usePanelRefresh(() => { if (!busy) retry(); });
   useEffect(()=>{
     let active=true;
     grants(clientId,'list').then(data=>{if(active)setRows(data);})
@@ -110,6 +113,6 @@ export function DelegatedAccess({clientId=client}){
       }}>Copy address</button>
     </details>
     <div role="status">{message||(!rows?'Checking access…':rows.length?'':'No OAuth connection.')}</div>
-    <button className="olt-quiet justify-self-start" disabled={busy} onClick={()=>{setMessage('');reload(n=>n+1);}}>Refresh status</button>
+    {message.startsWith('Couldn’t') && <button className="olt-quiet justify-self-start" disabled={busy} onClick={retry}>Try again</button>}
   </section>;
 }

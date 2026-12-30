@@ -1,3 +1,4 @@
+import InfoPopup from './InfoPopup';
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import './WeeklyReports.css';
@@ -21,7 +22,11 @@ const groups = [
 function Results({ weeks }) {
   const [week, prior] = weeks;
   return <>
-    <h2>{range(week)}</h2>
+    <h2>{range(week)}<InfoPopup title="How counts work">
+      <p>Activity counts distinct registered accounts with a logged workout, positive counter, completed reminder, approved family goal or shopping addition. Shared and automated edits can count. Agent requests alone and widget refreshes never count.</p>
+      <p>Both weeks means the selected week and the one before it. Each prior value uses its own comparison week. New with activity counts accounts created and active in the same week.</p>
+      <p>Reports use surviving records. Reminders use the last edit, goals use completion time and counters use their assigned day. Edits and deletions can change past totals. Excluding yourself also removes records attributed to your family account.</p>
+    </InfoPopup></h2>
     <p>Compared with {range(prior)} · Pacific time</p>
     {week.active === 0 && <p>No qualifying activity recorded for this selection.</p>}
     {week.failed > 0 && <p className="wr-warning">Review workout logging · {week.failed} failed</p>}
@@ -36,11 +41,7 @@ function Results({ weeks }) {
         })}
       </tbody>)}
     </table>
-    <details><summary>How counts work</summary>
-      <p>Activity counts distinct registered accounts with a logged workout, positive counter, completed reminder, approved family goal or shopping addition. Shared and automated edits can count. Agent requests alone and widget refreshes never count.</p>
-      <p>Both weeks means the selected week and the one before it. Each prior value uses its own comparison week. New with activity counts accounts created and active in the same week.</p>
-      <p>Reports use surviving records. Reminders use the last edit, goals use completion time and counters use their assigned day. Edits and deletions can change past totals. Excluding yourself also removes records attributed to your family account.</p>
-    </details>
+    
   </>;
 }
 

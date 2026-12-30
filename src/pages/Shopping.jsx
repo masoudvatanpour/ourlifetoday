@@ -1,3 +1,4 @@
+import InfoPopup from '../components/InfoPopup';
 import { useEffect, useRef, useState } from 'react';
 import { Camera, Check, ListPlus, ShoppingBasket, Sparkles, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
@@ -129,7 +130,7 @@ export default function Shopping() {
     <AppHeader title="Shopping list" />
     <main className="content" style={{maxWidth:840}}>
       {!access ? <p role="status">{access===null?'Opening…':'This app is unavailable for this account.'}</p> : <>
-        <header className="page-head"><h1>Shopping list</h1><ShoppingBasket aria-hidden /></header>
+        <header className="page-head"><h1>Shopping list<InfoPopup title="How shopping drafts work">Draft with AI sends this text and photo to OpenAI. You review the items before saving. Use one item per line to skip AI.</InfoPopup></h1><ShoppingBasket aria-hidden /></header>
         <section className="panel p-5 grid gap-4">
           {draft===null ? <>
             <label className="font-bold">What do you need?
@@ -146,16 +147,16 @@ export default function Shopping() {
               {!photo && text.trim() && <button className="olt-quiet" disabled={busy} onClick={()=>{review(text.split('\n'));}}>
                 <ListPlus size={18}/>Use my lines</button>}
             </div>
-            <small>Draft with AI sends this text and photo to OpenAI. You review the items before saving. Use one item per line to skip AI.</small>
+            
           </> : <>
             <div className="flex items-center justify-between flex-wrap gap-2">
-              <h2>Choose groceries</h2>
+              <h2>Choose groceries<InfoPopup title="Reviewing your list">Edit names and quantities before saving. Matching items already on your list are skipped.</InfoPopup></h2>
               <button className="olt-quiet" disabled={busy} onClick={()=>{
                 const select = draft.some(row=>!row.selected && !existing.has(row.title.trim().toLowerCase()));
                 setDraft(draft.map(row=>({...row,selected:select && !existing.has(row.title.trim().toLowerCase())})));
               }}>{draft.some(row=>!row.selected && !existing.has(row.title.trim().toLowerCase()))?'Select all':'Deselect all'}</button>
             </div>
-            <small>Edit names and quantities before saving. Matching items already on your list are skipped.</small>
+            
             <ul className="grid gap-2">
               {draft.map(({title,selected},i)=>{
                 const onList=existing.has(title.trim().toLowerCase());

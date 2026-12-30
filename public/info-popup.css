@@ -1,0 +1,33 @@
+button.olt-info[type="button"] {
+  display:inline-grid; place-items:center; vertical-align:middle;
+  width:36px; min-width:36px; height:36px; min-height:36px;
+  margin:-6px 0; padding:0; border:0; border-radius:50%;
+  background:transparent; color:inherit; box-shadow:none; cursor:pointer;
+}
+button.olt-info[type="button"]::before {
+  content:"i"; display:grid; place-items:center;
+  box-sizing:border-box; width:17px; height:17px; border:1.5px solid currentColor;
+  border-radius:50%; font:700 13px/1 Georgia,serif; letter-spacing:normal;
+}
+button.olt-info[type="button"]:hover { background:#17242012; }
+button.olt-info:focus-visible { outline:2px solid currentColor; }
+dialog.olt-info-popup {
+  position:fixed; inset:0; box-sizing:border-box; margin:auto;
+  width:min(25rem,calc(100vw - 32px)); max-height:80vh; max-height:80dvh;
+  overflow:auto; overscroll-behavior:contain; padding:20px;
+  border:0; border-radius:16px; background:#101010; color:white;
+  box-shadow:0 14px 54px #0004; text-align:left;
+  font:400 1rem/1.55 "DM Sans",system-ui,sans-serif; overflow-wrap:anywhere;
+}
+dialog.olt-info-popup::backdrop { background:#0004; }
+.olt-info-popup .olt-info-head { display:flex; gap:12px; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.olt-info-popup .olt-info-head strong { font-size:1.125rem; line-height:1.3; }
+.olt-info-popup button.olt-info-close {
+  flex:none; width:44px; height:44px; padding:0; margin:-8px -8px -8px 0;
+  color:white; background:#303030; border:0; border-radius:50%; cursor:pointer;
+  font:400 24px/1 system-ui; box-shadow:none;
+}
+.olt-info-popup :focus-visible { outline:2px solid white; outline-offset:2px; }
+.olt-info-popup :is(p,h3,li) { margin:10px 0 0; color:white; font-size:1rem; }
+.olt-info-popup h3 { margin-top:18px; font-weight:700; }
+.olt-info-popup a { color:#ccebdc; text-decoration:underline; }

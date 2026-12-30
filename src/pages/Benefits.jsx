@@ -1,5 +1,6 @@
+import InfoPopup from '../components/InfoPopup';
 import { useEffect, useRef, useState } from 'react';
-import { CalendarDays, ChevronDown, Info, Check, CircleAlert, LockKeyhole, Plus, RefreshCw, Wallet, Trash2 } from 'lucide-react';
+import { CalendarDays, ChevronDown, Check, CircleAlert, LockKeyhole, Plus, Wallet, Trash2 } from 'lucide-react';
 import AppHeader from '../components/AppHeader';
 import { supabase } from '../lib/supabase';
 import { counterToday } from '../lib/counters';
@@ -82,7 +83,6 @@ export default function Benefits() {
   const [busy,setBusy]=useState(false);
   const [revision,reload]=useState(0);
   const [editingTask,setEditingTask]=useState(null);
-  const [showInfo,setShowInfo]=useState(false);
   const [showDone,setShowDone]=useState(false);
   const lock=useRef(false);
   useEffect(()=>{
@@ -180,34 +180,39 @@ export default function Benefits() {
         <div>
           <div className="benefit-title">
             <h1>Benefits Hub</h1>
-            <button className="benefit-info" aria-label="About Benefits Hub" aria-expanded={showInfo}
-              aria-controls="benefit-about" onClick={()=>setShowInfo(v=>!v)}><Info size={19} aria-hidden/></button>
+            <InfoPopup title="About Benefits Hub">Track deadlines across years and compare contributions and coverage by employer. Choose a tax year to edit your plan. Use the information icon beside Annual contribution plan for Federal sources &amp; calculation assumptions. Keep account numbers, passwords and medical details out of your notes.</InfoPopup>
           </div>
           <p className="benefit-eyebrow"><LockKeyhole size={15} aria-hidden/> Private · employment &amp; tax planning</p>
         </div>
-        <button className="olt-quiet" aria-label="Refresh benefits" onClick={refresh} disabled={busy}><RefreshCw size={17} aria-hidden/><span>Refresh</span></button>
       </header>
-      <div hidden={!showInfo} id="benefit-about" className="benefit-hint">
-        Track deadlines across years and compare contributions and coverage by employer.
-        Choose a tax year to edit your plan. See Federal sources &amp; calculation assumptions below for how estimates work.
-        Keep account numbers, passwords and medical details out of your notes.
-      </div>
-      {error&&<p role="alert" className="benefit-error">{error}</p>}{message&&<p role="status" className="benefit-message">{message}</p>}
+      {error&&<p role="alert" className="benefit-error">{error} <button disabled={busy} className="underline" onClick={refresh}>Check saved plan</button></p>}{message&&<p role="status" className="benefit-message">{message}</p>}
       {!rows||!tasks?<p role="status">{error?'Data unavailable.':'Loading your private benefits…'}</p>:<>
       <section className="benefit-attention panel" aria-labelledby="attention-heading"><header><div><h2 id="attention-heading">Action center</h2><p>{urgent.length} urgent or due · all tax years</p></div><button type="button" className="primary" disabled={busy||!!editingTask} onClick={()=>setEditingTask({})}><Plus size={18} aria-hidden/> Add action</button></header>
         {editingTask&&!editingTask.id&&<TaskEditor key="new" year={year} busy={busy} onSave={saveTask} onCancel={()=>setEditingTask(null)}/>}
         {!taskList.some(t=>!t.done)&&<p>No open actions. Add a payroll check, enrollment or correction deadline.</p>}
         <ul className="benefit-tasks">{taskList.filter(t=>!t.done||showDone).map(t=><li key={t.id}>
           {editingTask?.id===t.id?<TaskEditor key={t.id} initial={t} year={year} busy={busy} onSave={saveTask} onCancel={()=>setEditingTask(null)}/>:
-            <><div className="benefit-task-main"><button type="button" className="olt-quiet benefit-check-btn" aria-label={(t.done?'Reopen ':'Complete ')+t.title} disabled={busy||!!editingTask} onClick={()=>toggleTask(t)}>{t.done?'Undo':<Check size={18} aria-hidden/>}</button>
-            <div><strong className={t.done?'line-through':''}>{t.title}</strong><p className="benefit-task-meta"><span>{t.tax_year} · {dateLabel(t.due_date)}</span>
+            <><div className="benefit-task-main"><strong className={t.done?'line-through':''}>{t.title}</strong><p className="benefit-task-meta"><span>{t.tax_year} · {dateLabel(t.due_date)}</span>
               {!t.done&&t.priority==='urgent'&&<strong className="benefit-urgent">Urgent</strong>}
-              {!t.done&&t.due_date&&t.due_date<today&&<strong className="benefit-overdue">Overdue</strong>}</p>{t.details&&<p className="benefit-task-detail">{t.details}</p>}</div></div>
-            <div className="benefit-task-actions"><button className="olt-quiet" disabled={busy||!!editingTask} onClick={()=>setEditingTask(t)}>Edit</button><button className="olt-quiet" disabled={busy||!!editingTask} onClick={()=>removeTask(t)} aria-label={'Remove '+t.title}><Trash2 size={16} aria-hidden/></button></div></>}
+              {!t.done&&t.due_date&&t.due_date<today&&<strong className="benefit-overdue">Overdue</strong>}</p>{t.details&&<p className="benefit-task-detail">{t.details}</p>}</div>
+            <div className="benefit-task-actions">
+              <button type="button" className="olt-quiet" aria-label={(t.done?'Reopen ':'Complete ')+t.title} disabled={busy||!!editingTask} onClick={()=>toggleTask(t)}>{t.done?'Undo':<Check size={18} aria-hidden/>}</button>
+              <button className="olt-quiet" disabled={busy||!!editingTask} onClick={()=>setEditingTask(t)}>Edit</button>
+              <button className="olt-quiet benefit-delete" disabled={busy||!!editingTask} onClick={()=>removeTask(t)} aria-label={'Remove '+t.title}><Trash2 size={16} aria-hidden/></button></div></>}
         </li>)}</ul>
         {taskList.some(t=>t.done)&&<button className="olt-quiet" onClick={()=>setShowDone(v=>!v)}>{showDone?'Hide completed':'Show completed'} ({taskList.filter(t=>t.done).length})</button>}
       </section>
-      <div className="benefit-year-row"><h2>Annual contribution plan</h2><label className="benefit-year">Tax year <span><select value={year} disabled={busy} onChange={e=>changeYear(Number(e.target.value))}>{years.map(y=><option key={y}>{y}</option>)}</select><ChevronDown size={18} aria-hidden/></span></label></div>
+      <div className="benefit-year-row"><h2>Annual contribution plan<InfoPopup title="Federal sources &amp; calculation assumptions">
+        <h3>401(k)</h3>
+        <p>Employer match this year: {draft.employers.some(e=>e.match!=null)?money(summary.match)+(summary.matchComplete?'':' (partial)'):'Not entered'}. The employee limit excludes matching contributions. Estimates use the standard limit for people under 50.</p>
+        <h3>Health savings account (HSA)</h3>
+        <p>Totals include employer deposits. The estimate uses eligible months of self-only and family coverage. Spouse allocations, other coverage, catch-up contributions and the last-month rule can change your limit.</p>
+        <h3>Dependent care FSA</h3>
+        <p>The estimate includes household contributions and uses your filing status. Your plan and earned income may limit eligibility.</p>
+        <h3>Employee stock purchase plan (ESPP)</h3>
+        <p>Each employer group is assessed separately. The §423 calculation uses the grant-date value of purchase rights. Paycheck deductions are shown separately. Confirm accrued rights with your plan administrator.</p>
+        <h3>Federal references</h3>
+        <p>Limits reviewed for 2026 and 2027. Calculator estimates are based on manually entered data. Verify payroll, administrator rules, filing status and eligibility before changing elections. The tracker does not change deductions or file corrections.</p><ul><li><a href={SOURCES.retirement} target="_blank" rel="noreferrer">IRS 401(k) 2026/2027 limits</a> · <a href={SOURCES.correction} target="_blank" rel="noreferrer">excess deferral correction</a></li><li><a href={SOURCES.hsa} target="_blank" rel="noreferrer">IRS HSA eligibility</a> · <a href={SOURCES.hsa2026} target="_blank" rel="noreferrer">2026</a> · <a href={SOURCES.hsa2027} target="_blank" rel="noreferrer">2027 limits</a></li><li><a href={SOURCES.dependent} target="_blank" rel="noreferrer">Dependent care exclusion</a></li><li><a href={SOURCES.espp} target="_blank" rel="noreferrer">26 USC §423 ESPP rule</a></li></ul></InfoPopup></h2><label className="benefit-year">Tax year <span><select value={year} disabled={busy} onChange={e=>changeYear(Number(e.target.value))}>{years.map(y=><option key={y}>{y}</option>)}</select><ChevronDown size={18} aria-hidden/></span></label></div>
       {dirty&&<p className="benefit-message" role="status">Unsaved draft · totals below are a preview.</p>}
       {!LIMITS[year]&&<p className="benefit-error"><CircleAlert size={17} aria-hidden/> This year has no verified federal reference limits in the app. Enter data, but verify the limits separately.</p>}
       <section className="benefit-meters" aria-label="Contribution limits"><CapCard item={summary.retirement}/><CapCard item={summary.hsa}/><CapCard item={summary.dependent}/></section>
@@ -245,17 +250,7 @@ export default function Benefits() {
           <div className="benefit-save"><button className="primary" disabled={!dirty||busy}>Save {year} plan</button>{rows.some(r=>r.tax_year===year)&&<button type="button" className="olt-quiet benefit-remove" onClick={deleteYear}>Delete saved year</button>}<span>{dirty?'Unsaved changes':'No unsaved changes'}</span></div>
         </fieldset>
       </form>
-      <details className="panel benefit-sources"><summary>Federal sources &amp; calculation assumptions</summary>
-        <h3>401(k)</h3>
-        <p>Employer match this year: {draft.employers.some(e=>e.match!=null)?money(summary.match)+(summary.matchComplete?'':' (partial)'):'Not entered'}. The employee limit excludes matching contributions. Estimates use the standard limit for people under 50.</p>
-        <h3>Health savings account (HSA)</h3>
-        <p>Totals include employer deposits. The estimate uses eligible months of self-only and family coverage. Spouse allocations, other coverage, catch-up contributions and the last-month rule can change your limit.</p>
-        <h3>Dependent care FSA</h3>
-        <p>The estimate includes household contributions and uses your filing status. Your plan and earned income may limit eligibility.</p>
-        <h3>Employee stock purchase plan (ESPP)</h3>
-        <p>Each employer group is assessed separately. The §423 calculation uses the grant-date value of purchase rights. Paycheck deductions are shown separately. Confirm accrued rights with your plan administrator.</p>
-        <h3>Federal references</h3>
-        <p>Limits reviewed for 2026 and 2027. Calculator estimates are based on manually entered data. Verify payroll, administrator rules, filing status and eligibility before changing elections. The tracker does not change deductions or file corrections.</p><ul><li><a href={SOURCES.retirement} target="_blank" rel="noreferrer">IRS 401(k) 2026/2027 limits</a> · <a href={SOURCES.correction} target="_blank" rel="noreferrer">excess deferral correction</a></li><li><a href={SOURCES.hsa} target="_blank" rel="noreferrer">IRS HSA eligibility</a> · <a href={SOURCES.hsa2026} target="_blank" rel="noreferrer">2026</a> · <a href={SOURCES.hsa2027} target="_blank" rel="noreferrer">2027 limits</a></li><li><a href={SOURCES.dependent} target="_blank" rel="noreferrer">Dependent care exclusion</a></li><li><a href={SOURCES.espp} target="_blank" rel="noreferrer">26 USC §423 ESPP rule</a></li></ul></details>
+      
       </>}
     </main></>;
 }

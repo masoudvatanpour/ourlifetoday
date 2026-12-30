@@ -1,3 +1,5 @@
+import { usePanelRefresh } from '../lib/usePanelRefresh';
+import InfoPopup from './InfoPopup';
 import ConnectionSection from './ConnectionSection';
 import {useState} from 'react';
 import {supabase} from '../lib/supabase';
@@ -19,7 +21,7 @@ const messages={
   token_member:'No supported member ID in this token. Use the member session for the active gym.',
   invalid_token:'The saved value is not a supported member JWT. Save just the accessToken value in PUSHPRESS_JWT, without the field name or JSON, then refresh status.',
   blocked:'Access is disabled, busy, expired or over budget. Check settings and try again later.',
-  control:'Executor status could not be read from the database. Try Refresh status again; your read-only proof is kept.',
+  control:'Executor status could not be read from the database. Try again. Your read-only proof is kept.',
   check_first:'Read-only proof expired or does not match. Run Check read-only again, then enable within 10 minutes.',
   busy:'Executor is busy or the daily check limit was reached. Wait before retrying.',
   denied:'Executor access was denied for this account.',
@@ -57,6 +59,7 @@ const messages={
   backoff:'Provider unavailable or rate limited. Review before resuming.',
 };
 export default function PushPressExecutor(){
+ const [expanded,setExpanded]=useState(false);
  const [info,setInfo]=useState(null);
  const [proof,setProof]=useState(null);
  const [date,setDate]=useState(today());
@@ -64,6 +67,7 @@ export default function PushPressExecutor(){
  const [error,setError]=useState('');
  const [confirmed,setConfirmed]=useState(false);
  const s=info?.snapshot;
+ usePanelRefresh(() => { if (expanded && !busy) invoke('status'); });
  async function invoke(op){
    if(busy)return;
    setError('');setBusy(true);
@@ -93,15 +97,15 @@ export default function PushPressExecutor(){
    }
    finally{setBusy(false);}
  }
- return <ConnectionSection title="PushPress" subtitle="Reservation executor" onToggle={e=>{if(e.currentTarget.open&&!info)invoke('status');if(!e.currentTarget.open){setProof(null);setConfirmed(false);}}}>
+ return <ConnectionSection title="PushPress" subtitle="Reservation executor" onToggle={e=>{setExpanded(e.currentTarget.open);if(e.currentTarget.open&&!info)invoke('status');if(!e.currentTarget.open){setProof(null);setConfirmed(false);}}}>
   <div className="connection-toolbar">
     <div>
       {s&&<p role="status"><strong className="connection-tag">{{off:'Off',read:'Read only',live:'Automatic reservations on',paused:'Paused'}[s.mode]}</strong> · Token {info.configured?'present':info.tokenIssue==='expired'?'expired':!info.tokenIssue||info.tokenIssue==='missing_token'?'missing':'needs attention'}</p>}
       <p className="connection-note">Reservations only · Pacific time</p>
     </div>
-    <button className="olt-quiet" disabled={busy} onClick={()=>invoke('status')}>{busy?'Checking…':'Refresh status'}</button>
+    {busy && <span role="status">Checking…</span>}
   </div>
-  {error&&<p role="alert">{error}</p>}
+  {error&&<p role="alert">{error} <button className="underline" disabled={busy} onClick={()=>invoke('status')}>Try again</button></p>}
   {s&&<>
     <dl className="connection-metrics">
       <div><dt>Registration expires</dt><dd>{time(s.pairingExpires)}</dd></div>
@@ -110,7 +114,7 @@ export default function PushPressExecutor(){
       <div><dt>Wake attempts today (UTC)</dt><dd>{s.wakes} / 60</dd></div>
     </dl>
     {info.source&&<div className="connection-toolbar">
-      <p className="connection-note">{info.source==='vault'?'Encrypted Vault · Disable and revoke removes this copy. Rotate the server secret separately.':'Server secret · Import copies the verified token to encrypted storage for this registration. The server secret stays in place.'}</p>
+      <div>Token storage<InfoPopup title="Where the token is stored">{info.source==='vault'?'Encrypted Vault · Disable and revoke removes this copy. Rotate the server secret separately.':'Server secret · Import copies the verified token to encrypted storage for this registration. The server secret stays in place.'}</InfoPopup></div>
       {info.source==='environment'&&s.checked&&['read','live'].includes(s.mode)&&info.configured&&
         <button className="olt-quiet" disabled={busy} onClick={()=>invoke('import')}>Import into Vault</button>}
     </div>}
@@ -140,7 +144,7 @@ export default function PushPressExecutor(){
       </>}
     </section>}
     <section className="connection-activity">
-    <h3 className="font-bold">Recent activity</h3>
+    <h3 className="font-bold">Recent activity<InfoPopup title="When reservations run">Reservations wake the worker immediately. Recovery runs every 2 minutes.</InfoPopup></h3>
     {!s.history.length&&<p className="connection-note">No runs recorded.</p>}
     {s.history.map((x,i)=><div key={i} className="border-t py-2">
       <strong>{x.transition} · {x.outcome}</strong> {x.session_start&&time(x.session_start)}
@@ -149,7 +153,7 @@ export default function PushPressExecutor(){
     </div>)}
     </section>
     <div className="connection-toolbar connection-footer">
-      <p className="connection-note">Reservations wake the worker immediately. Recovery runs every 2 minutes. Never enter a token here.</p>
+      <p className="connection-note">Never enter a token here.</p>
       {s.mode!=='off'&&<button disabled={busy} className="olt-quiet connection-revoke" onClick={()=>{if(confirm('Disable the executor and revoke its registration? Existing reservations will remain.'))invoke('disable');}}>Disable and revoke</button>}
     </div>
   </>}

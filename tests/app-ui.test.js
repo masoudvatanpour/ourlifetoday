@@ -132,3 +132,12 @@ test('Daybook remains on All Apps and its menu only', () => {
     assert.doesNotMatch(read(file), /daybook|isStudioOwner/i);
   }
 });
+
+test('Benefits Hub keeps all task controls together below the details', () => {
+  const row = read('src/pages/Benefits.jsx').split('<ul className="benefit-tasks">')[1].split('</ul>')[0];
+  const [content, actions] = row.split('className="benefit-task-actions"');
+  assert.match(content, /benefit-task-meta[\s\S]*benefit-task-detail/);
+  assert.doesNotMatch(content, /<button/);
+  for (const action of ['toggleTask(t)', 'setEditingTask(t)', 'removeTask(t)']) assert.ok(actions.includes(action));
+  assert.match(read('src/pages/Benefits.css'), /\.benefit-tasks li\{[^}]*flex-direction:column/);
+});
