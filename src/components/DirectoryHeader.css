@@ -14,14 +14,14 @@
   gap: 8px;
   margin-left: auto;
 }
-.directory .directory-header :is(.directory-menu-toggle, .ask-launch) {
+.directory .directory-header .directory-menu-toggle {
   width: 44px;
   min-width: 44px;
   min-height: 44px;
   padding: 0;
   flex: none;
 }
-.directory .directory-header :is(.directory-menu-toggle, .ask-launch) svg {
+.directory .directory-header .directory-menu-toggle svg {
   width: 22px;
   height: 22px;
 }

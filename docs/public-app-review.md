@@ -971,6 +971,12 @@ Adult Google Studio owner only. This review applies separately to the Connection
 
 Tested with isolated SQL fixtures, SDK and local Chromium with synthetic auth. No live additions or real tenant data used. Verify actual client support for optional scope requests before retiring any paired clients.
 
+### 2026-12-29 · Ask placement
+
+- All Apps — Ask stays behind a signed-in, loaded Studio catalog. Mira still requires its own catalog entry. The header no longer contains Ask.
+- Today’s Workout — the empty mount moved below the content. The Studio check still precedes rendering and the static page contains no question or account data.
+- Both surfaces — checks 10–14 cover the visible Ask label, decorative sparkle, white text on dark teal, focus outline and native dialog. Local Chromium with auth unavailable showed no Ask on either route. A component fixture at 320, 390 and 1280 CSS pixels verified spacing, Enter, Escape and focus return. Live account and iOS checks remain open. Checks 1–9 and 15–20 retain the existing findings for each surface. No change to forms, requests, storage, providers, payments, claims or content rights.
+
 ### Today’s Workout · December 29, 2026 · Day results
 
 The signed-in Studio owner sees previously saved entries for the selected Pacific date. Direct entry, login, the directory, games and the protected gym feed are unchanged. The static page contains the renderer only. Synthetic regression coverage exercises the disabled state, date matching and escaping.

@@ -2,15 +2,13 @@ import NotificationBell from './NotificationBell';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Menu, X, Smartphone, ShieldCheck, BarChart3, Cable, Activity } from 'lucide-react';
-import AgentPanel from './AgentPanel';
-import { directory } from '../lib/agentApps';
 import { Brand } from './Brand';
 import SignOut from './SignOut';
 import './DirectoryHeader.css';
 
 import { groupLabels } from '../lib/directoryCatalog';
 
-export default function DirectoryHeader({ filters, current, onCategoryChange, user, sessionLoading, canAsk, adminApps=[] }) {
+export default function DirectoryHeader({ filters, current, onCategoryChange, user, sessionLoading, adminApps=[] }) {
   const [open, setOpen] = useState(false);
   const region = useRef(null);
   const trigger = useRef(null);
@@ -52,10 +50,8 @@ export default function DirectoryHeader({ filters, current, onCategoryChange, us
       }} />
       <div className="directory-header-actions">
         {user && <NotificationBell key={user.id} uid={user.id} />}
-        {user
-          ? canAsk && <AgentPanel app={directory} iconOnly />
-          : sessionLoading ? <span role="status" className="text-sm">Checking sign-in…</span>
-            : <Link className="olt-quiet" to="/login">Sign in</Link>}
+        {!user && (sessionLoading ? <span role="status" className="text-sm">Checking sign-in…</span>
+            : <Link className="olt-quiet" to="/login">Sign in</Link>)}
         <div ref={region} className="directory-menu-region">
           <button ref={trigger} className="olt-quiet directory-menu-toggle" type="button"
             aria-label={open ? 'Close app menu' : 'Open app menu'} aria-expanded={open} aria-controls={menuId}
