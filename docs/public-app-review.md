@@ -968,3 +968,30 @@ Adult Google Studio owner only. This review applies separately to the Connection
 | 20 Other | Verify live reconsent and renewal | Observed no bookings | Observed duplicate guard | Observed add only | Observed owner checks and ledger-only effect |
 
 Tested with isolated SQL fixtures, SDK and local Chromium with synthetic auth. No live additions or real tenant data used. Verify actual client support for optional scope requests before retiring any paired clients.
+
+### Today’s Workout · December 29, 2026 · Day results
+
+The signed-in Studio owner sees previously saved entries for the selected Pacific date. Direct entry, login, the directory, games and the protected gym feed are unchanged. The static page contains the renderer only. Synthetic regression coverage exercises the disabled state, date matching and escaping.
+
+| Check | Day result review |
+|---|---|
+| 1 Privacy | Observed — same private log purpose and recipients. |
+| 2 Terms | N/A — no change to agreements. |
+| 3 Cookies | Observed — no additional storage. |
+| 4 Consent | N/A — no optional cookies added. |
+| 5 Refunds | N/A — no purchase. |
+| 6 Forms | Observed — read-only card, existing logging form unchanged. |
+| 7 Minimization | Observed — reuses owner-scoped logs without another request. |
+| 8 Analytics | Observed — no new events. |
+| 9 Embeds | Observed — result text stays outside Ask and the gym feed. |
+| 10 Accessibility | Verify — headings and wrapping provided, check zoom on device. |
+| 11 Alt text | N/A — text only. |
+| 12 Contrast | Observed — dark green on pale green with explicit division text. |
+| 13 Keyboard | Observed — no additional focus targets. |
+| 14 Buttons | N/A — no new actions. |
+| 15 Reviews | N/A — private entries only. |
+| 16 Claims | Observed — verbatim user input, no inferred performance or sync success. |
+| 17 Business | N/A — operator unchanged. |
+| 18 Rights | N/A — no additional assets. |
+| 19 Local laws | Verify — existing jurisdiction review remains open. |
+| 20 Other | Verify — escaped text and existing Studio owner policy. Live account switch and device checks pending. |
