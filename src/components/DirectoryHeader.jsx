@@ -1,7 +1,6 @@
 import NotificationBell from './NotificationBell';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { isStudioOwner } from '../lib/studioOwner';
 import { ArrowLeft, CalendarDays, Menu, X, Smartphone, ShieldCheck, BarChart3, Cable, Activity } from 'lucide-react';
 import { Brand } from './Brand';
 import SignOut from './SignOut';
@@ -59,17 +58,6 @@ export function AppMenu({ filters = [], current, onCategoryChange, user, session
     }
   }, [open, onCategoryChange]);
 
-  const uid = user?.id;
-  const [owner, setOwner] = useState(undefined);
-  useEffect(() => {
-    if (!open || !uid || onCategoryChange || owner !== undefined) return;
-    const controller = new AbortController();
-    isStudioOwner(uid, controller.signal).then(ok => {
-      if (!controller.signal.aborted) setOwner(ok ? uid : null);
-    }).catch(() => {});
-    return () => controller.abort();
-  }, [open, uid, onCategoryChange, owner]);
-
   function choose(label) {
     onCategoryChange(label);
     setOpen(false);
@@ -98,13 +86,13 @@ export function AppMenu({ filters = [], current, onCategoryChange, user, session
         </div>}
         {extra}
         {user && onCategoryChange && <NotificationBell key={user.id} uid={user.id} />}
-        {user && (onCategoryChange ? canUseDaybook : owner === user.id) &&
-          <a className="directory-category" href="/apps/#daybook" onClick={onCategoryChange ? event => {
+        {user && canUseDaybook && onDaybook &&
+          <a className="directory-category" href="/apps/#daybook" onClick={event => {
             event.preventDefault();
             setOpen(false);
             trigger.current?.focus();
             onDaybook();
-          } : undefined}><CalendarDays aria-hidden />Daybook</a>}
+          }}><CalendarDays aria-hidden />Daybook</a>}
         {sessionLoading ? <span role="status">Checking sign-in…</span>
           : !user && !home && <Link className="directory-category" to="/login">Sign in</Link>}
         {home && <a className="directory-category" href="/privacy/#sign-in">Sign-in help</a>}

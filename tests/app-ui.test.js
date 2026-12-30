@@ -47,6 +47,8 @@ test('apps load the shared back bar without a games stylesheet', () => {
   const workout = read('public/workout/index.html');
   const arcade = read('public/games/index.html');
   const bar = read('public/back-bar.css');
+  assert.ok(workout.includes('<strong class="olt-app-title"><svg aria-hidden="true"'));
+  assert.ok(workout.includes("</svg>Today's Workout</strong>"));
   assert.match(workout, /href="\/back-bar\.css"/);
   assert.doesNotMatch(workout, /\/games\/[^"']+\.css/);
   assert.match(arcade, /href="\/back-bar\.css"/);
@@ -96,7 +98,7 @@ test('login privacy link and privacy header keep 44px shell targets', () => {
     assert.ok(html.includes('Back to All Apps</a><button type="button" class="olt-menu-toggle"'), path);
     assert.ok(html.includes('id="olt-app-menu" popover="auto"'), path);
     if (path !== 'privacy') assert.ok(html.includes('src="/src/app-menu.js"'), path);
-    assert.match(html, /class="olt-app-title">[^<]+<\/strong>\s*<a class="olt-back" href="\/apps\/">← Back to All Apps<\/a>/, path);
+    assert.match(html, /class="olt-app-title">(?:<svg aria-hidden="true"[^]*?<\/svg>)?[^<]+<\/strong>\s*<a class="olt-back" href="\/apps\/">← Back to All Apps<\/a>/, path);
   }
   assert.match(privacy, /Privacy &amp; help/);
   assert.match(privacy, /nav\[aria-label="On this page"\] a\{[^}]*min-height:\s*44px/);
@@ -116,5 +118,17 @@ test('shared app header keeps All apps and sign-out on utility pages', () => {
   assert.doesNotMatch(read('src/pages/Rentals.jsx'), /supabaseUser\.email|<SignOut/);
   for (const page of ['Piano.jsx', 'Widgets.jsx', 'Connections.jsx', 'LibraryTracker.jsx', 'Counters.jsx', 'Benefits.jsx', 'Shopping.jsx', 'Reminders.jsx', 'Finglish.jsx', 'FamilyBooks.jsx', 'Rentals.jsx', 'Studio.jsx', 'Login.jsx', 'Mira.jsx', 'FamilyPlanner.jsx', 'DiceRoller.jsx', 'MessageBus.jsx', 'ExternalAccounts.jsx', 'UsageReports.jsx']) {
     assert.match(read('src/pages/' + page), /AppHeader/);
+  }
+});
+
+test('Daybook remains on All Apps and its menu only', () => {
+  const directory = read('src/pages/AllApps.jsx');
+  assert.ok(directory.includes('Daybook · Plan & capture'));
+  assert.ok(directory.includes('canUseDaybook={canUseDaybook} onDaybook='));
+  const menu = read('src/components/DirectoryHeader.jsx');
+  assert.ok(menu.includes('user && canUseDaybook && onDaybook &&'));
+  assert.doesNotMatch(menu, /isStudioOwner/);
+  for (const file of ['src/components/AppHeader.jsx', 'src/app-menu.js']) {
+    assert.doesNotMatch(read(file), /daybook|isStudioOwner/i);
   }
 });

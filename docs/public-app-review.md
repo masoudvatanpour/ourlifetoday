@@ -1,5 +1,9 @@
 # Our Life Today public app review
 
+### Workout branding and Daybook access · 30 December 2026
+
+Reviewed checks 1–20 for each app in the shared navigation inventory below. Only All Apps provides Daybook actions, with the existing access check. Opening other app menus no longer requests Studio ownership for Daybook (7, 20). Today’s Workout uses the existing local Manrope font and a decorative house matching the shared brand, with the app name in text (10–14, 18). No new data, services, forms, purchases, access grants or claims. Other findings stand. Physical iPhone verification remains open.
+
 ### Shared app menu · 29 December 2026
 
 Reassessed items 1–20 for each surface in the navigation review below. The visible header contains the title, a directory return when applicable and a menu. Account email, sign-out, authorized Daybook access and page actions are inside. Notifications remain in the directory menu.
