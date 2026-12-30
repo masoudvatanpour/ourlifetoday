@@ -31,7 +31,11 @@ export default function AllApps() {
 
 
 function Directory({ user, sessionLoading, sessionError, retrySession, authConfigured }) {
-  const [daybook,setDaybook]=useState(()=>location.hash==='#daybook');
+  const [daybook, setDaybook] = useState(() => location.hash === '#daybook' ? 'opening' : null);
+  const closeDaybook = () => {
+    setDaybook(null);
+    if (location.hash === '#daybook') history.replaceState(null, '', location.pathname + location.search);
+  };
   const [miraOpen,openMira]=useState(false);
   const [category, setCategory] = useState('All apps');
   const search = useRef(null);
@@ -183,11 +187,12 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
             </label>
           </header>
           {canUseDaybook && <>
-            <button className="olt-quiet" style={{marginBottom:12,background:'#16463e',color:'white',padding:'10px 18px',minHeight:46}} onClick={()=>setDaybook(true)}>
-              <CalendarDays size={18} aria-hidden/> Daybook · Plan & capture
+            <button className="olt-quiet" style={{marginBottom:12,background:'#16463e',color:'white',padding:'10px 18px',minHeight:46}} onClick={daybook ? closeDaybook : () => setDaybook('opening')}>
+              <CalendarDays size={18} aria-hidden/>
+              <span aria-live="polite">{daybook === 'opening' ? 'Opening Daybook… Cancel' : 'Daybook · Plan & capture'}</span>
             </button>
-            {daybook && <Suspense fallback={<p role="status">Opening Daybook…</p>}>
-              <Daybook key={user.id} uid={user.id} close={()=>{setDaybook(false);if(location.hash==='#daybook') history.replaceState(null,'',location.pathname+location.search)}}/>
+            {daybook && <Suspense fallback={null}>
+              <Daybook key={user.id} uid={user.id} onOpen={() => setDaybook('open')} close={closeDaybook} />
             </Suspense>}
           </>}
           {sessionError && <div className="directory-status" data-tone="warning" role="alert">

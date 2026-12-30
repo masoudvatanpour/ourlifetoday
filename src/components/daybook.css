@@ -167,8 +167,12 @@ dialog.daybook {
   --wash: #ffedcd;
 }
 .daybook [data-tone='upcoming'] {
-  --ink: #20547c;
-  --wash: #e1effb;
+  --ink: #1245a1;
+  --wash: #dbeafe;
+}
+.daybook [data-tone='later'] {
+  --ink: #146534;
+  --wash: #dcfce7;
 }
 .daybook .db-overview {
   display: grid;
