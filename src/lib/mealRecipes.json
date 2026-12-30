@@ -1,0 +1,866 @@
+[
+  {
+    "id": "r1",
+    "name": "Ghormeh Sabzi",
+    "emoji": "🫕",
+    "cuisine": "Persian",
+    "servings": 6,
+    "prepTime": 30,
+    "cookTime": 120,
+    "frequencyDays": 21,
+    "notes": "Use fresh or dried fenugreek. The longer it simmers, the better.",
+    "ingredients": [
+      {
+        "id": "i1",
+        "name": "Lamb shoulder, cubed",
+        "quantity": "700g",
+        "category": "Proteins"
+      },
+      {
+        "id": "i2",
+        "name": "Fresh parsley, chopped",
+        "quantity": "2 cups",
+        "category": "Produce"
+      },
+      {
+        "id": "i3",
+        "name": "Fresh cilantro, chopped",
+        "quantity": "1 cup",
+        "category": "Produce"
+      },
+      {
+        "id": "i4",
+        "name": "Fresh fenugreek leaves",
+        "quantity": "1/2 cup",
+        "category": "Produce"
+      },
+      {
+        "id": "i5",
+        "name": "Dried kidney beans",
+        "quantity": "1 cup",
+        "category": "Pantry"
+      },
+      {
+        "id": "i6",
+        "name": "Dried limes (limoo amani)",
+        "quantity": "4 whole",
+        "category": "Spices"
+      },
+      {
+        "id": "i7",
+        "name": "Onion, diced",
+        "quantity": "1 large",
+        "category": "Produce"
+      },
+      {
+        "id": "i8",
+        "name": "Turmeric powder",
+        "quantity": "1 tsp",
+        "category": "Spices"
+      },
+      {
+        "id": "i9",
+        "name": "Saffron threads",
+        "quantity": "1/4 tsp",
+        "category": "Spices"
+      },
+      {
+        "id": "i10",
+        "name": "Vegetable oil",
+        "quantity": "3 tbsp",
+        "category": "Pantry"
+      }
+    ],
+    "steps": [
+      "Soak kidney beans overnight, then boil until just tender. Drain and set aside.",
+      "Fry the chopped herbs in oil over medium heat for 20-25 minutes, stirring often, until they darken to a deep green.",
+      "In a separate pot, brown the lamb with diced onion and turmeric in oil until golden.",
+      "Add the fried herbs and cooked beans to the lamb. Pour in 3 cups of water.",
+      "Pierce the dried limes and add them to the pot. Dissolve saffron in a tablespoon of hot water and add.",
+      "Cover and simmer on low heat for 1.5 to 2 hours until the lamb is very tender. Season with salt and serve with steamed basmati rice."
+    ]
+  },
+  {
+    "id": "r2",
+    "name": "Chelo Kabab",
+    "emoji": "🍢",
+    "cuisine": "Persian",
+    "servings": 4,
+    "prepTime": 20,
+    "cookTime": 25,
+    "frequencyDays": 14,
+    "notes": "Koobideh is best grilled on flat wide skewers. Refrigerate the meat mixture for at least 1 hour before grilling.",
+    "ingredients": [
+      {
+        "id": "i1",
+        "name": "Ground lamb (or beef/lamb mix)",
+        "quantity": "700g",
+        "category": "Proteins"
+      },
+      {
+        "id": "i2",
+        "name": "Onion, grated",
+        "quantity": "1 large",
+        "category": "Produce"
+      },
+      {
+        "id": "i3",
+        "name": "Saffron threads",
+        "quantity": "1/2 tsp",
+        "category": "Spices"
+      },
+      {
+        "id": "i4",
+        "name": "Turmeric powder",
+        "quantity": "1 tsp",
+        "category": "Spices"
+      },
+      {
+        "id": "i5",
+        "name": "Salt and black pepper",
+        "quantity": "to taste",
+        "category": "Spices"
+      },
+      {
+        "id": "i6",
+        "name": "Basmati rice",
+        "quantity": "2 cups",
+        "category": "Pantry"
+      },
+      {
+        "id": "i7",
+        "name": "Butter",
+        "quantity": "2 tbsp",
+        "category": "Dairy"
+      },
+      {
+        "id": "i8",
+        "name": "Tomatoes",
+        "quantity": "4 whole",
+        "category": "Produce"
+      },
+      {
+        "id": "i9",
+        "name": "Sumac powder",
+        "quantity": "1 tbsp",
+        "category": "Spices"
+      }
+    ],
+    "steps": [
+      "Grate the onion and squeeze out excess liquid. Combine with ground meat, turmeric, salt, and pepper.",
+      "Dissolve saffron in 2 tbsp of hot water. Add to the meat mixture and knead well for 5 minutes.",
+      "Refrigerate the mixture for at least 1 hour. Form into elongated shapes around flat metal skewers.",
+      "Grill kababs over hot charcoal or a gas grill for about 10-12 minutes, turning halfway, until cooked through.",
+      "Meanwhile, grill whole tomatoes alongside the kababs until charred and softened.",
+      "Cook basmati rice, melt butter on top, and serve with kabab, grilled tomatoes, and a dusting of sumac."
+    ]
+  },
+  {
+    "id": "r3",
+    "name": "Ash Reshteh",
+    "emoji": "🍲",
+    "cuisine": "Persian",
+    "servings": 8,
+    "prepTime": 20,
+    "cookTime": 90,
+    "frequencyDays": 28,
+    "notes": "Traditionally eaten on Persian New Year. Garnish generously with kashk, fried onions, and mint oil.",
+    "ingredients": [
+      {
+        "id": "i1",
+        "name": "Reshteh (Persian noodles)",
+        "quantity": "200g",
+        "category": "Pantry"
+      },
+      {
+        "id": "i2",
+        "name": "Chickpeas, canned",
+        "quantity": "1 can",
+        "category": "Pantry"
+      },
+      {
+        "id": "i3",
+        "name": "Lentils",
+        "quantity": "1/2 cup",
+        "category": "Pantry"
+      },
+      {
+        "id": "i4",
+        "name": "Kidney beans, canned",
+        "quantity": "1 can",
+        "category": "Pantry"
+      },
+      {
+        "id": "i5",
+        "name": "Fresh spinach",
+        "quantity": "200g",
+        "category": "Produce"
+      },
+      {
+        "id": "i6",
+        "name": "Onion, thinly sliced",
+        "quantity": "2 large",
+        "category": "Produce"
+      },
+      {
+        "id": "i7",
+        "name": "Kashk (whey)",
+        "quantity": "1 cup",
+        "category": "Dairy"
+      },
+      {
+        "id": "i8",
+        "name": "Dried mint",
+        "quantity": "2 tbsp",
+        "category": "Spices"
+      },
+      {
+        "id": "i9",
+        "name": "Turmeric",
+        "quantity": "1 tsp",
+        "category": "Spices"
+      },
+      {
+        "id": "i10",
+        "name": "Vegetable oil",
+        "quantity": "4 tbsp",
+        "category": "Pantry"
+      }
+    ],
+    "steps": [
+      "Fry onion slices in oil over medium heat until deeply golden brown and caramelized, about 20 minutes. Set aside half for garnish.",
+      "Add turmeric to the remaining onions in the pot. Add lentils and 6 cups of water. Bring to a boil.",
+      "Add chickpeas, kidney beans, and spinach. Simmer for 30 minutes until lentils are tender.",
+      "Break the reshteh noodles into pieces and add to the pot. Cook for another 20 minutes, stirring to prevent sticking.",
+      "In a small pan, heat oil and fry dried mint for 30 seconds. Set aside.",
+      "Serve in bowls topped with kashk, crispy fried onions, and a drizzle of mint-infused oil."
+    ]
+  },
+  {
+    "id": "r4",
+    "name": "Fesenjan",
+    "emoji": "🍗",
+    "cuisine": "Persian",
+    "servings": 4,
+    "prepTime": 15,
+    "cookTime": 75,
+    "frequencyDays": 21,
+    "notes": "Balance sweet and sour with pomegranate molasses and a little sugar. The sauce should be deep brown and thick.",
+    "ingredients": [
+      {
+        "id": "i1",
+        "name": "Chicken thighs, bone-in",
+        "quantity": "4 pieces",
+        "category": "Proteins"
+      },
+      {
+        "id": "i2",
+        "name": "Walnut halves",
+        "quantity": "2 cups",
+        "category": "Pantry"
+      },
+      {
+        "id": "i3",
+        "name": "Pomegranate molasses",
+        "quantity": "1/2 cup",
+        "category": "Pantry"
+      },
+      {
+        "id": "i4",
+        "name": "Onion, diced",
+        "quantity": "1 large",
+        "category": "Produce"
+      },
+      {
+        "id": "i5",
+        "name": "Sugar",
+        "quantity": "2 tbsp",
+        "category": "Pantry"
+      },
+      {
+        "id": "i6",
+        "name": "Turmeric",
+        "quantity": "1/2 tsp",
+        "category": "Spices"
+      },
+      {
+        "id": "i7",
+        "name": "Cinnamon",
+        "quantity": "1/4 tsp",
+        "category": "Spices"
+      },
+      {
+        "id": "i8",
+        "name": "Salt and pepper",
+        "quantity": "to taste",
+        "category": "Spices"
+      }
+    ],
+    "steps": [
+      "Toast walnuts in a dry pan until fragrant. Let cool, then grind finely in a food processor.",
+      "Brown the chicken thighs in oil over medium-high heat until golden on each side. Remove and set aside.",
+      "Sauté the diced onion in the same pot until translucent and golden.",
+      "Add ground walnuts and stir for 2 minutes. Pour in 1.5 cups of water and the pomegranate molasses.",
+      "Return the chicken to the pot, add turmeric, cinnamon, salt, and sugar. Stir to combine.",
+      "Simmer covered on low heat for 60-70 minutes until the sauce is thick and the chicken is very tender. Adjust sweet-sour balance to taste."
+    ]
+  },
+  {
+    "id": "r5",
+    "name": "Zereshk Polo",
+    "emoji": "🍚",
+    "cuisine": "Persian",
+    "servings": 6,
+    "prepTime": 20,
+    "cookTime": 60,
+    "frequencyDays": 14,
+    "notes": "Barberries should be rinsed well. Add a pinch of sugar to balance their tartness.",
+    "ingredients": [
+      {
+        "id": "i1",
+        "name": "Basmati rice",
+        "quantity": "3 cups",
+        "category": "Pantry"
+      },
+      {
+        "id": "i2",
+        "name": "Dried barberries (zereshk)",
+        "quantity": "1/2 cup",
+        "category": "Pantry"
+      },
+      {
+        "id": "i3",
+        "name": "Butter",
+        "quantity": "4 tbsp",
+        "category": "Dairy"
+      },
+      {
+        "id": "i4",
+        "name": "Saffron threads",
+        "quantity": "1/2 tsp",
+        "category": "Spices"
+      },
+      {
+        "id": "i5",
+        "name": "Sugar",
+        "quantity": "1 tsp",
+        "category": "Pantry"
+      },
+      {
+        "id": "i6",
+        "name": "Chicken thighs",
+        "quantity": "4 pieces",
+        "category": "Proteins"
+      },
+      {
+        "id": "i7",
+        "name": "Onion",
+        "quantity": "1 large",
+        "category": "Produce"
+      },
+      {
+        "id": "i8",
+        "name": "Turmeric",
+        "quantity": "1 tsp",
+        "category": "Spices"
+      }
+    ],
+    "steps": [
+      "Soak basmati rice in salted water for 1 hour. Parboil for 5-7 minutes, then drain.",
+      "Season chicken with turmeric, salt, and pepper. Brown in oil with sliced onions. Add water and simmer 30 minutes.",
+      "Dissolve saffron in 3 tbsp of hot water.",
+      "Build the rice in a pot with oil at the bottom to form the tahdig crust. Drizzle saffron water and butter on top.",
+      "Steam rice on low heat with a kitchen towel under the lid for 30-35 minutes.",
+      "Rinse barberries, sauté in butter with sugar for 2 minutes. Mix with some rice and spread over the platter. Serve with saffron chicken."
+    ]
+  },
+  {
+    "id": "r6",
+    "name": "Greek Salad",
+    "emoji": "🥗",
+    "cuisine": "Mediterranean",
+    "servings": 4,
+    "prepTime": 15,
+    "cookTime": 0,
+    "frequencyDays": 7,
+    "notes": "Use the best quality feta you can find, and ripe summer tomatoes.",
+    "ingredients": [
+      {
+        "id": "i1",
+        "name": "Tomatoes, cut into wedges",
+        "quantity": "4 large",
+        "category": "Produce"
+      },
+      {
+        "id": "i2",
+        "name": "Cucumber, sliced",
+        "quantity": "1 large",
+        "category": "Produce"
+      },
+      {
+        "id": "i3",
+        "name": "Kalamata olives",
+        "quantity": "1/2 cup",
+        "category": "Pantry"
+      },
+      {
+        "id": "i4",
+        "name": "Red onion, thinly sliced",
+        "quantity": "1/2 medium",
+        "category": "Produce"
+      },
+      {
+        "id": "i5",
+        "name": "Feta cheese block",
+        "quantity": "200g",
+        "category": "Dairy"
+      },
+      {
+        "id": "i6",
+        "name": "Extra virgin olive oil",
+        "quantity": "4 tbsp",
+        "category": "Pantry"
+      },
+      {
+        "id": "i7",
+        "name": "Dried oregano",
+        "quantity": "1 tsp",
+        "category": "Spices"
+      },
+      {
+        "id": "i8",
+        "name": "Salt and black pepper",
+        "quantity": "to taste",
+        "category": "Spices"
+      }
+    ],
+    "steps": [
+      "Cut tomatoes into wedges and cucumbers into half-moons. Place in a large bowl.",
+      "Add sliced red onion and Kalamata olives to the bowl.",
+      "Place the feta block on top (do not crumble — traditional Greek style is a whole slab).",
+      "Drizzle generously with extra virgin olive oil.",
+      "Sprinkle with dried oregano, salt, and freshly cracked black pepper.",
+      "Serve immediately with crusty bread to soak up the juices."
+    ]
+  },
+  {
+    "id": "r7",
+    "name": "Hummus & Pita",
+    "emoji": "🫓",
+    "cuisine": "Mediterranean",
+    "servings": 6,
+    "prepTime": 20,
+    "cookTime": 0,
+    "frequencyDays": 10,
+    "notes": "Use ice water when blending for extra creamy hummus. Peel chickpeas for the smoothest result.",
+    "ingredients": [
+      {
+        "id": "i1",
+        "name": "Chickpeas, cooked",
+        "quantity": "2 cups",
+        "category": "Pantry"
+      },
+      {
+        "id": "i2",
+        "name": "Tahini",
+        "quantity": "1/3 cup",
+        "category": "Pantry"
+      },
+      {
+        "id": "i3",
+        "name": "Garlic cloves",
+        "quantity": "2 cloves",
+        "category": "Produce"
+      },
+      {
+        "id": "i4",
+        "name": "Lemon juice",
+        "quantity": "3 tbsp",
+        "category": "Produce"
+      },
+      {
+        "id": "i5",
+        "name": "Ice water",
+        "quantity": "3-4 tbsp",
+        "category": "Pantry"
+      },
+      {
+        "id": "i6",
+        "name": "Extra virgin olive oil",
+        "quantity": "3 tbsp",
+        "category": "Pantry"
+      },
+      {
+        "id": "i7",
+        "name": "Paprika",
+        "quantity": "1/2 tsp",
+        "category": "Spices"
+      },
+      {
+        "id": "i8",
+        "name": "Pita bread",
+        "quantity": "6 pieces",
+        "category": "Pantry"
+      }
+    ],
+    "steps": [
+      "Drain and rinse chickpeas. If time allows, remove the skins by rubbing between two kitchen towels.",
+      "Blend tahini and lemon juice in a food processor for 1 minute until creamy.",
+      "Add garlic and chickpeas. Process for 1 minute.",
+      "With the motor running, slowly add ice water tablespoon by tablespoon until hummus is silky smooth.",
+      "Season with salt. Transfer to a bowl, create a well in the center, and drizzle with olive oil.",
+      "Sprinkle with paprika and serve with warm pita bread. Warm pitas directly on a gas burner for best results."
+    ]
+  },
+  {
+    "id": "r8",
+    "name": "BBQ Chicken",
+    "emoji": "🍗",
+    "cuisine": "American",
+    "servings": 4,
+    "prepTime": 15,
+    "cookTime": 45,
+    "frequencyDays": 14,
+    "notes": "Brine the chicken for a few hours if time allows for extra juiciness.",
+    "ingredients": [
+      {
+        "id": "i1",
+        "name": "Chicken pieces (drumsticks and thighs)",
+        "quantity": "1.2kg",
+        "category": "Proteins"
+      },
+      {
+        "id": "i2",
+        "name": "BBQ sauce",
+        "quantity": "1 cup",
+        "category": "Pantry"
+      },
+      {
+        "id": "i3",
+        "name": "Garlic powder",
+        "quantity": "1 tsp",
+        "category": "Spices"
+      },
+      {
+        "id": "i4",
+        "name": "Smoked paprika",
+        "quantity": "1 tsp",
+        "category": "Spices"
+      },
+      {
+        "id": "i5",
+        "name": "Brown sugar",
+        "quantity": "1 tbsp",
+        "category": "Pantry"
+      },
+      {
+        "id": "i6",
+        "name": "Salt and black pepper",
+        "quantity": "to taste",
+        "category": "Spices"
+      },
+      {
+        "id": "i7",
+        "name": "Corn on the cob",
+        "quantity": "2 ears",
+        "category": "Produce"
+      }
+    ],
+    "steps": [
+      "Mix garlic powder, smoked paprika, brown sugar, salt, and pepper. Rub all over chicken pieces.",
+      "Let chicken rest at room temperature for 15 minutes.",
+      "Preheat grill or oven to 200°C (400°F).",
+      "Grill chicken for 15 minutes per side, or bake for 35-40 minutes.",
+      "Brush generously with BBQ sauce in the last 10 minutes of cooking. Repeat twice.",
+      "Rest for 5 minutes before serving. Grill corn alongside the chicken, rotating until charred."
+    ]
+  },
+  {
+    "id": "r9",
+    "name": "Pasta Bolognese",
+    "emoji": "🍝",
+    "cuisine": "American",
+    "servings": 5,
+    "prepTime": 15,
+    "cookTime": 60,
+    "frequencyDays": 10,
+    "notes": "Low and slow is the key. A splash of whole milk added near the end tenderizes the meat beautifully.",
+    "ingredients": [
+      {
+        "id": "i1",
+        "name": "Ground beef",
+        "quantity": "500g",
+        "category": "Proteins"
+      },
+      {
+        "id": "i2",
+        "name": "Spaghetti",
+        "quantity": "500g",
+        "category": "Pantry"
+      },
+      {
+        "id": "i3",
+        "name": "Canned crushed tomatoes",
+        "quantity": "1 can (400g)",
+        "category": "Pantry"
+      },
+      {
+        "id": "i4",
+        "name": "Onion, finely diced",
+        "quantity": "1 large",
+        "category": "Produce"
+      },
+      {
+        "id": "i5",
+        "name": "Carrots, finely diced",
+        "quantity": "2 medium",
+        "category": "Produce"
+      },
+      {
+        "id": "i6",
+        "name": "Celery, finely diced",
+        "quantity": "2 stalks",
+        "category": "Produce"
+      },
+      {
+        "id": "i7",
+        "name": "Garlic cloves, minced",
+        "quantity": "3 cloves",
+        "category": "Produce"
+      },
+      {
+        "id": "i8",
+        "name": "Whole milk",
+        "quantity": "1/4 cup",
+        "category": "Dairy"
+      },
+      {
+        "id": "i9",
+        "name": "Red wine",
+        "quantity": "1/2 cup",
+        "category": "Pantry"
+      },
+      {
+        "id": "i10",
+        "name": "Parmesan cheese",
+        "quantity": "1/2 cup grated",
+        "category": "Dairy"
+      }
+    ],
+    "steps": [
+      "Sauté onion, carrot, and celery in olive oil over medium heat for 10 minutes until softened.",
+      "Add garlic and cook for 1 minute. Increase heat and add ground beef, breaking it up.",
+      "Cook beef until browned. Pour in red wine and simmer until evaporated.",
+      "Add crushed tomatoes, stir well, and reduce heat to very low.",
+      "Simmer uncovered for 45 minutes, stirring occasionally. Add milk in the last 10 minutes.",
+      "Cook spaghetti in well-salted boiling water. Toss with sauce, adding pasta water as needed. Serve with Parmesan."
+    ]
+  },
+  {
+    "id": "r10",
+    "name": "Eggs & Toast",
+    "emoji": "🍳",
+    "cuisine": "Breakfast",
+    "servings": 2,
+    "prepTime": 5,
+    "cookTime": 10,
+    "frequencyDays": 3,
+    "notes": "Use a cold pan with butter for the most creamy, soft scrambled eggs. Low heat is everything.",
+    "ingredients": [
+      {
+        "id": "i1",
+        "name": "Eggs",
+        "quantity": "4 large",
+        "category": "Dairy"
+      },
+      {
+        "id": "i2",
+        "name": "Sourdough bread",
+        "quantity": "4 slices",
+        "category": "Pantry"
+      },
+      {
+        "id": "i3",
+        "name": "Butter",
+        "quantity": "2 tbsp",
+        "category": "Dairy"
+      },
+      {
+        "id": "i4",
+        "name": "Chives, chopped",
+        "quantity": "2 tbsp",
+        "category": "Produce"
+      },
+      {
+        "id": "i5",
+        "name": "Salt and pepper",
+        "quantity": "to taste",
+        "category": "Spices"
+      },
+      {
+        "id": "i6",
+        "name": "Hot sauce (optional)",
+        "quantity": "to taste",
+        "category": "Spices"
+      }
+    ],
+    "steps": [
+      "Crack eggs into a cold non-stick pan. Add butter.",
+      "Turn heat to low-medium. Stir constantly with a spatula as butter melts and eggs begin to set.",
+      "Remove from heat periodically to control temperature. Continue stirring.",
+      "When eggs are just barely set with a creamy, custard-like texture, remove from heat.",
+      "Toast sourdough until golden. Spread with a little extra butter.",
+      "Plate eggs on toast. Season with salt and pepper. Top with fresh chives and hot sauce if desired."
+    ]
+  },
+  {
+    "id": "r11",
+    "name": "Pancakes",
+    "emoji": "🥞",
+    "cuisine": "Breakfast",
+    "servings": 4,
+    "prepTime": 10,
+    "cookTime": 20,
+    "frequencyDays": 7,
+    "notes": "Do not overmix — lumps are fine and make for fluffier pancakes.",
+    "ingredients": [
+      {
+        "id": "i1",
+        "name": "All-purpose flour",
+        "quantity": "1.5 cups",
+        "category": "Pantry"
+      },
+      {
+        "id": "i2",
+        "name": "Milk",
+        "quantity": "1.25 cups",
+        "category": "Dairy"
+      },
+      {
+        "id": "i3",
+        "name": "Eggs",
+        "quantity": "2 large",
+        "category": "Dairy"
+      },
+      {
+        "id": "i4",
+        "name": "Butter, melted",
+        "quantity": "3 tbsp",
+        "category": "Dairy"
+      },
+      {
+        "id": "i5",
+        "name": "Baking powder",
+        "quantity": "2 tsp",
+        "category": "Pantry"
+      },
+      {
+        "id": "i6",
+        "name": "Sugar",
+        "quantity": "2 tbsp",
+        "category": "Pantry"
+      },
+      {
+        "id": "i7",
+        "name": "Salt",
+        "quantity": "1/2 tsp",
+        "category": "Spices"
+      },
+      {
+        "id": "i8",
+        "name": "Maple syrup",
+        "quantity": "to serve",
+        "category": "Pantry"
+      }
+    ],
+    "steps": [
+      "Whisk together flour, baking powder, sugar, and salt in a large bowl.",
+      "In a separate bowl, beat together milk, eggs, and melted butter.",
+      "Pour wet ingredients into dry ingredients and stir until just combined. Do not overmix.",
+      "Heat a non-stick pan over medium heat. Lightly grease with butter.",
+      "Pour 1/4 cup batter per pancake. Cook until bubbles form and edges look set, about 2 minutes. Flip and cook 1 minute more.",
+      "Serve in a stack with maple syrup and fresh fruit if desired."
+    ]
+  },
+  {
+    "id": "r12",
+    "name": "Stir Fry Noodles",
+    "emoji": "🍜",
+    "cuisine": "Asian",
+    "servings": 4,
+    "prepTime": 15,
+    "cookTime": 15,
+    "frequencyDays": 10,
+    "notes": "High heat and quick cooking is the secret. Have everything prepped before you start cooking.",
+    "ingredients": [
+      {
+        "id": "i1",
+        "name": "Egg noodles or lo mein",
+        "quantity": "300g",
+        "category": "Pantry"
+      },
+      {
+        "id": "i2",
+        "name": "Chicken breast, sliced thin",
+        "quantity": "300g",
+        "category": "Proteins"
+      },
+      {
+        "id": "i3",
+        "name": "Broccoli florets",
+        "quantity": "2 cups",
+        "category": "Produce"
+      },
+      {
+        "id": "i4",
+        "name": "Bell pepper, sliced",
+        "quantity": "1 large",
+        "category": "Produce"
+      },
+      {
+        "id": "i5",
+        "name": "Garlic cloves, minced",
+        "quantity": "3 cloves",
+        "category": "Produce"
+      },
+      {
+        "id": "i6",
+        "name": "Soy sauce",
+        "quantity": "3 tbsp",
+        "category": "Pantry"
+      },
+      {
+        "id": "i7",
+        "name": "Oyster sauce",
+        "quantity": "2 tbsp",
+        "category": "Pantry"
+      },
+      {
+        "id": "i8",
+        "name": "Sesame oil",
+        "quantity": "1 tsp",
+        "category": "Pantry"
+      },
+      {
+        "id": "i9",
+        "name": "Fresh ginger, grated",
+        "quantity": "1 tsp",
+        "category": "Produce"
+      },
+      {
+        "id": "i10",
+        "name": "Vegetable oil",
+        "quantity": "2 tbsp",
+        "category": "Pantry"
+      }
+    ],
+    "steps": [
+      "Cook noodles according to package instructions. Drain, toss with a little oil, and set aside.",
+      "Mix soy sauce, oyster sauce, and sesame oil in a small bowl. Set aside.",
+      "Heat wok or large pan over highest heat until smoking. Add vegetable oil.",
+      "Stir-fry chicken for 3-4 minutes until cooked through. Remove and set aside.",
+      "Add broccoli and bell pepper to the wok. Stir-fry for 2-3 minutes. Add garlic and ginger, cook 30 seconds.",
+      "Return chicken to wok, add noodles and sauce. Toss everything together over high heat for 1-2 minutes. Serve immediately."
+    ]
+  }
+]

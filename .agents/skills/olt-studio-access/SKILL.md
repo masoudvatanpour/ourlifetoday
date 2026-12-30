@@ -36,3 +36,7 @@ Keep Usage Reports at /admin/usage in the owner-only Admin menu and behind Owner
 ### Family OS
 
 Keep /studio/family-os in Family Apps. Map legacy catalog entries with plannerCard for both the card and direct route. Only the owner or an explicitly entitled catalog may open it. Keep browser plans keyed by account. The retired origin cannot be read here. Import only user-selected JSON with confirmation. Run tests/family-planner.test.js and test guest, outsider, owner and account changes.
+
+### Meal Planner
+
+Use mealCard on both the directory and /studio/meal-planner. Only owners and catalog recipients may enter. Keep local plans scoped to the account. Never ship household data in starter recipes. Validate and confirm JSON restores, including legacy mp_* arrays. Run tests/meals.test.js and check storage errors and switching users.
