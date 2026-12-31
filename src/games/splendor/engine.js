@@ -157,7 +157,10 @@ function takeNoble(state, id) {
   const [noble] = state.nobles.splice(i, 1);
   state.players[state.turn].nobles.push(noble);
   state.pendingNobles = [];
-  if (state.last?.type === 'buy' && state.log.at(-1)?.type !== 'buy') state.log.push(state.last);
+  if (state.last?.type === 'buy' && !state.loggedBuy) {
+    state.log.push(state.last);
+    state.loggedBuy = true;
+  }
   state.last = { type: 'noble', id, player: state.turn };
   finishTurn(state);
   return null;
@@ -172,6 +175,7 @@ function payAndTake(state, player, card, from) {
   }
   player.cards.push(card);
   state.last = { type: 'buy', card: card.id, from, pay, player: state.turn };
+  state.loggedBuy = false;
   afterDiscard(state);
   return null;
 }
@@ -224,6 +228,7 @@ export function createGame({ playerCount = 2, seed = 1, names, seats } = {}) {
     result: '',
     last: null,
     log: [],
+    loggedBuy: false,
     seq: 0,
   };
 }
@@ -351,6 +356,7 @@ export function applyAction(state, action) {
         return fail(err);
       }
       next.log.push(next.last);
+      if (next.last?.type === 'buy') next.loggedBuy = true;
       return succeed(next);
     }
     const found = action.cardId
@@ -368,6 +374,7 @@ export function applyAction(state, action) {
     }
     refill(next, found.tier, found.index);
     next.log.push(next.last);
+    if (next.last?.type === 'buy') next.loggedBuy = true;
     return succeed(next);
   }
 
