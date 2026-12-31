@@ -173,7 +173,8 @@ html[data-game='splendor'] .sr {
   flex-wrap: wrap;
   gap: 6px;
 }
-.roomcode:empty {
+.roomcode:empty,
+#hint:empty {
   display: none;
 }
 .gems button {
@@ -226,10 +227,16 @@ html[data-game='splendor'] .gems button:disabled {
     left: 10px;
     right: 10px;
   }
-  html[data-game='splendor']:not(.embedded) .hud {
-    right: 10px;
-  }
   .hud .name { display: none; }
+  .roomcode:not(:empty) {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    font-size: 0.85rem;
+  }
   .scoreline { top: calc(176px + env(safe-area-inset-top, 0px)); }
   .mine { top: calc(200px + env(safe-area-inset-top, 0px)); }
   .players { top: calc(228px + env(safe-area-inset-top, 0px)); }

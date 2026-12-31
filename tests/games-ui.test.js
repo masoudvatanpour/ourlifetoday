@@ -103,6 +103,8 @@ test('Splendor dock and online setup controls use shared press physics', () => {
   assert.match(reducedMotionBlock(primitives), /transform: none !important/);
   assert.match(splendor, /min-height:\s*44px/);
   assert.match(splendor, /\.mine \{[\s\S]*white-space:\s*normal/);
+  assert.match(splendor, /#hint:empty/);
+  assert.match(splendor, /\.roomcode:not\(:empty\) \{[\s\S]*position:\s*absolute/);
   assert.match(player, /dataset\.game === 'splendor'/);
   assert.match(player, /#setup/);
 });
