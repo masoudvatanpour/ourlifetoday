@@ -9,7 +9,7 @@ import './ManagedConnections.css';
 const types={
   mcp:['Read-only MCP',Database,['shopping','reminders','rentals','workouts','goals','history']],
   entries:['Add-only clients',PencilLine,['reminders','goals','rentals']],
-  widget:['iPhone widgets',Smartphone,['counters','workout','reminders','library']],
+  widget:['iPhone widgets',Smartphone,['counters','workout','reminders','library','yearly_goals']],
   worker:['Ask agents',Bot,['muse','codex']],
 };
 const labels={...scopeLabels,muse:'Muse',codex:'Codex',directory:'All apps'};

@@ -1,0 +1,76 @@
+.yg-page { max-width: 920px; padding-bottom: 48px; }
+.yg-hero {
+  display: grid;
+  gap: 16px;
+  padding: 18px 16px;
+  margin-bottom: 16px;
+  background:
+    radial-gradient(120% 90% at 12% 0%, #fff6d8 0%, #f4f6f4 46%, #e7f1e1 100%);
+}
+.yg-hero-top { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.yg-score {
+  display: flex; align-items: center; gap: 14px;
+}
+.yg-score strong { font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1; }
+.yg-muted { color: var(--muted); }
+.yg-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.yg-grid { display: grid; gap: 12px; }
+.yg-card {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px;
+  align-items: start;
+}
+.yg-card h3 { margin: 0; font-size: 1.05rem; }
+.yg-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 4px; font-size: 13px; color: var(--muted); }
+.yg-pace {
+  display: inline-flex; align-items: center; min-height: 28px; padding: 2px 10px;
+  border-radius: var(--radius-pill); font-weight: 800; font-size: 12px;
+}
+.yg-pace[data-pace="Ahead"] { background: #d6ed9c; color: #164e3d; }
+.yg-pace[data-pace="On pace"] { background: #dce8fd; color: #1d3b66; }
+.yg-pace[data-pace="Behind"] { background: #fde7c7; color: #854714; }
+.yg-ring { width: 88px; height: 88px; }
+.yg-ring svg { width: 88px; height: 88px; display: block; }
+.yg-ring text { font-family: var(--font-display); font-weight: 800; fill: var(--ink); }
+.yg-ring circle.yg-ring-value { transition: stroke-dashoffset var(--motion-med) ease; }
+.yg-card .yg-history, .yg-card .yg-form { grid-column: 1 / -1; margin-top: 8px; }
+.yg-card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.yg-plus {
+  width: 56px; height: 52px; padding: 0; justify-content: center; touch-action: manipulation;
+}
+.yg-form, .yg-history, .yg-scorecard { padding: 16px; margin-top: 12px; }
+.yg-fields { display: grid; gap: 12px; }
+.yg-fields label { font-size: 14px; font-weight: 700; }
+.yg-fields input, .yg-fields select, .yg-fields textarea { display: block; width: 100%; margin-top: 4px; padding: 10px 12px; font-weight: 500; }
+.yg-icons { display: flex; flex-wrap: wrap; gap: 8px; }
+.yg-icons button {
+  width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: white; font-size: 20px;
+}
+.yg-icons button[aria-pressed="true"] { outline: 3px solid var(--focus); }
+.yg-areas { display: flex; flex-wrap: wrap; gap: 8px; }
+.yg-areas button { min-height: 44px; }
+.yg-history ol { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+.yg-history li {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+  padding: 10px 0; border-top: 1px solid var(--line);
+}
+.yg-scorecard-card {
+  padding: 22px 18px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #fffdf6 0%, #eef6ea 100%);
+  border: 1px solid #d5e3d6;
+}
+.yg-scorecard-card h2 { margin-bottom: 6px; }
+.yg-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
+.yg-kpis div { background: white; border-radius: 14px; padding: 12px; border: 1px solid var(--line); }
+.yg-share { margin-top: 12px; }
+@media (min-width: 720px) {
+  .yg-hero { padding: 22px; }
+  .yg-fields.two { grid-template-columns: 1fr 1fr; }
+  .yg-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .yg-ring circle.yg-ring-value { transition: none; }
+}

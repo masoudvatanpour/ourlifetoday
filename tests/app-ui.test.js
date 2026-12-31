@@ -116,7 +116,7 @@ test('shared app header keeps All apps and sign-out on utility pages', () => {
   }
   assert.ok(read('src/components/BackButton.jsx').includes('<AppHeader title="Family Goals"'));
   assert.doesNotMatch(read('src/pages/Rentals.jsx'), /supabaseUser\.email|<SignOut/);
-  for (const page of ['Piano.jsx', 'Widgets.jsx', 'Connections.jsx', 'LibraryTracker.jsx', 'Counters.jsx', 'Benefits.jsx', 'Shopping.jsx', 'Reminders.jsx', 'Finglish.jsx', 'FamilyBooks.jsx', 'Rentals.jsx', 'Studio.jsx', 'Login.jsx', 'Mira.jsx', 'FamilyPlanner.jsx', 'DiceRoller.jsx', 'MessageBus.jsx', 'ExternalAccounts.jsx', 'UsageReports.jsx']) {
+  for (const page of ['Piano.jsx', 'Widgets.jsx', 'Connections.jsx', 'LibraryTracker.jsx', 'Counters.jsx', 'YearlyGoals.jsx', 'Benefits.jsx', 'Shopping.jsx', 'Reminders.jsx', 'Finglish.jsx', 'FamilyBooks.jsx', 'Rentals.jsx', 'Studio.jsx', 'Login.jsx', 'Mira.jsx', 'FamilyPlanner.jsx', 'DiceRoller.jsx', 'MessageBus.jsx', 'ExternalAccounts.jsx', 'UsageReports.jsx']) {
     assert.match(read('src/pages/' + page), /AppHeader/);
   }
 });

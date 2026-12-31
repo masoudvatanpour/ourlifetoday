@@ -42,6 +42,7 @@ export default function Login() {
             destination.startsWith('/studio/') ? 'Sign in to continue' :
             destination === '/benefits' ? 'Sign in to continue' :
             destination === '/counters' ? 'Sign in to Counters' :
+            destination === '/2027-goals' ? 'Sign in to 2027 Goals' :
             destination === '/library' ? 'Sign in to Library Tracker' :
             destination === '/workout/' ? 'Sign in to Workouts' :
             destination === '/apps/' ? 'Welcome back' : 'Sign in to Family Goals'}</h1>
@@ -52,6 +53,7 @@ export default function Login() {
             destination === '/workout/' ? 'Use your Google account to open your training plan.' :
             destination === '/benefits' ? 'Use your Google account to continue.' :
             destination === '/counters' ? 'Use your Google account to access your private daily counters.' :
+            destination === '/2027-goals' ? 'Use your Google account to access your private yearly goals.' :
             destination === '/library' ? 'Use your Google account to open your private library tracker.' :
             ['/studio/family-books','/studio/classic-stories'].includes(destination) ? 'Use your family Google account to open your private bookshelf.' :
             destination === '/apps/' ? 'Sign in to open your private apps.' : 'Use your family Google account to continue.'}</p>

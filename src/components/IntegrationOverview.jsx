@@ -12,7 +12,7 @@ const format = connectionDate;
 const readURL = import.meta.env.VITE_SUPABASE_URL + '/functions/v1/olt-mcp';
 const entryChoices = {reminders:'Add reminders',goals:'Add daily goals',rentals:'Add rental reminders and expenses'};
 export const mcpChoices = {shopping:'Item names and purchase status',reminders:'Active reminders and due dates',rentals:'Open maintenance and reminders',workouts:'Personal workout plans, not gym feed',goals:'Profile names, active goals and completion counts',history:'Saved questions and answers, including personal details'};
-const widgetChoices = {counters:'Today’s counter labels, person nicknames and values',workout:'Today’s workout summary',reminders:'Due, overdue and open counts only',library:'Books and holds needing attention, counts only'};
+const widgetChoices = {counters:'Today’s counter labels, person nicknames and values',workout:'Today’s workout summary',reminders:'Due, overdue and open counts only',library:'Books and holds needing attention, counts only',yearly_goals:'Top yearly goals with progress and pace'};
 
 export function ConnectionExpiry({ expiresAt, now }) {
   const state = expiryStatus(expiresAt,now);

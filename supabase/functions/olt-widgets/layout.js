@@ -1,15 +1,17 @@
 // Declarative, bounded widget data. The phone renders this schema, never remote code.
+import { progressFromDone, topWidgetGoals, yearlyTarget } from '../../../src/lib/yearlyGoals.js';
 export const widgets={
   counters:{title:'Counters',icon:'number',color:'#B8D8FF',route:'/counters'},
   workout:{title:'Today’s workout',icon:'figure.strengthtraining.traditional',color:'#CDEE9B',route:'/workout/'},
   reminders:{title:'Reminders',icon:'checklist',color:'#F8D78C',route:'/parent/reminders'},
   library:{title:'Library',icon:'books.vertical.fill',color:'#B8D8FF',route:'/library'},
+  yearly_goals:{title:'2027 Goals',icon:'flag.fill',color:'#F8D78C',route:'/2027-goals'},
 };
 export function parseView(view){
   if(view===undefined||view==='dashboard')return ['counters','workout','reminders'];
   if(typeof view!=='string'||view.length>120)return null;
   const keys=view.split(',').map(k=>k.trim().toLowerCase());
-  return keys.length>=1&&keys.length<=4&&new Set(keys).size===keys.length&&keys.every(k=>Object.hasOwn(widgets,k))?keys:null;
+  return keys.length>=1&&keys.length<=5&&new Set(keys).size===keys.length&&keys.every(k=>Object.hasOwn(widgets,k))?keys:null;
 }
 const clean=(v,n=100)=>typeof v==='string'?v.replace(/\s+/g,' ').trim().slice(0,n):'';
 const num=v=>Number.isSafeInteger(v)&&v>=0?v:0;
@@ -48,6 +50,23 @@ export function widgetCard(kind,r,status=200){
     return {...meta,title:label+'’s workout',state:'ok',headline:r.state==='planned'?clean(r.title)||label+'’s plan':r.state==='disabled'?'Workouts off':'No workout posted',detail:r.state==='planned'?clean(r.summary,280):'',extra:r.state==='planned'?(Array.isArray(r.parts)?r.parts.slice(1,3).map(p=>clean(p.name,75)).filter(Boolean).join(' · '):''):'',workoutSections:r.state==='planned'?workoutSections(r):[]};
   }
   if(kind==='reminders')return {...meta,state:'ok',headline:String(num(r.today)+num(r.overdue))+' due or overdue',detail:num(r.overdue)+' overdue · '+num(r.active)+' open'};
+  if(kind==='yearly_goals'){
+    const todayKey=typeof r.date==='string'?r.date:new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date());
+    const goals=(Array.isArray(r.items)?r.items:[]).map(item=>({
+      id:item.id,title:item.title,icon:item.icon,year:item.year,cadence:item.cadence,period_target:item.period_target,
+      archived_at:null,done:num(item.done),
+    }));
+    const top=topWidgetGoals(goals,{},todayKey,4);
+    const rows=top.map(({goal,progress})=>{
+      const done=num(goal.done);
+      const target=progress.target||yearlyTarget(goal);
+      const pace=progress.pace||progressFromDone(goal,done,todayKey).pace;
+      return {label:clean(goal.title,60),value:done+'/'+target+' · '+pace};
+    });
+    const behind=top.filter(item=>item.progress.pace==='Behind').length;
+    return {...meta,state:'ok',headline:rows.length?(behind?behind+' behind pace':(r.year||'')+' on track'):'No yearly goals',
+      detail:rows.length?'Top goals with progress and pace':'Add a goal in 2027 Goals',rows,total:num(r.count)};
+  }
   return {...meta,state:'ok',headline:num(r.attention)+' need attention',detail:num(r.ready)+' ready · '+num(r.overdue)+' overdue · '+num(r.soon)+' due soon'};
 }
 export async function widgetLayout(view,read){

@@ -1,12 +1,12 @@
 // Our Life Today • universal read-only widget. No secrets or remote executable code.
 const BASE="https://kids.ourlifetoday.com",KEY="our-life-today-widget-token-v1";
 const CACHE=KEY+"-snapshot",TTL=30*60000,MAX_STALE=24*60*60000;
-const kinds=["counters","workout","reminders","library"];
+const kinds=["counters","workout","reminders","library","yearly_goals"];
 let family=config.runsInWidget?(config.widgetFamily||"medium"):"large";
 let view=String(args.widgetParameter||(family==="large"?"dashboard":"workout")).trim().toLowerCase();
 const color=x=>new Color(x),white=color("#F5F7F2"),muted=color("#B5C8C0");
 const valid=t=>/^olt_widget_[a-f0-9]{64}$/.test(t||"");
-const routes=new Set(["/counters","/workout/","/parent/reminders","/library","/studio/widgets","/studio/finglish","/studio/list"]);
+const routes=new Set(["/counters","/workout/","/parent/reminders","/library","/2027-goals","/studio/widgets","/studio/finglish","/studio/list"]);
 const path=p=>routes.has(p)?BASE+p:BASE+"/studio/widgets";
 function label(stack,text,size,weight="regular",tint=white,lines=1){
   const item=stack.addText(String(text));item.font=weight==="bold"?Font.boldSystemFont(size):weight==="semibold"?Font.semiboldSystemFont(size):Font.systemFont(size);
@@ -132,7 +132,7 @@ function largeGrid(parent,cards){
   }
 }
 function render(data){
-  if(data?.version!==1||!Array.isArray(data.cards)||!data.cards.length||data.cards.length>4)throw Error("Unsupported layout");
+  if(data?.version!==1||!Array.isArray(data.cards)||!data.cards.length||data.cards.length>5)throw Error("Unsupported layout");
   const w=base(),cards=data.cards,multi=cards.length>1;
   w.url=path(multi?"/studio/widgets":cards[0].route);
   if(multi&&family==="large"){
@@ -162,7 +162,7 @@ function readCache(token){
 function saveCache(c){Keychain.set(CACHE,JSON.stringify(c));}
 function selectedKinds(){
   const keys=view==="dashboard"?kinds.slice(0,3):view.split(",").map(v=>v.trim());
-  if(!keys.length||keys.length>4||new Set(keys).size!==keys.length||keys.some(k=>!kinds.includes(k)))throw Error("Invalid parameter");
+  if(!keys.length||keys.length>5||new Set(keys).size!==keys.length||keys.some(k=>!kinds.includes(k)))throw Error("Invalid parameter");
   return keys;
 }
 function selection(cache,keys,now){
