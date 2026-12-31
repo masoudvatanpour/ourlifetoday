@@ -75,7 +75,7 @@ test('layout requests each scope independently; an unauthorized panel cannot lea
 test('yearly goals widget stays read only and shows bounded progress with pace',async()=>{
   const data={kind:'yearly_goals',date:'2027-06-01',year:2027,count:1,items:[{
     id:'g1',title:'Hike with the kids',icon:'🏔️',year:2027,cadence:'yearly',period_target:5,done:1,
-    logs:[{logged_on:'2027-03-02'}],note:'secret',
+    note:'secret',
   }]};
   const response=await handle(req('yearly_goals'),async(digest,kind)=>{assert.equal(kind,'yearly_goals');return data;});
   assert.equal(response.status,200);

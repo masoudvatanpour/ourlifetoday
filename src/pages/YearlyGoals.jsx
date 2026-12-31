@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Archive, Pencil, Plus, RotateCcw, Share2, Target, Trash2 } from 'lucide-react';
+import { Archive, Pencil, Plus, Share2, Target } from 'lucide-react';
 import AppHeader from '../components/AppHeader';
 import InfoPopup from '../components/InfoPopup';
 import { supabase } from '../lib/supabase';
 import {
   CADENCES, DEFAULT_YEAR, GOAL_ICONS, MAX_NOTE, MAX_PERIOD_TARGET, MAX_TITLE, PRESET_AREAS,
-  clampDateToYear, goalProgress, groupGoalsByArea, overallScore, periodsInYear, validateGoalInput,
-  yearlyTarget, yearlyToday, yearSummary,
+  clampDateToYear, goalProgress, groupGoalsByArea, overallScore, periodsInYear, resolvePendingLog,
+  shouldClearFailedLoads, validateGoalInput, yearChoices, yearLogBounds, yearlyTarget, yearlyToday, yearSummary,
 } from '../lib/yearlyGoals';
 import './YearlyGoals.css';
 
@@ -21,10 +21,10 @@ function Ring({ done, target, label }) {
   const ratio = target ? Math.min(1, done / target) : 0;
   const radius = 34;
   const circ = 2 * Math.PI * radius;
-  return <div className="yg-ring" aria-hidden="true">
-    <svg viewBox="0 0 88 88">
+  return <div className="yg-ring">
+    <svg viewBox="0 0 88 88" aria-hidden="true">
       <circle cx="44" cy="44" r={radius} fill="none" stroke="#dfe6e1" strokeWidth="8" />
-      <circle cx="44" cy="44" r={radius} fill="none" stroke="#164e3d" strokeWidth="8"
+      <circle className="yg-ring-value" cx="44" cy="44" r={radius} fill="none" stroke="#164e3d" strokeWidth="8"
         strokeDasharray={circ} strokeDashoffset={circ * (1 - ratio)} strokeLinecap="round"
         transform="rotate(-90 44 44)" />
       <text x="44" y="48" textAnchor="middle" fontSize="13">{done}/{target}</text>
@@ -40,6 +40,49 @@ function cadenceHint(cadence, target, year) {
   if (cadence === 'quarterly') return target + '× per quarter · ' + total + ' for the year';
   if (cadence === 'monthly') return target + '× a month · ' + total + ' for the year';
   return target + '× per ISO week · ' + total + ' for the year (' + periods + ' weeks)';
+}
+
+function GoalForm({ form, setForm, editing, inFlight, year, onSubmit, onCancel, panelRef }) {
+  return <form className="panel yg-form" onSubmit={onSubmit} ref={panelRef} tabIndex={-1}>
+    <h2>{editing ? 'Edit goal' : 'New goal'}</h2>
+    <div className="yg-fields">
+      <label>Title
+        <input required maxLength={MAX_TITLE} value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="Hike with the kids" />
+      </label>
+      <div>
+        <p className="text-sm font-semibold">Icon (optional)</p>
+        <div className="yg-icons" role="group" aria-label="Goal icon">
+          {GOAL_ICONS.map(icon => <button type="button" key={icon} aria-pressed={form.icon === icon} onClick={() => setForm({ ...form, icon })}>{icon}</button>)}
+        </div>
+      </div>
+      <div>
+        <p className="text-sm font-semibold">Area</p>
+        <div className="yg-areas">
+          {[...PRESET_AREAS, 'Custom'].map(area => <button type="button" key={area} className={form.area === area ? 'primary' : 'olt-quiet'}
+            aria-pressed={form.area === area} onClick={() => setForm({ ...form, area })}>{area}</button>)}
+        </div>
+        {form.area === 'Custom' && <label>Custom area
+          <input maxLength={40} value={form.customArea} onChange={e => setForm({ ...form, customArea: e.target.value })} />
+        </label>}
+      </div>
+      <div className="yg-fields two">
+        <label>Cadence
+          <select value={form.cadence} onChange={e => setForm({ ...form, cadence: e.target.value })}>
+            {CADENCES.map(cadence => <option key={cadence} value={cadence}>{cadence}</option>)}
+          </select>
+        </label>
+        <label>Per-period target
+          <input type="number" min="1" max={MAX_PERIOD_TARGET} value={form.period_target}
+            onChange={e => setForm({ ...form, period_target: e.target.value })} />
+        </label>
+      </div>
+      <p className="yg-muted">{cadenceHint(form.cadence, Number(form.period_target) || 0, Number(form.year) || year)}</p>
+      <div className="yg-actions">
+        <button className="primary" disabled={inFlight}>{editing ? 'Save goal' : 'Create goal'}</button>
+        <button type="button" className="olt-quiet" onClick={onCancel}>Cancel</button>
+      </div>
+    </div>
+  </form>;
 }
 
 export default function YearlyGoals() {
@@ -65,33 +108,56 @@ export default function YearlyGoals() {
   const running = useRef(new Set());
   const failed = useRef(new Set());
   const lock = useRef(false);
+  const pendingRef = useRef(new Set());
+  const busyRef = useRef(false);
   const [pending, setPending] = useState(new Set());
   const [failedIds, setFailedIds] = useState(new Set());
   const inFlight = busy || pending.size > 0;
+  const years = useMemo(() => yearChoices(), []);
+  const panelRef = useRef(null);
+
+  useEffect(() => {
+    if (!historyId && !editing) return;
+    const node = panelRef.current;
+    if (!node) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    node.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+    node.focus();
+  }, [historyId, editing]);
 
   useEffect(() => {
     const timer = setInterval(() => setToday(yearlyToday()), 60_000);
     return () => clearInterval(timer);
   }, []);
 
-  async function load() {
-    const controller = new AbortController();
+  async function load(signal) {
     setError('');
     try {
+      const bounds = yearLogBounds(year);
       const [goalRows, logRows] = await Promise.all([
-        supabase.from('yearly_goals').select(goalFields).eq('year', year).order('area').order('title').abortSignal(controller.signal),
-        supabase.from('yearly_goal_logs').select(logFields).order('logged_on', { ascending: false }).abortSignal(controller.signal),
+        supabase.from('yearly_goals').select(goalFields).eq('year', year).order('area').order('title').abortSignal(signal),
+        supabase.from('yearly_goal_logs').select(logFields).gte('logged_on', bounds.start).lte('logged_on', bounds.end)
+          .order('logged_on', { ascending: false }).abortSignal(signal),
       ]);
+      if (signal?.aborted) return;
       if (goalRows.error || logRows.error) throw new Error('load');
       setGoals(goalRows.data);
       setLogs(logRows.data);
+      if (shouldClearFailedLoads(busyRef.current || pendingRef.current.size > 0)) {
+        failed.current = new Set();
+        setFailedIds(new Set());
+      }
     } catch {
-      setError('Could not load yearly goals. Refresh to try again.');
+      if (!signal?.aborted) setError('Could not load yearly goals. Refresh to try again.');
     }
-    return () => controller.abort();
   }
 
-  useEffect(() => { setGoals(null); load(); }, [year]);
+  useEffect(() => {
+    const controller = new AbortController();
+    setGoals(null);
+    load(controller.signal);
+    return () => controller.abort();
+  }, [year]);
 
   useEffect(() => {
     function pull(event) {
@@ -125,6 +191,7 @@ export default function YearlyGoals() {
     setPending(old => {
       const next = new Set(old);
       if (on) next.add(id); else next.delete(id);
+      pendingRef.current = next;
       return next;
     });
   }
@@ -149,7 +216,7 @@ export default function YearlyGoals() {
         });
         if (rpcError || !data?.id) throw new Error('unconfirmed');
         queues.current.get(goal.id).shift();
-        setLogs(old => [...old.filter(row => !(row.pending && row.goal_id === goal.id)), data]);
+        setLogs(old => resolvePendingLog(old, goal.id, data));
       }
       setLogNote('');
       setMessage('Logged ' + goal.title + '.');
@@ -169,6 +236,7 @@ export default function YearlyGoals() {
   async function undo(log) {
     if (lock.current || inFlight) return;
     lock.current = true;
+    busyRef.current = true;
     setBusy(true);
     setError('');
     try {
@@ -180,6 +248,7 @@ export default function YearlyGoals() {
       setError('Could not confirm removal. Refresh before trying again.');
     } finally {
       lock.current = false;
+      busyRef.current = false;
       setBusy(false);
     }
   }
@@ -188,6 +257,7 @@ export default function YearlyGoals() {
     setEditing(null);
     setForm({ ...blank, year });
     setShowForm(true);
+    setHistoryId(null);
     setScorecard(false);
   }
   function startEdit(goal) {
@@ -197,7 +267,8 @@ export default function YearlyGoals() {
       customArea: PRESET_AREAS.includes(goal.area) ? '' : goal.area, year: goal.year,
       cadence: goal.cadence, period_target: goal.period_target,
     });
-    setShowForm(true);
+    setShowForm(false);
+    setHistoryId(null);
   }
 
   async function save(event) {
@@ -211,6 +282,7 @@ export default function YearlyGoals() {
     const problem = validateGoalInput(payload);
     if (problem) { setError(problem); return; }
     lock.current = true;
+    busyRef.current = true;
     setBusy(true);
     setError('');
     try {
@@ -220,17 +292,19 @@ export default function YearlyGoals() {
         if (saveError) throw saveError;
         setGoals(old => old.map(goal => goal.id === data.id ? data : goal));
         setMessage('Goal updated. Existing logs were kept.');
+        setEditing(null);
       } else {
         const { data, error: saveError } = await supabase.from('yearly_goals').insert(payload).select(goalFields).single();
         if (saveError) throw saveError;
         setGoals(old => [...(old || []), data]);
         setMessage('Goal added.');
+        setShowForm(false);
       }
-      setShowForm(false);
     } catch {
       setError('Could not confirm the goal. Refresh before trying again.');
     } finally {
       lock.current = false;
+      busyRef.current = false;
       setBusy(false);
     }
   }
@@ -239,6 +313,7 @@ export default function YearlyGoals() {
     if (lock.current || inFlight) return;
     if (!restore && !window.confirm('Archive this goal? Its logs stay saved.')) return;
     lock.current = true;
+    busyRef.current = true;
     setBusy(true);
     try {
       const { data, error: saveError } = await supabase.from('yearly_goals')
@@ -251,11 +326,10 @@ export default function YearlyGoals() {
       setError('Could not confirm the archive change. Refresh before trying again.');
     } finally {
       lock.current = false;
+      busyRef.current = false;
       setBusy(false);
     }
   }
-
-  const historyGoal = (goals || []).find(goal => goal.id === historyId);
 
   return <>
     <AppHeader title="2027 Goals" />
@@ -281,10 +355,11 @@ export default function YearlyGoals() {
           </div>
           <div className="yg-actions">
             <label className="yg-muted">Year
-              <input type="number" min="2000" max="2100" value={year} onChange={e => setYear(Number(e.target.value) || DEFAULT_YEAR)}
-                style={{ width: 96, marginLeft: 8, minHeight: 44 }} />
+              <select value={year} onChange={e => setYear(Number(e.target.value))} style={{ marginLeft: 8, minHeight: 44 }}>
+                {years.map(choice => <option key={choice} value={choice}>{choice}</option>)}
+              </select>
             </label>
-            <button type="button" className="olt-quiet" onClick={() => { setScorecard(true); setShowForm(false); }}>Year scorecard</button>
+            <button type="button" className="olt-quiet" onClick={() => { setScorecard(true); setShowForm(false); setEditing(null); }}>Year scorecard</button>
             <button type="button" className="primary" onClick={startCreate}><Plus size={18} aria-hidden /> Add goal</button>
           </div>
         </div>
@@ -299,49 +374,10 @@ export default function YearlyGoals() {
         </div>
       </section>
 
-      {error && <p className="mt-4 text-red-800 font-semibold" role="alert">{error} <button type="button" className="underline" onClick={load}>Check saved goals</button></p>}
+      {error && <p className="mt-4 text-red-800 font-semibold" role="alert">{error} <button type="button" className="underline" onClick={() => load()}>Check saved goals</button></p>}
       {message && <p className="mt-4 text-emerald-800" role="status">{message}</p>}
 
-      {showForm && <form className="panel yg-form" onSubmit={save}>
-        <h2>{editing ? 'Edit goal' : 'New goal'}</h2>
-        <div className="yg-fields">
-          <label>Title
-            <input required maxLength={MAX_TITLE} value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="Hike with the kids" />
-          </label>
-          <div>
-            <p className="text-sm font-semibold">Icon (optional)</p>
-            <div className="yg-icons" role="group" aria-label="Goal icon">
-              {GOAL_ICONS.map(icon => <button type="button" key={icon} aria-pressed={form.icon === icon} onClick={() => setForm({ ...form, icon })}>{icon}</button>)}
-            </div>
-          </div>
-          <div>
-            <p className="text-sm font-semibold">Area</p>
-            <div className="yg-areas">
-              {[...PRESET_AREAS, 'Custom'].map(area => <button type="button" key={area} className={form.area === area ? 'primary' : 'olt-quiet'}
-                aria-pressed={form.area === area} onClick={() => setForm({ ...form, area })}>{area}</button>)}
-            </div>
-            {form.area === 'Custom' && <label>Custom area
-              <input maxLength={40} value={form.customArea} onChange={e => setForm({ ...form, customArea: e.target.value })} />
-            </label>}
-          </div>
-          <div className="yg-fields two">
-            <label>Cadence
-              <select value={form.cadence} onChange={e => setForm({ ...form, cadence: e.target.value })}>
-                {CADENCES.map(cadence => <option key={cadence} value={cadence}>{cadence}</option>)}
-              </select>
-            </label>
-            <label>Per-period target
-              <input type="number" min="1" max={MAX_PERIOD_TARGET} value={form.period_target}
-                onChange={e => setForm({ ...form, period_target: e.target.value })} />
-            </label>
-          </div>
-          <p className="yg-muted">{cadenceHint(form.cadence, Number(form.period_target) || 0, Number(form.year) || year)}</p>
-          <div className="yg-actions">
-            <button className="primary" disabled={inFlight}>{editing ? 'Save goal' : 'Create goal'}</button>
-            <button type="button" className="olt-quiet" onClick={() => setShowForm(false)}>Cancel</button>
-          </div>
-        </div>
-      </form>}
+      {showForm && <GoalForm form={form} setForm={setForm} editing={null} inFlight={inFlight} year={year} onSubmit={save} onCancel={() => setShowForm(false)} />}
 
       {scorecard && <section className="panel yg-scorecard" aria-label="Year scorecard">
         <div className="yg-scorecard-card">
@@ -379,6 +415,8 @@ export default function YearlyGoals() {
           {group.goals.map(goal => {
             const progress = goalProgress(goal, logsByGoal[goal.id] || [], today);
             const blocked = failedIds.has(goal.id);
+            const historyOpen = historyId === goal.id;
+            const editOpen = editing?.id === goal.id;
             return <article className="panel yg-card" key={goal.id}>
               <Ring done={progress.done} target={progress.target} label={goal.title + ' ' + progress.done + ' of ' + progress.target} />
               <div>
@@ -394,33 +432,30 @@ export default function YearlyGoals() {
                   <button type="button" className="primary yg-plus" aria-label={'Log ' + goal.title} disabled={blocked || inFlight || today < goal.year + '-01-01'} onClick={() => tap(goal)}>
                     <Plus size={26} aria-hidden />
                   </button>
-                  <button type="button" className="olt-quiet" onClick={() => setHistoryId(goal.id)}>History</button>
-                  <button type="button" className="olt-quiet" aria-label={'Edit ' + goal.title} onClick={() => startEdit(goal)}><Pencil size={16} aria-hidden /> Edit</button>
+                  <button type="button" className="olt-quiet" aria-expanded={historyOpen} onClick={() => { setHistoryId(historyOpen ? null : goal.id); setEditing(null); }}>History</button>
+                  <button type="button" className="olt-quiet" aria-label={'Edit ' + goal.title} aria-expanded={editOpen} onClick={() => startEdit(goal)}><Pencil size={16} aria-hidden /> Edit</button>
                   <button type="button" className="olt-quiet" onClick={() => archive(goal)}><Archive size={16} aria-hidden /> Archive</button>
                 </div>
               </div>
+              {editOpen && <GoalForm form={form} setForm={setForm} editing={goal} inFlight={inFlight} year={year} onSubmit={save} onCancel={() => setEditing(null)} panelRef={panelRef} />}
+              {historyOpen && <section className="yg-history" aria-label={goal.title + ' history'} ref={panelRef} tabIndex={-1}>
+                <div className="yg-hero-top">
+                  <h2>{goal.title} history</h2>
+                  <button type="button" className="olt-quiet" onClick={() => setHistoryId(null)}>Close history</button>
+                </div>
+                <ol>
+                  {(logsByGoal[goal.id] || []).slice().sort((a, b) => b.logged_on.localeCompare(a.logged_on)).map(log =>
+                    <li key={log.id}>
+                      <span>{log.logged_on}{log.note ? ' · ' + log.note : ''}</span>
+                      <button type="button" className="olt-quiet" disabled={inFlight} onClick={() => undo(log)}>Remove</button>
+                    </li>)}
+                </ol>
+                {!(logsByGoal[goal.id] || []).length && <p className="yg-muted">No entries yet.</p>}
+              </section>}
             </article>;
           })}
         </div>
       </section>)}
-
-      {historyGoal && <section className="panel yg-history" aria-label={historyGoal.title + ' history'}>
-        <div className="yg-hero-top">
-          <h2>{historyGoal.title} history</h2>
-          <button type="button" className="olt-quiet" onClick={() => setHistoryId(null)}>Close history</button>
-        </div>
-        <ol>
-          {(logsByGoal[historyGoal.id] || []).slice().sort((a, b) => b.logged_on.localeCompare(a.logged_on)).map(log =>
-            <li key={log.id}>
-              <span>{log.logged_on}{log.note ? ' · ' + log.note : ''}</span>
-              <span className="yg-actions">
-                <button type="button" className="olt-quiet" onClick={() => undo(log)}><RotateCcw size={16} aria-hidden /> Undo</button>
-                <button type="button" className="olt-quiet" onClick={() => undo(log)}><Trash2 size={16} aria-hidden /> Delete</button>
-              </span>
-            </li>)}
-        </ol>
-        {!(logsByGoal[historyGoal.id] || []).length && <p className="yg-muted">No entries yet.</p>}
-      </section>}
 
       {archived.length > 0 && <section className="mt-5">
         <button type="button" className="olt-quiet" onClick={() => setShowArchived(v => !v)}>{showArchived ? 'Hide archived' : 'Show archived (' + archived.length + ')'}</button>

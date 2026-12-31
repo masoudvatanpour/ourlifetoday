@@ -352,11 +352,52 @@ export function widgetYear(todayKey = yearlyToday()) {
   return year < DEFAULT_YEAR ? DEFAULT_YEAR : year;
 }
 
+export function yearLogBounds(year) {
+  return { start: year + '-01-01', end: year + '-12-31' };
+}
+
+export function yearChoices(now = new Date()) {
+  const current = yearlyYear(now);
+  const years = new Set([DEFAULT_YEAR]);
+  for (let year = current - 3; year <= current + 3; year += 1) years.add(year);
+  return [...years].filter(year => year >= 2000 && year <= 2100).sort((a, b) => b - a);
+}
+
+export function resolvePendingLog(logs, goalId, confirmed) {
+  const index = logs.findIndex(row => row.pending && row.goal_id === goalId);
+  if (index < 0) return [...logs, confirmed];
+  const next = logs.slice();
+  next[index] = confirmed;
+  return next;
+}
+
+export function shouldClearFailedLoads(inFlight) {
+  return !inFlight;
+}
+
+export function progressFromDone(goal, done, todayKey = yearlyToday()) {
+  const target = yearlyTarget(goal);
+  const expected = expectedByDate(goal, todayKey);
+  return {
+    done,
+    target,
+    expected,
+    pace: paceStatus(done, expected, target),
+    ratio: target ? Math.min(1, done / target) : 0,
+  };
+}
+
 export function topWidgetGoals(goals, logsByGoal, todayKey = yearlyToday(), limit = 4) {
   const year = widgetYear(todayKey);
   return goals
     .filter(goal => !goal.archived_at && goal.year === year)
-    .map(goal => ({ goal, progress: goalProgress(goal, logsByGoal[goal.id] || [], todayKey) }))
+    .map(goal => {
+      const logs = logsByGoal[goal.id];
+      const progress = Array.isArray(logs)
+        ? goalProgress(goal, logs, todayKey)
+        : progressFromDone(goal, Number(goal.done) || 0, todayKey);
+      return { goal, progress };
+    })
     .sort((a, b) => {
       const rank = { Behind: 0, 'On pace': 1, Ahead: 2 };
       return rank[a.progress.pace] - rank[b.progress.pace] || a.progress.ratio - b.progress.ratio

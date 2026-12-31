@@ -1,5 +1,5 @@
 // Declarative, bounded widget data. The phone renders this schema, never remote code.
-import { topWidgetGoals } from '../../../src/lib/yearlyGoals.js';
+import { progressFromDone, topWidgetGoals, yearlyTarget } from '../../../src/lib/yearlyGoals.js';
 export const widgets={
   counters:{title:'Counters',icon:'number',color:'#B8D8FF',route:'/counters'},
   workout:{title:'Today’s workout',icon:'figure.strengthtraining.traditional',color:'#CDEE9B',route:'/workout/'},
@@ -53,17 +53,16 @@ export function widgetCard(kind,r,status=200){
   if(kind==='yearly_goals'){
     const todayKey=typeof r.date==='string'?r.date:new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date());
     const goals=(Array.isArray(r.items)?r.items:[]).map(item=>({
-      id:item.id,title:item.title,icon:item.icon,year:item.year,cadence:item.cadence,period_target:item.period_target,archived_at:null,
+      id:item.id,title:item.title,icon:item.icon,year:item.year,cadence:item.cadence,period_target:item.period_target,
+      archived_at:null,done:num(item.done),
     }));
-    const logsByGoal={};
-    for(const item of Array.isArray(r.items)?r.items:[]){
-      logsByGoal[item.id]=(Array.isArray(item.logs)?item.logs:[]).map(log=>({logged_on:log.logged_on}));
-    }
-    const top=topWidgetGoals(goals,logsByGoal,todayKey,4);
-    const rows=top.map(({goal,progress})=>({
-      label:clean(goal.title,60),
-      value:progress.done+'/'+progress.target+' · '+progress.pace,
-    }));
+    const top=topWidgetGoals(goals,{},todayKey,4);
+    const rows=top.map(({goal,progress})=>{
+      const done=num(goal.done);
+      const target=progress.target||yearlyTarget(goal);
+      const pace=progress.pace||progressFromDone(goal,done,todayKey).pace;
+      return {label:clean(goal.title,60),value:done+'/'+target+' · '+pace};
+    });
     const behind=top.filter(item=>item.progress.pace==='Behind').length;
     return {...meta,state:'ok',headline:rows.length?(behind?behind+' behind pace':(r.year||'')+' on track'):'No yearly goals',
       detail:rows.length?'Top goals with progress and pace':'Add a goal in 2027 Goals',rows,total:num(r.count)};

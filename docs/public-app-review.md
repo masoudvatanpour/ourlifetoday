@@ -1,5 +1,9 @@
 # Our Life Today public app review
 
+### 2027 Goals review fixes · 31 December 2026
+
+Affected surface: signed-in 2027 Goals at `/2027-goals`. All Apps, sign-in, Privacy & help and the widget scope keep the earlier 2027 Goals findings. Reassessed checks 1–20: (1–9, 15–20) no new collection, storage, vendors, purchases or claims; log reads are now limited to the selected year. (10–14) the progress ring label is available to assistive technology, History and Edit open inside the card, and each history row has one Remove control that stays disabled while a request is in flight. A successful reload clears a failed +1 lock. Device and screen-reader checks remain open.
+
 ### 2027 Goals · 31 December 2026
 
 Affected surfaces: All Apps, Google sign-in, Privacy & help, signed-in 2027 Goals at `/2027-goals`, and the optional read-only iPhone widget scope. Arcade, Dice Roller and unrelated private apps keep their previous routes. Signed-out `/2027-goals` goes to login and does not show goal titles or counts. All Apps gains a locked My apps card. Privacy & help now names yearly titles, areas, targets, log dates, optional notes and the optional widget projection.

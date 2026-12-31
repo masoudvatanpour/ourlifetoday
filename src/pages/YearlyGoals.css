@@ -34,6 +34,8 @@
 .yg-ring { width: 88px; height: 88px; }
 .yg-ring svg { width: 88px; height: 88px; display: block; }
 .yg-ring text { font-family: var(--font-display); font-weight: 800; fill: var(--ink); }
+.yg-ring circle.yg-ring-value { transition: stroke-dashoffset var(--motion-med) ease; }
+.yg-card .yg-history, .yg-card .yg-form { grid-column: 1 / -1; margin-top: 8px; }
 .yg-card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .yg-plus {
   width: 56px; height: 52px; padding: 0; justify-content: center; touch-action: manipulation;
@@ -70,5 +72,5 @@
   .yg-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .yg-ring circle { transition: none; }
+  .yg-ring circle.yg-ring-value { transition: none; }
 }

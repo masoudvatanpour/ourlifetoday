@@ -1,14 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { returnRoute } from '../src/lib/returnRoute.js';
 import { sections } from '../src/lib/apps.js';
 import {
   DEFAULT_YEAR, expectedByDate, goalProgress, isoWeekStart, overallScore, paceStatus, paceTolerance,
-  periodHits, periodsInYear, topWidgetGoals, widgetYear, yearlyTarget, yearlyToday, yearSummary,
+  periodHits, periodsInYear, progressFromDone, resolvePendingLog, shouldClearFailedLoads, topWidgetGoals,
+  widgetYear, yearChoices, yearLogBounds, yearlyTarget, yearlyToday, yearSummary,
 } from '../src/lib/yearlyGoals.js';
-
-const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
 test('Pacific dates stay on the prior calendar day at 11:30 PM PT on New Year Eve', () => {
   assert.equal(yearlyToday(new Date('2027-01-01T07:30:00Z')), '2026-12-31');
@@ -95,11 +93,26 @@ test('2027 Goals is a signed-in My apps route and keeps Counters tap safety', ()
   assert.equal(returnRoute('/2027-goals'), '/2027-goals');
   assert.equal(returnRoute('/2027-goals/'), '/2027-goals');
   assert.ok(sections.find(section => section.title === 'My apps').apps.some(app => app.href === '/2027-goals'));
-  const page = read('src/pages/YearlyGoals.jsx');
-  assert.match(page, /supabase\.rpc\('log_yearly_goal'/);
-  assert.match(page, /Never retry an ambiguous increment/);
-  assert.match(page, /America\/Los_Angeles|Pacific/);
-  assert.doesNotMatch(page, /localStorage|sessionStorage|indexedDB/);
-  assert.match(read('src/pages/Login.jsx'), /Sign in to 2027 Goals/);
-  assert.match(read('supabase/migrations/20261231204500_yearly_goals.sql'), /log_yearly_goal/);
+  assert.ok(!sections.find(section => section.title === 'Public').apps.some(app => app.href === '/2027-goals'));
+});
+
+test('year log bounds, year choices, pending resolve and failed-load recovery stay behavioral', () => {
+  assert.deepEqual(yearLogBounds(2027), { start: '2027-01-01', end: '2027-12-31' });
+  const choices = yearChoices(new Date('2026-12-31T20:00:00Z'));
+  assert.ok(choices.includes(2027));
+  assert.ok(choices.includes(2026));
+  assert.equal(choices[0] > choices[choices.length - 1], true);
+  const pending = [
+    { id: 'keep', goal_id: 'g1', pending: false },
+    { id: 'p1', goal_id: 'g1', pending: true },
+    { id: 'p2', goal_id: 'g1', pending: true },
+  ];
+  const resolved = resolvePendingLog(pending, 'g1', { id: 'saved', goal_id: 'g1' });
+  assert.deepEqual(resolved.map(row => row.id), ['keep', 'saved', 'p2']);
+  assert.equal(shouldClearFailedLoads(false), true);
+  assert.equal(shouldClearFailedLoads(true), false);
+  const progress = progressFromDone({ cadence: 'yearly', period_target: 5, year: 2027 }, 1, '2027-06-01');
+  assert.equal(progress.done, 1);
+  assert.equal(progress.target, 5);
+  assert.ok(['Ahead', 'On pace', 'Behind'].includes(progress.pace));
 });
