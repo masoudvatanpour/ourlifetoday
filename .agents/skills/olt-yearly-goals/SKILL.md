@@ -11,11 +11,11 @@ Read the repository's [AGENTS.md](../../../AGENTS.md) and use the existing [publ
 
 - Start at `src/pages/YearlyGoals.jsx`, `src/lib/yearlyGoals.js`, `supabase/migrations/20261231204500_yearly_goals.sql`, `supabase/migrations/20261231233000_yearly_goals_daily_and_milestone.sql`, `src/lib/returnRoute.js` and the `/2027-goals` catalog entry. This app is separate from daily Counters and Family Goals chores. Each goal belongs to a signed-in account and stores a per-period target; yearly totals are derived from cadence.
 
-- Cadence is milestone (shown as By year end), daily, weekly, monthly, quarterly or yearly. Daily totals use the actual number of days in the goal year. Weeks are ISO weeks (Monday–Sunday) in `America/Los_Angeles`. A goal year includes every ISO week that overlaps that calendar year, including partial weeks at the edges. Logs use Pacific dates, default to today, and may be backdated only inside the goal year and not after today. Milestone goals store numeric `value` logs and count the personal best.
+- Cadence is milestone (shown as By year end), daily, weekly, monthly, quarterly or yearly. Daily totals use the actual number of days in the goal year. Weeks are ISO weeks (Monday–Sunday) in `America/Los_Angeles`. A goal year includes every ISO week that overlaps that calendar year, including partial weeks at the edges. Logs use Pacific dates and the UI logs today only. Milestone goals also count +1 taps and can be marked complete with `completed_at`.
 
-- Use `log_yearly_goal` for counting +1, `log_yearly_goal_value` for milestone values, and `undo_yearly_goal_log` for deletes. `log_yearly_goal` rejects milestone goals. Serialize taps per goal. Never retry a log that may already have committed. Archive or edit without deleting logs.
+- Use `log_yearly_goal` for +1 on every cadence, including milestone, and `undo_yearly_goal_log` for deletes. Use `set_yearly_goal_completed` only for milestone goals. Serialize taps per goal. Never retry a log that may already have committed. Archive or edit without deleting logs.
 
-- Pace is Ahead / On pace / Behind from the count expected by today. Tolerance is `max(1, 10% of the yearly target)`. Periodic goals also show periods hit out of the year's period count. Daily goals also show current and best streaks. Milestone goals have no pace badge and are met when best >= target.
+- Pace is Ahead / On pace / Behind from the count expected by today. Tolerance is `max(1, 10% of the count expected by today)`. Periodic goals also show periods hit out of the year's period count. Daily goals also show current and best streaks. Milestone goals have no pace badge and are met when marked complete or count >= target.
 
 - The iPhone widget is read-only. The existing widget API accepts GET only and has no safe interactive write path, so there is no Home Screen +1. Goal titles, progress and pace may appear on a paired widget after explicit scope opt-in. Notes stay in the app.
 

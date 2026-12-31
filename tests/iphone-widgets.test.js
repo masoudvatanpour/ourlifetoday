@@ -86,7 +86,7 @@ test('yearly goals widget stays read only and shows bounded progress with pace',
   assert.ok(!JSON.stringify(card).includes('secret'));
   assert.equal((await handle(req('yearly_goals',auth,'POST'),()=>assert.fail())).status,405);
 });
-test('yearly goals widget formats daily totals and milestone best without pace',()=>{
+test('yearly goals widget formats daily totals and milestone count or Done',()=>{
   const daily=widgetCard('yearly_goals',{kind:'yearly_goals',date:'2027-06-01',year:2027,count:1,items:[{
     id:'d1',title:'Read',icon:'📚',year:2027,cadence:'daily',period_target:1,done:10,
   }]});
@@ -97,6 +97,10 @@ test('yearly goals widget formats daily totals and milestone best without pace',
   }]});
   assert.equal(milestone.rows[0].value,'12/20');
   assert.doesNotMatch(milestone.rows[0].value,/Ahead|On pace|Behind/);
+  const done=widgetCard('yearly_goals',{kind:'yearly_goals',date:'2027-06-01',year:2027,count:1,items:[{
+    id:'m1',title:'Pull-ups',icon:'💪',year:2027,cadence:'milestone',period_target:20,done:12,completed_at:'2027-06-01T18:00:00Z',
+  }]});
+  assert.equal(done.rows[0].value,'Done');
 });
 test('counters snapshot supports read only and normalizes bounded rows',async()=>{
   const data={kind:'counters',count:12,items:Array.from({length:12},(_,i)=>({label:'a'.repeat(200),person:'test',total:i,private:'not included'}))};

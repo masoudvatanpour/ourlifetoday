@@ -9,8 +9,8 @@ export const MAX_NOTE = 200;
 export const MAX_TITLE = 120;
 export const MAX_AREA = 40;
 export const MAX_ICON = 16;
-// Pace is On pace when done is within max(1, 10% of the yearly target) of the
-// count expected by today. Ahead / Behind sit outside that band.
+// Pace is On pace when done is within max(1, 10% of the count expected by today)
+// of that expected count. Ahead / Behind sit outside that band.
 export const PACE_TOLERANCE_RATIO = 0.1;
 
 export function yearlyToday(now = new Date()) {
@@ -194,12 +194,12 @@ export function expectedByDate(goal, todayKey) {
   return expected;
 }
 
-export function paceTolerance(yearly) {
-  return Math.max(1, yearly * PACE_TOLERANCE_RATIO);
+export function paceTolerance(expected) {
+  return Math.max(1, expected * PACE_TOLERANCE_RATIO);
 }
 
-export function paceStatus(done, expected, yearly) {
-  const tolerance = paceTolerance(yearly);
+export function paceStatus(done, expected) {
+  const tolerance = paceTolerance(expected);
   if (done > expected + tolerance) return 'Ahead';
   if (done < expected - tolerance) return 'Behind';
   return 'On pace';
@@ -219,45 +219,35 @@ export function periodHits(goal, logs, todayKey) {
   };
 }
 
-export function milestoneBest(logs) {
-  let best = 0;
-  for (const log of logs || []) {
-    const value = Number(log.value);
-    if (Number.isFinite(value) && value > best) best = value;
-  }
-  return best;
-}
-
-export function milestoneLatest(logs) {
-  const ordered = (logs || []).slice().sort((a, b) => b.logged_on.localeCompare(a.logged_on) || String(b.created_at || '').localeCompare(String(a.created_at || '')));
-  return ordered[0] || null;
+export function yearlyLoggingOpen(year, todayKey = yearlyToday()) {
+  return todayKey >= year + '-01-01';
 }
 
 export function goalProgress(goal, logs, todayKey = yearlyToday()) {
   const yearLogs = logsInYear(logs, goal.year);
   const sorted = yearLogs.slice().sort((a, b) => b.logged_on.localeCompare(a.logged_on) || String(b.created_at || '').localeCompare(String(a.created_at || '')));
   if (goal.cadence === 'milestone') {
-    const best = milestoneBest(yearLogs);
+    const done = yearLogs.length;
     const target = goal.period_target;
-    const latest = milestoneLatest(yearLogs);
+    const completed = Boolean(goal.completed_at);
+    const met = completed || done >= target;
     return {
-      done: best,
-      best,
-      latest: latest ? Number(latest.value) : null,
+      done,
       target,
       expected: null,
       pace: null,
       current: null,
       hits: null,
-      ratio: target ? Math.min(1, best / target) : 0,
-      met: best >= target,
+      completed,
+      ratio: met ? 1 : (target ? Math.min(1, done / target) : 0),
+      met,
       logs: sorted,
     };
   }
   const done = yearLogs.length;
   const target = yearlyTarget(goal);
   const expected = expectedByDate(goal, todayKey);
-  const pace = paceStatus(done, expected, target);
+  const pace = paceStatus(done, expected);
   const current = periodProgress(goal, yearLogs, todayKey);
   const hits = periodHits(goal, yearLogs, todayKey);
   return {
@@ -483,15 +473,17 @@ export function shouldClearFailedLoads(inFlight) {
 export function progressFromDone(goal, done, todayKey = yearlyToday()) {
   if (goal.cadence === 'milestone') {
     const target = goal.period_target;
-    const best = Number(done) || 0;
+    const count = Number(done) || 0;
+    const completed = Boolean(goal.completed_at);
+    const met = completed || count >= target;
     return {
-      done: best,
-      best,
+      done: count,
       target,
       expected: null,
       pace: null,
-      ratio: target ? Math.min(1, best / target) : 0,
-      met: best >= target,
+      completed,
+      ratio: met ? 1 : (target ? Math.min(1, count / target) : 0),
+      met,
     };
   }
   const target = yearlyTarget(goal);
@@ -500,7 +492,7 @@ export function progressFromDone(goal, done, todayKey = yearlyToday()) {
     done,
     target,
     expected,
-    pace: paceStatus(done, expected, target),
+    pace: paceStatus(done, expected),
     ratio: target ? Math.min(1, done / target) : 0,
   };
 }
@@ -556,7 +548,7 @@ export function validateGoalInput(input) {
   if (!Number.isInteger(year) || year < 2000 || year > 2100) return 'Enter a valid year.';
   if (!CADENCES.includes(cadence)) return 'Choose a cadence.';
   if (!Number.isInteger(period_target) || period_target < 1 || period_target > MAX_PERIOD_TARGET) {
-    return cadence === 'milestone' ? 'Enter a year-end target of at least 1.' : 'Enter a per-period target of at least 1.';
+    return 'Enter a per-period target of at least 1.';
   }
   return '';
 }

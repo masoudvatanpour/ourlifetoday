@@ -72,15 +72,15 @@ test('yearly goals stay owner-scoped, log atomically, and reject another account
   assert.ok(dailyId);
   const [{ id: mileId }] = await query(`insert into public.yearly_goals(title,area,year,cadence,period_target)
     values ('Pull-ups','Health',2026,'milestone',20) returning id`);
-  await assert.rejects(query(`select public.log_yearly_goal($1,'2026-12-31',null)`, [mileId]), /Milestone goals need a value/);
-  await assert.rejects(query(`select public.log_yearly_goal_value($1,12,'2026-12-31',null)`, [dailyId]), /only for milestone/);
-  await assert.rejects(query(`select public.log_yearly_goal_value($1,-1,'2026-12-31',null)`, [mileId]), /zero or more|value/);
-  const valued = await query(`select public.log_yearly_goal_value($1,12.5,'2026-12-30','gym') as row`, [mileId]);
-  assert.equal(Number(valued[0].row.value), 12.5);
-  await query(`select public.log_yearly_goal_value($1,9,'2026-12-31',null)`, [mileId]);
-  assert.equal((await query('select max(value)::float as best from public.yearly_goal_logs where goal_id=$1', [mileId]))[0].best, 12.5);
-  const valueLog = (await query('select id from public.yearly_goal_logs where goal_id=$1 and value=12.5', [mileId]))[0].id;
-  assert.equal((await query('select public.undo_yearly_goal_log($1) as id', [valueLog]))[0].id, valueLog);
+  const mileLog = await query(`select public.log_yearly_goal($1,'2026-12-31',null) as row`, [mileId]);
+  assert.ok(mileLog[0].row.id);
+  await assert.rejects(query(`select public.set_yearly_goal_completed($1, true)`, [dailyId]), /Only milestone goals/);
+  const marked = await query(`select public.set_yearly_goal_completed($1, true) as row`, [mileId]);
+  assert.equal(marked[0].row.id, mileId);
+  assert.ok(marked[0].row.completed_at);
+  const undone = await query(`select public.set_yearly_goal_completed($1, false) as row`, [mileId]);
+  assert.equal(undone[0].row.completed_at, null);
   await session(bob);
-  await assert.rejects(query(`select public.log_yearly_goal_value($1,15,'2026-12-31',null)`, [mileId]), /Goal unavailable|row-level security|violates/);
+  await assert.rejects(query(`select public.set_yearly_goal_completed($1, true)`, [mileId]), /Goal unavailable|row-level security|violates/);
+  await assert.rejects(query(`select public.log_yearly_goal($1,'2026-12-31',null)`, [mileId]), /Goal unavailable|row-level security|violates/);
 });

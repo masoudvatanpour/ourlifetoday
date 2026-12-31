@@ -1,9 +1,11 @@
--- Add daily and milestone cadences, plus milestone value logs.
+-- Add daily and milestone cadences, plus a milestone completion mark.
 -- Additive and safe to run once by hand in the SQL Editor.
 -- Does not edit 20261231204500_yearly_goals.sql.
 -- Least privilege follows the original yearly-goals grants: authenticated column
 -- access, owner RLS, security invoker RPCs, service-role widget read only.
--- olt_widget_read is redefined only so milestone goals report the best value.
+-- A dedicated completion RPC is used instead of a plain table UPDATE because the
+-- existing UPDATE grant does not include completed_at, and the RPC can refuse
+-- non-milestone goals. olt_widget_read is redefined only to return completed_at.
 
 do $$
 declare
@@ -26,127 +28,42 @@ begin
     check (cadence in ('yearly', 'quarterly', 'monthly', 'weekly', 'daily', 'milestone'));
 end $$;
 
-alter table public.yearly_goal_logs add column if not exists value numeric;
-alter table public.yearly_goal_logs drop constraint if exists yearly_goal_logs_value_check;
-alter table public.yearly_goal_logs
-  add constraint yearly_goal_logs_value_check check (value is null or value >= 0);
-grant select (value) on public.yearly_goal_logs to authenticated;
-grant insert (value) on public.yearly_goal_logs to authenticated;
+alter table public.yearly_goals add column if not exists completed_at timestamptz;
+grant select (completed_at) on public.yearly_goals to authenticated;
+grant update (completed_at) on public.yearly_goals to authenticated;
 
-create or replace function public.yearly_goal_log_guard()
-returns trigger language plpgsql security definer set search_path = '' as $$
-declare
-  goal_owner uuid;
-  goal_year integer;
-  goal_cadence text;
-  today_pt date := (now() at time zone 'America/Los_Angeles')::date;
-begin
-  select owner_id, year, cadence into goal_owner, goal_year, goal_cadence from public.yearly_goals where id = new.goal_id;
-  if not found then
-    raise exception 'Goal unavailable' using errcode = 'P0002';
-  end if;
-  if goal_owner is distinct from (select auth.uid()) then
-    raise exception 'Goal unavailable' using errcode = 'P0002';
-  end if;
-  if new.logged_on < make_date(goal_year, 1, 1) or new.logged_on > make_date(goal_year, 12, 31) then
-    raise exception 'Log date must fall in the goal year' using errcode = '22023';
-  end if;
-  if new.logged_on > today_pt then
-    raise exception 'Log date cannot be in the future' using errcode = '22023';
-  end if;
-  if goal_cadence = 'milestone' then
-    if new.value is null or new.value < 0 then
-      raise exception 'Milestone value is required' using errcode = '22023';
-    end if;
-  elsif new.value is not null then
-    raise exception 'Counting goals cannot store a value' using errcode = '22023';
-  end if;
-  new.owner_id := goal_owner;
-  return new;
-end;
-$$;
-revoke all on function public.yearly_goal_log_guard() from public, anon, authenticated;
-
-create or replace function public.log_yearly_goal(p_goal_id uuid, p_logged_on date, p_note text default null)
+create or replace function public.set_yearly_goal_completed(p_goal_id uuid, p_completed boolean)
 returns jsonb
 language plpgsql security invoker set search_path = '' as $$
 declare
-  rid uuid;
-  gid uuid;
-  logged date;
-  saved_note text;
-  created timestamptz;
+  saved_id uuid;
+  saved_completed timestamptz;
   goal_cadence text;
-  cleaned text := nullif(btrim(coalesce(p_note, '')), '');
 begin
-  if p_goal_id is null or p_logged_on is null then
-    raise exception 'Goal and date are required' using errcode = '22023';
-  end if;
-  if cleaned is not null and char_length(cleaned) > 200 then
-    raise exception 'Note is too long' using errcode = '22023';
-  end if;
-  select cadence into goal_cadence from public.yearly_goals where id = p_goal_id;
-  if not found then
-    raise exception 'Goal unavailable' using errcode = 'P0002';
-  end if;
-  if goal_cadence = 'milestone' then
-    raise exception 'Milestone goals need a value' using errcode = '22023';
-  end if;
-  insert into public.yearly_goal_logs (goal_id, logged_on, note)
-    values (p_goal_id, p_logged_on, cleaned)
-    returning id, goal_id, logged_on, note, created_at
-    into rid, gid, logged, saved_note, created;
-  return jsonb_build_object(
-    'id', rid, 'goal_id', gid, 'logged_on', logged,
-    'note', saved_note, 'created_at', created
-  );
-end;
-$$;
-
-create or replace function public.log_yearly_goal_value(p_goal_id uuid, p_value numeric, p_logged_on date, p_note text default null)
-returns jsonb
-language plpgsql security invoker set search_path = '' as $$
-declare
-  rid uuid;
-  gid uuid;
-  logged date;
-  saved_note text;
-  saved_value numeric;
-  created timestamptz;
-  goal_cadence text;
-  cleaned text := nullif(btrim(coalesce(p_note, '')), '');
-begin
-  if p_goal_id is null or p_logged_on is null or p_value is null then
-    raise exception 'Goal, value and date are required' using errcode = '22023';
-  end if;
-  if p_value < 0 then
-    raise exception 'Value must be zero or more' using errcode = '22023';
-  end if;
-  if cleaned is not null and char_length(cleaned) > 200 then
-    raise exception 'Note is too long' using errcode = '22023';
+  if p_goal_id is null or p_completed is null then
+    raise exception 'Goal and completed flag are required' using errcode = '22023';
   end if;
   select cadence into goal_cadence from public.yearly_goals where id = p_goal_id;
   if not found then
     raise exception 'Goal unavailable' using errcode = 'P0002';
   end if;
   if goal_cadence is distinct from 'milestone' then
-    raise exception 'Value logs are only for milestone goals' using errcode = '22023';
+    raise exception 'Only milestone goals can be marked complete' using errcode = '22023';
   end if;
-  insert into public.yearly_goal_logs (goal_id, logged_on, note, value)
-    values (p_goal_id, p_logged_on, cleaned, p_value)
-    returning id, goal_id, logged_on, note, value, created_at
-    into rid, gid, logged, saved_note, saved_value, created;
-  return jsonb_build_object(
-    'id', rid, 'goal_id', gid, 'logged_on', logged,
-    'note', saved_note, 'value', saved_value, 'created_at', created
-  );
+  update public.yearly_goals
+    set completed_at = case when p_completed then now() else null end,
+        updated_at = now()
+    where id = p_goal_id
+    returning id, completed_at into saved_id, saved_completed;
+  if saved_id is null then
+    raise exception 'Goal unavailable' using errcode = 'P0002';
+  end if;
+  return jsonb_build_object('id', saved_id, 'completed_at', saved_completed);
 end;
 $$;
 
-revoke all on function public.log_yearly_goal(uuid, date, text) from public, anon, authenticated;
-revoke all on function public.log_yearly_goal_value(uuid, numeric, date, text) from public, anon, authenticated;
-grant execute on function public.log_yearly_goal(uuid, date, text) to authenticated;
-grant execute on function public.log_yearly_goal_value(uuid, numeric, date, text) to authenticated;
+revoke all on function public.set_yearly_goal_completed(uuid, boolean) from public, anon, authenticated;
+grant execute on function public.set_yearly_goal_completed(uuid, boolean) to authenticated;
 
 create or replace function public.olt_widget_read(digest_hex text, widget_kind text)
 returns jsonb language plpgsql security invoker set search_path = '' as $$
@@ -273,21 +190,15 @@ begin
           'year',q.year,
           'cadence',q.cadence,
           'period_target',q.period_target,
-          'done',q.done
+          'done',q.done,
+          'completed_at',q.completed_at
         ) order by q.title,q.id)
         from (
-          select g.id,g.title,g.icon,g.year,g.cadence,g.period_target,
-            (case when g.cadence='milestone' then
-              coalesce((select max(l.value) from public.yearly_goal_logs l
-                where l.goal_id=g.id
-                  and l.logged_on>=make_date(goal_year,1,1)
-                  and l.logged_on<=make_date(goal_year,12,31)),0)
-            else
-              (select count(*) from public.yearly_goal_logs l
-                where l.goal_id=g.id
-                  and l.logged_on>=make_date(goal_year,1,1)
-                  and l.logged_on<=make_date(goal_year,12,31))
-            end) as done
+          select g.id,g.title,g.icon,g.year,g.cadence,g.period_target,g.completed_at,
+            (select count(*) from public.yearly_goal_logs l
+              where l.goal_id=g.id
+                and l.logged_on>=make_date(goal_year,1,1)
+                and l.logged_on<=make_date(goal_year,12,31))::integer as done
           from public.yearly_goals g
           where g.owner_id=c.owner_id and g.year=goal_year and g.archived_at is null
           order by g.title,g.id

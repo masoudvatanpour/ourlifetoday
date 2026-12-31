@@ -7,7 +7,7 @@ import {
   CADENCES, DEFAULT_YEAR, currentStreak, dailyDayStats, expectedByDate, goalProgress, goalTargetLabel,
   isoWeekStart, mergeYearChoices, overallScore, paceStatus, paceTolerance, periodHits, periodsInYear,
   progressFromDone, resolvePendingLog, shouldClearFailedLoads, topWidgetGoals, widgetYear, yearChoices,
-  yearLogBounds, yearlyTarget, yearlyToday, yearSummary,
+  yearLogBounds, yearlyLoggingOpen, yearlyTarget, yearlyToday, yearSummary,
 } from '../src/lib/yearlyGoals.js';
 
 test('Pacific dates stay on the prior calendar day at 11:30 PM PT on New Year Eve', () => {
@@ -38,9 +38,15 @@ test('pace uses expected count by today and a documented tolerance', () => {
   assert.equal(paceTolerance(24), 24 * 0.1);
   const mid = expectedByDate(yearly, '2027-07-02');
   assert.ok(mid > 4 && mid < 6);
-  assert.equal(paceStatus(mid, mid, 10), 'On pace');
-  assert.equal(paceStatus(mid + 1.1, mid, 10), 'Ahead');
-  assert.equal(paceStatus(mid - 1.1, mid, 10), 'Behind');
+  assert.equal(paceStatus(mid, mid), 'On pace');
+  assert.equal(paceStatus(mid + 1.1, mid), 'Ahead');
+  assert.equal(paceStatus(mid - 1.1, mid), 'Behind');
+  const daily = { id: 'd0', cadence: 'daily', period_target: 1, year: 2027 };
+  const twoWeeks = expectedByDate(daily, '2027-01-14');
+  assert.ok(twoWeeks >= 13 && twoWeeks <= 15);
+  assert.equal(goalProgress(daily, [], '2027-01-14').pace, 'Behind');
+  assert.equal(goalProgress(daily, [], '2027-01-01').pace, 'On pace');
+  assert.equal(goalProgress(daily, [{ logged_on: '2027-01-01' }], '2027-01-02').pace, 'On pace');
   assert.equal(expectedByDate(yearly, '2026-12-31'), 0);
   assert.equal(expectedByDate(yearly, '2027-12-31'), 10);
   const monthly = { cadence: 'monthly', period_target: 2, year: 2027 };
@@ -164,41 +170,52 @@ test('daily streaks stay consecutive across month, year and Pacific DST dates', 
   assert.equal(summary.bestStreak.length, 3);
 });
 
-test('milestone goals use best value, meet at the target, and skip pace', () => {
-  const goal = { id: 'm1', title: 'Pull-ups', area: 'Health', cadence: 'milestone', period_target: 20, year: 2027, archived_at: null };
-  const logs = [
-    { logged_on: '2027-03-01', value: 12, created_at: '2027-03-01T18:00:00Z' },
-    { logged_on: '2027-04-01', value: 9, created_at: '2027-04-01T18:00:00Z' },
-  ];
+test('milestone goals count taps, meet by count or I did it, and skip pace', () => {
+  const goal = { id: 'm1', title: 'Pull-ups', area: 'Health', cadence: 'milestone', period_target: 20, year: 2027, archived_at: null, completed_at: null };
+  const logs = Array.from({ length: 12 }, (_, i) => ({ logged_on: '2027-03-01', created_at: '2027-03-01T18:00:00Z', id: 'l' + i }));
   const progress = goalProgress(goal, logs, '2027-06-01');
-  assert.equal(progress.best, 12);
-  assert.equal(progress.latest, 9);
   assert.equal(progress.done, 12);
+  assert.equal(progress.target, 20);
   assert.equal(progress.pace, null);
   assert.equal(progress.met, false);
   assert.equal(progress.ratio, 12 / 20);
-  const met = goalProgress(goal, [...logs, { logged_on: '2027-05-01', value: 20 }], '2027-06-01');
-  assert.equal(met.met, true);
-  assert.equal(met.best, 20);
-  const score = overallScore([goal], { m1: logs }, '2027-06-01');
-  assert.equal(score.met, 0);
-  assert.equal(overallScore([goal], { m1: [...logs, { logged_on: '2027-05-01', value: 20 }] }, '2027-06-01').met, 1);
+  const counted = goalProgress(goal, [...logs, ...Array.from({ length: 8 }, (_, i) => ({ logged_on: '2027-04-01', id: 'm' + i }))], '2027-06-01');
+  assert.equal(counted.met, true);
+  assert.equal(counted.done, 20);
+  const marked = goalProgress({ ...goal, completed_at: '2027-06-01T18:00:00Z' }, logs, '2027-06-01');
+  assert.equal(marked.met, true);
+  assert.equal(marked.ratio, 1);
+  assert.equal(marked.done, 12);
+  const undone = goalProgress({ ...goal, completed_at: null }, logs, '2027-06-01');
+  assert.equal(undone.met, false);
+  assert.equal(overallScore([goal], { m1: logs }, '2027-06-01').met, 0);
+  assert.equal(overallScore([{ ...goal, completed_at: '2027-06-01T18:00:00Z' }], { m1: logs }, '2027-06-01').met, 1);
   const summary = yearSummary([goal], { m1: logs }, '2027-06-01', 2027);
   assert.equal(summary.missed.length, 1);
-  assert.equal(summary.missed[0].progress.best, 12);
+  assert.equal(summary.missed[0].progress.done, 12);
+  const markedSummary = yearSummary([{ ...goal, completed_at: '2027-06-01T18:00:00Z' }], { m1: logs }, '2027-06-01', 2027);
+  assert.equal(markedSummary.met.length, 1);
   const widget = progressFromDone(goal, 12, '2027-06-01');
   assert.equal(widget.pace, null);
   assert.equal(widget.done + '/' + widget.target, '12/20');
+  assert.equal(progressFromDone({ ...goal, completed_at: '2027-06-01T18:00:00Z' }, 12, '2027-06-01').met, true);
   assert.equal(goalTargetLabel(goal), '20 by year end');
+  assert.equal(yearlyLoggingOpen(2027, '2026-12-31'), false);
+  assert.equal(yearlyLoggingOpen(2027, '2027-01-01'), true);
 });
 
 test('2027 Goals page keeps one-tap logging and drops leftover explanatory copy', () => {
   const page = readFileSync(new URL('../src/pages/YearlyGoals.jsx', import.meta.url), 'utf8');
   assert.match(page, /scrollIntoView\(\{ behavior: reduce \? 'auto' : 'smooth', block: 'start' \}/);
-  assert.match(page, /log_yearly_goal_value/);
-  assert.match(page, /inputMode="decimal"/);
+  assert.match(page, /set_yearly_goal_completed/);
+  assert.match(page, /I did it/);
+  assert.match(page, /Opens Jan 1/);
+  assert.doesNotMatch(page, /Log with details|Log date|Optional note|log_yearly_goal_value|inputMode="decimal"|type="date"/);
   assert.doesNotMatch(page, /Log date \(Pacific\)|Year-long OKRs|Logging opens on|Goal updated\. Existing logs were kept|InfoPopup/);
   assert.match(readFileSync(new URL('../src/pages/YearlyGoals.css', import.meta.url), 'utf8'), /scroll-margin-top:\s*72px/);
   assert.match(readFileSync(new URL('../supabase/migrations/20261231204500_yearly_goals.sql', import.meta.url), 'utf8'), /cadence in \('yearly', 'quarterly', 'monthly', 'weekly'\)/);
-  assert.match(readFileSync(new URL('../supabase/migrations/20261231233000_yearly_goals_daily_and_milestone.sql', import.meta.url), 'utf8'), /'daily', 'milestone'/);
+  const migration = readFileSync(new URL('../supabase/migrations/20261231233000_yearly_goals_daily_and_milestone.sql', import.meta.url), 'utf8');
+  assert.match(migration, /'daily', 'milestone'/);
+  assert.match(migration, /completed_at/);
+  assert.doesNotMatch(migration, /yearly_goal_logs add column if not exists value|log_yearly_goal_value/);
 });
