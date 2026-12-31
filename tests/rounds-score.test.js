@@ -57,7 +57,10 @@ test('equipment quantity in strength prompts for confirmation, never a fabricate
  assert.deepEqual(two.map(row=>row.index),[0,2]);
  assert.ok(two[0].comment.endsWith('5 × 95 lb'));
  assert.ok(two[1].comment.endsWith(notes));
- assert.throws(()=>confirmRounds(parts,input.replace('2 35lb DB carries','Deadlift 95 lb'),'rx',chosen));
+ const ambiguous=confirmRounds(parts,input.replace('2 35lb DB carries','Deadlift 95 lb'),'rx',chosen);
+ assert.equal(ambiguous.length,1);
+ assert.equal(ambiguous[0].strengthInNotes,true);
+ assert.match(ambiguous[0].comment,/Deadlift 95 lb/);
  assert.throws(()=>confirmRounds(parts,input,'unknown',chosen));
 });
 test('explicit strength and rounds are two separate records even with mixed weights in notes',async t=>{
@@ -69,4 +72,58 @@ test('explicit strength and rounds are two separate records even with mixed weig
  assert.ok(result[0].comment.endsWith('5 × 95 lb'));
  assert.ok(result[1].comment.endsWith(notes));
  assert.doesNotMatch(result[1].comment,/95 lb/);
+});
+
+const carry={...part('FOR_WEIGHT','Strength'),description:'Front rack carry for distance',sets:3};
+test('live strength row count and per-hand weight drive a separate carry score',async t=>{
+ t.mock.method(globalThis,'fetch',()=>assert.fail('unnecessary provider call'));
+ const parts=[part('FOR_COMMENT','Briefing'),carry,amrap,part('FOR_COMPLETION','Stretch')];
+ for(const mode of ['Auto','Rounds + reps']){
+  for(const strength of ['2 35lb DB front racks','two dumbbells of 35 pounds for carries','2 x 35lb KB carries']){
+   const input='Strength: '+strength+'\nMetcon '+mode+': 3 rounds and 16 reps\n'+notes;
+   const rows=scopedRows(await interpret(parts,input,'rx'),parts,input);
+   assert.deepEqual(rows.map(r=>r.index),[1,2]);
+   assert.deepEqual(rows[0].sets,Array(3).fill({primaryScore:1,secondaryScore:35}));
+   assert.equal(rows[0].division,'Rx');
+   assert.ok(rows[0].comment.endsWith(strength));
+   assert.deepEqual(rows[1].sets,[{primaryScore:3,secondaryScore:16}]);
+   assert.ok(rows[1].comment.endsWith(notes));
+   assert.doesNotMatch(rows[1].comment,/Strength|Auto/);
+  }
+ }
+ const rows=await interpret([{...carry,sets:'2'}],'Strength: 2 35 lb DB carries','rx');
+ assert.equal(rows[0].sets.length,2);
+});
+test('a clear prescription supplies omitted reps, explicit sets win, unknown defaults stay in notes',async t=>{
+ t.mock.method(globalThis,'fetch',()=>assert.fail('unnecessary provider call'));
+ const parts=[{...lift,sets:2,description:'2 sets of 5 reps'},amrap];
+ const input='Strength: Deadlift 95 lb\nMetcon Auto: 3 + 16';
+ const [prescribed]=await interpret(parts,input,'scaled');
+ assert.deepEqual(prescribed.sets,Array(2).fill({primaryScore:5,secondaryScore:95}));
+ const [explicit]=await interpret(parts,input.replace('95 lb','4 x 95 lb'),'scaled');
+ assert.deepEqual(explicit.sets,[{primaryScore:4,secondaryScore:95}]);
+ const unclear=[{...lift,sets:2,description:'Work up to a heavy set'},amrap];
+ const rows=scopedRows(await interpret(unclear,input,'scaled'),unclear,input);
+ assert.equal(rows.length,1);
+ assert.equal(rows[0].index,1);
+ assert.equal(rows[0].strengthInNotes,true);
+ assert.match(rows[0].comment,/Deadlift 95 lb/);
+});
+test('AI sees the live numeric fields and index mapping without private provider identifiers',async t=>{
+ const parts=[part('FOR_COMMENT','Prep'),carry,amrap,part('FOR_ROUNDS_REPS','Other')];
+ const input='Strength: 2 35lb DB carries\nMetcon Auto: 3 + 16\n'+notes;
+ t.mock.method(globalThis,'fetch',async(_,request)=>{
+  const {context,parsed}=JSON.parse(JSON.parse(request.body).messages[1].content);
+  assert.deepEqual(context.map(x=>[x.index,x.fields]),[[1,['reps','weight']],[2,['rounds','reps']],[3,['rounds','reps']]]);
+  assert.equal(context[0].sets,3);
+  assert.equal(parsed.prescribedIndex,1);
+  assert.deepEqual(parsed.weight,[[1,35],[1,35],[1,35]]);
+  assert.deepEqual(parsed.rounds,[[3,16]]);
+  return Response.json({choices:[{message:{content:JSON.stringify({modified:false,unclear:false,rows:[{index:1,sets:[[2,70]]},{index:3,sets:[[2,60]]}]})}}]});
+ });
+ const rows=await interpret(parts,input,'rx');
+ assert.equal(rows[0].sets.length,3);
+ assert.equal(rows[0].sets[0].secondaryScore,35);
+ assert.equal(rows[1].index,3);
+ assert.equal(rows[1].sets[0].secondaryScore,16);
 });

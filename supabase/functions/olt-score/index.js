@@ -1,6 +1,6 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.103.3';
 import {identity,memberToken} from '../olt-pushpress/member.js';
-import {interpret,crossFitTypes,scopedRows,roundsReview,confirmRounds} from './score.js';
+import {interpret,crossFitTypes,scopedRows,roundsReview,confirmRounds,scoreForm} from './score.js';
 
 const db=createClient(Deno.env.get('SUPABASE_URL'),Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'),{auth:{persistSession:false,autoRefreshToken:false}});
 const query={
@@ -46,11 +46,13 @@ Deno.serve(async req=>{
   const days=(await api('day',{d,t:types[0].uid})).getWorkoutOfDay;
   const parts=days.flatMap(x=>x.parts.map(p=>({...p,ref:{w:x.workoutUid||x.uid,p:p.workoutPartUid,c:Number(x.classTypeId)||null,d}}))).filter(p=>p.scoreType&&!/no.?score/i.test(p.scoreType));
   if(!parts.length||parts.length>6||new Set(parts.map(p=>p.ref.p)).size!==parts.length)throw Error();
+  const form=scoreForm(parts);
   async function read(){
-   return Promise.all(parts.map(async part=>{
+   return Promise.all(parts.map(async (part,index)=>{
     const scores=(await api('scores',part.ref)).workoutGetScores.scores;
     if(scores.some(x=>typeof x.mine!=='boolean'))throw Error();
-    return {title:part.title,type:part.scoreType,scores:scores.filter(x=>x.mine===true)};
+    const {fields,sets,unit,divisions}=form[index];
+    return {title:part.title,type:part.scoreType,fields,sets,unit,divisions,scores:scores.filter(x=>x.mine===true)};
    }));
   }
   message='Unable to read your PushPress scores. No submission made.';
@@ -83,18 +85,28 @@ Deno.serve(async req=>{
      :review.lift?'Confirm the metcon and separate lift ('+review.lift+').':'Confirm your metcon.';
     return reply({results:before,error,review:{score:review.score,division:review.division,choices}});
    }
-   if(e.message==='equipment')return reply({results:before,error:'No unique rounds + reps option matches this division. Check the available scores. Nothing sent.'});
+   if(e.message==='equipment')return reply({results:before,error:'I found the weight but couldn’t match a set. Enter reps × weight or add a metcon score to keep the details as notes. Nothing sent.'});
    const error=e.message==='clarify'
     ?'Check the score type and workout name. For a separate lift, enter reps × weight. Nothing sent.'
     :'Could not interpret this result. Nothing sent.';
    return reply({results:before,error});
   }
   const expected=[];
+  const matches=(s,row)=>{
+   const actual=s?.sets?.length?s.sets:[s];
+   return s?.athleteComment?.replace(/\r\n/g,"\n")===row.comment.replace(/\r\n/g,"\n")&&
+    s.division===row.division&&actual.length===row.sets.length&&
+    row.sets.every((v,j)=>v.primaryScore===actual[j].primaryScore&&v.secondaryScore===actual[j].secondaryScore);
+  };
   message='Score access expired. Nothing sent.';
   try{
    for(const row of rows){
     const i=row.index;
-    if(before[i].scores.length)continue;
+    const prior=before[i].scores;
+    if(prior.length){
+     if(prior.length===1&&prior[0].id!=null&&matches(prior[0],row))expected.push({...row,id:prior[0].id});
+     continue;
+    }
     if(!await gate('check'))throw Error();
     sent=true;outcome='uncertain';
     const result=await api('save',{...parts[i].ref,s:row.sets,v:row.division,a:row.comment});
@@ -104,14 +116,14 @@ Deno.serve(async req=>{
   }catch{if(!sent)throw Error()}
   message='Could not confirm the result. Read PushPress before trying again.';
   const results=await read();
-  const verified=expected.length===rows.length&&new Set(expected.map(x=>String(x.id))).size===rows.length&&expected.every(({index,id,sets,division,comment})=>{
-   const [s]=results[index].scores;
-   const actual=s?.sets?.length?s.sets:[s];
-   return results[index].scores.length===1&&s.id===id&&s.athleteComment?.replace(/\r\n/g,"\n")===comment.replace(/\r\n/g,"\n")&&s.division===division&&actual.length===sets.length&&sets.every((v,j)=>v.primaryScore===actual[j].primaryScore&&v.secondaryScore===actual[j].secondaryScore);
+  const verified=expected.length===rows.length&&new Set(expected.map(x=>String(x.id))).size===rows.length&&expected.every(row=>{
+   const scores=results[row.index].scores;
+   return scores.length===1&&scores[0].id===row.id&&matches(scores[0],row);
   });
   const syncError=await remember(results);
   if(verified)outcome='verified';
-  return reply({results,error:verified?syncError:rows.some(x=>before[x.index].scores.length)?'Existing scores were skipped. Review each part below.':'Save unconfirmed or incomplete. Check below before retrying.'});
+  const notice=verified&&rows.some(r=>r.strengthInNotes)?'Strength details saved in the metcon notes. No separate lift was scored.':null;
+  return reply({results,notice,error:verified?syncError:rows.some(x=>before[x.index].scores.length)?'Existing scores were skipped. Review each part below.':'Save unconfirmed or incomplete. Check below before retrying.'});
  }catch{return reply({error:message})}
  finally{if(started)try{await gate(outcome)}catch{}}
 });
