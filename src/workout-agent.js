@@ -216,13 +216,17 @@ async function start() {
   }
   let busy=false;
   window.scoreView={};
-  window.logAction = async (kind,value,division,text)=>{
+  window.logAction = async (kind,value,division,text,roundsChoice)=>{
     if(busy||!studio)return;
     const el=id=>document.getElementById(id);
     const date=el('score-date')?.value||value;
     const input=[el('strength-result')?.value.trim() && 'Strength: '+el('strength-result').value.trim(),
       el('metcon-result')?.value.trim() && 'Metcon '+el('score-type').value+': '+el('metcon-result').value.trim(),text?.trim()].filter(Boolean).join('\n');
     const read=kind==='read';
+    const card=el('score-feedback')?.closest('.log-card');
+    card?.querySelector('[data-score-review]')?.remove();
+    const draft=()=>Array.from(card?.querySelectorAll('input,textarea,select')||[],field=>field.value).join('\0');
+    const submitted=draft();
     const display=(message,error=false)=>{
       window.scoreView={message,error};
       const box=el('score-feedback');
@@ -232,14 +236,13 @@ async function start() {
     busy=true;
     display(read?'Reading PushPress…':'Logging and checking PushPress…');
     try{
-      const {data,error}=await supabase.functions.invoke('olt-score',{body:{op:read?'read':'log',date,division,input:read?'':input,requestId:crypto.randomUUID()},signal:AbortSignal.timeout(65000)});
+      const {data,error}=await supabase.functions.invoke('olt-score',{body:{op:read?'read':'log',date,division,input:read?'':input,roundsChoice,requestId:crypto.randomUUID()},signal:AbortSignal.timeout(65000)});
       if(error||!data)throw Error();
       if(data.results) await loadLogs();
       const lines=[data.error||(read?'PushPress · '+date:'Verified in PushPress · '+date)];
       for(const part of data.results||[]){
         if(!part.scores.length)continue;
         lines.push((part.title||part.type)+(part.scores.length>1?' · '+part.scores.length+' entries':''));
-        if(!part.scores.length)lines.push('No score');
         for(const score of part.scores){
           const sets=score.sets?.length?score.sets:[score];
           lines.push(score.division+' · '+sets.map(({primaryScore:a,secondaryScore:b})=>
@@ -250,7 +253,32 @@ async function start() {
         }
       }
       if(lines.length===1&&!data.error)lines.push('No scores recorded.');
-      display(lines.join('\n'),Boolean(data.error));
+      if(read||data.error&&!data.review){
+        const open=(data.results||[]).filter(p=>!p.scores.length);
+        if(open.length)lines.push('Available in PushPress',...open.map(p=>
+          (p.title||'Workout')+' · '+String(p.type).replace(/^for[ _]/i,'').replace(/_/g,' ').toLowerCase()));
+      }
+      display(lines.join('\n'),Boolean(data.error&&!data.review));
+      if(data.review&&card?.isConnected&&draft()===submitted){
+        const review=document.createElement('div');
+        review.dataset.scoreReview='';
+        for(const choice of data.review.choices){
+          const description=document.createElement('p');
+          description.textContent=choice;
+          const button=document.createElement('button');
+          button.type='button';
+          button.className='state-action';
+          button.textContent='Log '+data.review.score+' · '+data.review.division;
+          button.setAttribute('aria-label',button.textContent+' for '+choice);
+          button.onclick=()=>{
+            if(draft()===submitted)window.logAction(kind,date,division,text,choice);
+            else review.remove();
+          };
+          review.append(description,button);
+        }
+        card.addEventListener('input',()=>review.remove(),{once:true});
+        card.append(review);
+      }
     }catch{display('PushPress could not be confirmed. Check scores before submitting again.',true)}
     finally{busy=false}
   };

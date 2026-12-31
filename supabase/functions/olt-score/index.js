@@ -1,6 +1,6 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.103.3';
 import {identity,memberToken} from '../olt-pushpress/member.js';
-import {interpret,crossFitTypes,scopedRows} from './score.js';
+import {interpret,crossFitTypes,scopedRows,roundsReview,confirmRounds} from './score.js';
 
 const db=createClient(Deno.env.get('SUPABASE_URL'),Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'),{auth:{persistSession:false,autoRefreshToken:false}});
 const query={
@@ -21,7 +21,7 @@ Deno.serve(async req=>{
   if(req.method!=='POST')throw Error();
   const {data:{user}}=await db.auth.getUser(req.headers.get('authorization')?.replace(/^Bearer /,'')||'invalid');
   if(!user||user.is_anonymous)throw Error();
-  const {date:d,input,division,requestId,op}=await req.json();
+  const {date:d,input,division,requestId,op,roundsChoice}=await req.json();
   if(!['read','log'].includes(op)||!/^\d{4}-\d\d-\d\d$/.test(d)||!(Math.abs(Date.parse(d)-Date.now())<9*86400000)||typeof input!=='string'||input.length>1200||!requestId)throw Error();
   const {data:r}=await db.rpc('olt_pushpress_credential',{operation:'resolve',actor:user.id,run_id:null,candidate:null});
   const token=r?.source==='environment'?memberToken(Deno.env.get('PUSHPRESS_JWT')):r?.credential;
@@ -38,7 +38,6 @@ Deno.serve(async req=>{
    const obj=await res.json();if(obj.errors?.length||!obj.data)throw Error();
    return obj.data;
   }
-  message='Could not identify a unique CrossFit workout in PushPress.';
   message='Unable to read PushPress programs.';
   const types=crossFitTypes((await api('types',{d})).getClassTypes);
   message=types.length?'Multiple CrossFit programs found. Nothing sent.':'No CrossFit program found for that date.';
@@ -68,8 +67,28 @@ Deno.serve(async req=>{
   const before=await read();
   if(op==='read'){outcome='read';return reply({results:before,error:await remember(before)})}
   let rows;
-  try{rows=scopedRows(await interpret(parts,input,division,Deno.env.get('OPENAI_API_KEY')),parts,input)}
-  catch(e){return reply({results:before,error:e.message==='clarify'?'I couldn’t match all scores. Include the workout option with any ambiguous score. Nothing sent.':'Could not interpret this result. Nothing sent.'})}
+  try{
+   rows=roundsChoice===undefined
+    ?scopedRows(await interpret(parts,input,division,Deno.env.get('OPENAI_API_KEY')),parts,input)
+    :confirmRounds(parts,input,division,roundsChoice);
+  }catch(e){
+   if(e.message==='rounds')return reply({results:before,error:'Enter rounds and extra reps together, like 5 + 12. Nothing sent.'});
+   if(e.message==='choice')return reply({results:before,error:'That workout option changed. Review the date and try Log again. Nothing sent.'});
+   const review=roundsChoice===undefined?roundsReview(parts,input,division):null;
+   if(review){
+    const choices=review.options.filter(o=>!before[o.index].scores.length).map(o=>o.label);
+    if(!choices.length)return reply({results:before,error:'PushPress already has your score. Nothing sent.'});
+    const error=review.note
+     ?'Keep the equipment details in the metcon notes? For a separate lift, enter reps × weight instead.'
+     :review.lift?'Confirm the metcon and separate lift ('+review.lift+').':'Confirm your metcon.';
+    return reply({results:before,error,review:{score:review.score,division:review.division,choices}});
+   }
+   if(e.message==='equipment')return reply({results:before,error:'No unique rounds + reps option matches this division. Check the available scores. Nothing sent.'});
+   const error=e.message==='clarify'
+    ?'Check the score type and workout name. For a separate lift, enter reps × weight. Nothing sent.'
+    :'Could not interpret this result. Nothing sent.';
+   return reply({results:before,error});
+  }
   const expected=[];
   message='Score access expired. Nothing sent.';
   try{
