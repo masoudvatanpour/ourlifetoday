@@ -1099,3 +1099,32 @@ Studio workout form only. No directory, signed-out route, payment, tracking or o
 ### Workout score history · 2026-12-30
 
 Owner-only Workout reads and post-write checks persist the member’s returned scores and comments per date, replacing that date on subsequent checks. Account deletion cascades. Server writes only, owner RLS and enabled workout settings required. No changes to signed-out surfaces, billing, notifications, model inputs or browser storage. Existing escaped daily cards and log history render the snapshot. Verified anonymous database access denied. Signed-in mobile rendering needs confirmation.
+
+### 31 December 2026 · Arcade and Pinball table selection
+
+The same free public Arcade card opens either Solar Rush or Lunar Relay for families including children. Direct links use `/games/pinball/?table=solar` or `?table=lunar`. The player now handles Escape on every same-origin game document load. The only edit outside Arcade content is a storage clarification on the static privacy page. No changes to accounts, directory count, purchases, backend, Studio or signed-in access. Shared hosting, operator and territory questions remain open.
+
+|Check|Arcade catalog and player|Pinball chooser and both tables|
+|---|---|---|
+|1 Privacy|Observed unchanged entry points|Observed the family notice describes local scores, sharing and removal.|
+|2 Terms|Verify shared operator terms|Verify existing terms for free children's games. No new submissions or accounts.|
+|3 Storage|Observed no new catalog storage|Observed numeric solarBest retained and lunarBest added. Clear site data to remove both. No game cookies.|
+|4 Consent|Observed no new tracking|Verify treatment of local score storage for the audience and region. No ads or optional tracking.|
+|5 Refunds|N/A free|N/A no transaction.|
+|6 Forms|N/A no forms added|N/A no personal input or permission request.|
+|7 Data|Observed local navigation|Observed no player ID. Anyone sharing a profile sees the best scores. Blocked storage still allows play.|
+|8 Analytics|Verify existing host logs|Observed no new telemetry or third-party network requests while switching or playing.|
+|9 Embeds|Observed existing local iframe|Observed local scripts, generated sounds and two local images. WebGL failure returns to the chooser with an alert.|
+|10 Accessibility|Observed exit and focus return|Verify physical iOS, zoom and assistive technology. Pause, mute and reduced effects remain available. Play still relies on vision and timing.|
+|11 Alt text|Observed existing decorative cover|Observed decorative playfield images beside text names. Canvas describes each layout.|
+|12 Contrast|Observed unchanged player control styles|Verify small labels and gradients on device. Large light names on dark panels and a visible link focus outline.|
+|13 Keyboard|Observed Escape and focus after frame navigation|Observed arrow play, launch, pause, switch and replay. Native table links support keyboard selection.|
+|14 Labels|Observed Pinball label|Observed separate table names, control labels and explicit End game & switch action during play.|
+|15 Reviews|N/A no reviews|N/A no ratings or testimonials.|
+|16 Claims|Observed unchanged count and both choices|Observed ramp and core award tests and per-ball totals.|
+|17 Business|Verify existing contact details|Verify shared operator information. No new business claims.|
+|18 Rights|Observed existing cover|Observed local captures of original rendered tables, procedural artwork and synthesized sounds. Existing Three.js license.|
+|19 Local law|Verify shared jurisdiction|Verify child-directed storage, age rules and accessibility obligations with qualified counsel.|
+|20 Other risks|Observed same-origin navigation and dialog exit|Observed allowlisted layouts and no new services or secrets. Verify frame rate and speaker balance on physical devices.|
+
+Local evidence includes Chromium captures from 320×568 through desktop and landscape, simulated touch and keyboard play in the built player, separate saved scores, direct links and a chooser axe scan. Accelerated three-ball runs with drawing suppressed, audio and storage disabled and reduced motion enabled reconciled both score totals and restarted both tables. Layout checks cover the upper right flipper, both raised returns, relay charging and ejection in `tests/lunar-relay.test.js`.

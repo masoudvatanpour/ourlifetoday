@@ -234,6 +234,24 @@ export function cabinetAudio() {
         tone(1540, 54, 0.57, 0.145, 0, 'triangle')
         tone(1060, 41, 0.56, 0.095)
         break
+      case 'coreLit':
+        burst(3100, 0.16, 0.18)
+        bell(1180, 0.12)
+        bell(1188, 0.095, 0.18)
+        break
+      case 'chargeCore':
+        tone(140, 1430, 0.52, 0.18, 0, 'triangle')
+        burst(680, 0.48, 0.12)
+        break
+      case 'reactor':
+        burst(390, 0.4, 0.44)
+        tone(340, 52, 0.45, 0.23)
+        bell(1430, 0.11, 0.1)
+        break
+      case 'loop':
+        for (let i = 0; i < 5; i++) burst(1520 + i * 210, 0.065, 0.19, i * 0.045)
+        bell(760, 0.12, 0.15)
+        break
       case 'orbit':
       case 'warpOut':
         burst(2300, 0.23, 0.22)

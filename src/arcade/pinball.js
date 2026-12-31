@@ -3,6 +3,20 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { cabinetAudio } from './pinball-audio.js'
 import { bindControls } from './pinball-controls.js'
 import * as g from '../../public/games/pinball/physics.mjs'
+import { paintRelay, relayHardware } from './lunar-relay.js'
+const lunar = document.documentElement.classList.contains('lunar')
+const bestKey = lunar ? 'lunarBest' : 'solarBest'
+document.title = lunar ? 'Lunar Relay • Pinball' : 'Solar Rush • Pinball'
+if (lunar) {
+  g.loadLunar()
+  document.querySelector('article small').textContent = 'LUNAR RELAY'
+  document
+    .querySelector('canvas')
+    .setAttribute(
+      'aria-label',
+      'Lunar Relay. Loop ramp on the left, orbit ramp and extra right flipper on the right, ring of lamps in the center.',
+    )
+}
 const elements = new Map()
 function $(q) {
   if (!elements.has(q)) elements.set(q, document.querySelector(q))
@@ -12,14 +26,14 @@ const canvas = $('canvas'),
   scene = new T.Scene(),
   cam = new T.PerspectiveCamera(30, 1, 0.1, 100),
   renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true })
-const blue = '#33f6ff',
-  pink = '#ff3896',
-  gold = '#ffb52d',
+const blue = lunar ? '#78c9f5' : '#33f6ff',
+  pink = lunar ? '#fa493a' : '#ff3896',
+  gold = lunar ? '#ffcc48' : '#ffb52d',
   colors = { blue, pink, gold },
   pi = Math.PI
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
-cam.position.set(0, 29, 15.7)
-cam.lookAt(0, 0, 1.15)
+cam.position.set(0, 29, lunar ? 16.9 : 15.7)
+cam.lookAt(0, 0, lunar ? 1.24 : 1.15)
 cam.updateMatrixWorld()
 function size() {
   let w = canvas.clientWidth,
@@ -78,95 +92,98 @@ const art = document.createElement('canvas')
 art.width = 1200
 art.height = 2160
 const a = art.getContext('2d')
-let sky = a.createLinearGradient(0, 0, 0, 2160)
-;['#0e0830', '#511270', '#f22c78', '#270c50', '#0a0728', '#23104a', '#0a0828'].forEach((c, i) =>
-  sky.addColorStop(i / 6, c),
-)
-a.fillStyle = sky
-a.fillRect(0, 0, 1200, 2160)
-for (let j = 0; j < 550; j++) {
-  a.fillStyle = 'rgba(255,255,255,' + Math.random() + ')'
-  a.fillRect(Math.random() * 1200, Math.random() * 2100, 3, 3)
-}
-a.save()
-a.translate(535, 475)
-a.beginPath()
-a.arc(0, 0, 323, 0, pi * 2)
-a.clip()
-let sun = a.createLinearGradient(0, -320, 0, 300)
-sun.addColorStop(0, '#fff870')
-sun.addColorStop(0.5, '#ff7829')
-sun.addColorStop(1, '#ff1677')
-a.fillStyle = sun
-a.fillRect(-330, -330, 660, 300)
-for (let i = 0; i < 10; i++) a.fillRect(-330, -24 + i * 34, 660, 31 - i * 2.4)
-a.restore()
-function line(x, y, u, v, c, w = 3) {
-  a.strokeStyle = c
-  a.lineWidth = w
+if (lunar) paintRelay(a)
+else {
+  let sky = a.createLinearGradient(0, 0, 0, 2160)
+  ;['#0e0830', '#511270', '#f22c78', '#270c50', '#0a0728', '#23104a', '#0a0828'].forEach((c, i) =>
+    sky.addColorStop(i / 6, c),
+  )
+  a.fillStyle = sky
+  a.fillRect(0, 0, 1200, 2160)
+  for (let j = 0; j < 550; j++) {
+    a.fillStyle = 'rgba(255,255,255,' + Math.random() + ')'
+    a.fillRect(Math.random() * 1200, Math.random() * 2100, 3, 3)
+  }
+  a.save()
+  a.translate(535, 475)
   a.beginPath()
-  a.moveTo(x, y)
-  a.lineTo(u, v)
-  a.stroke()
-}
-for (let i = 0; i < 2; i++) {
-  a.beginPath()
-  a.moveTo(0, 900)
-  for (let x = 0; x <= 1260; x += 60)
-    a.lineTo(x, 535 + i * 100 + Math.random() * 135 + 160 * Math.sin(x / 340))
-  a.lineTo(1200, 900)
-  a.closePath()
-  a.fillStyle = i ? '#190c40' : '#5f176d'
-  a.fill()
-  a.strokeStyle = '#ff56ab'
-  a.lineWidth = 5
-  a.stroke()
-}
-for (let i = -20; i <= 20; i++) line(535 + i * 27, 900, 535 + i * 240, 2160, '#9946ff83')
-for (let i = 0; i < 19; i++) line(0, 900 + i * i * 4, 1200, 900 + i * i * 4, '#9946ff88')
-a.textAlign = 'center'
-a.lineJoin = 'round'
-function title(str, y, col) {
-  a.font = 'italic 1000 172px Arial,sans-serif'
-  let grad = a.createLinearGradient(0, y - 130, 0, y)
-  grad.addColorStop(0, 'white')
-  grad.addColorStop(0.48, col)
-  grad.addColorStop(0.52, '#602280')
-  grad.addColorStop(1, col)
-  a.strokeStyle = '#150934'
-  a.lineWidth = 30
-  a.strokeText(str, 535, y + 9)
-  a.strokeText(str, 535, y)
-  a.lineWidth = 6
-  a.strokeStyle = 'white'
-  a.strokeText(str, 535, y)
-  a.fillStyle = grad
-  a.fillText(str, 535, y)
-}
-title('SOLAR', 1180, blue)
-title('RUSH', 1325, pink)
-a.font = '900 41px Arial'
-a.fillStyle = 'white'
-a.fillText('P  I  N  B  A  L  L', 535, 1402)
-a.fillStyle = '#110f27'
-a.fillRect(1075, 493, 125, 1667)
-a.fillStyle = gold
-a.font = 'bold 34px Arial'
-a.fillText('PULL', 1133, 1590)
-// Etched slingshot housings and the three rollover paths.
-for (let s of [-1, 1]) {
-  const x = (d) => 533 + s * d * 120
-  a.beginPath()
-  a.moveTo(x(3.14), 1278)
-  a.lineTo(x(1.98), 1652)
-  a.lineTo(x(3.35), 1530)
-  a.closePath()
-  a.fillStyle = s < 0 ? '#084578' : '#6b125a'
-  a.fill()
-  for (let i = 0; i < 3; i++)
-    line(x(2.98 - i * 0.07), 1380 + i * 24, x(3.19), 1380 + i * 24, s < 0 ? blue : pink, 7)
-  for (let i = 0; i < 3; i++)
-    line(x(1.39 - i * 0.21), 1562 + i * 16, x(1.32 - i * 0.21), 1570 + i * 16, gold, 7)
+  a.arc(0, 0, 323, 0, pi * 2)
+  a.clip()
+  let sun = a.createLinearGradient(0, -320, 0, 300)
+  sun.addColorStop(0, '#fff870')
+  sun.addColorStop(0.5, '#ff7829')
+  sun.addColorStop(1, '#ff1677')
+  a.fillStyle = sun
+  a.fillRect(-330, -330, 660, 300)
+  for (let i = 0; i < 10; i++) a.fillRect(-330, -24 + i * 34, 660, 31 - i * 2.4)
+  a.restore()
+  function line(x, y, u, v, c, w = 3) {
+    a.strokeStyle = c
+    a.lineWidth = w
+    a.beginPath()
+    a.moveTo(x, y)
+    a.lineTo(u, v)
+    a.stroke()
+  }
+  for (let i = 0; i < 2; i++) {
+    a.beginPath()
+    a.moveTo(0, 900)
+    for (let x = 0; x <= 1260; x += 60)
+      a.lineTo(x, 535 + i * 100 + Math.random() * 135 + 160 * Math.sin(x / 340))
+    a.lineTo(1200, 900)
+    a.closePath()
+    a.fillStyle = i ? '#190c40' : '#5f176d'
+    a.fill()
+    a.strokeStyle = '#ff56ab'
+    a.lineWidth = 5
+    a.stroke()
+  }
+  for (let i = -20; i <= 20; i++) line(535 + i * 27, 900, 535 + i * 240, 2160, '#9946ff83')
+  for (let i = 0; i < 19; i++) line(0, 900 + i * i * 4, 1200, 900 + i * i * 4, '#9946ff88')
+  a.textAlign = 'center'
+  a.lineJoin = 'round'
+  function title(str, y, col) {
+    a.font = 'italic 1000 172px Arial,sans-serif'
+    let grad = a.createLinearGradient(0, y - 130, 0, y)
+    grad.addColorStop(0, 'white')
+    grad.addColorStop(0.48, col)
+    grad.addColorStop(0.52, '#602280')
+    grad.addColorStop(1, col)
+    a.strokeStyle = '#150934'
+    a.lineWidth = 30
+    a.strokeText(str, 535, y + 9)
+    a.strokeText(str, 535, y)
+    a.lineWidth = 6
+    a.strokeStyle = 'white'
+    a.strokeText(str, 535, y)
+    a.fillStyle = grad
+    a.fillText(str, 535, y)
+  }
+  title('SOLAR', 1180, blue)
+  title('RUSH', 1325, pink)
+  a.font = '900 41px Arial'
+  a.fillStyle = 'white'
+  a.fillText('P  I  N  B  A  L  L', 535, 1402)
+  a.fillStyle = '#110f27'
+  a.fillRect(1075, 493, 125, 1667)
+  a.fillStyle = gold
+  a.font = 'bold 34px Arial'
+  a.fillText('PULL', 1133, 1590)
+  // Etched slingshot housings and the three rollover paths.
+  for (let s of [-1, 1]) {
+    const x = (d) => 533 + s * d * 120
+    a.beginPath()
+    a.moveTo(x(3.14), 1278)
+    a.lineTo(x(1.98), 1652)
+    a.lineTo(x(3.35), 1530)
+    a.closePath()
+    a.fillStyle = s < 0 ? '#084578' : '#6b125a'
+    a.fill()
+    for (let i = 0; i < 3; i++)
+      line(x(2.98 - i * 0.07), 1380 + i * 24, x(3.19), 1380 + i * 24, s < 0 ? blue : pink, 7)
+    for (let i = 0; i < 3; i++)
+      line(x(1.39 - i * 0.21), 1562 + i * 16, x(1.32 - i * 0.21), 1570 + i * 16, gold, 7)
+  }
 }
 const tex = new T.CanvasTexture(art)
 tex.colorSpace = T.SRGBColorSpace
@@ -177,9 +194,9 @@ box(0, 0, 10.7, 18.7, 0.7, 0x362856, -0.39)
 let floor = mesh(new T.PlaneGeometry(10, 18), new T.MeshBasicMaterial({ map: tex }), 0, 0, 0)
 floor.rotation.x = -pi / 2
 for (let s of [-1, 1]) {
-  box(5.19 * s, 0, 0.34, 18.55, 0.56, 0x474065)
+  box(5.19 * s, 0, 0.34, 18.55, 0.56, lunar ? 0x90482d : 0x474065)
   box(5.23 * s, 0, 0.06, 18.55, 0.04, s < 0 ? blue : pink, 0.58, true)
-  box(0, s * 9.16, 10.65, 0.28, 0.48, 0x4d4877)
+  box(0, s * 9.16, 10.65, 0.28, 0.48, lunar ? 0x88321f : 0x4d4877)
   for (let y of [-8.9, 0, 8.9]) disc(s * 5.15, y, 0.085, 0.08, 0xe1efff, 0.586)
 }
 let glowCanvas = document.createElement('canvas')
@@ -214,8 +231,8 @@ for (let o of g.rails) {
     c = colors[o.color],
     d = Math.hypot(u - x, v - y)
   for (let [width, h, height, color, flat] of [
-    [2 * r, 0.48, 0.24, 0x393854, false],
-    [r, 0.04, 0.5, c, true],
+    [2 * r, 0.48, 0.24, lunar ? 0x932935 : 0x393854, false],
+    [r, 0.04, 0.5, lunar ? (o.bonus ? 0xff4932 : 0xc1bec6) : c, true],
   ]) {
     let bar = box((x + u) / 2, (y + v) / 2, d + 0.054, width, h, color, height, flat)
     bar.rotation.y = -Math.atan2(v - y, u - x)
@@ -252,15 +269,26 @@ for (let o of g.pads) {
     c = colors[o.color]
   glow(x, y, 4 * r, c)
   ring(x, y, r * 1.18, 0.035, c, 0.03)
-  disc(x, y, r, 0.42, 0x272443)
+  disc(x, y, r, 0.42, lunar ? 0x9b3a29 : 0x272443)
   disc(x, y, r * 0.98, 0.13, c, 0.45, true)
-  disc(x, y, r, 0.18, 0x534b74, 0.6)
+  disc(x, y, r, 0.18, lunar ? 0xe2cba9 : 0x534b74, 0.6)
   const first = scene.children.length
   ring(x, y, r * 0.86, 0.058, c, 0.71)
   disc(x, y, r * 0.71, 0.07, 0x211636, 0.71)
-  disc(x, y, r * 0.51, 0.09, c, 0.77, true)
+  if (lunar) {
+    disc(x, y, r * 0.65, 0.12, 0xe1dabc, 0.76)
+    disc(x, y, r * 0.51, 0.12, 0xb83321, 0.825)
+    const button = mesh(
+      new T.SphereGeometry(r * 0.42, 24, 12),
+      o === g.pads[4] ? 0xffb312 : 0x185bcc,
+      x,
+      0.905,
+      y,
+    )
+    button.scale.y = 0.67
+  } else disc(x, y, r * 0.51, 0.09, c, 0.77, true)
   ring(x, y, r * 0.31, 0.033, 'white', 0.83)
-  o.lamp = glow(x, y, r * 3, c, 0.86)
+  o.lamp = glow(x, y, r * 3, c, lunar ? 1.1 : 0.86)
   o.cap = new T.Group()
   o.cap.add(...scene.children.slice(first))
   scene.add(o.cap)
@@ -273,13 +301,14 @@ for (let o of g.flips) {
   let group = (o.group = new T.Group())
   scene.add(group)
   group.position.set(o.x, 0, o.y)
+  const length = o.length ?? 1.92
   for (let [r, h, c, flat] of [
-    [0.225, 0.23, 0xf6f5ff, false],
-    [0.09, 0.44, colors[o.color], true],
+    [o.r, 0.23, 0xf6f5ff, false],
+    [0.09, 0.44, lunar ? 0xdd3525 : colors[o.color], true],
   ]) {
     let height = flat ? 0.045 : 0.38
-    group.add(box(0.96, 0, 1.92, 2 * r, height, c, h, flat))
-    for (let x of [0, 1.92]) group.add(disc(x, 0, r, height, c, h, flat))
+    group.add(box(length / 2, 0, length, 2 * r, height, c, h, flat))
+    for (let x of [0, length]) group.add(disc(x, 0, r, height, c, h, flat))
   }
   group.add(disc(0, 0, 0.13, 0.06, 0x252039, 0.47))
 }
@@ -329,8 +358,8 @@ const drops = g.targets.map((o) => {
   m.rotation.y = Math.sign(o.x + 0.56) * -0.36
   return m
 })
-const portal = ring(2.93, -3.07, 0.5, 0.09, '#b56aff', 0.17)
-disc(2.93, -3.07, 0.48, 0.09, 0x080021)
+const portal = ring(g.portal.x, g.portal.y, 0.5, 0.09, '#b56aff', 0.17)
+disc(g.portal.x, g.portal.y, 0.48, 0.09, 0x080021)
 for (let i = 0; i < 6; i++) {
   let m = disc(0, 0, 0.07, 0.09, 'white', 0, true)
   portal.add(m)
@@ -345,26 +374,29 @@ for (let i = -2; i <= 2; i++) {
   stripe.rotation.z = -0.28
 }
 const shield = box(-0.56, 7.51, 2.2, 0.11, 0.22, blue, 0.21, true)
+const relay = lunar ? relayHardware({ mesh, box, ring, disc, glow }) : null
 const railDots = []
-for (let side of [-1, 1]) {
-  let pts = []
-  for (let i = 0; i <= 60; i++) {
-    let { x, y, z } = g.path(i / 60),
-      p = g.path((i + 0.1) / 60),
-      d = Math.hypot(p.x - x, p.y - y)
-    let v = new T.Vector3(x - (side * 0.38 * (p.y - y)) / d, z + 0.15, y + (side * 0.38 * (p.x - x)) / d)
-    pts.push(v)
-    if (i % 5 === 0) railDots.push(disc(v.x, v.z, 0.082, 0.12, gold, v.y + 0.04, true))
+if (!lunar) {
+  for (let side of [-1, 1]) {
+    let pts = []
+    for (let i = 0; i <= 60; i++) {
+      let { x, y, z } = g.path(i / 60),
+        p = g.path((i + 0.1) / 60),
+        d = Math.hypot(p.x - x, p.y - y)
+      let v = new T.Vector3(x - (side * 0.38 * (p.y - y)) / d, z + 0.15, y + (side * 0.38 * (p.x - x)) / d)
+      pts.push(v)
+      if (i % 5 === 0) railDots.push(disc(v.x, v.z, 0.082, 0.12, gold, v.y + 0.04, true))
+    }
+    let curve = new T.CatmullRomCurve3(pts)
+    mesh(new T.TubeGeometry(curve, 72, 0.066, 8, false), 0xc3c8ff, 0, 0, 0)
+    mesh(new T.TubeGeometry(curve, 72, 0.024, 6, false), blue, 0, 0.063, 0, true)
   }
-  let curve = new T.CatmullRomCurve3(pts)
-  mesh(new T.TubeGeometry(curve, 72, 0.066, 8, false), 0xc3c8ff, 0, 0, 0)
-  mesh(new T.TubeGeometry(curve, 72, 0.024, 6, false), blue, 0, 0.063, 0, true)
-}
-for (let i = 1; i < 19; i++) {
-  let { x, y, z } = g.path(i / 20),
-    p = g.path(i / 20 + 0.001)
-  let rung = box(x, y, 0.8, 0.055, 0.055, 0x7672ae, z + 0.055)
-  rung.rotation.y = -Math.atan2(p.y - y, p.x - x)
+  for (let i = 1; i < 19; i++) {
+    let { x, y, z } = g.path(i / 20),
+      p = g.path(i / 20 + 0.001)
+    let rung = box(x, y, 0.8, 0.055, 0.055, 0x7672ae, z + 0.055)
+    rung.rotation.y = -Math.atan2(p.y - y, p.x - x)
+  }
 }
 for (let s of [-1, 1]) {
   let x = -0.56 + s * 3.22
@@ -397,11 +429,15 @@ function decal(label, x, y, w, c) {
   map.colorSpace = T.SRGBColorSpace
   mesh(new T.PlaneGeometry(w, w / 4), new T.MeshBasicMaterial({ map }), x, 0.066, y).rotation.x = -pi / 2
 }
-decal('WARP', 2.92, -2.24, 1.18, '#e6afff')
-decal('RAMP', -3.94, -0.62, 1.19, blue)
-decal('SPIN', -0.56, -4.04, 1.22, blue)
+decal('WARP', g.portal.x, g.portal.y + 0.85, 1.18, '#e6afff')
+if (lunar) {
+  decal('ORBIT', 1.83, -0.77, 1.32, gold)
+  decal('LOOP', -2.25, -0.21, 1.04, gold)
+  decal('RELAY', -0.56, 3.24, 1.69, gold)
+} else decal('RAMP', -3.94, -0.62, 1.19, blue)
+if (!lunar) decal('SPIN', -0.56, -4.04, 1.22, blue)
 decal('SKILL', -0.56, -5.87, 1.36, gold)
-decal('JACKPOT', -0.56, -0.93, 1.84, gold)
+decal('JACKPOT', -0.56, lunar ? -1.21 : -0.93, 1.84, gold)
 
 // Brass rollovers. The center fills in when the switch closes.
 const starShape = new T.Shape()
@@ -437,7 +473,7 @@ const turbines = [-1, 1].map((s) => {
   }
   return { rotor, light: glow(x, 3.55, 1.55, c, 0.5), s, speed: 0 }
 })
-const vortex = glow(2.93, -3.07, 2.1, '#9c47ff', 0.21)
+const vortex = glow(g.portal.x, g.portal.y, 2.1, '#9c47ff', 0.21)
 for (let i = 0; i < 3; i++) {
   const arc = mesh(
     new T.TorusGeometry(0.32 - 0.08 * i, 0.025, 6, 24, pi * 1.35),
@@ -451,7 +487,7 @@ for (let i = 0; i < 3; i++) {
   arc.rotation.z = i * 2
   arc.position.z = -0.03
 }
-const rampLight = glow(-3.85, -1.25, 2.1, blue, 0.21)
+const rampLight = glow(lunar ? 1.02 : -3.85, -1.25, 2.1, blue, 0.21)
 const energy = Array.from({ length: 15 }, (_, i) => {
   const y = 3.5 - i * 0.49
   const lit = g.inZone((i + 0.5) / 15)
@@ -472,6 +508,7 @@ for (let i = 0; i < bulbs.count; i++) {
 const tint = new T.Color()
 let party = 0
 function lightShow(t, dt, reduce) {
+  relay?.(t, reduce)
   party = Math.max(0, party - dt)
   const special = party > 0 || S.rush > 0 || g.balls.length > 1
   for (let i = 0; i < bulbs.count; i++) {
@@ -630,13 +667,13 @@ function drawSparks(dt) {
   }
 }
 
-const narrow = matchMedia('(orientation: portrait) and (max-width:420px)')
+const narrow = matchMedia('(orientation: portrait) and (max-width:' + (lunar ? 438 : 420) + 'px)')
 const audio = cabinetAudio()
 let paused = false,
   record = 0,
   personalBest = false
 try {
-  const saved = Number(localStorage.solarBest)
+  const saved = Number(localStorage.getItem(bestKey))
   if (Number.isSafeInteger(saved) && saved > 0) record = saved
 } catch {}
 const set = (id, str) => {
@@ -648,7 +685,7 @@ function score() {
     record = g.points
     personalBest = true
     try {
-      localStorage.solarBest = record
+      localStorage.setItem(bestKey, String(record))
     } catch {}
   }
   set('#score', String(g.points).padStart(6, 0))
@@ -657,12 +694,14 @@ function score() {
 }
 function callout() {
   if (g.ended) return 'GAME OVER'
-  if (g.ready && g.pull) return g.inZone(g.pull) ? 'RELEASE • PERFECT' : 'POWER ' + Math.round(g.pull * 100) + '%'
+  if (g.ready && g.pull)
+    return g.inZone(g.pull) ? 'RELEASE • PERFECT' : 'POWER ' + Math.round(g.pull * 100) + '%'
   if (S.notice) return S.label
   if (g.ready) return 'PULL TO LAUNCH'
   if (S.jackpots === 2) return 'SUPER • RAMP OR WARP'
   if (S.rush) return 'STAR RUSH • HIT BUMPERS'
   if (g.balls.length > 1) return 'JACKPOT • HIT GOLD'
+  if (lunar && S.energy === g.core.capacity) return 'SHOOT THE CORE'
   if (S.save) return 'BALL SAVE • ' + Math.ceil(S.save) + 's'
   if (S.boost) return '2× POWER • ' + Math.ceil(S.boost) + 's'
   return S.shield ? 'SHIELD ON' : 'LIGHT THE STARS'
@@ -685,12 +724,17 @@ function hud() {
   set('#mode', callout())
   $('#mode').classList.toggle('hot', !!(S.notice && S.priority > 1))
   set('#factor', S.mult * (S.boost ? 2 : 1) + '×')
+  const fresh = g.ready && g.round === 1 && !S.rescue && !g.points
+  $('#tables').hidden = !fresh
+  $('#nudge').hidden = fresh
   $('#nudge').disabled = !!S.tilt || g.ready || paused || settling
   $('#pull').disabled = !g.ready || paused || g.ended
   if (settling) display('BALL ' + g.round + ' COMPLETE', gold)
-  else if (g.ready) display('★ STAR RUSH ★', gold)
+  else if (g.ready) display(lunar ? 'LUNAR RELAY' : '★ STAR RUSH ★', gold)
+  else if (lunar && S.energy === g.core.capacity) display('CORE LIT', gold)
   else if (S.jackpots === 2) display('SUPER ' + (S.jackpot * 3).toLocaleString(), gold)
   else if (multi) display('JACKPOT ' + S.jackpot.toLocaleString(), gold)
+  else if (lunar) display('RELAY   ' + S.energy + ' / ' + g.core.capacity, blue)
   else if (S.combo > 1) display(S.combo + ' HIT COMBO', pink)
   else display('BONUS ' + S.bonus.toLocaleString(), blue)
 }
@@ -720,6 +764,7 @@ g.events((event, o) => {
     event === 'multi' ||
     event === 'rush' ||
     event === 'save' ||
+    o?.kind === 'reactor' ||
     o?.kind === 'nova' ||
     o?.kind === 'super'
   ) {
@@ -738,7 +783,8 @@ function dialog() {
   $('section').inert = $('footer').inert = $('header').inert = paused || over
   $('#pause').setAttribute('aria-pressed', String(paused))
   if (!paused && !over) return
-  set('h1', over ? (personalBest ? 'NEW BEST' : 'GAME OVER') : 'PAUSED')
+  set('#change', over || $('#nudge').hidden ? 'Change table' : 'End game & switch')
+  set('#heading', over ? (personalBest ? 'NEW BEST' : 'GAME OVER') : 'PAUSED')
   set(
     '#summary',
     over
@@ -747,6 +793,7 @@ function dialog() {
           g.points.toLocaleString()
       : 'Best  ' +
           record.toLocaleString() +
+          (lunar ? '\n6 bumper hits → shoot the core' : '') +
           '\n3 stars → 5 bumper hits in 15s\n2 multiball jackpots → ramp or warp\n6 targets → shield + multiplier\nFlip to shift the top lane lights\nSpace launches • ← → flip • N nudges',
   )
   set('#again', over ? 'Play again' : 'Resume')
