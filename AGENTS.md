@@ -14,7 +14,7 @@ Use the applicable skill(s) below **in addition to** the public-app-review skill
 
 | Area | Skill |
 |---|---|
-| Directory, Google login, route return, badges, mobile refresh | [olt-app-shell](.agents/skills/olt-app-shell/SKILL.md) |
+| Directory, in-app notifications, Google login, route return, badges, mobile refresh | [olt-app-shell](.agents/skills/olt-app-shell/SKILL.md) |
 | Family Goals, progress, rewards, parent tools | [olt-family-goals](.agents/skills/olt-family-goals/SKILL.md) |
 | Little Wins Arcade and individual games | [olt-arcade](.agents/skills/olt-arcade/SKILL.md) |
 | Dice Roller | [olt-dice-roller](.agents/skills/olt-dice-roller/SKILL.md) |
@@ -22,14 +22,21 @@ Use the applicable skill(s) below **in addition to** the public-app-review skill
 | Library Tracker | [olt-library-tracker](.agents/skills/olt-library-tracker/SKILL.md) |
 | Benefits Hub | [olt-benefits-hub](.agents/skills/olt-benefits-hub/SKILL.md) |
 | Counters | [olt-daily-counters](.agents/skills/olt-daily-counters/SKILL.md) |
-| Reminders | [olt-reminders](.agents/skills/olt-reminders/SKILL.md) |
+| Reminders and schedules | [olt-reminders](.agents/skills/olt-reminders/SKILL.md) |
 | Family Storybooks and classic narration | [olt-family-storybooks](.agents/skills/olt-family-storybooks/SKILL.md) |
+| Meal Planner, recipes and backups | [olt-studio-access](.agents/skills/olt-studio-access/SKILL.md) |
+| Family OS, local planner and backups | [olt-studio-access](.agents/skills/olt-studio-access/SKILL.md) |
 | My Studio catalog, access and encrypted packages | [olt-studio-access](.agents/skills/olt-studio-access/SKILL.md) |
-| Today's Workout and scheduled gym feed | [olt-workout-feed](.agents/skills/olt-workout-feed/SKILL.md) |
+| External Accounts, Today’s Workout and scheduled gym feed | [olt-workout-feed](.agents/skills/olt-workout-feed/SKILL.md) |
 | iPhone/Scriptable widgets and scope updates | [olt-iphone-widgets](.agents/skills/olt-iphone-widgets/SKILL.md) |
-| Muse/Codex, Ask, MCP, pairing, AI provider, agent polling | [olt-agent-integrations](.agents/skills/olt-agent-integrations/SKILL.md) |
+| Muse/Codex, Ask, MCP, pairing, AI provider, Message Bus, agent polling | [olt-agent-integrations](.agents/skills/olt-agent-integrations/SKILL.md) |
+| Mira live assistant | [olt-mira](.agents/skills/olt-mira/SKILL.md) |
 | Shopping list | [olt-shopping-list](.agents/skills/olt-shopping-list/SKILL.md) |
 | Finglish | [olt-finglish](.agents/skills/olt-finglish/SKILL.md) |
 | Piano Coach | [olt-piano-coach](.agents/skills/olt-piano-coach/SKILL.md) |
 
 When adding an app or materially changing its contracts, create or update its focused skill under `.agents/skills/`, keep this routing table aligned, and extend the existing review record as required. Do not duplicate the 20-point review, store private data in skills, or overwrite unrelated guides. Keep agent guidance in version control with the code it describes.
+
+## AI infrastructure
+
+Follow [the AI integration decisions](docs/ai-boundaries.md). Maintain existing paths. Defer new general-purpose assistants, memory stores, workflow engines and credential stores unless the task explicitly revisits that decision. Prefer a personal workflow for reasoning and existing application services for household state and transactions.

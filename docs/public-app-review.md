@@ -1,8 +1,85 @@
 # Our Life Today public app review
 
-**25 December 2026 · Splendor tabletop title · Engineering review**
+### Piano Coach practice library · 30 December 2026
+
+Rechecked items 1–20 for Piano Coach. The new original notation and shorter pitch sampling windows run locally in the existing Studio practice view. No new external assets, rights dependencies, recording, audio transfers or retention. Microphone and MIDI remain user initiated and stop on hide or exit. No change to signed-out routes, access checks or directory. Synthetic inputs cover short notes and releases. Physical piano and phone testing remains open.
+
+### Help dialogs and task controls · 30 December 2026
+
+Reviewed 1–20 for Finglish, Shopping, Library Tracker, Dice Roller, Rentals, Piano Coach, Widgets, Benefits Hub, Workouts, Connections, External Accounts and reports. Help opens on request in labelled dialogs with a close button. Existing disclosures and links are retained. Reviewed the same checks for All Apps, Daybook, notifications, Ask, Counters, Reminders and Family Goals. Refresh uses existing reads and error recovery. Admin panels refresh in place to protect pending setup. Benefits tasks keep their status and actions together in reading order. No changes to access, storage, providers, payments or data sent. Other findings below stand. Physical phone checks remain open.
+
+### Workout branding and Daybook access · 30 December 2026
+
+Reviewed checks 1–20 for each app in the shared navigation inventory below. Only All Apps provides Daybook actions, with the existing access check. Opening other app menus no longer requests Studio ownership for Daybook (7, 20). Today’s Workout uses the existing local Manrope font and a decorative house matching the shared brand, with the app name in text (10–14, 18). No new data, services, forms, purchases, access grants or claims. Other findings stand. Physical iPhone verification remains open.
+
+### Shared app menu · 29 December 2026
+
+Reassessed items 1–20 for each surface in the navigation review below. The visible header contains the title, a directory return when applicable and a menu. Account email, sign-out, authorized Daybook access and page actions are inside. Notifications remain in the directory menu.
+
+- 1–4, 7–9, 20 · Existing session and owner checks only. Dice remains public with optional account context. Standalone app menus defer session lookup until opened and discard account text on close. The script-free privacy page links to the directory account menu. No new stored fields or vendors.
+- 10–14 · Menu buttons have accessible names and 44px targets. React menus close on Escape or outside focus. Standalone pages use native popovers. Verify signed-in actions, device safe areas and screen readers on hardware.
+- 5–6, 15–19 · Existing findings stand for each app. No changes to forms, purchases, claims, media, audiences or terms.
+
+### Shared app navigation · 29 December 2026
+
+Rechecked items 1–20 separately for All Apps, sign-in, Family Goals, Rental Brain, Reminders, Counters, Library Tracker, Dice Roller, Today's Workout, Little Wins Arcade, Weekly family planner, Privacy & help, the retired story link, Studio and its package viewer, Family Storybooks, Family OS, Finglish, Shopping list, Piano Coach, Mira, Benefits Hub, Widgets, Usage Reports, Message Bus, External Accounts and Connection Center.
+
+- 10–14 · Observed in source and representative Chromium layouts from 320 to 1440px. The directory brand aligns left. App names and Back to All Apps occupy opposite ends of the header. Secondary controls can wrap below. Existing keyboard links and focus styles remain. Verify physical iOS safe areas, signed-in account controls and screen reader behavior on device.
+- 1–9 and 15–20 · Existing findings unchanged per surface. The link goes to the public directory without user data. Studio titles are rendered as text after access checks. No new storage, third parties, purchases, media or access grants. In-game exits and embedded dialog controls retain their existing destinations.
+
+### Directory and sign-in · 29 December 2026
+
+Reviewed checks 1–20 for each header. The house and Our Life Today name share one keyboard-accessible link to the existing public All apps route. Directory activation clears the category and search and closes the menu. Sign-in uses the existing return destination. Checks 10–14 cover the link name, decorative icon and 44px minimum height. Verify focus and reflow on a phone. Checks 1–9 and 15–20 remain unchanged for both surfaces. No new data, providers, artwork, access or purchase paths.
+
+**26 December 2026 · Shared privacy navigation · Engineering review**
+
+### Reminders · 26 December 2026
+
+Mobile follow-up (checks 1–20). The signed-in row groups the 44px drag handle with the first title line. Long titles wrap, and actions remain underneath. Keyboard reordering and labels are unchanged (10–14). All other findings remain unchanged, including the signed-out route boundary. Physical iPhone verification remains open.
+
+Reassessed checks 1–20 on the signed-in list. For 10–14, separate active and completed lists, labeled inputs and a named submit control replace the detached form. Only active peers can reorder by grip or keyboard. Parent groups move with their children. Verify physical iPhone touch and native date behavior. Checks 1–9 and 15–20 remain unchanged. No new public content, account permissions, data, storage, vendors or migration.
+
+### Current link placement
+
+This supersedes prior notes about per-game links, catalog and app footers, and the duplicate directory menu link. The All Apps footer links to the public notice for guests and signed-in accounts. Storage, terms and help remain in its section navigation. Sign-in links directly to the explanation of Google account sharing.
+
+| Surface | Route to help and local guidance |
+| --- | --- |
+| Arcade and each of the 38 games in the inventory below | Exit to Arcade and use Back to apps. No floating link covers controls. Online invitations retain sharing guidance. |
+| Dice Roller and retired Storybooks | Return to All Apps. The retirement page contains no book data. |
+| Library Tracker, Finglish, iPhone widgets | App header returns to All Apps. Keep the card-number warning, OpenAI disclosure and cached widget explanation respectively. |
+| Family Storybooks and Connection Center | Return via All Apps. Shared-device advice and connection management remain available. No changes to Studio packages or permissions. |
+
+For each surface above, including All Apps, sign-in and the shared notice, the existing 20 checks were reassessed for this change. Checks 1, 6, 10–14 cover link placement, named return controls, keyboard navigation and action-specific explanations. Checks 2–5, 7–9 and 15–20 retain their recorded findings. No changes to collection, storage, providers, purchases, media, claims or audience. Verify physical-device and authenticated flows separately. Revisit direct notices before adding any new collection to a public route.
 
 Use all 20 questions when features change. The shared privacy and help page explains the current data flows. Important explanations also appear beside sign-in and recording. No checkout, advertising pixel, client analytics or testimonial section appeared on the tested public app paths. The current evidence does not justify adding a blanket consent banner or refund policy. Confirm the hosting settings, audience, jurisdictions and legal obligations separately.
+
+### Benefits Hub · 2026-12-26 · private layout review
+
+Only the signed-in plan view changes. The existing session gate and guest catalog exclusion passed the focused source and directory tests. The owner policies passed the two-account and anonymous migration test. Recheck the deployed route, actual admin sessions and iOS before treating these as production evidence.
+
+| Check | Status and evidence |
+| --- | --- |
+| 1 Privacy | Observed · All apps retains the same privacy and help destination. |
+| 2 Terms | N/A · No changes to account agreements. |
+| 3 Storage | Observed · Disclosure state stays in React or native controls. |
+| 4 Consent | N/A · No new storage purposes. |
+| 5 Refunds | N/A · No purchases. |
+| 6 Forms | Observed · Existing save action remains explicit. |
+| 7 Minimization | Observed · No additional fields or recipients. Owner policies tested locally. |
+| 8 Tracking | Observed · No new tracking code. |
+| 9 Embeds | Observed · References remain outbound links. |
+| 10 Accessibility | Observed · Synthetic Chromium view fit 320, 390 and 1200 CSS pixels. Verify screen readers. |
+| 11 Alternatives | Observed · Info and refresh controls have accessible names. |
+| 12 Contrast | Verify · Check device colors. Both badges also use text. |
+| 13 Keyboard | Observed · Enter toggled help and disclosures. Invalid employer field reopened its section. |
+| 14 Labels | Observed · Household inputs grouped by benefit. |
+| 15 Reviews | N/A · No testimonials. |
+| 16 Claims | Observed · Assumptions remain available and calculations unchanged. |
+| 17 Contact | Observed · Existing directory support link retained. |
+| 18 Rights | Observed · Existing icon library used. |
+| 19 Jurisdiction | Verify · Existing scope unchanged. No new audience. |
+| 20 Other risks | Verify · Production account isolation and browser behavior require live checks. |
 
 ## Remaining decisions
 
@@ -17,7 +94,7 @@ Use all 20 questions when features change. The shared privacy and help page expl
 
 | # | Check | All Apps | Google sign-in | Little Wins Arcade | Dice Roller | Retired Storybooks URL | Separate www homepage | Privacy & help | Family Storybooks (private) | Library Tracker (private) | Counters (private) | Benefits Hub |Reminders · add-only pairing | Family Goals · entry API | Rental Brain · entry API | Finglish (private) |
 |---|---|---|---|---|---|---|---|---|---|---|---| --- |---|---|---|---|
-| 1 | Privacy policy | Observed · Shared notice covers search, hosting and sign-in. | Observed · Explains shared access and recipients before Google. | Observed · Catalog and standalone play link family guidance. | Observed · Page notice and shared privacy page say choices, holds and the running average stay in this session only. | Observed · Static retirement notice links to the privacy page and directory; no private content. | Action · No visible policy link found. Cover fonts and destination sites. | Observed · Describes current app flows. | Observed · Owner-only illustrated records and encrypted classic collection; Studio-only directory entry. | Observed · Source adds a just-in-time notice and private record disclosure to existing privacy page. | Observed · Account-only dates, nicknames, labels and counts; optional scoped widget export, notice and row removal documented. | Observed · Account-owned voluntary payroll, election, eligibility and task data; static and just-in-time notice; deletion of annual plans and tasks. | Observed · Shared notice and pairing text describe per-client labels, fingerprint, permissions, expiry and revocation; existing items remain. | Observed · Shared notice describes explicitly selected append-only goal access; no new read access. | Observed · Shared notice explains explicit append-only rental scope; no additional read access. | Observed · Just-in-time disclosure before conversion and shared privacy notice describe OpenAI processing, local preferences, clipboard and microphone revocation. |
+| 1 | Privacy policy | Observed · Shared notice covers search, hosting and sign-in. | Observed · Explains shared access and recipients before Google. | Observed · All Apps links to family guidance. Exit a game to Arcade, then use Back to apps. | Observed · Page notice and shared privacy page say choices, holds and the running average stay in this session only. | Observed · Static retirement notice returns to the directory with shared help. No private content. | Action · No visible policy link found. Cover fonts and destination sites. | Observed · Describes current app flows. | Observed · Owner-only illustrated records and encrypted classic collection; Studio-only directory entry. | Observed · Source adds a just-in-time notice and private record disclosure to existing privacy page. | Observed · Account-only dates, nicknames, labels and counts; optional scoped widget export, notice and row removal documented. | Observed · Account-owned voluntary payroll, election, eligibility and task data; static and just-in-time notice; deletion of annual plans and tasks. | Observed · Shared notice and pairing text describe per-client labels, fingerprint, permissions, expiry and revocation; existing items remain. | Observed · Shared notice describes explicitly selected append-only goal access; no new read access. | Observed · Shared notice explains explicit append-only rental scope; no additional read access. | Observed · Just-in-time disclosure before conversion and shared privacy notice describe OpenAI processing, local preferences, clipboard and microphone revocation. |
 | 2 | Terms and conditions | Verify · Site use guidance available. Confirm legal terms. | Verify · Rules on shared sign-in and age need review. | Verify · Family use, age expectations and reuse of games. | Verify · Family use and age expectations need the same operator review as other public tools. | N/A · No public reading, submission, account input or transaction. | Verify · Identify which terms cover linked sites. | Verify · Usage guidance only. Review terms with counsel. | Verify · Family account use and rights to any future personal artwork. | Verify · Manual personal account tracking only. No automated portal access; review provider terms before integration. | Verify · Free personal organizer for account holders; existing shared-account terms and child privacy review apply. | Verify · Free personal organizer, not a benefits administrator; existing account terms and plan documents apply. | Verify · Existing shared-account rules apply; client provider terms and age scope unresolved. | Verify · Existing family account and trusted client terms; child privacy review remains open. | Verify · Existing account and trusted client terms; review rental-data obligations. | Verify · Private Studio tool; existing account usage rules and provider terms apply. Do not broaden audience without review. |
 | 3 | Cookie policy | Observed · Shared notice explains browser sessions. | Observed · Tab return, persistent session and Google cookies explained. | Verify · No game storage found. Check hosting logs. | Observed · Average, holds and totals stay in page memory; no extra cookie or browser store. | N/A · No script or browser storage. | Verify · No cookies observed on the first visit. Check providers. | Observed · Documents storage, sign-out and clearing. | Observed · Existing login session only; private reader has no reading cache or recording store. | Observed · Uses existing account session; no additional browser storage in tracker source. | Observed · Existing auth session; no new browser persistence; optional widget token held in Scriptable Keychain. | Observed · Existing sign-in session only; no additional browser persistence. | Observed · Existing session only; pairing component adds no browser persistence or raw-token input. | Observed · No new browser storage or UI changes in Goals. | Observed · No new browser storage or Rental Brain UI changes. | Observed · Existing auth storage plus explicit account-keyed local spelling pairs; messages and audio are held in memory only. |
 | 4 | Cookie consent | Verify · No optional tracker seen. Classify any host tools. | Verify · Distinguish requested login storage from optional tracking. | Verify · No remote fonts observed. Check new features before release. | Verify · No optional tracker in source. Host settings remain a separate check. | N/A · No optional storage or trackers. | Verify · Assess external fonts and optional scripts before adding a banner. | N/A · No storage script or optional vendor. | Verify · No new optional trackers or storage in source; recheck host settings. | Verify · No new trackers or optional cookies in source. Existing host settings need review. | Verify · No new optional cookies or trackers; existing hosting settings remain to be checked. | Verify · No new optional cookies or trackers in source; hosting configuration remains open. | Verify · No new optional cookies or trackers in source; host configuration remains open. | Verify · No new trackers or optional storage; existing host settings unresolved. | Verify · No new trackers or optional storage; existing host settings unresolved. | Verify · No new analytics, advertising or optional cookies; check host and provider settings. |
@@ -40,7 +117,7 @@ Use all 20 questions when features change. The shared privacy and help page expl
 
 ## Arcade detail
 
-All 36 titles inherit the Arcade column. The table records the specific evidence and next check for each title. Paths are relative to `/games/`. Launch checks do not establish accessibility throughout a game. The 13 gradient warnings were checked against computed foreground colors and the lightest background stops. Solid fallback colors now cover missing gradients. Ratios below apply only to the originally flagged launch text.
+All 38 titles inherit the Arcade column. The table records the specific evidence and next check for each title. Paths are relative to `/games/`. Launch checks do not establish accessibility throughout a game. The 13 gradient warnings were checked against computed foreground colors and the lightest background stops. Solid fallback colors now cover missing gradients. Ratios below apply only to the originally flagged launch text.
 
 | Path | Game | Individual finding or next check |
 |---|---|---||---
@@ -50,7 +127,9 @@ All 36 titles inherit the Arcade column. The table records the specific evidence
 | `chess/` | Chess | 24 Dec direct-URL Invite friend row clears the 44px Privacy chip. Verify promotion, check cues and keyboard selection in both orientations. |
 | `reversi/` | Reversi | 7.12 to 1. Verify cell names, turns and color-independent markers. |
 | `mines/` | Minesweeper | 5.83 to 1. Check flags and hidden cells without long press. |
-| `splendor/` | Splendor | 25 Dec original procedural table, cards, tokens and nobles. Direct-URL dock clears the 44px Privacy chip. Optional room-code relay stays unloaded until Create or Join. Setup controls stay at least 44px on 390×844 and 360×740 because the setup sheet scrolls in viewport pixels. Host Start match closes the room dialog. The 360×740 Menu button clears the score line, and portrait Hand view keeps nobles below the player chips. Verify keyboard inspect, discard, noble choice, reduced motion and hidden reserved cards. |
+| `splendor/` | Splendor | 25 Dec original procedural table, cards, tokens and nobles. Optional room-code relay stays unloaded until Create or Join. Setup controls stay at least 44px on 390×844 and 360×740 because the setup sheet scrolls in viewport pixels. Host Start match closes the room dialog. The 360×740 Menu button clears the score line, and portrait Hand view keeps nobles below the player chips. 30 Dec setup and dock copy is shorter. Verify keyboard inspect, discard, noble choice, reduced motion and hidden reserved cards. |
+| `pinball/` | Solar Rush Pinball | Local score, WebGL, keyboard and simultaneous touch inputs. Verify assistive play and two-finger input on devices. |
+| `claw/` | Plush Claw | Session-only play with aiming cues, keyboard and touch controls. Verify nonvisual spatial navigation on devices. |
 | `basketball/` | Court Basketball | 24 Dec direct-URL Hold to shoot clears the 44px Privacy chip. Verify release cues, power feedback, reduced motion and canvas alternatives. |
 | `bowling/` | Ten-Pin Bowling | 9.12 to 1. Check slider control and a text score equivalent. |
 | `freekick/` | Free Kick Football | Check adjustable controls and nonvisual shot outcomes. |
@@ -101,7 +180,7 @@ The Google sign-in column applies to these entry points. This is a boundary revi
 | Shopping list · `/studio/list` | Signed-out gate. Recheck image processing, AI vendors and user review before broadening access. |
 | Piano Coach · `/studio/piano` | Signed-out gate. Recheck microphone permission, local processing, MIDI and song rights before a public launch. |
 | Studio demos and Work | A representative direct demo URL required login. Reassess each demo before publication. Review external Work permissions independently. |
-| Family OS · family subdomain | Clean browser redirected to the kids domain. An external font host was requested. Verify the redirect and any legacy data paths separately. |
+| Family OS · retired subdomain | Use the signed-in planner under Family Apps. Earlier browser records remain origin-bound. See the December 29 migration review. |
 | Meal Planner · meals subdomain | Clean browser redirected to the kids domain. An external font host was requested. Confirm intended destination and whether any legacy content remains. |
 | Legacy rental subdomain | Landed at Vercel login during this check. This is separate from Rental Brain. Test access controls independently before linking. |
 
@@ -437,3 +516,594 @@ Affected surfaces: Google sign-in, Privacy & help, retired Storybooks URL, Today
 ### 25 December 2026 — Splendor host sheet, mobile targets and table framing
 
 Affected surfaces: signed-out Little Wins Arcade catalog and `/games/splendor/`, including the setup sheet, optional room-code dialog, table HUD and shared game chrome. Other Arcade titles keep their existing fit-to-screen scaling. Dice Roller, All Apps, Privacy & help, sign-in and private apps are unchanged. Reassessed checks 1–20 for Arcade/Splendor: (1–9, 15–20) local play stays on-device; the optional encrypted relay still loads only after Create or Join; no new fields, vendors, storage, analytics or claims; (10–14) setup buttons, selects and inputs stay at least 44px on 390×844 and 360×740 by scrolling the unscaled setup sheet, host Start match closes the Room dialog, reserved-count text no longer clips mid-word, dock gem and action buttons use the shared press style with reduced-motion reset, the 360×740 Menu button clears the score line, and portrait table/hand cameras keep nobles below the player chips with gems clear of the dock. Keyboard inspect, discard, noble choice, physical devices and screen readers remain unverified. No personal data was used.
+
+### 26 December 2026 — Reminders single list, drag order, subtasks; sticky top bar (source review)
+
+Affected: signed-in Reminders and every React app using the shared `AppHeader`/`.entry-bar` (now sticky with a solid background so content no longer fades under the top bar). Reminders is one list — active in manual drag order, completed grayed at the bottom with in-place Undo, indented collapsible subtasks, add form below the list, refresh as a top-right icon, no section titles or refresh-status disclosure. Reassessed checks 1–20 for Reminders and the shared shell: sign-in/RLS/owner scope unchanged; new nullable `parent_slug`/`sort_order` columns with column grants in migration `20261226160000_reminders_order_subtasks.sql` (page falls back to prior columns until applied, so deploy order is safe); no new data recipients, storage, trackers, claims or public surfaces; signed-out routes unchanged. Checks 10–14: labeled drag/complete/undo/expand/refresh controls, Undo never wraps, drag is pointer-based with touch-action none; physical iPhone drag, keyboard reorder alternative, screen-reader and large-text verification remain outstanding. No personal records in code, tests or this record.
+
+### 26 December 2026 — Reminders phone rows and drag polish (source review)
+
+Affected: signed-in Reminders only. Phone rows now put the description full-width on top with grip/check/+ Subtask underneath; drag lifts the row with a shadow following the pointer while siblings slide to open a gap, scoped by section+parent and clamped at boundaries, with pointercancel/Escape cancel, changed-rows-only persistence that reverts and surfaces errors, keyboard ArrowUp/Down reorder, and pre-migration fallback narrowed to missing-column errors only. Reassessed checks 1–20: no new data, fields, recipients, storage, trackers, claims or public surfaces; sign-in/RLS unchanged; checks 10–14 improved (44px grip/toggle targets, keyboard alternative, reduced-motion rule); physical iPhone drag feel and screen-reader verification remain outstanding. No personal records added.
+
+### 2026-12-26 · Studio builder access
+
+All Apps and Google sign-in retain their public routes and prior 20-check findings. No public card, static package, game, vendor, analytics, cookie, payment or OAuth return-path change. Connection center checks Google Studio access before rendering. The owner-only form uses an existing verified email, explicit package selection and confirmation. No invitation email is sent. Builder membership permits account-scoped agents, MCP and widget setup. The shared workout feed and class schedule are visible to members. Only the owner can pair gym publishers.
+
+Private Studio numbered routes load a separate encrypted copy for each grant. The classic collection and unselected files stay outside the builder catalog. Synthetic database checks cover denial, copy isolation, replacement, worker limits and revocation. Revocation removes copies and paired credentials, including worker inboxes. Downloaded content can persist. Review each package for embedded personal data, rights and external requests before sharing. Verify real-device keyboard, zoom, screen reader, storage-dependent sandbox behavior, large uploads and two-account sign-out on a preview with approved test data. Do not assume repository access is included.
+
+### 26 December 2026 — All apps directory ordering (source review)
+
+Affected: All apps directory. Reminders now sits immediately after Today's Workout in My apps with a teal bell distinct from the workout peach; Piano Coach, Kids and Family Meal Planner and Family OS group into My apps · Parent & family instead of My Studio. Reassessed checks 1–20: grouping only — those apps still appear solely from the already-authorized Studio catalog, links and server gating unchanged, nothing new in signed-out renders or the public bundle; no new data, recipients, storage, trackers or claims. No personal records added.
+
+### 2026-12-26 · Directory, Benefits Hub and managed connections
+
+All Apps retains its single privacy footer and the existing public launch order. Kids Apps, Family Apps and My Studio use the same membership checks. Only authorized users see the Admin links. Benefits Hub uses generic sign-in text, owner-only Studio discovery, a route gate before loading, and restrictive Super admin policies in addition to account isolation. No existing records are deleted or moved.
+
+The private Connection Center separates Super admin configuration from recipient setup. Assignments are per account, expire after seven days and can be activated once. Only fingerprints are registered. Existing app scopes, data ownership and service quotas remain in force. No public forms, static game changes, new vendor, tracking, pricing or browser storage. Prior public checklist findings continue to apply. Verify real accounts, assistive technology, mobile clipboard and device pairings before wider rollout.
+
+### 2026-12-26 · Directory and Mira
+
+All Apps and sign-in retain their prior checks 1–20. Observed in source: no new anonymous card, media, tracking, provider request or public form. The directory owner catalog gates both entry points. Direct /studio/mira requires login and owner verification. The anonymous session endpoint returned 401. Games and static apps unchanged. Verify clean-browser redirects and role transitions on deployment.
+
+Mira is a private adult owner pilot. 1 Verify provider retention and deletion before expansion, privacy link shown. 2 Verify provider terms for broader use. 3 Observed visitor ID disabled, no local transcript storage. 4 Observed no new optional cookies in app code. 5 N/A no user purchase, owner credit cost shown. 6 Observed explicit Start and opt-in app selection. 7 Observed microphone, pseudonymous account ID and selected limited results, camera disabled. 8 Observed no new analytics. 9 Observed SDK loaded on Start only. 10 Verify captions, keyboard, screen reader and zoom on devices. 11 Observed labeled close and text controls. 12 Verify contrast in device themes. 13 Verify native dialog focus return and Escape. 14 Observed named start, mute and end. 15 N/A no endorsements. 16 Verify rate if provider pricing changes. 17 N/A no new commercial offering. 18 Observed provider video displayed uncropped. 19 Verify region and age eligibility before expansion. 20 Verify provider processing and user-entered sensitive data risks. No child access intended. Reassess before adding scopes or accounts.
+
+## Connection Center weekly reports · 2026-12-27
+
+Private Super admin disclosure on the existing route. No new public entry, redirect, vendor, tracking script or change to underlying apps. Signed-out route still requires login. Builders see ManagedConnections. Database tests deny anonymous and builder calls. Only counts cross the permission boundary.
+
+- 1–2 Verify existing notice and terms cover aggregate operational reporting before expanding use.
+- 3–6 N/A no new storage, cookies, purchases or submissions.
+- 7–8 Observed fixed count queries over existing records with no event collection, content, identifiers in results or persistent snapshots. Small counts may reveal activity. Keep owner-only.
+- 9 N/A no embeds. 10–14 Observed native controls, text labels, decorative icons hidden, table headers and visible focus styling. Verify real devices, keyboard, zoom and contrast in the deployed shell.
+- 15 N/A no endorsements. 16 Observed limitations on mutable records and shared accounts disclosed.
+- 17–18 N/A no change to operator or external assets. 19–20 Verify audience and privacy obligations before broader release. No child-level breakdown. Recheck signed-out deep links and account switching in deployment.
+
+### Daybook · 2026-12-27
+
+**2026-12-29 opening and color review.** Rechecked the 20 rows below for the directory and Daybook. Only presentation and loading changed. The local signed-out hash route exposed no launcher or dialog. Synthetic Chromium checks at 320, 390 and 1200 px verified delayed opening, cancellation, partial results, access failure and retry, and draft retention on refresh. Next 7 days and Later retain text labels alongside distinct blue and green backgrounds. Existing data flows and open verification items remain unchanged.
+
+**2026-12-29 briefing review.** Rechecked all 20 rows below for each surface above. The owner dialog now groups existing entries and moves capture below the list. No change to data sources, permissions, storage, destinations or public assets containing data. For checks 10–14 and 16, synthetic Chromium checks covered 320, 390 and 1200 px widths, long titles, keyboard disclosure, labeled priorities, mutually exclusive counts, a missing source and returning from review. The empty state was checked at 360 px. Signed-out /apps/#daybook showed neither launcher nor dialog in the local build. Verify VoiceOver and live account behavior separately. Other findings stand.
+
+All apps and the shared header link to an adult Studio owner dialog. The hash contains no personal inputs. The following findings apply separately to each listed surface. Signed-out directory hash entry did not mount the dialog in Chromium. No new public route, static data, billing or provider. Existing operator and jurisdiction questions remain open.
+
+| Surface | Purpose and boundary |
+|---|---|
+| Directory and Daybook | Owner catalog launcher, role recheck, temporary local review and receipts. Generic code is public. |
+| Reminders | Active titles, dates and update times. Confirmed new top-level tasks only. Waiting is inferred from explicit wording. |
+| Shopping | Unchecked titles and confirmed additions. No image or AI processing. |
+| Rental Brain | Open reminders, addresses and lease dates. Explicit property selection for reminder, expense or maintenance. No tenant fields. |
+| Library | Read only, tracked titles and loan or pickup deadlines. No external sync. |
+| Benefits | Read only, task titles, priorities and dates. No payroll records. |
+| Workout | Enabled only, personal plan first, then gym feed or protected fallback. No logging. |
+| Counters | Owner navigation only. No reads of counts or writes. |
+
+| Check | Daybook change on each surface above |
+|---|---|
+|1 Privacy|Verify existing notice covers combined owner view and underlying retention.|
+|2 Terms|Observed same account and destination rules.|
+|3 Storage|Observed memory only for drafts and receipts, existing auth session.|
+|4 Consent|N/A no added storage or tracking.|
+|5 Refunds|N/A no new transaction.|
+|6 Form|Observed editable preview before explicit save. Keyboard dictation belongs to the OS.|
+|7 Minimization|Observed scoped fields above, existing Supabase RLS, deletion in destination apps. Verify deployed grants.|
+|8 Tracking|Observed no new telemetry. Verify host logs.|
+|9 Embeds|N/A no embeds or new services.|
+|10 Accessibility|Observed no horizontal overflow at 320, 390 and 1200 CSS pixels in synthetic Chromium briefing. Verify iOS and screen reader.|
+|11 Alternatives|Observed decorative icons hidden and icon controls named.|
+|12 Contrast|Observed dark text on light surfaces. Verify device overrides.|
+|13 Keyboard|Observed native controls and Escape dismissal. Verify full assistive navigation.|
+|14 Labels|Observed Review and Confirm all. Mock failure left unconfirmed rows for retry.|
+|15 Endorsements|N/A none.|
+|16 Claims|Observed checked time and missing sources. Duplicate check is best effort, separate writes can race.|
+|17 Operator|Verify existing site contact, no new identity.|
+|18 Rights|Observed existing Lucide icons and original text.|
+|19 Jurisdiction|Verify existing applicability before broader release.|
+|20 Other|Verify production account isolation. No background agent, no automatic submissions or financial transfers.|
+
+## Usage Reports, directory and Connection Center · 2026-12-27
+
+Usage Reports now has a standalone /admin/usage route. All Apps offers it only in the owner’s Admin menu. Connection Center no longer imports or loads reports. For each of these three surfaces the following review applies to this navigation change.
+
+1. Verify existing privacy notice covers aggregate reporting.
+2. N/A no terms change.
+3. N/A no new storage.
+4. N/A no new cookies or consent flows.
+5. N/A no purchases.
+6. N/A no new submissions.
+7. Observed existing owner-only aggregate RPC unchanged. No data in links.
+8. Observed no new tracking or signed-out report requests.
+9. N/A no new embeds.
+10. Verify reflow and screen reader output on devices.
+11. Observed decorative menu icon hidden from assistive technology.
+12. Verify contrast in device themes.
+13. Observed native menu link and report controls. Verify focus after navigation.
+14. Observed named Usage Reports link and All apps return.
+15. N/A no endorsements.
+16. Observed historical limitations retained on report page.
+17. N/A no business changes.
+18. Observed existing icon library.
+19. Verify privacy obligations before expanding access.
+20. Observed exact login return path, Session and OwnerOnly guards plus database check. Verify live signed-out and account-switch flows.
+
+### 2026-12-27 · Mira lookup repair
+
+Reviewed checks 1–20 for Mira and the directory launcher. No public surface, vendor, permission, pricing or storage changes. Observed authenticated column checks on the four app reads and existing ownership policies. The owner and selection checks stay in place. UI reports per-app outcomes in memory through call end without displaying error payloads. Verify live screen reader announcements and owner calls. Earlier pilot limitations remain.
+
+### 27 December 2026 — Plush Claw
+
+All Apps retains its 20 directory findings. Only the Arcade count changes to 26 visible cards. Arcade and Plush Claw inherit the Arcade column for the catalog, embedded player and direct game paths with and without the trailing slash.
+
+- 1–4 and 6–9. No new account, form, tracking, storage, permission, embed provider or service. Pointer positions, keystrokes and toy state stay in the page until restart or exit. Hosting and notice checks remain open as above. 5 and 15 are inapplicable to free play without offers or reviews.
+- 10–14. Untimed play, pause, arrow keys, joystick, drop button, text directions and live status. The card image is decorative. Verify assistive technology, physical phone controls, zoom and contrast on devices. Nonvisual navigation still needs evaluation.
+- 16–20. Count checked against the catalog. Original procedural toys and cabinet use the existing local Three.js dependency. No uploads, outward links, personal assets, user content or new data flows. Retain existing operator checks.
+
+### 27 December 2026 — Plush Claw pile and contact update
+
+Public Arcade catalog, embedded game and direct `/games/claw/` and `/games/claw` remain free and account-free. The catalog and directory are unchanged; the game still uses its local static files and existing Three.js renderer.
+
+- 1–4: Verify existing privacy, terms and cookie notices remain accessible via the shared Arcade navigation. Observed no new data collection, storage or consent inputs.
+- 5–6: N/A. No transactions or submission forms; joystick and keys are local game controls.
+- 7–9: Observed no new fields, permissions, network calls, vendors, analytics, embeds or additional dependencies in changed code. Game state resets on exit/restart. Verify existing host logging and signed-out network behavior.
+- 10–11: Observed existing keyboard and joystick controls, pause, restart and live phase status remain; canvas description now identifies the pile; fallback remains playable. Removed positional success hints for fair play. Nonvisual spatial play and physical-phone/zoom checks remain open.
+- 12–14: Observed HUD text and control colors/labels unchanged, with no success state dependent on color. Existing native buttons and keyboard bindings retained. Verify device contrast, focus, and touch interactions.
+- 15: N/A no reviews or endorsements.
+- 16: Observed count derived from simulation; seeded tests cover stack support, replay, successful release, misses, slip and all prizes collected. Simulation is approximate, not a full fabric deformation solver.
+- 17: Verify existing operator contact; no business details changed.
+- 18: Observed original toy geometry and existing assets/dependency unchanged.
+- 19–20: No new jurisdictional or data flow changes. Existing children’s privacy and operator review obligations remain; no personal data, payments or chance-based purchases added.
+
+### 27 December 2026 — Plush Claw physical hinges and orbit camera
+
+Affected public surface: Arcade direct and embedded `/games/claw/` (including no-trailing-slash rewrite). No directory, authentication, user-data or catalog-count change. New local dependency Cannon ES 0.20.0 (MIT; pinned lockfile and local license). Original procedural artwork; no uploads or outside assets.
+
+1. **Privacy:** Observed no new collection, account, form or telemetry; existing policy and operator review remain open.
+2. **Terms:** Observed free local play; no changed terms or acceptance.
+3. **Cookies:** Observed no new cookies, browser storage or persistence.
+4. **Consent:** N/A no new cookies/consent mechanisms.
+5. **Refund:** N/A no money, purchases or paid attempts.
+6. **Forms:** N/A no submission forms or permissions.
+7. **Minimization:** Observed pointer, camera and physical state stay in memory, reset on exit/restart.
+8. **Tracking:** Observed no new tracking or network telemetry; verify existing host settings.
+9. **Embeds:** Observed no outside services; engine and renderer bundled locally.
+10. **Accessibility:** Observed camera buttons, keyboard Q/E/R, mouse drag, touch/pinch, arrows and pause; plan view shares simulation. Verify assistive technology, physical iOS/Android devices and nonvisual spatial play.
+11. **Alt:** Observed named canvas, camera group and controls; no decorative image altered without alt treatment.
+12. **Contrast:** Observed high-contrast light text on dark controls, focus outline; verify physical-device themes.
+13. **Keyboard:** Observed arrows aim relative to camera, Q/E orbit, R reset, Space drop, P pause; native camera buttons retained.
+14. **Button labels:** Observed named camera, restart, pause, drop and exit.
+15. **Reviews:** N/A no endorsements.
+16. **Claims:** Observed bounded fixed-step motorized hinge and sphere collision regression tests, physical chute, successful capture and slips. Approximate rigid plush volumes and inward compression, not an exact soft-body solver.
+17. **Business details:** Verify existing operator contact; unchanged.
+18. **Rights:** Observed original procedural meshes/textures and existing Three.js dependency; added MIT engine license.
+19. **Local laws:** Verify existing operator and children's privacy obligations; no targeting or new data flows.
+20. **Other:** Observed no personal assets, AI, payments, random purchase or new public data; device and legal operator review remains open.
+
+Local verification: Chromium WebGL rendered the cabinet at desktop, 390×844 portrait and 844×390 landscape sizes; emulated touch drag changed the orbit, camera buttons worked, and pause/restart worked. A WebGL-disabled session used the plan view, completed a drop, restarted and exited to Arcade. No outside requests were observed from these game sessions. A local screenshot of the original rendered scene replaces the catalog cover. The tested collision tolerance is bounded in those fixtures, not a universal guarantee. Physical-device performance and assistive-technology testing remain pending.
+
+## Public search and weekly planner
+
+Scope includes All Apps, dice, arcade and every standalone game linked by its catalog. Existing app reviews still apply. Only metadata and discovery change for games and dice. No legal determination.
+
+| Check | Weekly planner | All Apps, dice and arcade pages |
+|---|---|---|
+| 1 Privacy | Privacy link included | Public metadata uses catalog copy only |
+| 2 Terms | No new agreement | Existing terms unchanged |
+| 3 Cookies | No cookies set by planner | No new cookies |
+| 4 Consent | No data submission | No consent changes |
+| 5 Refunds | Free printable | No billing changes |
+| 6 Forms | Blank print table only | No new forms |
+| 7 Minimization | No storage | Build reads static content only |
+| 8 Tracking | None added | None added |
+| 9 Embeds | None | No new embeds |
+| 10 Accessibility | Tested 320, 390 and 1280px in Chromium | Native links, screen reader review pending |
+| 11 Alt | No images | No new images |
+| 12 Contrast | Dark text on light background, manual audit pending | Existing styles |
+| 13 Keyboard | Print button reached with Tab | Standard navigation links |
+| 14 Labels | Day and column headers | Descriptive planner link and page titles |
+| 15 Reviews | No testimonials | No ratings added |
+| 16 Claims | One-page Chromium print verified | Descriptions based on public features |
+| 17 Contact | Privacy and help link | Existing help unchanged |
+| 18 Rights | Original markup | Uses repo catalog descriptions |
+| 19 Local laws | No new collection or sale | No changes to geographic availability |
+| 20 Other | Check physical printer margins | Validate sitemap and noindex in build. Access control remains separate. |
+
+## 2026-12-28 · Workout reservation changes
+Only the enabled Studio reservation view changes. The public directory, sign-in redirect, protected feed, static assets, unrelated apps and worker credentials retain their existing boundaries.
+
+| Check | Workout review |
+|---|---|
+|1 Privacy|Observed · The existing owner-scoped queue stores the replacement and late cancellation decision.|
+|2 Terms|Verify · Provider cancellation rules still apply.|
+|3 Cookies|Observed · No added storage in the browser.|
+|4 Consent|N/A · No new tracking purpose.|
+|5 Refunds|N/A · No checkout added.|
+|6 Forms|Observed · Late changes show a fee warning with a cancel option.|
+|7 Minimization|Observed · No new recipient. Only the cancellation decision is added to an existing request.|
+|8 Analytics|Observed · No tracking or background checks added.|
+|9 Embeds|N/A · No new embeds.|
+|10 Accessibility|Verify · Text statuses and errors use status and alert roles. Check VoiceOver on a device.|
+|11 Alt text|N/A · No new images.|
+|12 Contrast|Verify · Existing text styles retained. Check device contrast.|
+|13 Keyboard|Observed · Native select, buttons and confirmation.|
+|14 Labels|Observed · Check status reloads reservations on demand.|
+|15 Reviews|N/A · No endorsements.|
+|16 Claims|Observed · Queued, claimed and booked are distinguished. No timing promise.|
+|17 Operator|N/A · No changes to operator information.|
+|18 Rights|N/A · No new artwork or third-party assets.|
+|19 Jurisdiction|Verify · Existing review remains applicable.|
+|20 Other risks|Verify · Synthetic worker tests cover account isolation and cancellation failure. Live account and provider timing remain to be checked.|
+
+## 2026-12-28 · Agent Bridge v1
+Affected surfaces are the Studio workout view, paired Ask inboxes in Workout, Directory and Reminders, and the owner’s Connection Center. Signed-out entry, login, assets, all public cards and game routes stay unchanged. The reusable Ask code only subscribes for a signed-in active pairing. Each Ask column below applies independently to all three paired inboxes.
+
+| Check | Workout | Ask in Directory, Reminders and Workout | Connection Center |
+|---|---|---|---|
+|1 Privacy|Observed · routing metadata only|Observed · no question in wake|Observed · owner snapshot only|
+|2 Terms|Verify · gym rules remain|Observed · existing consent|Verify · receiver operator terms|
+|3 Cookies|Observed · no new storage|Observed · existing caps|Observed · no new storage|
+|4 Tracking consent|N/A · no marketing|N/A · no marketing|N/A · no marketing|
+|5 Refunds|N/A · no sale|N/A · no sale|N/A · no sale|
+|6 Forms|Observed · draft guards|Observed · explicit send|Observed · refresh on demand|
+|7 Minimization|Observed · timestamp only in UI stream|Observed · scoped fetch|Observed · no tokens or content|
+|8 Analytics|Observed · no trackers|Observed · no trackers|Observed · operational counters only|
+|9 Embeds|Observed · existing backend|Observed · existing backend|N/A · no embeds|
+|10 Accessibility|Verify · focus on update|Verify · live replies on device|Verify · disclosure on device|
+|11 Alt text|N/A · no images|N/A · no images|N/A · no images|
+|12 Contrast|Observed · styles unchanged|Observed · styles unchanged|Verify · theme contrast|
+|13 Keyboard|Verify · device focus|Observed · inputs retained|Observed · native controls|
+|14 Labels|Observed · existing status|Observed · paired destination|Observed · attempts labeled|
+|15 Reviews|N/A · none|N/A · none|N/A · none|
+|16 Claims|Verify · provider timing|Verify · host pickup|Observed · setup distinguished from check|
+|17 Operator|N/A · unchanged|N/A · unchanged|Verify · optional relay host|
+|18 Rights|N/A · no assets|N/A · no assets|N/A · no assets|
+|19 Jurisdiction|Verify · existing review|Verify · existing review|Verify · host location before enabling relay|
+|20 Other risks|Observed · simulated lease and fee tests|Observed · simulated scope and revocation tests|Verify · live two-account and receiver tests pending|
+
+## 2026-12-29 · Shared bus listener
+
+Reassessed the preceding twenty checks separately for the Directory Ask panel, Workout Ask panel, reservation and log views, and owner controls. Previous findings apply. Checks 3, 7, 8 and 20 observed in synthetic tests. Same-account readers share one signal subscription per client, payloads stay out of callbacks, stale channels are ignored and closing the last reader removes listeners. No change to permissions, consent, storage, vendors, content, controls, billing, routing or public cards. The worker still authenticates every check and only emits readiness. No live provider transactions tested.
+
+Local Chromium at 390 and 1280 pixels without backend configuration showed the public directory, unavailable workout state and protected bus sign-in. No sockets or private records appeared. Verify live subscription recovery on signed-in mobile devices and worker-host cutover separately.
+
+## 2026-12-28 · Optional reservation executor
+
+No public navigation, game, static workout or sign-in behavior changes. The executor panel renders only in owner Connection Center. Existing Workout renders the reservation detail. The function authenticates owners or consumes one-use database dispatches. See the executor runbook before enabling any provider interaction.
+
+| Check | Connection Center | Workout |
+|---|---|---|
+|1 Privacy | Verify · review disclosure before broadening access. Owner-only profile comparison. | Observed · no provider response stored in the queue. |
+|2 Terms | Action · written provider permission before access. | Verify · booking and fee rules before writes. |
+|3 Cookies | Observed · no new browser storage. | Observed · unchanged. |
+|4 Consent | N/A · no marketing. | N/A · no tracking changes. |
+|5 Refunds | N/A · no checkout. | Observed · no payment action. |
+|6 Forms | Observed · explicit read check and confirmation. | Observed · existing request consent. |
+|7 Minimization | Observed · no token input, no attendee data. | Observed · private receipts use job and transition. |
+|8 Analytics | Observed · operational log only. | Observed · no external analytics. |
+|9 Embeds | N/A · server calls only. | N/A · no embeds. |
+|10 Accessibility | Verify · on-device status and keyboard checks. | Verify · status on a physical device. |
+|11 Alt text | N/A · no images. | N/A · no images. |
+|12 Contrast | Verify · existing panel styles on device. | Observed · unchanged. |
+|13 Keyboard | Observed · native controls. | Observed · unchanged. |
+|14 Labels | Observed · separate check, enable and revoke actions. | Observed · verification and fee messages. |
+|15 Reviews | N/A · none. | N/A · none. |
+|16 Claims | Verify · no end-to-end latency claim. | Verify · live confirmation still required. |
+|17 Operator | Verify · provider approval. | Verify · gym terms. |
+|18 Rights | Observed · no third-party assets. | N/A · unchanged. |
+|19 Jurisdiction | Verify · current operator terms. | Verify · existing privacy review. |
+|20 Other risks | Observed · unauthenticated status denied. Verify live account isolation. | Observed · simulated replay and late guards. Verify approved provider behavior. |
+
+## 2026-12-29 · Offline assistant inventory
+
+Reviewed the twenty checks against the change for Connection Center, OAuth return, each existing read projection, Add-only, Ask and Workout. Existing findings stand. Changes are confined to operator documentation, offline Node tooling and synthetic tests. No change to deployed routes, directory, sign-in, static assets, client bundle, grants, API responses, billing or vendors. The simulated briefing rejected unauthorized history, entry creation and job claims. The catalog uses synthetic credentials and no live user records. Live grants and provider behavior remain unverified.
+
+## 2026-12-28 · Owner OAuth pilot
+Adult Studio owner only. The directory, games, billing, worker and manual pairing permissions are unchanged. Read columns apply individually to Shopping, Reminders, Rental Brain, Family Goals, saved answers and personal workouts. Their existing bounded projections are reused. Today’s gym import is separately selectable. All require explicit owner consent. Verify provider and legal conditions again before broadening access.
+
+| Check | Connection Center and Google return | Each existing read tool | Gym import |
+|---|---|---|---|
+|1 Privacy|Verify OpenAI retention notice|Verify private record sharing|Verify gym sharing terms|
+|2 Terms|Verify client terms|Verify onward use|Verify feed license|
+|3 Storage|Observed tab request valid ten minutes|Observed no new browser storage|Observed same|
+|4 Tracking consent|N/A no new tracking|N/A no ads|N/A no ads|
+|5 Refunds|N/A no purchase|N/A no purchase|N/A no purchase|
+|6 Forms|Observed unchecked opt-in and denial|Observed per-tool selection|Observed independent selection|
+|7 Minimization|Observed digests and counters|Observed bounded owner reads|Observed only date-matched fields|
+|8 Analytics|Verify host logs|Observed usage counters|Observed same counters|
+|9 Embeds|Observed fixed outbound callback|N/A JSON only|N/A JSON only|
+|10 Accessibility|Observed 375px synthetic flow, verify screen reader|N/A client presentation|N/A client presentation|
+|11 Alt text|N/A text only|N/A JSON|N/A JSON|
+|12 Contrast|Verify rendered theme|N/A JSON|N/A JSON|
+|13 Keyboard|Observed Space selects permission|N/A JSON|N/A JSON|
+|14 Labels|Observed allow, deny, disconnect|Observed permission details|Observed separate gym label|
+|15 Reviews|N/A none|N/A none|N/A none|
+|16 Claims|Verify live renewal|Observed read only|Observed stale indicator|
+|17 Operator|Verify support for rollout|N/A no new operator|N/A no new operator|
+|18 Rights|N/A no media|Verify user text reuse|Verify gym rights|
+|19 Local rules|Verify jurisdictions before expansion|Verify family privacy|Verify fitness data handling|
+|20 Other|Observed signed-out gate and rotation in fixtures|Verify downstream retention especially family and answer data|Observed disabled feed empty|
+
+### Connection Center disclosure layout
+
+- 1–9. Existing owner access, consent, provider calls, data handling, and spending controls are unchanged. No new collection or services.
+- 10–14. Tested the actual components with simulated data in Chromium at 320, 390, 768 and 1280 CSS pixels. Checked matching header insets and no horizontal overflow with the reservation and delivery panels expanded. Tested keyboard disclosure and a simulated date check. Revocation is separated from routine actions. Physical iOS and live provider results remain unverified in this review.
+- 15–20. No new testimonials, performance promises, media, third parties, or operating regions. Existing provider permission and privacy requirements still apply.
+
+Connection Center follow-up (items 1–20 above). The owner view now reports local token format problems separately and reloads status after a failed manual check. The additional status read makes no provider call. Tested synthetic absent, malformed, wrapped and bare values. No change to roles, data retention, payment behavior, or live approval requirements. Live provider acceptance remains unverified.
+
+Owner credential diagnostics follow-up. Reviewed checks 1–20 for Connection Center and its setup script. Only the existing authenticated owner receives static diagnostic categories. No new signed-out routes, trackers, permissions, public data, media, billing or reservation actions. Local helper requires an unambiguous gym match. Synthetic formats and simulated account selection tested. Live member token support remains unverified.
+
+PushPress gym response correction. Reviewed items 1–20 for the existing owner-only reservation integration. The handler matches the returned gym UUID to the member session before showing the company name. No new provider calls, stored profile fields, client permissions, public surfaces, or commercial changes. Mock checks cover four reads and early rejection on missing or mismatched gym IDs. Live comparison remains pending.
+
+Owner schedule checks (items 1–20). Existing private reads now normalize explicit offsets and epoch timestamps and surface field-specific errors from a fixed list. Unzoned times and inconsistent Pacific dates stop execution. No new requests, personal values in diagnostics, public routes, grants, billing, tracking or assets. Synthetic checks cover date boundaries, reservation validation and write prevention. Live provider data remains unverified.
+
+Pacific schedule boundary follow-up (items 1–20). The owner-only schedule read requests both UTC dates in one call. Only exact CrossFit starts on the selected Pacific day are eligible or shown. No extra calls, persistent schedule data, permissions, tracking, billing or public routes. Synthetic tests cover neighboring dates, evening sessions, both DST transitions, year rollover and duplicate matches. Live comparison remains pending.
+
+Reservation ownership follow-up (checks 1–20). Authenticated owner can still see the validated gym and schedule on a failed reservation check. No unverified booking, raw ID, or approval control is included. Both reads require an exact member match and an independently verified gym. No added provider calls, permissions, persistence, public surfaces, payments or third parties. Synthetic tests cover other dates, missing and conflicting identifiers, and failed confirmation. Live provider comparison remains pending.
+
+Reservation provider interface and clock correction. Reviewed items 1–20 for owner-only Connection Center. No new public routes, client credentials, grants, commercial content, billing or tracking. The existing schedule is cross-checked server-side. Where a member ID is missing, at most two extra class-detail lookups per reservation-list pass compare reservation and user UUIDs transiently without names, logging, or retention. Verify provider authorization and live identifiers before enabling. Synthetic second-provider tests cover claim and completion. Production remains single-provider.
+
+Workout reservation display and cancellation consent. Checks 1–9: Studio access unchanged. The server binds consent to a cancellation or the active replacement. Explicit penalty and payment guards remain in force. Missing optional late metadata alone no longer prevents cancellation under the owner policy. Checks 10–14: simulated Chromium cards at 320, 390, 768 and 1280 CSS pixels keep Change, Cancel and Skip in one row with 44px targets. Previous time remains during a change, failures prompt verification. Tests cover late confirmation, skips and penalty blocks. Checks 15–20: no public claims, assets, billing, tracking or additional data collection. Physical device and live penalty-free acceptance remain unverified.
+
+Workout deadline compatibility. Rechecked the existing owner-only flow against items 1–20. Signed minute offsets are interpreted as lead times before the start. The worker recognizes explicit false encodings, rejects unclear warnings and uses fixed diagnostic categories. No raw provider values in logs or new public routes, data, consent requirements or external calls. A live reschedule confirmed cancellation and replacement in order. No fee-bearing scenarios tested live.
+
+## Admin navigation and queue controls · 2026-12-29
+
+Private owner tools in the existing US family app. Checked direct entry in Chromium at 375px with synthetic owner, builder and guest sessions. Both routes redirected guests to login and builders to All Apps without provider or queue reads. Keyboard expansion and narrow reflow passed for owner examples. No live provider actions in browser testing. Each column covers the changed surface only.
+
+| Check | All Apps and login | Connection Center | External Accounts and Workout | Message Bus and Ask |
+|---|---|---|---|---|
+| 1 Privacy | Observed existing notice link | Observed two panels removed | Observed same provider and secret boundary | Observed owner-only metadata |
+| 2 Terms | Observed same login | Observed unchanged consent | Verify provider authorization before enablement | Observed existing pairing scope |
+| 3 Storage | Observed same session | Observed no new storage | Observed server secret retained | Observed replay time on existing event until deletion |
+| 4 Cookie consent | N/A no new cookies | N/A no new cookies | N/A no new cookies | N/A no new cookies |
+| 5 Refunds | N/A no purchase change | N/A no purchase | N/A no purchase | N/A no purchase |
+| 6 Form consent | Observed generic sign-in | Observed OAuth unchanged | Observed explicit enable and revoke | Observed replay confirmation |
+| 7 Data | Observed restricted links | Observed fewer reads | Observed no library credential input | Observed no questions or leases, job IDs visible only to owner |
+| 8 Analytics | Observed no new tracking | Observed no new tracking | Observed no new tracking | Observed no new tracking |
+| 9 Embeds | Observed existing sign-in | Observed no new embeds | N/A internal library link | N/A no embeds |
+| 10 Accessibility | Verify screen reader | Verify focus order | Observed keyboard disclosure | Observed status and error regions |
+| 11 Alt | Observed icons hidden | N/A removals | Observed text titles | N/A text controls |
+| 12 Contrast | Verify rendered states | Verify rendered states | Verify warning colors | Verify focus contrast |
+| 13 Keyboard | Observed native links | Verify tab order | Observed Enter expands | Observed Enter expands |
+| 14 Labels | Observed separate destinations | Observed remaining controls unchanged | Observed read check and revoke labels | Observed explicit delay and replay labels |
+| 15 Reviews | N/A none | N/A none | N/A none | N/A none |
+| 16 Claims | Observed neutral sign-in | Observed no queue claims | Observed KCLS disconnected | Observed snapshot limit and eligibility labels |
+| 17 Business | Verify existing operator details | Verify existing operator details | Verify existing operator details | Verify existing operator details |
+| 18 Assets | Observed existing Lucide package | N/A no additions | N/A no additions | N/A no additions |
+| 19 Law | Verify existing jurisdiction review | Verify before expanding access | Verify provider requirements | Verify before expanding roles |
+| 20 Other | Observed return path tests | Observed separate clients | Observed no KCLS automation or reservation replay | Observed simulated owner isolation, lease and replay tests |
+
+### 2026-12-29 · Family OS migration
+
+All Apps and sign-in retain the generic guest surface. Studio checks the catalog before opening the adult household planner. Local Chromium checks used simulated guest, outsider and owner sessions on mobile and desktop. Verify live Google return and existing member catalogs separately.
+
+| Point | Directory and sign-in | Private planner |
+|---|---|---|
+| P1 Privacy | Observed · storage notice updated | Observed · local backup disclosure |
+| P2 Terms | Observed · same login | Observed · same account terms |
+| P3 Storage | Observed · unchanged session | Observed · account-specific browser key until cleared |
+| P4 Consent | Observed · no new cookies | Observed · user saves, no ad storage |
+| P5 Refunds | N/A · no pricing change | N/A · no transactions |
+| P6 Forms | Observed · same Google flow | Observed · local inputs and confirmed import |
+| P7 Minimization | Observed · no records on card | Observed · optional age and location, local clear |
+| P8 Tracking | Observed · no new tracker | Observed · no record telemetry |
+| P9 Embeds | Observed · internal link | Observed · no legacy fonts or iframe |
+| P10 Accessibility | Observed · existing card | Verify · mobile reflow tested, screen reader pending |
+| P11 Alt text | Observed · decorative icon | Observed · names alongside emoji |
+| P12 Contrast | Observed · existing palette | Verify · dark labels, manual state audit pending |
+| P13 Keyboard | Observed · link | Observed · native form and Escape dismissal |
+| P14 Labels | Observed · internal destination | Observed · named actions and destructive confirmations |
+| P15 Reviews | N/A · none added | N/A · empty plan |
+| P16 Claims | Observed · functional summary | Observed · browser-only scope disclosed |
+| P17 Business | Observed · existing footer | Observed · return to directory help |
+| P18 Rights | Observed · existing icon | Observed · native controls and emoji |
+| P19 Jurisdiction | Verify · existing regional review | Verify · reassess before child-directed or hosted storage |
+| P20 Other | Observed · exact return allowlist | Verify · shared-device storage readable outside app and old origins inaccessible |
+
+## Account storage, scheduling and notifications · 2026-12-29
+
+Private account features for signed-in family organizers and Studio owners. No new public route or vendor. Browser checks used mock responses at 360 and 1280 px. Database tests used synthetic accounts. No real credential imports or provider actions. Existing unresolved jurisdiction and operator questions still apply. Each column covers only these changes.
+
+| Check | Directory bell and privacy page | Reminders | External Accounts and Workout | Message Bus |
+|---|---|---|---|---|
+|1 Privacy|Observed notice updated for markers|Observed schedule retention notice|Observed Vault import and deletion notice|Observed same job metadata|
+|2 Terms|Observed existing access|Observed same account|Verify gym permission before use|Observed existing worker grant|
+|3 Storage|Observed bounded refresh budget and per-account markers|Observed private schedules until delivered or canceled|Observed encrypted copy bound to registration|Observed existing eligibility timestamp|
+|4 Cookie consent|N/A no new cookies|N/A no new cookies|N/A no new cookies|N/A no new cookies|
+|5 Refunds|N/A no commerce|N/A no commerce|N/A no commerce|N/A no commerce|
+|6 Forms|Observed explicit read and snooze|Observed repeat choice and cancel confirmation|Observed optional import and revoke|Observed explicit deferral|
+|7 Data|Observed guest exclusion and counts only|Observed owner isolation and cap|Observed service-only grants and deletion test|Observed owner and lease guards|
+|8 Analytics|Observed no new telemetry|Observed no new telemetry|Observed no token in response test|Observed no new telemetry|
+|9 Embeds|N/A native dialog|N/A native inputs|N/A existing server provider|N/A no embed|
+|10 Accessibility|Observed Escape and narrow reflow|Observed narrow form reflow|Observed narrow disclosure|Observed narrow scheduling controls|
+|11 Alt|Observed named bell and close|N/A text labels|N/A text button|N/A text controls|
+|12 Contrast|Verify badge in device themes|Verify native time picker|Verify disabled state|Verify focus contrast|
+|13 Keyboard|Observed dialog dismissal|Verify iOS picker|Observed native button|Observed native select|
+|14 Labels|Observed read and undo|Observed Pacific time and skip explanation|Observed separate server setting disclosure|Observed explicit delay units|
+|15 Reviews|N/A none|N/A none|N/A none|N/A none|
+|16 Claims|Observed saved library items wording|Observed occurrence semantics|Observed no renewal claims|Observed eligibility distinct from execution|
+|17 Business|Verify existing details|Verify existing details|Verify existing details|Verify existing details|
+|18 Rights|Observed existing Lucide icons|N/A no new assets|N/A no new assets|N/A no new assets|
+|19 Local laws|Verify existing audience assessment|Verify retention requirements|Verify provider terms|Verify before widening roles|
+|20 Other|Observed no browser push, source RLS retained|Observed active repeats skipped|Observed no client secret input|Observed no reservation delay or replay|
+
+Source-by-source boundary for the bell, with checks 1–20 as in the directory column above. Library Tracker counts saved deadlines and ready items only. Benefits Hub keeps its owner policy. Rental Brain uses Google-gated rental reminders and lease dates, with no addresses. Workout uses visible upcoming reservation exceptions and respects disabled settings. The private adapter reports only owner-level credential and stopped work counts. Reminders count active due items. No app content enters browser storage through this feature.
+
+## 2026-12-29 · Client-specific OAuth grants
+
+Reassessed the 20 checks in the December 28 owner OAuth matrix separately for Connection Center, Google return, each listed read tool and gym import. Prior findings carry forward. No new provider, permission, data projection, retention period, monetization, public listing, static content, game or tracking change. Workout scheduling changed only in a synthetic test.
+
+- 3, 6, 7, 9 and 14 observed for Connection Center and Google return. Local production build in clean Chromium at 390 and 1280 px showed sign-in for direct access, malformed requests and valid synthetic requests. Only a valid request populated tab consent. Display name and callback come from fixed registration data. Consent choices remain unchecked. Database tests exercise grant isolation and renewal across migration.
+- 7 and 20 observed for each read scope at the grant boundary. Registration stays owner-only and read-only. A second registration exists only in a disposable test. Previous field and vendor review findings remain in force.
+- Verify live Google return, signed-in keyboard and screen reader flow, deployed renewal and disconnect, host logging and provider terms. No real authorization or provider request during local review.
+
+### 2026-12-29 · Little Wins Arcade · Memory Match sizes
+
+Public family game including children. Catalog, embedded player and direct free/timed entry share the same static game. No changes to accounts, routes or other games. Scoped review against the existing Arcade record.
+
+- 1–2 Observed · Same local play and site notices. No new terms or collection.
+- 3–4 Observed · Selection exists only in the running game. No new storage or consent path.
+- 5–6 N/A · Free play without purchase, submission or permission request.
+- 7–9 Observed · Board size, flips and timer stay in memory. No new requests, analytics or embeds.
+- 10 Observed · Native grouped buttons with pressed state, status updates and untimed option. Verify physical phone and screen reader behavior.
+- 11 Observed · Named card faces, plain text free square and decorative glyphs hidden from assistive technology.
+- 12 Verify · Plum and white selected state with gold inset ring. Check rendered focus, contrast and zoom on device.
+- 13–14 Observed · Native keyboard controls with visible sizes and a new-round group label. Verify embedded focus traversal.
+- 15 N/A · No reviews.
+- 16 Observed · Node game tests check 8, 12 and 18 distinct pairs, replay and timed reset.
+- 17 Verify · Existing operator and support review unchanged.
+- 18 Observed · Unicode symbols rendered by system fonts. No new downloaded assets.
+- 19 Verify · Existing child audience and jurisdiction review still applies.
+- 20 Observed · Fixed sizes only, no new user content, vendor or private data access.
+
+### 29 December 2026 — Plush Claw countdown, glass guard and trophies
+
+Affected public surfaces: signed-out direct and embedded Plush Claw (both trailing slash variants), and shared Privacy & help notice. Arcade catalog and All Apps entry unchanged.
+- 1–4: Privacy notice and collection dialog now disclose local browser toy variant counts, shared-device visibility and removal; no account, cookies, tracking or consent inputs added. Existing legal review remains open.
+- 5–6: N/A free gameplay; no purchases, forms or permissions.
+- 7–9: Only anonymous known toy varieties and counts stored in a single local key; explicit clear and browser storage removal, no new vendor, transmission or tracking. Storage denial gracefully retains session memory. Existing host logging verification remains.
+- 10–14: Native trophy and close buttons, focus return, Escape closes collection, status and numeric timer, keyboard/touch aim and pause, collection freezes countdown, clear requires confirmation. Canvas has a named plan-view alternative; verify physical-device, contrast and nonvisual spatial play.
+- 15–16: No reviews or claims of exact physics; actual physical chute deliveries increment trophies; 22 toys and 30-second countdown are simulation values, same guard and cabinet dimensions in both views.
+- 17–20: Operator, original artwork and local dependencies unchanged, no new data recipients, payments or private assets; children's privacy and jurisdiction review remain pending.
+Privacy & help separately reassessed checks 1–9 and 15–20: only descriptive notice changed, no storage added on the notice page, no new recipients, claims beyond implemented behavior, payments or assets. Checks 10–14: existing semantic paragraphs and navigation retained.
+
+### 2026-12-29 · Arcade covers and control layout
+
+Scope includes the signed-out family Arcade at /games/, its legacy redirect, 26 visible games, and 11 unlisted direct entries. The directory link, authentication, route visibility, player transport, site notice and access boundaries stay the same. Each entry was reviewed against the existing Arcade checklist. The following findings apply across the catalog and games.
+
+- 1–4, 6–9 observed. Local WebP files and interface changes introduce no new form, permission, storage, cookies, trackers, embeds or recipients. The collection storage note, story retention notice and optional room disclosure remain. The browser pass used local play without invitations.
+- 5 N/A. No purchase flow. 15–16 observed. No reviews or benefit claims added. The 26 listed games retain their search eligibility and hidden games stay excluded.
+- 10–14 observed. Titles name the cards, decorative art uses empty alternatives, and captions sit on opaque white. Keyboard focus, reduced motion, button labels, game-specific clues and results remain. Checked signed-out direct starts at 390 and 1280 CSS pixels in Chromium with WebGL disabled, including both memory modes. Verify actual device zoom, assistive technology, nonvisual play and later game states separately.
+- 18 observed. Original AI-generated 3D-style illustrations, exported as 37 local WebP covers. No family media, third-party artwork or new dependencies. These are illustrations, not gameplay screenshots.
+- 17, 19–20 verify. Existing operator, jurisdiction and child-audience review items stand. No change to account, payment, invite or hosting practices.
+
+## 2026-12-29 · Scoped assistant operations
+
+Adult Google Studio owner only. This review applies separately to the Connection Center and Google return, gym feed and status, Reminders, Shopping and Rental Brain. Public access remains limited to the privacy notice, discovery metadata and sign-in. No directory, game, payment, child-facing or widget changes.
+
+| Check | Consent and return | Workout | Reminders | Shopping | Rental Brain |
+|---|---|---|---|---|---|
+| 1 Privacy | Observed updated OAuth notice | Observed status disclosure | Observed additions | Observed additions | Observed lease and finance disclosure |
+| 2 Terms | Verify client terms before adding providers | Verify feed reuse | Observed prior terms | Observed prior terms | Verify onward use |
+| 3 Storage | Observed existing tab request and grants | Observed metadata audit | Observed hashed receipts | Observed hashed receipts | Observed hashed receipts |
+| 4 Tracking consent | N/A no new tracking | N/A same | N/A same | N/A same | N/A same |
+| 5 Refunds | N/A no purchase | N/A same | N/A same | N/A same | N/A ledger only |
+| 6 Forms | Observed unchecked choices and denial | Observed independent selections | Observed separate add | Observed separate add | Observed four separate choices |
+| 7 Minimization | Observed existing grants unchanged | Observed no correction text | Observed title and date | Observed title only | Observed no tenant contacts |
+| 8 Analytics | Verify vendor logs | Observed no payload in audit | Observed same | Observed same | Observed same |
+| 9 Embeds | Observed pinned redirect | N/A JSON | N/A JSON | N/A JSON | N/A JSON |
+| 10 Accessibility | Observed 390 and 1280 pixel layouts, verify screen readers | N/A no UI change | N/A same | N/A same | N/A same |
+| 11 Alternatives | N/A no images | N/A same | N/A same | N/A same | N/A same |
+| 12 Contrast | Verify existing component colors | N/A no visual change | N/A same | N/A same | N/A same |
+| 13 Keyboard | Observed Space and Enter in synthetic account | N/A no fields | N/A same | N/A same | N/A same |
+| 14 Labels | Observed read and add legends | Observed status label | Observed add label | Observed add label | Observed expense effect |
+| 15 Reviews | N/A no reviews | N/A same | N/A same | N/A same | N/A same |
+| 16 Claims | Observed expiry and disconnect limits | Observed waitlist distinction | Observed receipt outcomes | Observed receipt outcomes | Observed estimate caveats |
+| 17 Operator | Verify existing details | Verify same | Verify same | Verify same | Verify same |
+| 18 Rights | N/A no new assets | Verify gym rights | N/A no new assets | N/A same | N/A same |
+| 19 Local laws | Verify applicable jurisdictions | Verify activity data | Verify personal data | Verify personal data | Verify property data |
+| 20 Other | Verify live reconsent and renewal | Observed no bookings | Observed duplicate guard | Observed add only | Observed owner checks and ledger-only effect |
+
+Tested with isolated SQL fixtures, SDK and local Chromium with synthetic auth. No live additions or real tenant data used. Verify actual client support for optional scope requests before retiring any paired clients.
+
+### 2026-12-29 · Ask placement
+
+- All Apps — Ask stays behind a signed-in, loaded Studio catalog. Mira still requires its own catalog entry. The header no longer contains Ask.
+- Today’s Workout — the empty mount moved below the content. The Studio check still precedes rendering and the static page contains no question or account data.
+- Both surfaces — checks 10–14 cover the visible Ask label, decorative sparkle, white text on dark teal, focus outline and native dialog. Local Chromium with auth unavailable showed no Ask on either route. A component fixture at 320, 390 and 1280 CSS pixels verified spacing, Enter, Escape and focus return. Live account and iOS checks remain open. Checks 1–9 and 15–20 retain the existing findings for each surface. No change to forms, requests, storage, providers, payments, claims or content rights.
+
+### Today’s Workout · December 29, 2026 · Day results
+
+The signed-in Studio owner sees previously saved entries for the selected Pacific date. Direct entry, login, the directory, games and the protected gym feed are unchanged. The static page contains the renderer only. Synthetic regression coverage exercises the disabled state, date matching and escaping.
+
+| Check | Day result review |
+|---|---|
+| 1 Privacy | Observed — same private log purpose and recipients. |
+| 2 Terms | N/A — no change to agreements. |
+| 3 Cookies | Observed — no additional storage. |
+| 4 Consent | N/A — no optional cookies added. |
+| 5 Refunds | N/A — no purchase. |
+| 6 Forms | Observed — read-only card, existing logging form unchanged. |
+| 7 Minimization | Observed — reuses owner-scoped logs without another request. |
+| 8 Analytics | Observed — no new events. |
+| 9 Embeds | Observed — result text stays outside Ask and the gym feed. |
+| 10 Accessibility | Verify — headings and wrapping provided, check zoom on device. |
+| 11 Alt text | N/A — text only. |
+| 12 Contrast | Observed — dark green on pale green with explicit division text. |
+| 13 Keyboard | Observed — no additional focus targets. |
+| 14 Buttons | N/A — no new actions. |
+| 15 Reviews | N/A — private entries only. |
+| 16 Claims | Observed — verbatim user input, no inferred performance or sync success. |
+| 17 Business | N/A — operator unchanged. |
+| 18 Rights | N/A — no additional assets. |
+| 19 Local laws | Verify — existing jurisdiction review remains open. |
+| 20 Other | Verify — escaped text and existing Studio owner policy. Live account switch and device checks pending. |
+
+### 2026-12-30 · Meal Planner and All Apps
+
+Private family tool on the main origin. The directory replaces an authorized legacy destination once. Direct entry uses Session and repeats the Studio catalog check. Browser tests used synthetic identities and local storage. Verify hosted OAuth and actual grants separately.
+
+| Check | Meal Planner | All Apps |
+|---|---|---|
+| 1 Privacy | Observed local storage notice in backup controls | Observed existing footer unchanged |
+| 2 Terms | Observed existing account terms unchanged | Observed unchanged |
+| 3 Storage | Observed account-specific local records until site data cleared | Observed no new storage |
+| 4 Consent | N/A no new optional cookies | N/A unchanged |
+| 5 Refunds | N/A no sale | N/A no new offer |
+| 6 Forms | Observed user-selected backup and confirmation | N/A no new fields |
+| 7 Minimization | Observed device-only plans and history, no records in links | Observed authorized card only |
+| 8 Tracking | Observed no added tracker | Observed no added tracker |
+| 9 Embeds | Observed old external fonts and login removed | Observed internal destination |
+| 10 Accessibility | Observed 360px layout, verify screen reader | Observed standard tile |
+| 11 Alternatives | Observed text recipe names | Observed titled card |
+| 12 Contrast | Verify focus and contrast on devices | Verify tile on devices |
+| 13 Keyboard | Observed native selects and forms, verify full tab sequence | Observed existing link control |
+| 14 Labels | Observed explicit delete and restore prompts | Observed destination name |
+| 15 Reviews | N/A none | N/A none |
+| 16 Claims | Observed no nutrition claims | Observed descriptive label |
+| 17 Operator | Verify existing support details | Verify existing support details |
+| 18 Rights | Observed starter recipes from previous deployment, verify rights before broader release | Observed existing icon |
+| 19 Jurisdiction | Verify before audience expansion | Verify before audience expansion |
+| 20 Other | Observed browser storage readable locally. No automatic cross-origin transfer. Starter recipe assets are public. | Observed legacy card replaced after catalog check |
+
+### Solar Rush Pinball · 30 December 2026
+
+Public family audience including children. Arcade now shows 27 cards. The other titles in the inventory include hidden direct routes. Checked both pinball rewrites, the built module, local assets and player wiring. Shared operator and jurisdiction questions in the main review remain open.
+
+Star Rush and audio update, 30 December 2026. Rechecked the Arcade column below for the signed-out game at `/games/pinball`, `/games/pinball/` and its same-origin player. Only this game's files and behavior changed. The catalog, legacy redirect, directory count, sign-in, other games, private data and APIs remain unchanged. The directory column retains its original findings.
+
+|Check|Directory|Arcade catalog, player and direct pinball|
+|---|---|---|
+|1 Privacy notice|Observed count-only edit|Verify the shared notice covers the browser best score. No new recipients or data purposes.|
+|2 Terms|No new terms|Observed no registration, uploads or acceptance flow. Existing operator review remains open.|
+|3 Cookie notice|No new storage|Observed only the existing numeric solarBest in browser storage. Verify notice treatment.|
+|4 Consent|No change|Verify local score retention choice by jurisdiction. No ads or optional tracking added.|
+|5 Refund policy|No inputs added|N/A. Free game without transactions.|
+|6 Form consent|N/A|N/A. No forms, microphone, recordings or permission prompts.|
+|7 Minimization|No new data|Observed score visible across the browser profile until site data is cleared. Sound and current play stay in memory. Denied storage permits play.|
+|8 Analytics|No new events|Observed local requests only in browser tests. Verify hosting logs separately.|
+|9 Embeds|Existing Arcade link|Observed same-origin player, bundled Three.js and browser audio. No new vendor or media requests.|
+|10 Accessibility|Existing card|Observed pause, mute, visible callouts and reduced effects. Verify assistive play and physical devices. WebGL 2 required.|
+|11 Alternatives|Count is text|Observed named canvas and controls, decorative icons hidden. Full nonvisual gameplay remains open.|
+|12 Contrast|Unchanged styles|Observed high-contrast HUD text on dark panels. Verify small labels over neon effects on device.|
+|13 Keyboard|Existing link|Observed key launches, simultaneous arrows, pause, resume and replay. Verify screen-reader focus and zoom.|
+|14 Labels|Observed updated count|Observed separate named flippers, Nudge, launch, sound state and exit.|
+|15 Reviews|None added|N/A. No reviews or testimonials.|
+|16 Claims|Count checked by tests|Observed unchanged card matches orbit and multiball. Scoring checks cover stars, jackpot, bonus and replay.|
+|17 Business details|Unchanged|Verify existing shared operator and contact information. No new claims.|
+|18 Rights|No new assets|Observed original procedural artwork and synthesized effects. Existing Three.js license. No outside recordings.|
+|19 Local law|No audience change|Verify child-directed storage, accessibility requirements and operator jurisdiction with counsel.|
+|20 Other risks|No auth changes|Observed bounded particle count, local audio graph, independent pointer release and embedded exit. Verify mobile performance and actual speaker balance.|
+
+Local evidence. Chromium with virtual touch and WebGL tested the built page from 320×568 through desktop and landscape, including two flippers at once, launch cancellation, perfect release, mute and pause, keyboard play and embedded exit. A reduced-motion three-ball run with storage and audio unavailable reconciled the total and restarted. Offline Web Audio probes produced nonzero stereo output for the tested cues and a combined impact burst. Regression coverage lives in `tests/pinball.test.js`. Physical iOS, assistive technology and hosting settings remain unverified.
+
+### 2026-12-30 · Workout score submission
+
+Studio workout form only. No directory, signed-out route, payment, tracking or other app changes. Server verifies user, owner, enabled workout settings, active binding and daily limit. Only service role can invoke score gate. Explicit Log sends workout fields and entry to OpenAI for interpretation and saves entry to PushPress notes. Check scores reads own entries only. No new local storage. Run metadata contains request ID, time, outcome and count, pruned on subsequent starts. Keyboard controls and status text supplied. Signed-out deployment, assistive technology, gym-specific units/divisions and live writes still need verification.
+
+### Workout score history · 2026-12-30
+
+Owner-only Workout reads and post-write checks persist the member’s returned scores and comments per date, replacing that date on subsequent checks. Account deletion cascades. Server writes only, owner RLS and enabled workout settings required. No changes to signed-out surfaces, billing, notifications, model inputs or browser storage. Existing escaped daily cards and log history render the snapshot. Verified anonymous database access denied. Signed-in mobile rendering needs confirmation.
+
+### 31 December 2026 — Splendor QA branch merged with current main
+
+Affected surfaces: signed-out `/games/splendor/` after merging current `main`, including the 30 December Arcade cover and simpler Splendor control copy. Reassessed checks 1–20 for Arcade/Splendor: (1–9, 15–20) local play and the optional relay boundary are unchanged; catalog art remains the local Splendor cover from main; (10–14) setup targets, host Start match sheet close, Menu/score-line clearance, portrait Noble framing, reserved-count wrapping, press feedback and reduced-motion reset were rechecked on the merged build. After the privacy chip was removed on main, portrait Table framing was pulled back so gem stacks stay clear of the dock. Keyboard, physical devices and screen readers remain unverified. No personal data was used.

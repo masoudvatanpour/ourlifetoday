@@ -42,10 +42,11 @@ test('tasks span years, including urgent and overdue; private route requires aut
  const t=[{done:false,due_date:'2027-01-01',priority:'normal'},{done:false,due_date:'2026-01-01',priority:'normal'},{done:false,priority:'urgent'},{done:true,priority:'urgent'}];
  assert.equal(attentionTasks(t,'2026-12-21').length,2);
  assert.equal(returnRoute('/benefits/'),'/benefits');
- const app=readFileSync('src/App.jsx','utf8');assert.ok(app.indexOf('if (!supabaseUser)')<app.indexOf("if (page === 'benefits')"));
+ const app=readFileSync('src/App.jsx','utf8');
  assert.match(app,/path="\/benefits" element={<Session page="benefits"/);
  const guest=prioritizePersonalApps({signedIn:false,training:false,studio:[]});
  assert.ok(!guest.personalApps.some(app=>app.href==='/benefits'));
  const member=prioritizePersonalApps({signedIn:true,training:false,studio:[]});
- assert.ok(member.personalApps.some(app=>app.href==='/benefits'));
+ assert.match(app,/<OwnerOnly userId=\{supabaseUser.id\}><Benefits/);
+ assert.ok(!member.personalApps.some(app=>app.href==='/benefits'));
 });

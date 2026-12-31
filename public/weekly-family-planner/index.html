@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weekly family planner</title>
+<link rel="stylesheet" href="/back-bar.css">
+<style>
+*{box-sizing:border-box}body{background:#f5f8f4;color:#162c24;font:1.05rem/1.55 system-ui;margin:0}
+main{max-width:50rem;margin:auto;padding:clamp(1rem,4vw,2.5rem)}
+nav,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.7rem}
+a{color:#145440;font-weight:700;text-underline-offset:.22em}
+button{background:#154f40;color:white;padding:.8rem 1.2rem;border:0;border-radius:2rem;font:inherit;font-weight:700;cursor:pointer}
+h1{font-size:clamp(2.2rem,6vw,3.5rem);letter-spacing:-.045em;line-height:1.06;margin:2rem 0 1rem}
+section{border:1px solid #b4cbbb;border-radius:1.2rem;background:white;overflow:hidden;margin:1.5rem 0}
+h2{font-size:1.25rem;padding:1rem;margin:0;background:#dcf4a5}
+table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:left}
+th,td{border:1px solid #b4cbbb;padding:.6rem;overflow-wrap:anywhere}
+th:first-child{width:20%}td{height:4rem}tbody th{background:#f6faf5}
+aside{padding:0 1rem}footer a{padding:.6rem 0}
+@media(max-width:480px){th,td{font-size:.86rem;padding:.32rem}th:first-child{width:22%}}
+@media print{body{background:white;font-size:11pt}main{padding:0}nav,footer,.example{display:none}h1{font-size:24pt;margin:0}td{height: .68in}section{break-inside:avoid}}
+</style>
+<script type="module" src="/src/app-menu.js"></script>
+</head>
+<body><header class="olt-back-bar olt-light"><strong class="olt-app-title">Weekly family planner</strong><a class="olt-back" href="/apps/">← Back to All Apps</a><button type="button" class="olt-menu-toggle" aria-label="Open app menu" popovertarget="olt-app-menu">
+  <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+</button>
+<div id="olt-app-menu" popover="auto" role="navigation" aria-label="App menu">
+  <a href="/apps/#account">Account menu</a>
+</div></header><main>
+<nav style="justify-content:flex-end"><button hidden id="print">Print planner</button></nav>
+<h1>Weekly family planner</h1>
+<p>Start with the busiest day. Write down what has a fixed time, who will handle it and what needs to be ready the night before. Leave a little space for changes.</p>
+<p class="example"><strong>Example for Tuesday</strong> · Library pickup at 4 pm · Sam · Put the returns by the door on Monday night.</p>
+<section>
+<h2>Week of __________________</h2>
+<table aria-label="Family schedule">
+<thead><tr><th scope="col">Day</th><th scope="col">Plans &amp; times</th><th scope="col">Who</th><th scope="col">Prep ahead</th></tr></thead>
+<tbody>
+<tr><th scope="row">Mon</th><td></td><td></td><td></td></tr>
+<tr><th scope="row">Tue</th><td></td><td></td><td></td></tr>
+<tr><th scope="row">Wed</th><td></td><td></td><td></td></tr>
+<tr><th scope="row">Thu</th><td></td><td></td><td></td></tr>
+<tr><th scope="row">Fri</th><td></td><td></td><td></td></tr>
+<tr><th scope="row">Sat</th><td></td><td></td><td></td></tr>
+<tr><th scope="row">Sun</th><td></td><td></td><td></td></tr>
+</tbody></table>
+<aside><p><strong>One goal for the week</strong> _____________________________</p>
+<p><strong>What can wait?</strong> __________________________________</p></aside>
+</section>
+<p class="example">Print a fresh copy each week. For tasks that need a reminder, sign in to <a href="/parent/reminders">Reminders</a>. Use <a href="/goals">Family Goals</a> to check in on a shared routine.</p>
+<footer><a href="/apps/">All apps</a><a href="/privacy/">Privacy &amp; help</a></footer>
+</main>
+<script>const button=document.getElementById('print');button.hidden=false;button.onclick=()=>window.print();</script>
+</body></html>

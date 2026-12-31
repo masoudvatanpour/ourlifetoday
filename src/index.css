@@ -88,18 +88,63 @@ small, .text-gray-400, .text-gray-500 { color: var(--muted); }
 .exit { margin-top: auto; }
 .workspace { margin-left: var(--rail); }
 .entry-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
-  padding: calc(12px + env(safe-area-inset-top)) var(--gutter) 12px;
+  padding: calc(8px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
   background: white;
   border-bottom: 1px solid var(--line);
 }
-.workspace .entry-bar { justify-content: flex-end; }
-.workspace .entry-bar .brand { display: none; }
-.entry-bar .ask-launch, .directory .ask-box button { background: #e4f1e7; color: var(--green); }
+.entry-bar .brand {
+  justify-content: flex-start;
+  text-align: left;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+.entry-bar a.brand {
+  padding: 0;
+  gap: 9px;
+  font: 800 19px/1.2 var(--font-display);
+}
+.entry-bar .brand span { flex: none; }
+.entry-bar.app-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(44%) 44px;
+  gap: 8px;
+  flex: none;
+}
+.entry-bar.app-header .apps-return {
+  grid-area: 1 / 2;
+  justify-self: end;
+  text-align: center;
+  min-height: 44px;
+  min-width: 0;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.entry-bar .apps-return svg { flex: none; }
+@media (max-width: 660px) {
+  .entry-bar.app-header .apps-return { padding-inline: 8px; }
+  .entry-bar .brand, .entry-bar a.brand { font-size: 16px; gap: 7px; }
+}
+@media (max-width: 420px) {
+  .entry-bar .apps-return svg { display: none; }
+  .entry-bar.app-header { gap: 6px; grid-template-columns: minmax(0, 1fr) fit-content(40%) 44px; }
+  .entry-bar.app-header .apps-return { padding-inline: 5px; font-size: 13px; }
+}
+@media (max-width: 360px) {
+  .entry-bar.app-header .brand:not(a) span { display: none; }
+}
+/* On desktop the rail already owns the upper-left app name. */
+.rail + .workspace .entry-bar .brand { display: none; }
+.directory .ask-box button { background: #e4f1e7; color: var(--green); }
 .directory .ask-box { background: #fff; color: var(--ink); border-radius: 16px; }
 .directory .ask-box :is(.ask-send,[aria-pressed=true]) { background: var(--green); color: white; }
 .content { max-width: 1120px; margin: auto; padding: 36px var(--gutter) 64px; }
@@ -228,7 +273,7 @@ body:has(dialog[open]) { overflow: hidden; }
 @media (max-width: 980px) {
   .workspace { margin: 0; }
   .workspace .entry-bar { justify-content: space-between; }
-  .workspace .entry-bar .brand { display: flex; }
+  .rail + .workspace .entry-bar .brand { display: flex; }
   .rail { flex-direction: row; width: 100%; inset: auto 0 0; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
   .rail .brand, .rail-label { display: none; }
   .nav-item { padding: 8px; }
@@ -304,7 +349,7 @@ body:has(dialog[open]) { overflow: hidden; }
 
 .site-links { display:flex; flex-wrap:wrap; gap:0 1.25rem; margin-top:2rem; }
 .site-links a, .sign-in-note a { color:#185541; font-weight:650; text-decoration:underline; text-underline-offset:3px; }
-.site-links a { padding:.7rem 0; font-size:.9rem; }
+.site-links a { display:inline-flex; align-items:center; min-height:44px; padding:.7rem 0; font-size:.9rem; }
 .sign-in-note a { display:inline-flex; align-items:center; min-height:var(--control-h, 44px); padding:.55rem 0; }
 .login-panel .sign-in-note { margin-top:1rem; font-size:.9rem; line-height:1.55; }
 
@@ -404,13 +449,11 @@ body:has(dialog[open]) { overflow: hidden; }
 .connection-empty { display:grid; gap:4px; color:var(--muted); }
 .connection-empty strong { color:var(--ink); }
 .connection-token { display:grid; gap:10px; border-color:#86b39a; }
-.connection-token p, .connection-footer, .connection-notice { color:var(--muted); font-size:.9375rem; }
+.connection-token p, .connection-notice { color:var(--muted); font-size:.9375rem; }
 .connection-center fieldset > label { min-height:44px; align-items:flex-start; }
 .connection-center input[type=checkbox] { width:21px; height:21px; flex-shrink:0; accent-color:var(--green); }
 .connection-center input:not([type=checkbox]), .connection-center select { min-height:44px; max-width:100%; }
 .connection-full-width { grid-column:1/-1; }
-.connection-footer { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-top:28px; border-top:1px solid var(--line); padding-top:14px; }
-.connection-footer a { display:inline-flex; min-height:44px; align-items:center; text-decoration:underline; color:var(--green); font-weight:600; }
 @media(min-width:800px) { .connection-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:480px) {
   .connection-center { padding-top:24px; }
@@ -433,16 +476,59 @@ body:has(dialog[open]) { overflow: hidden; }
 .route-skeleton i:last-child { width:65%; }
 .route-loading :is(.primary,.olt-quiet) { min-height:44px; }
 
-/* Native date controls have a larger intrinsic width on iOS. Reserve their
-   own grid track rather than allowing the adjacent submit button to overlap. */
-.reminder-add-form { display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end; }
-.reminder-add-form .reminder-title-field { grid-column:1/-1; }
-.reminder-add-form label { min-width:0; }
-.reminder-add-form input { min-width:0;max-width:100%;box-sizing:border-box; }
-.reminder-add-form input[type=date] { appearance:none;-webkit-appearance:none;display:block;min-height:48px; }
-@media(max-width:480px) {
-  .reminder-add-form { grid-template-columns:minmax(0,1fr); }
-  .reminder-add-form .primary { width:100%; }
+/* Keep the native date picker inside its track on iOS. */
+.reminder-add-form {
+  display:grid; grid-template-columns:minmax(0,1fr) 156px 44px;
+  gap:8px; align-items:center; padding:12px;
+}
+[data-reminder-list]:not(:empty) + .reminder-add-form { border-top:1px solid var(--line,#dde6e0); }
+.reminder-add-form input { min-width:0; width:100%; box-sizing:border-box; height:44px; padding:8px; font-size:16px; }
+.reminder-add-form .primary { min-width:44px; min-height:44px; padding:0; justify-content:center; }
+.reminder-date { min-width:0; position:relative; }
+.reminder-date span { position:absolute; top:-.55rem; left:8px; padding:0 4px; background:white; color:#46554f; font-size:.75rem; font-weight:600; line-height:1rem; }
+.reminder-add-form input[type=date] { display:block; appearance:none; -webkit-appearance:none; padding:8px 5px 4px; }
+.reminder-completed { margin-top:26px; }
+.reminder-completed h2 { margin:0 0 8px 4px; color:#52625b; font-size:1rem; font-weight:650; }
+.reminder-completed h2 span { margin-left:4px; font-weight:400; }
+.reminder-children { margin-left:24px; border-left:2px solid #dbe7e1; }
+@media(max-width:540px) {
+  .reminder-add-form { grid-template-columns:minmax(0,1fr) 44px; gap:12px 8px; }
+  .reminder-add-form > input { grid-column:1/-1; }
+}
+
+/* Desktop uses one row. Phones group the grip with the title above the actions. */
+.reminder-row { display:flex; gap:8px; align-items:center; padding:12px; }
+.reminder-desc { min-width:0; flex:1; order:2; }
+.reminder-heading, .reminder-controls { display:contents; }
+.reminder-grip { display:grid; place-items:center; color:#536375; user-select:none; }
+.reminder-grip:focus-visible { outline:2px solid #245c81; border-radius:8px; }
+.reminder-controls .reminder-delete { color:#ab2828; min-width:44px; min-height:44px; padding-inline:10px; }
+.reminder-confirm { display:flex; flex-wrap:wrap; align-items:center; gap:8px; order:3; max-width:55%; }
+.reminder-confirm span { flex-basis:100%; font-size:.9rem; }
+.reminder-desc { overflow-wrap:anywhere; }
+.reminder-controls .reminder-delete,
+.reminder-heading .reminder-grip,
+.reminder-controls .reminder-toggle { order:1; }
+.reminder-controls .reminder-expand,
+.reminder-controls .reminder-add-subtask { order:3; }
+.reminder-branch.reminder-dragging {
+  position:relative; z-index:20; background:white; border-radius:14px;
+  box-shadow:0 14px 32px rgba(20,40,25,.28), 0 3px 8px rgba(20,40,25,.18);
+  opacity:1 !important; cursor:grabbing; will-change:transform;
+}
+@media(max-width:640px) {
+  .reminder-row { flex-direction:column; align-items:stretch; gap:10px; }
+  .reminder-heading { display:flex; align-items:flex-start; gap:4px; min-width:0; }
+  .reminder-heading .reminder-grip { flex:none; margin:-10px 0 -10px -10px; }
+  .reminder-heading .reminder-desc { line-height:1.5rem; }
+  .reminder-controls { display:flex; flex-wrap:wrap; align-items:center; gap:4px; }
+  .reminder-confirm { max-width:100%; }
+  .reminder-controls .reminder-toggle, .reminder-controls .reminder-expand { min-width:44px; padding-inline:6px; }
+  .reminder-controls .reminder-add-subtask { padding-inline:8px; }
+  .reminder-controls .reminder-add-subtask { margin-left:auto; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .reminder-branch { transition:none !important; }
 }
 
 /* Family Goals single-screen board */
@@ -473,3 +559,73 @@ body:has(dialog[open]) { overflow: hidden; }
 .board-oneoff input { flex: 1; min-width: 0; border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 15px; }
 .board-oneoff button { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; color: var(--green); padding: 10px 12px; }
 .board-empty { padding: 18px 2px; color: var(--muted); font-size: 17px; }
+
+/* Owner tools in Connection Center share a single disclosure header and inset. */
+.connection-center > .connection-section,
+.connection-center > [aria-label="OAuth connections"] {
+  --inset: clamp(16px, 2vw, 22px);
+  margin: 16px 0;
+  padding: var(--inset);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.connection-center > .connection-section { padding: 0; }
+.connection-section > summary {
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  list-style: none;
+  padding: 16px var(--inset);
+  gap: 12px;
+  min-height: 60px;
+  border-radius: var(--radius-lg);
+  line-height: 1.45;
+}
+.connection-section > summary::-webkit-details-marker { display:none; }
+.connection-section > summary svg { flex: none; color: var(--green); }
+.connection-section[open] > summary svg { transform: rotate(180deg); }
+.connection-section > summary:hover { background: var(--quiet-hover); }
+.connection-subtitle, .connection-note, .connection-metrics dt { color: var(--muted); }
+.connection-body {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 18px;
+  padding: 18px var(--inset) 20px;
+  border-top: 1px solid var(--line);
+}
+.connection-body > button, .connection-proof > button { justify-self: start; }
+.connection-toolbar, .connection-check {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+}
+.connection-toolbar { justify-content: space-between; }
+.connection-toolbar > :first-child { flex: 1 1 240px; }
+.connection-toolbar [role=status] { margin-bottom: 6px; }
+.connection-note, .connection-metrics dt { font-size: .875rem; }
+.connection-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%,180px),1fr));
+  gap: 16px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--paper);
+}
+.connection-metrics dd { margin-top: 4px; font: 700 1rem/1.4 var(--font-body); letter-spacing: normal; }
+.connection-check { align-items: end; }
+.connection-check label { display:grid; min-width:0; gap:6px; font-size:.9rem; font-weight:600; }
+.connection-check input[type=date] { display:block; width:100%; min-width:0; height:46px; padding:8px 12px; font:400 1rem var(--font-body); box-sizing:border-box; }
+.connection-check .primary { min-height:46px; }
+.connection-activity, .connection-proof { display:grid; gap:8px; }
+.connection-activity, .connection-footer { border-top:1px solid var(--line); padding-top:16px; }
+.connection-center .connection-revoke { color:var(--danger); }
+.connection-section [role=alert] { color:var(--danger); }
+@media (max-width: 580px) {
+  .connection-toolbar, .connection-check { display:grid; grid-template-columns:minmax(0,1fr); }
+  .connection-subtitle { font-size:.9rem; }
+  .connection-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; padding:12px; }
+  .connection-metrics dt { font-size:.8125rem; }
+  .connection-metrics dd { font-size:.9375rem; }
+}

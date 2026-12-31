@@ -78,7 +78,7 @@ function paint(animate = false) {
       cells.filter((p) => p?.[0] === 'b').length;
   label(
     'log',
-    [match ? 'You play ' + names[match.side] : tally || (!last ? 'Two players · Select a piece' : ''), detail]
+    [match ? 'You play ' + names[match.side] : tally || (!last ? 'Two players' : ''), detail]
       .filter(Boolean)
       .join('   ·   '),
   );
@@ -215,9 +215,7 @@ $('undo').onclick = () => {
 $('options').onclick = () =>
   dialog(
     chess ? 'Chess' : 'Checkers',
-    chess
-      ? 'Take turns on this device or invite a friend. Tap a piece, then a marked square. White moves first.'
-      : 'Red moves first. Take a jump whenever possible and keep jumping with the same piece. Reach the far side to become a king.',
+    '',
     [
       ['Resume', close, 'hot'],
       [

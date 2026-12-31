@@ -29,3 +29,23 @@ test('reserve tab and picture-left tiles', () => {
   assert.match(agent, /request_reservation/);
   assert.match(agent, /cancel_reservation/);
 });
+
+test('reservation cards keep the last time until a change completes',async()=>{
+  const {runInNewContext}=await import('node:vm');
+  const date='2031-01-02', old={id:'demo',session_date:date,status:'booked',session_start:date+'T11:30:00-08:00'};
+  const current={...old};
+  const st={checkedAt:new Date(),sessions:[{date,starts_at:old.session_start,time_label:'11:30 AM'}],reservations:[current],lastConfirmed:{[date]:old}};
+  const render=runInNewContext(page.slice(page.indexOf('function canUndoSkip'),page.indexOf('function logPromptHtml'))+';reserveHtml',{window:{reserveState:st},tabsHtml:()=>'',esc:String});
+  const original=render();
+  assert.match(original,/reserve-actions/);
+  for(const status of ['cancel_requested','requested','booking']){
+    current.status=status;
+    current.session_start=date+'T17:30:00-08:00';
+    current.detail='Cancellation claimed by worker';
+    const html=render();
+    assert.match(html,/role="status">11:30 AM/);
+    assert.doesNotMatch(html,/queued|claimed|waiting for cancellation|5:30 PM/i);
+  }
+  current.status='booked';
+  assert.match(render(),/role="status">5:30 PM/);
+});

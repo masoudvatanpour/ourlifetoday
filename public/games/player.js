@@ -70,12 +70,6 @@
   const stage = document.querySelector('body > main, body > .wrap');
   if (window.frameElement?.closest('#player')) {
     root.classList.add('embedded');
-  } else {
-    const privacy = document.createElement('a');
-    privacy.href = '/privacy/#families';
-    privacy.className = 'game-privacy';
-    privacy.textContent = 'Privacy';
-    document.body.append(privacy);
   }
 
   // Fit the actual content again when a game changes screens or rotates.

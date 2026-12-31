@@ -1,3 +1,4 @@
+import InfoPopup from '../components/InfoPopup';
 import { useEffect, useRef, useState } from 'react';
 import AppHeader from '../components/AppHeader';
 import Button from '../components/ui/Button';
@@ -211,12 +212,12 @@ export default function DiceRoller() {
   }
 
   return <>
-    <AppHeader title="Dice Roller" signOut={false} />
+    <AppHeader title="Dice Roller" />
     <main className="content dice-page">
       <header className="page-head dice-head">
         <div>
-          <h1>Dice Roller</h1>
-          <p className="dice-hint">Space to roll · Tap a die to hold</p>
+          <h1>Dice Roller<InfoPopup title="Dice controls">Space to roll · Tap a die to hold</InfoPopup></h1>
+          
         </div>
       </header>
 
@@ -322,10 +323,6 @@ export default function DiceRoller() {
           </div>
         </fieldset>
       </section>
-
-      <footer className="site-links">
-        <a href="/privacy/">Privacy &amp; help</a>
-      </footer>
     </main>
   </>;
 }

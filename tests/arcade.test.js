@@ -31,13 +31,25 @@ test('old directory URLs use the same session-aware entry as the home page', () 
 
 test('each game has one card, a full-screen player and an accessible exit', () => {
   const entries = readdirSync(new URL('../public/games/', import.meta.url), {withFileTypes: true});
-  const folders = entries.filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
-  const links = [...arcade.matchAll(/<a [^>]*href="\.\/(\w+)\/"/g)].map(m => m[1]);
-  assert.deepEqual(links.sort(), folders);
+  const folders = entries.filter(entry => entry.isDirectory() && entry.name !== 'covers').map(entry => entry.name).sort();
+  // Hidden for now (cards commented out, folders/direct URLs kept).
+  const hiddenFolders = ['animal','bowling','fishing','freekick','mosaic','river','splendor','spy','story'];
+  const hiddenFiles = ['detective.html','dragon.html'];
+  const visibleArcade = arcade.replace(/<!--[\s\S]*?-->/g, '');
+  const links = [...visibleArcade.matchAll(/<a [^>]*href="\.\/(\w+)\/"/g)].map(m => m[1]);
+  assert.deepEqual(links.sort(), folders.filter(folder => !hiddenFolders.includes(folder)));
   const files = entries.map(entry => entry.name).filter(name => name.endsWith('.html') && name !== 'index.html');
-  const pages = [...arcade.matchAll(/href="\.\/(\w+\.html)"/g)].map(m => m[1]);
-  assert.deepEqual(pages.sort(), files.sort());
+  const pages = [...visibleArcade.matchAll(/href="\.\/(\w+\.html)"/g)].map(m => m[1]);
+  assert.deepEqual(pages.sort(), files.filter(file => !hiddenFiles.includes(file)).sort());
+  function checkStyles(html, prefix) {
+    for (const sheet of ['tokens.css', 'primitives.css']) {
+      assert.ok(html.includes(`href="${prefix}${sheet}"`), sheet);
+    }
+    assert.doesNotMatch(html, /app-ui\.css/);
+  }
+  checkStyles(arcade, './');
   function checkPlayer(html, prefix) {
+    checkStyles(html, prefix);
     assert.ok(html.includes('href="' + prefix + 'player.css"'));
     assert.ok(html.includes('src="' + prefix + 'player.js"'));
     assert.equal(html.match(/<a class="exit-game"/g)?.length, 1);
@@ -50,8 +62,8 @@ test('each game has one card, a full-screen player and an accessible exit', () =
     checkPlayer(read('public/games/' + page), './');
   }
   // Memory Match is embedded with two modes, sharing one card.
-  assert.equal(arcade.match(/class="collection-card\b/g).length, folders.length + files.length + 1);
-  const count = folders.length + files.length + 1;
+  const count = folders.length + files.length + 1 - hiddenFolders.length - hiddenFiles.length;
+  assert.equal(visibleArcade.match(/class="collection-card\b/g).length, count);
   assert.ok(arcade.includes('<p class="intro">' + count + ' games</p>'));
   assert.match(apps.find(app => app.href === '/games/').detail, new RegExp('^' + count + ' games'));
 
@@ -72,18 +84,21 @@ test('Arcade opens on games, with optional category shortcuts and no redundant c
   assert.doesNotMatch(arcade, /Pick a game!|without signing in|class="masthead"|class="collection-caption"><span>/i);
   assert.match(arcade, /<details class="category-jump">\s*<summary>Browse categories<\/summary>\s*<nav class="collection-nav"/);
   const backBar = arcade.match(/<div class="olt-back-bar">([\s\S]*?)<\/div>/)?.[1];
-  assert.ok(backBar?.includes('Back to apps'));
+  assert.match(backBar, /Little Wins Arcade<\/strong>\s*<a class="olt-back" href="\/apps\/">← Back to All Apps<\/a>/);
   assert.doesNotMatch(backBar, /privacy/i);
-  assert.match(arcade, /<footer class="catalog-footer">\s*<a href="\/privacy\/">Privacy &amp; help<\/a>/);
+  assert.doesNotMatch(arcade, /catalog-footer|\/privacy\//);
+  assert.doesNotMatch(read('public/games/player.js'), /game-privacy|\/privacy\//);
 });
 
 test('category shortcuts and card illustrations resolve', () => {
-  const artwork = read('public/games/collection-art.svg');
+
   for (const [, id] of arcade.matchAll(/href="#([\w-]+)"/g)) {
     assert.ok(arcade.includes('id="' + id + '"'), id);
   }
-  for (const [, id] of arcade.matchAll(/collection-art\.svg#([\w-]+)/g)) {
-    assert.ok(artwork.includes('id="' + id + '"'), id);
+  const covers = [...arcade.matchAll(/<img class="collection-art" src="\.\/(covers\/[a-z]+\.webp)" alt=""/g)];
+  assert.equal(new Set(covers.map(m => m[1])).size, arcade.match(/class="collection-card\b/g).length);
+  for (const [, path] of covers) {
+    assert.equal(readFileSync(new URL('../public/games/' + path, import.meta.url)).toString('ascii', 8, 12), 'WEBP', path);
   }
 });
 
@@ -128,7 +143,7 @@ test('storybook audio uses local recordings without synthetic narration', () => 
 test('public directory lists direct launches and restorable private destinations', () => {
   assert.deepEqual(sections.map(s=>s.title),['Public','My apps']);
   assert.deepEqual(sections[0].apps.map(app=>app.href),['/games/','/dice']);
-  assert.deepEqual(sections[1].apps.map(app=>app.href),['/goals','/rentals','/library','/benefits','/counters','/parent/reminders']);
+  assert.deepEqual(sections[1].apps.map(app=>app.href),['/goals','/rentals','/library','/counters','/parent/reminders']);
   for (const app of sections[1].apps) assert.equal(returnRoute(app.href),app.href);
   assert.ok(apps.every(app=>app.href.startsWith('/')));
 });
@@ -143,7 +158,7 @@ test('Story Builder excludes the sentence from native form submission if JavaScr
 
 test('public arcade uses only generic local mascot artwork and has no public family-story entry', () => {
   assert.doesNotMatch(arcade, /href="[^"]*(?:stories\/|family-books|classic-stories)/);
-  const gameFiles = [...arcade.matchAll(/href="\.\/(\w+\/|\w+\.html)"/g)].map(m=>m[1]);
+  const gameFiles = [...arcade.replace(/<!--[\s\S]*?-->/g, '').matchAll(/href="\.\/(\w+\/|\w+\.html)"/g)].map(m=>m[1]);
   for (const path of gameFiles) {
     const html=read('public/games/'+path+(path.endsWith('/')?'index.html':''));
     assert.doesNotMatch(html,/data:image\/|<img[^>]+(?:https?:|blob:)/i,path);

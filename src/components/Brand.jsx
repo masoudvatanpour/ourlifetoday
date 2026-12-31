@@ -1,11 +1,21 @@
+import { Link } from 'react-router-dom';
 import { House } from 'lucide-react';
 
-export function Brand({ title = 'Our Life Today' }) {
-  return (
-    <div className="brand">
+export function Brand({ title = 'Our Life Today', home = false, onHome }) {
+  const mark = (
+    <>
       <span><House size={23} strokeWidth={2.3} aria-hidden /></span>
       {title}
-    </div>
+    </>
+  );
+  if (!home) return <div className="brand">{mark}</div>;
+
+  return (
+    <Link className="brand" to="/apps/" replace aria-label={`${title} — All apps`}
+      style={{ color: 'inherit', textDecoration: 'none', minHeight: 44 }}
+      onClick={onHome}>
+      {mark}
+    </Link>
   );
 }
 

@@ -167,11 +167,7 @@ function pause(kind) {
         p.bumps + ' bump' + (p.bumps === 1 ? '' : 's'),
         completed.size + ' / ' + levels.length + ' complete',
       ].join(' · ')
-    : pick
-      ? ''
-      : level.task + '. Turn the wheel while holding a pedal. Release to stop. Use arrows or WASD on a keyboard.';
-  if (win && rating < 3)
-    $('summary').textContent += p.bumps ? ' · Try a clean run' : ' · Aim closer to the center';
+    : '';
   $('levels').hidden = !pick;
   $('levels').replaceChildren();
   if (pick)
@@ -312,7 +308,7 @@ function updateUI(projection) {
     else if (Math.abs(Math.sin(level.goal.a - p.a)) > 0.18) msg = 'Straighten the car';
     else if (Math.abs(lateral) > 0.55) msg = 'Move a little ' + (lateral > 0 ? 'right' : 'left');
     else msg = forward > 0 ? 'Ease forward' : 'Ease back';
-  } else if (moveTime === null || time - moveTime < 1.1) msg = level.task;
+  } else if (moveTime === null || time - moveTime < 1.1) msg = '';
   else if (!edge && Math.abs(lateral) > 3 && Math.abs(forward) < 4)
     msg = 'Bay on your ' + (lateral > 0 ? 'right' : 'left');
   $('status').classList.toggle('warn', !!(p.hit || p.blocked));

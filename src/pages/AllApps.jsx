@@ -1,3 +1,8 @@
+import {lazy,Suspense} from 'react';
+import AgentPanel from '../components/AgentPanel';
+import { directory } from '../lib/agentApps';
+const Daybook=lazy(()=>import('../components/Daybook'));
+const MiraPanel=lazy(()=>import('./Mira').catch(()=>({default:({close})=><button onClick={close}>Mira unavailable · Close</button>})));
 import { useAuth } from '../lib/AuthContext';
 import { supabase } from '../lib/supabase';
 import { useEffect, useRef, useState } from 'react';
@@ -5,14 +10,15 @@ import { ArrowUpRight, Building2, BookOpen, Bell, CalendarDays, Car, ChefHat,
   Dices, Dumbbell, Gamepad2, Hash, House, LayoutGrid, LockKeyhole, Search, ShieldCheck, ShoppingCart, Sparkles,
   Piano, Mic, PanelsTopLeft, Target, Wallet, Wrench } from 'lucide-react';
 import DirectoryHeader from '../components/DirectoryHeader';
-import { sections } from '../lib/apps';
-import { prioritizePersonalApps } from '../lib/directoryCatalog';
+import { groupLabels, prioritizePersonalApps } from '../lib/directoryCatalog';
 import { libraryCountFilter } from '../lib/libraryTracker';
 import { counterToday } from '../lib/counters';
-import { studioFile } from '../lib/studio';
+import { mealCard, mealItem } from '../lib/meals';
+import { familyItem, plannerCard } from '../lib/familyPlanner';
+import { openStudioFile } from '../lib/studio';
+import { isStudioOwner } from '../lib/studioOwner';
 import { emptyResource, resourceTransition, directoryStatus, countStatus } from '../lib/directoryStatus';
 import { startBoundedPoll, pollPolicies } from '../lib/boundedPolling';
-import { RefreshCw } from 'lucide-react';
 
 const icons = { Wallet, Hash, Piano, Mic, PanelsTopLeft, Gamepad2, Dices, BookOpen, Dumbbell, ShieldCheck, CalendarDays, Target,
   ChefHat, Building2, Bell, ShoppingCart, Car, Sparkles, Wrench };
@@ -23,9 +29,14 @@ export default function AllApps() {
     sessionLoading={loading} sessionError={sessionError} retrySession={retrySession} authConfigured={authConfigured} />;
 }
 
-const groupLabels = { Public:'Kids & family', 'My apps':'My apps · Parent & family', 'My Studio':'My Studio' };
 
 function Directory({ user, sessionLoading, sessionError, retrySession, authConfigured }) {
+  const [daybook, setDaybook] = useState(() => location.hash === '#daybook' ? 'opening' : null);
+  const closeDaybook = () => {
+    setDaybook(null);
+    if (location.hash === '#daybook') history.replaceState(null, '', location.pathname + location.search);
+  };
+  const [miraOpen,openMira]=useState(false);
   const [category, setCategory] = useState('All apps');
   const search = useRef(null);
   const [query, setQuery] = useState('');
@@ -74,6 +85,7 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
       return count;
     }
     async function loadBenefits(signal) {
+      if (!await isStudioOwner(user.id,signal)) return null;
       const {count,error} = await supabase.from('benefit_tasks').select('id',{head:true,count:'exact'})
         .eq('done',false).or('priority.eq.urgent,due_date.lte.'+counterToday()).abortSignal(signal);
       if (error) throw error;
@@ -81,16 +93,21 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
       return count;
     }
     async function loadStudio(signal) {
-      const json = await studioFile('catalog',signal);
-      if (!json) return [];
+      const catalog = await openStudioFile('catalog',signal);
+      if (!catalog) return [];
       return [
+        ...(catalog.owner ? [{ title:'Mira', href:'/studio/mira', icon:'Sparkles', color:'#bdebe2', detail:'Talk about your apps', privateOnly:true }, { title: 'Benefits Hub', href: '/benefits', icon: 'Wallet', color: '#d7e9df', detail: 'Contributions, coverage and deadlines', privateOnly: true }] : []),
         { title:'Family Storybooks', href:'/studio/family-books', icon:'BookOpen', color:'#f6d8e8', detail:'Your private illustrated family books and classic stories' },
         { title:'Finglish', href:'/studio/finglish', icon:'Mic', color:'#d4f1dd', detail:'Speak Farsi, copy English-letter Persian' },
         { title:'Piano Coach', href:'/studio/piano', icon:'Piano', color:'#e2dafa', detail:'Practice a melody with live note feedback' },
         { title:'Shopping list', href:'/studio/list', icon:'ShoppingCart', color:'#d4f1dd', detail:'Start from a photo, voice dictation or text' },
-        { title:'iPhone widgets', href:'/studio/widgets', icon:'PanelsTopLeft', color:'#dfd2ff', detail:'Set up Home Screen widgets for personal apps' },
-        { title:'Connection center', href:'/admin/connections', icon:'ShieldCheck', color:'#d6ed9c', detail:'Pair, inspect and revoke agents, MCP clients and widgets' },
-        ...JSON.parse(json),
+        { title:'iPhone Widgets', href:'/studio/widgets', icon:'PanelsTopLeft', color:'#dfd2ff', detail:'Set up Home Screen widgets for personal apps' },
+        ...(catalog.owner ? [{ title:'Usage Reports', href:'/admin/usage', icon:'BarChart3', privateOnly:true },
+          { title:'External Accounts', href:'/admin/external-accounts', icon:'Cable', privateOnly:true },
+          { title:'Message Bus', href:'/admin/message-bus', icon:'Activity', privateOnly:true }] : []),
+        { title:'Connection Center', href:'/admin/connections', icon:'ShieldCheck', color:'#d6ed9c', detail:'Pair, inspect and revoke agents, MCP clients and widgets' },
+        ...[plannerCard(catalog), mealCard(catalog)].filter(Boolean),
+        ...JSON.parse(catalog.content).filter(item => !familyItem(item) && !mealItem(item) && item.href !== '/benefits' && item.href !== '/studio/mira'),
       ];
     }
     async function loadWorkout(signal) {
@@ -119,8 +136,10 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
   // A failed Studio access check can never reveal the decrypted catalog.
   const studio = resources.studio.phase !== 'error' && online ? (resources.studio.value || []) : [];
   const training = resources.workout.value;
-  const { personalApps, studioApps } = prioritizePersonalApps({ training, studio, signedIn: !!user });
-  const current = category === 'My Studio' && !studio.length ? 'All apps' : category;
+  const canUseDaybook = user && !sessionLoading && !sessionError &&
+    (daybook ? resources.studio.value : studio)?.some(app=>app.href==='/studio/mira');
+  const { personalApps, familyApps, studioApps, adminApps } = prioritizePersonalApps({ training, studio, signedIn: !!user });
+  const current = category === 'Studio' && !studioApps.length ? 'All apps' : category;
   const summary = directoryStatus(resources,online);
 
   async function toggleTraining() {
@@ -138,26 +157,28 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
       setSaving(false);
     }
   }
-  const filters = [['All apps', LayoutGrid], ['Public', Gamepad2], ['My apps', House]];
-  if (studio.length) filters.push(['My Studio', PanelsTopLeft]);
+  const filters = [['All apps', LayoutGrid], ['My apps', House], ['Kids & family', Gamepad2]];
+  if (studioApps.length) filters.push(['Studio', PanelsTopLeft]);
   const groups = [
-    sections[0],
-    { title: 'My apps', apps: personalApps },
-    { title: 'My Studio', apps: studioApps },
+    ...(user
+      ? [{ title: 'My apps', apps: personalApps }, { title: 'Kids & family', apps: familyApps }]
+      : [{ title: 'Kids & family', apps: familyApps }, { title: 'My apps', apps: personalApps }]),
+    { title: 'Studio', apps: studioApps },
   ];
   const initialChecksPending = !!user && ['studio','workout'].some(key =>
     resources[key].phase === 'loading' && resources[key].checkedAt === null);
   const showSkeleton = !gateExpired && (sessionLoading || initialChecksPending);
   const results = groups.filter(s => current === 'All apps' || current === s.title)
     .map(s => ({ ...s, apps: s.apps.filter(app =>
-      [s.title, groupLabels[s.title], app.title, app.detail].join(' ').toLowerCase().includes(query.trim().toLowerCase())) }))
+      [groupLabels[s.title] || s.title, app.title, app.detail].join(' ').toLowerCase().includes(query.trim().toLowerCase())) }))
     .filter(s => s.apps.length);
 
   return (
     <div className="shell directory">
       <div className="workspace">
-        <DirectoryHeader filters={filters} current={current} user={user}
-          sessionLoading={sessionLoading} canAsk={studio.length > 0}
+        <DirectoryHeader filtered={current !== 'All apps' || !!query.trim()} filters={filters} current={current} user={user}
+          sessionLoading={sessionLoading} adminApps={adminApps}
+          canUseDaybook={canUseDaybook} onDaybook={() => setDaybook('opening')}
           onCategoryChange={label => { setCategory(label); setQuery(''); window.scrollTo(0, 0); }} />
         <main className="content">
           <header className="page-head">
@@ -166,6 +187,15 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
               <input ref={search} type="search" aria-label="Search apps" placeholder="Search apps" value={query} onChange={e => setQuery(e.target.value)} />
             </label>
           </header>
+          {canUseDaybook && <>
+            <button className="olt-quiet" style={{marginBottom:12,background:'#16463e',color:'white',padding:'10px 18px',minHeight:46}} onClick={daybook ? closeDaybook : () => setDaybook('opening')}>
+              <CalendarDays size={18} aria-hidden/>
+              <span aria-live="polite">{daybook === 'opening' ? 'Opening Daybook… Cancel' : 'Daybook · Plan & capture'}</span>
+            </button>
+            {daybook && <Suspense fallback={null}>
+              <Daybook key={user.id} uid={user.id} onOpen={() => setDaybook('open')} close={closeDaybook} />
+            </Suspense>}
+          </>}
           {sessionError && <div className="directory-status" data-tone="warning" role="alert">
             <span>Couldn’t check your sign-in. Public apps are still available.</span>
             <button className="olt-quiet" onClick={retrySession}>Try again</button>
@@ -178,7 +208,7 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
               {resources.workout.phase === 'error' && <p>Workout preference could not be verified.</p>}
             </div>
             <button className="olt-quiet" disabled={!online || saving || Object.values(resources).some(item=>item.phase==='loading')}
-              onClick={()=>refreshRef.current?.()}><RefreshCw size={16} aria-hidden/>Refresh apps</button>
+              onClick={()=>refreshRef.current?.()}>Try again</button>
           </div>}
           {error && <p className="directory-status" data-tone="warning" role="alert">{error}</p>}
           <span className="sr-only" role="status">{query && results.length > 0
@@ -192,8 +222,8 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
           {!showSkeleton && results.map(({ title, apps }) => (
             <section key={title} aria-label={groupLabels[title] || title}>
               {current !== title && <h2>{groupLabels[title] || title}</h2>}
-              <div className={'app-grid' + (title === 'Public' ? ' public-apps' : '')}>
-                {apps.map(app => <AppCard key={app.href} app={app} attention={user ? countStatus(app.href==='/library' ? resources.library : app.href==='/benefits' ? resources.benefits : null,online) : null} locked={!user && title === 'My apps'} />)}
+              <div className="app-grid">
+                {apps.map(app => <AppCard key={app.href} app={app} attention={user ? countStatus(app.href==='/library' ? resources.library : app.href==='/benefits' ? resources.benefits : null,online) : null} locked={!user && (title === 'My apps' || app.href === '/goals')} />)}
               </div>
             </section>
           ))}
@@ -207,9 +237,19 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
               onClick={toggleTraining}><Dumbbell size={17} aria-hidden />
               {saving ? 'Saving…' : 'Enable Workouts'}</button>
           </div>}
-          <footer className="site-links"><a href="/privacy/">Privacy &amp; help</a>
-            <a href="/privacy/#storage">Cookies &amp; storage</a><a href="/privacy/#terms">Using the site</a>
-          </footer>
+          <footer className="site-links"><a href="/weekly-family-planner/">Weekly family planner</a><a href="/privacy/">Privacy &amp; help</a></footer>
+          {user && !sessionError && !sessionLoading && studio.length > 0 &&
+            <div className="assistant-space">
+              <div className="assistant-dock">
+                <AgentPanel app={directory} />
+                {studio.some(app=>app.href==='/studio/mira') && <>
+                  <button aria-haspopup="dialog" onClick={()=>openMira(true)}><Sparkles size={20} aria-hidden/> Mira</button>
+                  {miraOpen && <Suspense fallback={<button onClick={()=>openMira(false)}>Cancel</button>}>
+                    <MiraPanel close={()=>openMira(false)}/>
+                  </Suspense>}
+                </>}
+              </div>
+            </div>}
         </main>
       </div>
     </div>

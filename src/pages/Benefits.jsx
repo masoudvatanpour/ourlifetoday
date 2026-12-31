@@ -1,5 +1,6 @@
+import InfoPopup from '../components/InfoPopup';
 import { useEffect, useRef, useState } from 'react';
-import { CalendarDays, Check, CircleAlert, LockKeyhole, Plus, RefreshCw, Wallet, Trash2 } from 'lucide-react';
+import { CalendarDays, ChevronDown, Check, CircleAlert, LockKeyhole, Plus, Wallet, Trash2 } from 'lucide-react';
 import AppHeader from '../components/AppHeader';
 import { supabase } from '../lib/supabase';
 import { counterToday } from '../lib/counters';
@@ -16,8 +17,8 @@ function NumberInput({label,value,onChange,max=100000000,step='0.01',hint}) {
   return <label className="benefit-field">{label}<input type="number" min="0" max={max} step={step} placeholder="Unknown"
     value={value??''} onChange={e=>onChange(amount(e.target.value))}/>{hint&&<small>{hint}</small>}</label>;
 }
-function TextInput({label,value,onChange,maxLength=100,type='text'}) {
-  return <label className="benefit-field">{label}<input type={type} value={value??''} maxLength={maxLength} onChange={e=>onChange(e.target.value)}/></label>;
+function TextInput({label,value,onChange,maxLength=100,type='text',required=false}) {
+  return <label className="benefit-field">{label}<input type={type} required={required} value={value??''} maxLength={maxLength} onChange={e=>onChange(e.target.value)}/></label>;
 }
 function SelectInput({label,value,onChange,options}) {
   return <label className="benefit-field">{label}<select value={value} onChange={e=>onChange(e.target.value)}>
@@ -38,10 +39,11 @@ function CapCard({item}) {
 function EmployerEditor({employer:e,update,remove,rate}) {
   const n=(key,label,params={})=><NumberInput key={key} label={label} value={e[key]} onChange={v=>update(key,v)} {...params}/>;
   const t=(key,label,params={})=><TextInput key={key} label={label} value={e[key]} onChange={v=>update(key,v)} {...params}/>;
-  return <details className="panel benefit-employer" open>
+  const [expanded,setExpanded]=useState(!e.name);
+  return <details className="panel benefit-employer" open={expanded} onToggle={event=>setExpanded(event.currentTarget.open)}>
     <summary><span>{e.name||'Unnamed employer'}</span><small>{e.verified?'Reviewed '+(e.checked||''):'Needs verification'}</small></summary>
     <div className="benefit-editor">
-      <div className="benefit-fields">{t('name','Employer name',{maxLength:80})}{t('checked','Last checked',{type:'date'})}</div>
+      <div className="benefit-fields">{t('name','Employer name',{maxLength:80,required:true})}{t('checked','Last checked',{type:'date'})}</div>
       <h3>Retirement · 401(k)</h3>
       <div className="benefit-fields">{n('retirement','Employee deferrals YTD (pre-tax + Roth)')}{n('match','Employer match YTD')}{n('retirementRate','Employee deferral rate (%)',{max:100})}{n('payRemaining','Eligible gross pay remaining this year',{hint:'Include any eligible bonuses; enter 0 if no more pay.'})}</div>
       <p className="benefit-hint">{rate==null?'Enter all employee deferrals and remaining pay to estimate a maximum rate.':('Estimated maximum rate at this employer: '+rate.toFixed(2)+'% with other planned deferrals held fixed. Round down to a rate your payroll accepts.')}</p>
@@ -174,50 +176,81 @@ export default function Benefits() {
   return <>
     <AppHeader title="Benefits Hub" />
     <main className="content benefits">
-      <header className="benefit-heading"><div><p className="benefit-eyebrow"><LockKeyhole size={15} aria-hidden/> Private · employment &amp; tax planning</p><h1>Benefits Hub</h1><p>One place to keep contributions, coverage and deadlines under control.</p></div><button className="olt-quiet" onClick={refresh} disabled={busy}><RefreshCw size={17} aria-hidden/> Refresh</button></header>
-      <p className="benefit-hint">Manual tracker · No payroll or brokerage connection. Only use your own Google login. Do not enter account numbers, credentials or medical information. <a href="/privacy/">Privacy &amp; help</a></p>
-      {error&&<p role="alert" className="benefit-error">{error}</p>}{message&&<p role="status" className="benefit-message">{message}</p>}
+      <header className="benefit-heading">
+        <div>
+          <div className="benefit-title">
+            <h1>Benefits Hub</h1>
+            <InfoPopup title="About Benefits Hub">Track deadlines across years and compare contributions and coverage by employer. Choose a tax year to edit your plan. Use the information icon beside Annual contribution plan for Federal sources &amp; calculation assumptions. Keep account numbers, passwords and medical details out of your notes.</InfoPopup>
+          </div>
+          <p className="benefit-eyebrow"><LockKeyhole size={15} aria-hidden/> Private · employment &amp; tax planning</p>
+        </div>
+      </header>
+      {error&&<p role="alert" className="benefit-error">{error} <button disabled={busy} className="underline" onClick={refresh}>Check saved plan</button></p>}{message&&<p role="status" className="benefit-message">{message}</p>}
       {!rows||!tasks?<p role="status">{error?'Data unavailable.':'Loading your private benefits…'}</p>:<>
       <section className="benefit-attention panel" aria-labelledby="attention-heading"><header><div><h2 id="attention-heading">Action center</h2><p>{urgent.length} urgent or due · all tax years</p></div><button type="button" className="primary" disabled={busy||!!editingTask} onClick={()=>setEditingTask({})}><Plus size={18} aria-hidden/> Add action</button></header>
         {editingTask&&!editingTask.id&&<TaskEditor key="new" year={year} busy={busy} onSave={saveTask} onCancel={()=>setEditingTask(null)}/>}
         {!taskList.some(t=>!t.done)&&<p>No open actions. Add a payroll check, enrollment or correction deadline.</p>}
         <ul className="benefit-tasks">{taskList.filter(t=>!t.done||showDone).map(t=><li key={t.id}>
           {editingTask?.id===t.id?<TaskEditor key={t.id} initial={t} year={year} busy={busy} onSave={saveTask} onCancel={()=>setEditingTask(null)}/>:
-            <><div className="benefit-task-main"><button type="button" className="olt-quiet benefit-check-btn" aria-label={(t.done?'Reopen ':'Complete ')+t.title} disabled={busy||!!editingTask} onClick={()=>toggleTask(t)}>{t.done?'Undo':<Check size={18} aria-hidden/>}</button>
-            <div><strong className={t.done?'line-through':''}>{t.title}</strong><p className="benefit-task-meta">{t.tax_year} · {dateLabel(t.due_date)}{!t.done&&t.due_date&&t.due_date<today?' · Overdue':''}{!t.done&&t.priority==='urgent'?' · Urgent':''}</p>{t.details&&<p className="benefit-task-detail">{t.details}</p>}</div></div>
-            <div className="benefit-task-actions"><button className="olt-quiet" disabled={busy||!!editingTask} onClick={()=>setEditingTask(t)}>Edit</button><button className="olt-quiet" disabled={busy||!!editingTask} onClick={()=>removeTask(t)} aria-label={'Remove '+t.title}><Trash2 size={16} aria-hidden/></button></div></>}
+            <><div className="benefit-task-main"><strong className={t.done?'line-through':''}>{t.title}</strong><p className="benefit-task-meta"><span>{t.tax_year} · {dateLabel(t.due_date)}</span>
+              {!t.done&&t.priority==='urgent'&&<strong className="benefit-urgent">Urgent</strong>}
+              {!t.done&&t.due_date&&t.due_date<today&&<strong className="benefit-overdue">Overdue</strong>}</p>{t.details&&<p className="benefit-task-detail">{t.details}</p>}</div>
+            <div className="benefit-task-actions">
+              <button type="button" className="olt-quiet" aria-label={(t.done?'Reopen ':'Complete ')+t.title} disabled={busy||!!editingTask} onClick={()=>toggleTask(t)}>{t.done?'Undo':<Check size={18} aria-hidden/>}</button>
+              <button className="olt-quiet" disabled={busy||!!editingTask} onClick={()=>setEditingTask(t)}>Edit</button>
+              <button className="olt-quiet benefit-delete" disabled={busy||!!editingTask} onClick={()=>removeTask(t)} aria-label={'Remove '+t.title}><Trash2 size={16} aria-hidden/></button></div></>}
         </li>)}</ul>
         {taskList.some(t=>t.done)&&<button className="olt-quiet" onClick={()=>setShowDone(v=>!v)}>{showDone?'Hide completed':'Show completed'} ({taskList.filter(t=>t.done).length})</button>}
       </section>
-      <div className="benefit-year-row"><h2>Annual contribution plan</h2><label>Tax year <select value={year} disabled={busy} onChange={e=>changeYear(Number(e.target.value))}>{years.map(y=><option key={y}>{y}</option>)}</select></label></div>
+      <div className="benefit-year-row"><h2>Annual contribution plan<InfoPopup title="Federal sources &amp; calculation assumptions">
+        <h3>401(k)</h3>
+        <p>Employer match this year: {draft.employers.some(e=>e.match!=null)?money(summary.match)+(summary.matchComplete?'':' (partial)'):'Not entered'}. The employee limit excludes matching contributions. Estimates use the standard limit for people under 50.</p>
+        <h3>Health savings account (HSA)</h3>
+        <p>Totals include employer deposits. The estimate uses eligible months of self-only and family coverage. Spouse allocations, other coverage, catch-up contributions and the last-month rule can change your limit.</p>
+        <h3>Dependent care FSA</h3>
+        <p>The estimate includes household contributions and uses your filing status. Your plan and earned income may limit eligibility.</p>
+        <h3>Employee stock purchase plan (ESPP)</h3>
+        <p>Each employer group is assessed separately. The §423 calculation uses the grant-date value of purchase rights. Paycheck deductions are shown separately. Confirm accrued rights with your plan administrator.</p>
+        <h3>Federal references</h3>
+        <p>Limits reviewed for 2026 and 2027. Calculator estimates are based on manually entered data. Verify payroll, administrator rules, filing status and eligibility before changing elections. The tracker does not change deductions or file corrections.</p><ul><li><a href={SOURCES.retirement} target="_blank" rel="noreferrer">IRS 401(k) 2026/2027 limits</a> · <a href={SOURCES.correction} target="_blank" rel="noreferrer">excess deferral correction</a></li><li><a href={SOURCES.hsa} target="_blank" rel="noreferrer">IRS HSA eligibility</a> · <a href={SOURCES.hsa2026} target="_blank" rel="noreferrer">2026</a> · <a href={SOURCES.hsa2027} target="_blank" rel="noreferrer">2027 limits</a></li><li><a href={SOURCES.dependent} target="_blank" rel="noreferrer">Dependent care exclusion</a></li><li><a href={SOURCES.espp} target="_blank" rel="noreferrer">26 USC §423 ESPP rule</a></li></ul></InfoPopup></h2><label className="benefit-year">Tax year <span><select value={year} disabled={busy} onChange={e=>changeYear(Number(e.target.value))}>{years.map(y=><option key={y}>{y}</option>)}</select><ChevronDown size={18} aria-hidden/></span></label></div>
       {dirty&&<p className="benefit-message" role="status">Unsaved draft · totals below are a preview.</p>}
       {!LIMITS[year]&&<p className="benefit-error"><CircleAlert size={17} aria-hidden/> This year has no verified federal reference limits in the app. Enter data, but verify the limits separately.</p>}
       <section className="benefit-meters" aria-label="Contribution limits"><CapCard item={summary.retirement}/><CapCard item={summary.hsa}/><CapCard item={summary.dependent}/></section>
-      <p className="benefit-hint">401(k) employer match: {money(summary.match)}{!summary.matchComplete?' entered (incomplete)':''}; excluded from the personal employee elective deferral limit. HSA includes employer deposits. DCFSA is subject to household, plan and earned-income rules.</p>
-      <section className="panel benefit-espp"><h2>ESPP · plan by plan</h2><p>Each employer and its parent/subsidiary group is assessed separately under §423. The $25,000 annual rule uses grant-date fair market value of purchase rights, not paycheck withholding. Confirm rights accrued with each plan administrator.</p>
+      <section className="panel benefit-espp"><h2>ESPP · plan by plan</h2>
         {!summary.espp.length?<p className="benefit-hint">Add an employer to track the plan.</p>:<div className="benefit-espp-grid">{summary.espp.map(g=><article key={g.name}><strong>{g.name}</strong><span className="benefit-status">{g.status}</span><dl className="benefit-metrics"><div><dt>Grant-date rights entered</dt><dd>{money(g.known)}{!g.complete?' · incomplete':''}</dd></div><div><dt>Cash withheld YTD</dt><dd>{money(g.cash)}{!g.cashComplete?' · incomplete':''}</dd></div><div><dt>Additional planned cash</dt><dd>{money(g.futureCash)}</dd></div></dl></article>)}</div>}
       </section>
       {draft.employers.length>0&&<section className="panel benefit-espp" aria-label="Coverage and current elections"><h2>Employer comparison</h2><div className="benefit-espp-grid">{draft.employers.map(e=><article key={e.id}><strong>{e.name||'Unnamed employer'}</strong><dl className="benefit-metrics"><div><dt>401(k) rate</dt><dd>{e.retirementRate==null?'Unknown':e.retirementRate+'%'}</dd></div><div><dt>ESPP rate</dt><dd>{e.esppRate==null?'Unknown':e.esppRate+'%'}</dd></div><div><dt>Medical</dt><dd>{e.medical}</dd></div><div><dt>Dental</dt><dd>{e.dental}</dd></div><div><dt>Vision</dt><dd>{e.vision}</dd></div><div><dt>Next ESPP date</dt><dd>{dateLabel(e.esppNext)}</dd></div></dl></article>)}</div></section>}
-      <form onSubmit={savePlan}>
+      <form onSubmit={savePlan} onInvalid={event=>{
+        const section=event.target.closest('details');
+        if(section)section.open=true;
+      }}>
         <fieldset disabled={busy} className="benefit-fieldset">
-          <section className="panel benefit-settings"><h2>Shared limits &amp; eligibility</h2><p>Enter 0 when you have confirmed no amount. Leave unknown amounts blank; projections require complete inputs.</p>
+          <details className="panel benefit-settings">
+            <summary>Other contributions &amp; household details</summary>
+            <p>Include only amounts missing from the employers below. Leave unknown amounts blank. Enter 0 for confirmed none.</p>
+            <h3>401(k) contributions from other plans</h3>
             <div className="benefit-fields">
               {planFields('retirementOutside','Other plan employee deferrals YTD')}{planFields('retirementOutsideFuture','Other plan deferrals remaining')}
+            </div>
+            <h3>HSA coverage and other deposits</h3>
+            <div className="benefit-fields">
               {planFields('selfMonths','Eligible self-only HSA months',{max:12,step:1})}{planFields('familyMonths','Eligible family HSA months',{max:12,step:1})}
               {planFields('hsaOverride','Verified effective HSA limit (optional)',{hint:'Only override after confirming eligibility, spouse allocation, catch-up or last-month rule.'})}
               {planFields('hsaOutside','Other / allocated spouse HSA contributions YTD')}{planFields('hsaOutsideFuture','Other / allocated spouse HSA contributions remaining')}
+            </div>
+            <h3>Dependent care FSA and filing status</h3>
+            <div className="benefit-fields">
               <SelectInput label="DCFSA filing status" value={draft.filing} onChange={v=>update('filing',v)} options={[[ 'unknown','Not confirmed'],['jointOrSingle','Joint / single / eligible unmarried'],['separate','Married filing separately']]}/>
               {planFields('dependentOutside','Other / spouse DCFSA YTD')}{planFields('dependentOutsideFuture','Other / spouse DCFSA remaining')}
             </div>
-            <p className="benefit-hint">HSA default estimate prorates eligible months. Family allocation, disqualifying coverage, last-month testing period and catch-up rules may change the effective limit. DCFSA reference is the federal exclusion, not guaranteed plan eligibility. Standard under-50 401(k) limit only.</p>
-          </section>
+          </details>
           <div className="benefit-year-row"><h2>Employers &amp; elections</h2><button className="olt-quiet" type="button" onClick={()=>update('employers',[...draft.employers,emptyEmployer()])} disabled={draft.employers.length>=12}><Plus size={17} aria-hidden/> Add employer</button></div>
           {!draft.employers.length&&<div className="panel benefit-empty"><Wallet size={32} aria-hidden/><p>Add employers to compare payroll and coverage.</p></div>}
           {draft.employers.map(e=><EmployerEditor key={e.id} employer={e} update={(k,v)=>updateEmployer(e.id,k,v)} rate={maxRetirementRate(draft,year,e.id)} remove={()=>{if(window.confirm('Remove employer from this year? Save the draft to apply.'))update('employers',draft.employers.filter(x=>x.id!==e.id));}}/>)}
           <div className="benefit-save"><button className="primary" disabled={!dirty||busy}>Save {year} plan</button>{rows.some(r=>r.tax_year===year)&&<button type="button" className="olt-quiet benefit-remove" onClick={deleteYear}>Delete saved year</button>}<span>{dirty?'Unsaved changes':'No unsaved changes'}</span></div>
         </fieldset>
       </form>
-      <details className="panel benefit-sources"><summary>Federal sources &amp; calculation assumptions</summary><p>Limits reviewed for 2026 and 2027. Calculator estimates are based on manually entered data. Verify payroll, administrator rules, filing status and eligibility before changing elections. The tracker does not change deductions or file corrections.</p><ul><li><a href={SOURCES.retirement} target="_blank" rel="noreferrer">IRS 401(k) 2026/2027 limits</a> · <a href={SOURCES.correction} target="_blank" rel="noreferrer">excess deferral correction</a></li><li><a href={SOURCES.hsa} target="_blank" rel="noreferrer">IRS HSA eligibility</a> · <a href={SOURCES.hsa2026} target="_blank" rel="noreferrer">2026</a> · <a href={SOURCES.hsa2027} target="_blank" rel="noreferrer">2027 limits</a></li><li><a href={SOURCES.dependent} target="_blank" rel="noreferrer">Dependent care exclusion</a></li><li><a href={SOURCES.espp} target="_blank" rel="noreferrer">26 USC §423 ESPP rule</a></li></ul></details>
+      
       </>}
     </main></>;
 }

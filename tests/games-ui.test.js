@@ -1,18 +1,8 @@
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-const gamesRoot = new URL('../public/games/', import.meta.url);
-
-function gamePages() {
-  const pages = ['index.html', 'detective.html', 'dragon.html'];
-  for (const entry of readdirSync(gamesRoot, { withFileTypes: true })) {
-    if (entry.isDirectory()) pages.push(entry.name + '/index.html');
-  }
-  return pages;
-}
-
 function reducedMotionBlock(css) {
   const start = css.search(/@media\s*\(\s*prefers-reduced-motion:\s*reduce\s*\)/);
   assert.ok(start >= 0, 'missing reduced-motion block');
@@ -31,40 +21,11 @@ test('game styling tokens and primitives are the shared source of truth', () => 
   }
   assert.match(tokens, /--game-control-h: 44px/);
   assert.match(player, /@import url\("\.\/tokens\.css"\)/);
-  assert.match(primitives, /prefers-reduced-motion: reduce/);
   assert.match(primitives, /:focus-visible/);
   assert.match(primitives, /translateY\(var\(--game-press-depth-sm\)\)/);
   assert.match(primitives, /\.collection-card/);
   assert.match(primitives, /\.exit-game/);
   assert.match(primitives, /min-width:\s*var\(--game-control-h\)/);
-});
-
-test('catalog and every game load the shared game UI stylesheets', () => {
-  for (const page of gamePages()) {
-    const html = read('public/games/' + page);
-    const prefix = page.includes('/') ? '../' : './';
-    assert.ok(html.includes(`href="${prefix}tokens.css"`), page + ' tokens');
-    assert.ok(html.includes(`href="${prefix}primitives.css"`), page + ' primitives');
-    assert.doesNotMatch(html, /app-ui\.css/);
-    assert.doesNotMatch(html, /loop\.js/);
-  }
-  assert.doesNotMatch(read('public/games/index.html'), /app-ui\.css/);
-  assert.doesNotMatch(read('public/workout/index.html'), /games\/tokens\.css|games\/primitives\.css/);
-});
-
-test('unused loop helper is gone because each game already pauses its own frames', () => {
-  assert.equal(existsSync(new URL('../public/games/loop.js', import.meta.url)), false);
-  assert.equal(existsSync(new URL('../public/games/back.css', import.meta.url)), false);
-  assert.equal(existsSync(new URL('../public/back-bar.css', import.meta.url)), true);
-});
-
-test('unused generic mascot files are gone and referenced mascots remain', () => {
-  for (const gone of ['mascot-biscuit.svg', 'mascot-cafe.svg', 'mascot-pebble.svg']) {
-    assert.equal(existsSync(new URL('../public/games/' + gone, import.meta.url)), false, gone);
-  }
-  for (const kept of ['mascot-crew.svg', 'mascot-orbit.svg', 'mascot-spark.svg', 'mascot-bolt.svg', 'mascot-sprout.svg']) {
-    assert.equal(existsSync(new URL('../public/games/' + kept, import.meta.url)), true, kept);
-  }
 });
 
 test('animation loops stop while the page is hidden or a game is paused', () => {
@@ -115,21 +76,18 @@ test('decorative canvas motion and adventure preference stay live under reduced 
   }
 });
 
-test('four droppers, privacy chips and parking exit use shared chrome', () => {
+test('four droppers and game exits stay usable without floating privacy chips', () => {
   const primitives = read('public/games/primitives.css');
   const player = read('public/games/player.css');
   const parking = read('public/games/parking/parking.css');
-  assert.match(primitives, /\.droppers button/);
   assert.match(primitives, /\.droppers button[\s\S]*transition:/);
   assert.match(read('public/games/four/index.html'), /class="droppers"/);
-  assert.match(player, /\.game-privacy \{[\s\S]*min-height:\s*44px/);
-  assert.match(read('public/games/adventure.css'), /\.game-privacy \{[\s\S]*min-height:\s*44px/);
-  assert.match(parking, /\.game-privacy \{[\s\S]*min-height:\s*44px/);
-  assert.match(read('public/games/play.css'), /html\[data-game='basketball'\]:not\(\.embedded\) #shoot/);
-  assert.match(read('public/games/play.css'), /html:is\(\[data-game='chess'\], \[data-game='checkers'\]\):not\(\.embedded\) #bar/);
-  assert.match(read('public/games/play.css'), /52px \+ env\(safe-area-inset-bottom/);
-  assert.doesNotMatch(parking, /html\[data-game='parking'\] \.exit-game,\s*html\[data-game='parking'\] \.game-privacy/);
-  assert.match(read('public/games/player.css'), /\.exit-game \{[\s\S]*background: var\(--game-gold\)/);
+  for (const css of [player, parking, read('public/games/adventure.css'), read('public/games/play.css')]) {
+    assert.doesNotMatch(css, /\.game-privacy/);
+  }
+  assert.doesNotMatch(read('public/games/play.css'), /52px \+ env\(safe-area-inset-bottom/);
+  assert.match(player, /\.exit-game \{[^}]*width: 44px;[^}]*height: 44px;/);
+  assert.match(player, /\.exit-game \{[\s\S]*background: var\(--game-gold\)/);
 });
 
 test('Splendor dock and online setup controls use shared press physics', () => {

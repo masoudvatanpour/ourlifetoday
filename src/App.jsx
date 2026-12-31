@@ -1,4 +1,5 @@
 import { installPullToRefresh } from './lib/pullToRefresh';
+import { isStudioOwner } from './lib/studioOwner';
 import { returnRoute } from './lib/returnRoute';
 import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Outlet, useNavigate, useLocation } from 'react-router-dom';
@@ -18,7 +19,13 @@ import ParentKids from './pages/ParentKids';
 import ParentGoals from './pages/ParentGoals';
 import ParentReport from './pages/ParentReport';
 
+const MealPlanner = lazy(() => import('./pages/MealPlanner'));
+const FamilyPlanner = lazy(() => import('./pages/FamilyPlanner'));
+const Mira = lazy(() => import('./pages/Mira'));
 const Shopping = lazy(() => import('./pages/Shopping'));
+const UsageReports = lazy(() => import('./pages/UsageReports'));
+const MessageBus = lazy(() => import('./pages/MessageBus'));
+const ExternalAccounts = lazy(() => import('./pages/ExternalAccounts'));
 const Connections = lazy(() => import('./pages/Connections'));
 const Studio = lazy(() => import('./pages/Studio'));
 const Rentals = lazy(() => import('./pages/Rentals'));
@@ -111,6 +118,24 @@ function ReturnFromGoogle() {
   return <Spinner />;
 }
 
+function OwnerOnly({userId,children}) {
+  const [state,setState]=useState('checking');
+  const [attempt,setAttempt]=useState(0);
+  useEffect(()=>{
+    const controller=new AbortController();
+    isStudioOwner(userId,controller.signal).then(allowed=>{
+      if(!controller.signal.aborted)setState(allowed?'allowed':'denied');
+    }).catch(()=>{if(!controller.signal.aborted)setState('error');});
+    return ()=>controller.abort();
+  },[userId,attempt]);
+  if(state==='checking')return <Spinner />;
+  if(state==='error')return <LoadError message="Couldn’t check access." retry={()=>{
+    setState('checking');
+    setAttempt(n=>n+1);
+  }} />;
+  return state==='allowed'?children:<Navigate to="/apps/" replace />;
+}
+
 function SessionContent({ page }) {
   const { supabaseUser, loading, dataReady, sessionError, dataError, retrySession, retryData } = useAuth();
   const { pathname } = useLocation();
@@ -118,15 +143,21 @@ function SessionContent({ page }) {
   if (sessionError) return <LoadError message="We couldn’t check your sign-in. Try again in a moment." retry={retrySession} />;
   if (page === 'login') return supabaseUser ? <Navigate to="/apps/" replace /> : <Login />;
   if (!supabaseUser) return <Navigate to="/login" state={{ from: returnRoute(pathname) }} replace />;
-  if (page === 'benefits') return <DeferredPage key={supabaseUser.id + page}><Benefits key={supabaseUser.id} /></DeferredPage>;
+  if (page === 'mira') return <DeferredPage key={supabaseUser.id + page}><OwnerOnly userId={supabaseUser.id}><Mira /></OwnerOnly></DeferredPage>;
+  if (page === 'benefits') return <DeferredPage key={supabaseUser.id + page}><OwnerOnly userId={supabaseUser.id}><Benefits key={supabaseUser.id} /></OwnerOnly></DeferredPage>;
   if (page === 'counters') return <DeferredPage key={supabaseUser.id + page}><Counters key={supabaseUser.id} /></DeferredPage>;
   if (page === 'library') return <DeferredPage key={supabaseUser.id + page}><LibraryTracker key={supabaseUser.id} /></DeferredPage>;
   if (page === 'family-books') return <DeferredPage key={supabaseUser.id + page}><FamilyBooks key={supabaseUser.id} /></DeferredPage>;
   if (page === 'finglish') return <DeferredPage key={supabaseUser.id + page}><Finglish key={supabaseUser.id} /></DeferredPage>;
   if (page === 'piano') return <DeferredPage key={supabaseUser.id + page}><Piano key={supabaseUser.id} /></DeferredPage>;
   if (page === 'widgets') return <DeferredPage key={supabaseUser.id + page}><Widgets key={supabaseUser.id} /></DeferredPage>;
+  if (page === 'usage') return <DeferredPage key={supabaseUser.id + page}><OwnerOnly userId={supabaseUser.id}><UsageReports /></OwnerOnly></DeferredPage>;
+  if (page === 'message-bus') return <DeferredPage key={supabaseUser.id + page}><OwnerOnly userId={supabaseUser.id}><MessageBus /></OwnerOnly></DeferredPage>;
+  if (page === 'external-accounts') return <DeferredPage key={supabaseUser.id + page}><OwnerOnly userId={supabaseUser.id}><ExternalAccounts /></OwnerOnly></DeferredPage>;
   if (page === 'connections') return <DeferredPage key={supabaseUser.id + page}><Connections key={supabaseUser.id} /></DeferredPage>;
   if (page === 'shopping') return <DeferredPage key={supabaseUser.id + page}><Shopping key={supabaseUser.id} /></DeferredPage>;
+  if (page === 'meals') return <DeferredPage key={supabaseUser.id + page}><MealPlanner uid={supabaseUser.id} /></DeferredPage>;
+  if (page === 'planner') return <DeferredPage key={supabaseUser.id + page}><FamilyPlanner uid={supabaseUser.id} /></DeferredPage>;
   if (page === 'studio') return <DeferredPage key={supabaseUser.id + page}><Studio key={supabaseUser.id + pathname} /></DeferredPage>;
   if (page === 'reminders') return <DeferredPage key={supabaseUser.id + page}><Reminders key={supabaseUser.id} /></DeferredPage>;
   if (page === 'rentals') return <DeferredPage key={supabaseUser.id + page}><Rentals key={supabaseUser.id} /></DeferredPage>;
@@ -157,12 +188,12 @@ function ArcadeRedirect() {
 
 export default function App() {
   useEffect(() => installPullToRefresh({
-    // Visual-only feedback. A practice session and generated credentials must not be interrupted.
+    // Admin screens opt into in-place reads only. Keep drafts and one-time credentials intact.
     feedback: { vibrate: () => false, tick() {}, dispose() {} },
-    enabled: () => !/^\/(studio\/(piano|widgets|finglish)|admin\/(token-generator|connections))\/?$/.test(window.location.pathname),
+    enabled: () => !/^\/(studio\/(piano|widgets|finglish)|admin\/token-generator)\/?$/.test(window.location.pathname),
     refresh: () => {
       const refresh = new Event('olt-pull-refresh', { cancelable: true });
-      if (window.dispatchEvent(refresh)) window.location.reload();
+      if (window.dispatchEvent(refresh) && !window.location.pathname.startsWith('/admin/')) window.location.reload();
     },
   }), []);
   return (
@@ -195,15 +226,21 @@ export default function App() {
         <Route path="/studio/family-books" element={<Session page="family-books" />} />
         <Route path="/studio/finglish" element={<Session page="finglish" />} />
         <Route path="/studio/piano" element={<Session page="piano" />} />
+        <Route path="/studio/mira" element={<Session page="mira" />} />
         <Route path="/studio/list" element={<Session page="shopping" />} />
         <Route path="/studio/widgets" element={<Session page="widgets" />} />
+        <Route path="/admin/usage" element={<Session page="usage" />} />
+        <Route path="/admin/message-bus" element={<Session page="message-bus" />} />
+        <Route path="/admin/external-accounts" element={<Session page="external-accounts" />} />
         <Route path="/admin/connections" element={<Session page="connections" />} />
         <Route path="/studio/connections" element={<Navigate to="/admin/connections" replace />} />
         <Route path="/admin/token-generator" element={<Navigate to="/admin/connections#worker" replace />} />
+        <Route path="/studio/meal-planner" element={<Session page="meals" />} />
+        <Route path="/studio/family-os" element={<Session page="planner" />} />
         <Route path="/studio/:id" element={<Session page="studio" />} />
         <Route path="/rentals/*" element={<Session page="rentals" />} />
         <Route path="/login" element={<Session page="login" />} />
-        <Route path="/dice" element={<DeferredPage><DiceRoller /></DeferredPage>} />
+        <Route path="/dice" element={<AuthProvider><DeferredPage><DiceRoller /></DeferredPage></AuthProvider>} />
         <Route path="/" element={<AuthProvider><Home /></AuthProvider>} />
         <Route path="/apps" element={<AuthProvider><AllApps /></AuthProvider>} />
         <Route path="*" element={<Navigate to="/apps/" replace />} />

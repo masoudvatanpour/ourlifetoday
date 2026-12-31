@@ -1,3 +1,5 @@
+import { Sparkles } from 'lucide-react';
+import { busUpdates } from '../lib/busUpdates';
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { startBoundedPoll, pollPolicies } from '../lib/boundedPolling';
@@ -7,7 +9,7 @@ import styles from './AgentPanel.css?inline';
 const agents = { codex: 'Codex', muse: 'Muse', ai: 'OpenAI API' };
 const day = 86400000;
 
-export default function AgentPanel({ app, iconOnly = false }) {
+export default function AgentPanel({ app }) {
   const dialog = useRef();
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState(null);
@@ -18,10 +20,8 @@ export default function AgentPanel({ app, iconOnly = false }) {
   }, []);
   return <>
     <style>{styles}</style>
-    <button type="button" className="ask-launch" aria-label="Ask an agent" aria-haspopup="dialog" title={iconOnly ? 'Ask' : undefined} onClick={() => { setOpen(true); dialog.current.showModal(); }}>
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-        <path d="M21 11a9 9 0 0 1-9 9H4l1.4-3.6A9 9 0 1 1 21 11Z"/><path d="M8 11h2m1 0h2m1 0h2"/>
-      </svg>{!iconOnly && 'Ask'}
+    <button type="button" className="ask-launch" aria-label="Ask an agent" aria-haspopup="dialog" onClick={() => { setOpen(true); dialog.current.showModal(); }}>
+      <Sparkles size={20} aria-hidden/> Ask
     </button>
     <dialog ref={dialog} className="ask-box" aria-label="Ask an agent" onClose={() => setOpen(false)}>
       <header><h2>Ask about this page</h2><button aria-label="Close" onClick={() => dialog.current.close()}>×</button></header>
@@ -65,6 +65,9 @@ function Inbox({ app, user, agent, question, share, setQuestion }) {
   const [checkedAt,setCheckedAt]=useState(null);
   const name = agents[agent];
   const refresh = () => poll.current?.refresh();
+  useEffect(()=>{
+    if (connection?.active && user) return busUpdates(supabase,user,refresh);
+  },[connection?.active,user]);
 
   async function account(op, args = {}) {
     const { data, error } = await supabase.rpc('agent_account', {
@@ -129,14 +132,14 @@ function Inbox({ app, user, agent, question, share, setQuestion }) {
   return <>
     <p role="status">{connection?.active
       ? 'Paired. Your question goes to the ' + name + ' inbox for this app. Replies arrive when your worker checks in.'
-      : connection?.id ? 'Pairing expired. Revoke the old worker in Connection center before pairing again.'
-      : connection ? 'Pair your ' + name + ' worker for this app to enable sending. Nothing has been sent.'
+      : connection?.id ? 'Pairing expired.'
+      : connection ? 'No '+name+' connection for this app.'
       : error ? 'Connection unavailable.' : 'Checking connection…'}</p>
     <button className="ask-send" disabled={!connection?.active || busy || !question.trim()}
       onClick={() => change('ask', { question: question.trim(), context: share ? app.context : null }, () => setQuestion(current => current === question ? '' : current))}>
       Send to {name}</button>
     {connection && <p>{connection?.id && (connection.actions ? 'Replies and suggestions · ' : 'Replies only · ')}{connection?.id && 'Expires '+new Date(connection.expires).toLocaleDateString()+'. '}
-      <a href="/admin/connections#worker">{connection?.id?'Manage this connection in Connection center':'Pair '+name+' in Connection center'}</a></p>}
+      <a href="/admin/connections#worker">View connections</a></p>}
     {agent === 'codex' && <div className="ask-row">
       <button disabled={!question.trim()} onClick={copy}>Copy for ChatGPT</button>
       {copied && copied === promptFor(app,question,share) &&
@@ -145,7 +148,7 @@ function Inbox({ app, user, agent, question, share, setQuestion }) {
     {error && <p role="alert">{error}</p>}
     {checkedAt && <p>Last checked: {new Date(checkedAt).toLocaleString()}</p>}
     {connection?.active && <div className="ask-row"><strong>Inbox</strong>
-      <button disabled={busy} onClick={() => { setError(''); refresh(); }}>Refresh</button></div>}
+      {error && <button disabled={busy} onClick={() => { setError(''); refresh(); }}>Try again</button>}</div>}
     {connection?.active && <div aria-live="polite">
       {!messages.length && <p>Replies appear here when {name} checks in.</p>}
       {messages.map(m => {
@@ -249,7 +252,7 @@ function AnswerHistory({ onBack }) {
     <div className="ask-row"><strong>OpenAI history</strong>
       <button autoFocus onClick={onBack}>Back to Ask</button></div>
     <small>All apps and Workouts · Newest first</small>
-    {error && <p role="alert">{error} <button onClick={() => reload(value => value+1)}>Refresh</button></p>}
+    {error && <p role="alert">{error} <button onClick={() => reload(value => value+1)}>Try again</button></p>}
     {loading ? <p role="status">Loading history…</p> : <>
       {!rows.length && !error && <p>No saved answers yet.</p>}
       {rows.slice(0,size).map(row => <details key={row.id}>

@@ -38,3 +38,19 @@ Run `npm run verify` on Node 24, update the public review record if evidence or 
 - Serve the built Arcade. Vite bundles Three.js scenes under `src/arcade/`, the chess.js engine and the optional invite transport. Keep Three.js and chess.js license files in the public build. Test controls and the WebGL fallback separately.
 - Keep Basketball and Sailing simulation in their public game folders. Both use the same rules in 3D and plan view. Run `node --test tests/tabletop.test.js` for rules, shots and routes.
 - Local board play needs no account or relay. Load the separate Realtime client only after explicit invitation or join. Never pass a session or match key to the server. Do not log invitation URLs. Validate incoming moves against the same rules as local play. Check two separate browser contexts, lost packets, reconnect, a third tab and exit. Use a synthetic relay during development.
+
+## Plush Claw
+
+Keep touch and keyboard input and the plan view in `public/games/claw/`. The same simulation drives the Three.js renderer in `src/arcade/claw.js`. Run `node --test tests/claw.test.js` and check an off-center slip, a clean delivery and replay after the tray empties.
+
+The tray now settles a seeded, randomized two-layer pile before play. Keep gravity, 3-D toy contact, claw segment contacts and the spring/load-based grip shared by both renderers. Do not restore directional instructions, proximity rings or a success-color indicator; a neutral shadow is fine. Tests should include settling after support removal, a clean capture, a marginal slip, misses and a full clear.
+
+The premium machine uses pinned, locally bundled Cannon ES (MIT) in `src/arcade/claw-physics.js`, with shared dimensions in `src/arcade/claw-shapes.js`. Three.js renders the same independent rigid bodies and motorized hinge poses; the plan view uses that same compiled simulation. Do not attach toys to the claw, translate a toy to a target, or allow the motor to override collision constraints. Keep the 120 Hz fixed timestep, finite motor torque and contact regression tests. The toy compound spheres are conservative approximations of fabric; inward visual deformation is not a full soft-body solver. Test chute delivery, misses, slips, crowded penetration, 360-degree camera orbit, camera-relative input, pause/restart, and mobile layout. The engine is packaged with its license and never calls a third-party service.
+
+The 30-second aim clock counts visible, unpaused play time and starts a physical drop at zero; pause and the trophy dialog suspend the clock. The taller cabinet, solid single-piece prongs (pivoting only at the claw head), 22 plushies and glass chute guard share physical and rendered dimensions. Award trophies only from physically delivered toys; anonymous variant counts persist in local browser storage with an explicit Clear collection action and notice. Restart does not clear trophies. No account sync; denied storage falls back to session memory. Test expiry, manual drop, pause, collection reopen/reload and clearing as well as chute delivery.
+
+## Solar Rush Pinball
+
+Keep the fixed-step simulation in public/games/pinball/physics.mjs and the WebGL scene in src/arcade/pinball.js. Use the Vite pinball/view.js entry and the shared player. Test independent pointers, charge cancellation, orbit, warp, multiball drains and score reconciliation with tests/pinball.test.js and a touch device. Only the numeric browser best score persists.
+
+Pinball binds the two flippers by ID in `src/arcade/pinball-controls.js`. Keep Nudge separate. Lane shifts happen once on a press. Exercise the gold launch zone, three distinct stars, timed five-bumper rush, two multiball jackpots plus a ramp or warp return, and the once-only drain bonus. Use the game event kinds in `src/arcade/pinball-audio.js` for local Web Audio effects. Keep audio gesture-initiated, optional, and quiet on mute, pause or hide. Test the visual cues with reduced motion and without audio.

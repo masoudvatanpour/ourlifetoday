@@ -1,3 +1,4 @@
+import InfoPopup from '../components/InfoPopup';
 import { useEffect, useRef, useState } from 'react';
 import { BookOpen, Check, Copy, Mic, Square, Trash2, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
@@ -181,7 +182,7 @@ function Composer({owner}) {
   }
 
   return <main className="content finglish">
-    <header className="page-head fg-heading"><div><h1>Finglish</h1><p>Speak Farsi. Write in English letters.</p></div>
+    <header className="page-head fg-heading"><div><h1>Finglish</h1><p>Speak Farsi. Write in English letters.<InfoPopup title="How Finglish uses your data">When you convert, the recording or text and saved spellings go to OpenAI. Recordings and messages are not saved by this app. Use only audio you have permission to share.</InfoPopup></p></div>
       <button className="olt-quiet" onClick={clear} disabled={busy || (!input && !output && !clip)}><Trash2 size={17} aria-hidden/>Clear</button>
     </header>
     <section className="panel fg-panel">
@@ -196,7 +197,6 @@ function Composer({owner}) {
           <button className="olt-quiet" onClick={()=>setClip(null)}>Discard</button>
         </div>}
       </div>
-      <p className="fg-note">When you convert, the recording or text and saved spellings go to OpenAI. Recordings and messages are not saved by this app. Use only audio you have permission to share.</p>
       <div className="fg-divider"><span>or type</span></div>
       <label htmlFor="finglish-input">Farsi or mixed text</label>
       <textarea id="finglish-input" dir="auto" rows={3} maxLength={1500} disabled={busy}
@@ -217,7 +217,7 @@ function Composer({owner}) {
     </section>
     <details className="panel fg-dictionary">
       <summary><BookOpen size={20} aria-hidden/> My dictionary <span>{dictionary.length}/{MAX_PAIRS}</span></summary>
-      <p className="fg-note">Save preferred words and spellings. They’re kept on this browser for your account until removed and used when converting. They don’t sync across devices yet.</p>
+      <div>Preferred spellings<InfoPopup title="How your dictionary works">Save preferred words and spellings. They’re kept on this browser for your account until removed and used when converting. They don’t sync across devices yet.</InfoPopup></div>
       <form onSubmit={addPair} className="fg-dict-form">
         <label>Original word or phrase<input maxLength={80} dir="auto" value={from} disabled={busy} onChange={e=>setFrom(e.target.value)} placeholder="اونجا"/></label>
         <label>Preferred spelling<input maxLength={80} dir="ltr" value={to} disabled={busy} onChange={e=>setTo(e.target.value)} placeholder="oonja"/></label>
@@ -227,7 +227,6 @@ function Composer({owner}) {
       {!!dictionary.length && <ul className="fg-pairs">{dictionary.map(pair=><li key={pair.from}><span dir="auto">{pair.from}</span><span dir="ltr">{pair.to}</span><button className="olt-quiet" disabled={busy} aria-label={'Remove '+pair.from} onClick={()=>persist(dictionary.filter(p=>p.from!==pair.from))}><X size={17} aria-hidden/></button></li>)}</ul>}
       {!!dictionary.length && <button className="olt-quiet" disabled={busy} onClick={()=>{if(confirm('Remove all saved spellings from this browser?'))persist([]);}}>Clear dictionary</button>}
     </details>
-    <footer className="fg-note">Private Studio tool · Shared daily AI request limit · <a href="/privacy/">Privacy &amp; help</a></footer>
   </main>;
 }
 

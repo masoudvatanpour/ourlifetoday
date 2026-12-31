@@ -249,3 +249,25 @@ must also persist those stops and respect its own local budget. The migration
 does not install or modify an external assistant listener. The updated `olt-widgets` (v3) and `olt-mcp` (v2) Edge Functions were deployed
 with batch 2; apply the migration to activate the precise Retry-After and new
 limits. A web deploy alone cannot update Edge Functions.
+
+## Shared worker inbox v1
+
+See [the Muse handoff](muse-agent-bus.md) for listener setup, transport options, payloads, limits, delivery semantics and cutover tests. Apply 20261228204500_workout_reschedule.sql first, then 20261228224035_agent_bus.sql and 20261228224131_agent_bus_priority.sql, before deploying the web client. The two bus migrations require the existing pairing, quota and workout migrations. They do not start external consumers. App status invalidations use a separate RLS-protected timestamp. The private index stores no questions or gym content. Monitor stopped work in Admin → Message Bus and verify provider state before recovery.
+
+## Assistant API inventory
+
+See the [operation inventory and offline catalog](assistant-operations.md) for the available tools, access boundaries and minimal briefing trial.
+
+## ChatGPT OAuth pilot
+
+For the Studio owner, use the HTTPS MCP address from Connection Center → ChatGPT → Connect with OAuth. Choose OAuth and client ID metadata (CIMD) in a compatible ChatGPT custom app. Sign in with the existing Google account. Approve only the desired read permissions. To test, select only today’s gym workout, list tools, call olt_read_today, then check Last request. A missing or disabled workout yields no records. A stale import includes its timestamp. Test refresh after 15 minutes and disconnect in Connection Center to invalidate reads and renewals. Reconnecting replaces the previous grant only on successful exchange.
+
+The client ID and callback are pinned to ChatGPT’s stable registration with issuer identification. No arbitrary registration or remote metadata fetch. The public client uses S256 PKCE, a two-minute one-use code and opaque credentials. Each refresh rotates both tokens and renews the 90-day inactivity window. Reusing a spent refresh token invalidates the grant. The client must serialize refreshes and restart sign-in after an ambiguous refresh failure. Grant records include permission names, timestamps, digests and counters. Used refresh digests persist with the grant for replay detection. Revoke or replace to remove them. The base olt.read scope supports consented reads. The optional olt.add scope permits only explicitly selected additions. See [v2](assistant-operations.md). These credentials cannot sign in to the app, act as workers or call arbitrary database APIs. Future clients need explicit registration, isolated grants and an audience check for each resource.
+
+Rollout order: apply delegated_access migration, deploy olt-mcp with index.ts, handler.js, operations.js and oauth.js using its own credential verification, then deploy web. Only the canonical production origin accepts approvals. Verify discovery and unauthenticated 401 on production. Keep request bodies, authorization headers and redirect parameters out of logs. Existing manual tokens still use the original function root. To disable this pilot independently, revoke the OAuth grant and disable the public OAuth routes and consent RPC.
+
+### Client binding rollout
+
+Apply 20261229180500_oauth_client_binding.sql after delegated_access, then deploy olt-mcp and the web client in that order. The migration preserves grants and accepts the former argument lists with a ChatGPT default. If rolling back the clients, leave the compatible migration in place. Verify a read, renewal and revoke with an authorized test account before enabling any additional registration.
+
+ChatGPT remains the sole registration. The web client and token endpoint share a fixed registration lookup. Only that lookup supplies callback and display text. The database restricts client IDs independently and serializes changes by owner and client. Approval, exchange, replay handling, listing and revocation are client-specific. A future registration requires an explicit database allowlist change, verified metadata and callback, a dedicated management row, consent review and interoperability tests. See tests/client-isolation.sql for a disposable two-client fixture.

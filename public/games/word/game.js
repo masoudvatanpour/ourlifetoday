@@ -55,7 +55,7 @@ function newWord() {
    [letters[0],letters[swap]] = [letters[swap],letters[0]];
  }
  answer = []; mode = 'play';
- render('Tap the letters in order.');
+ render('');
  byId('letters').firstElementChild.focus();
 }
 byId('start').addEventListener('click', () => {
@@ -77,4 +77,4 @@ byId('check').addEventListener('click', () => {
 byId('hint').addEventListener('click', () => { byId('status').textContent = 'It starts with ' + rounds[round][0][0] + '.'; });
 byId('retry').addEventListener('click', () => { answer = []; render('Try the letters in another order.'); byId('letters').firstElementChild.focus(); });
 byId('next').addEventListener('click', () => { round++; newWord(); });
-render('Press Start to get a clue.');
+render('');

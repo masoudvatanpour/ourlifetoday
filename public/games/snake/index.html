@@ -36,7 +36,7 @@ main .actions .settings label{display:grid;gap:4px;min-width:0;grid-template-col
 <a class="exit-game" href="../" aria-label="Exit game and return to Arcade">×</a>
 
 <main><header><span class="badge">LITTLE WINS ARCADE</span></header>
-<div class="top"><span class="badge">GRID CIRCUIT</span></div><h1>Neon Snake</h1><p id="instructions">Cross an edge to appear on the other side. Avoid orange walls and your own trail.</p>
+<div class="top"><span class="badge">GRID CIRCUIT</span></div><h1>Neon Snake</h1><p hidden id="instructions">Cross an edge to appear on the other side. Avoid orange walls and your own trail.</p>
 <div class="hud" id="hud"></div>
 <div class="stage"><canvas id="field" width="720" height="730" tabindex="0" aria-label="Neon Snake playfield" aria-describedby="instructions shortcuts">Your browser does not support the game canvas.</canvas></div>
 <div class="dpad" role="group" aria-label="Move">
@@ -46,7 +46,7 @@ main .actions .settings label{display:grid;gap:4px;min-width:0;grid-template-col
   <button type="button" class="left" data-key="Left" aria-label="Left"></button>
 </div>
 <div class="actions"><div class="settings"><label>Level<select id="level"></select></label><label>Difficulty <select id="difficulty"><option value="easy">Relaxed</option><option value="normal" selected>Standard</option><option value="hard">Expert</option></select></label></div><div class="control-row"><button type="button" id="start">Start</button><button type="button" id="pause" disabled>Pause</button></div></div>
-<p id="notice" role="status">Ready when you are.</p><p id="shortcuts">Use arrows, the round pad, or swipe the board.</p></main>
+<p id="notice" role="status">Ready</p><p hidden id="shortcuts">Use arrows, the round pad, or swipe the board.</p></main>
 <script type="module">
 import {size as n, levels, directions as dirs, advance, newFood} from './circuit.js';
 
@@ -58,7 +58,7 @@ picker.onchange = () => {
   clearKeys();
   reset();
   setPhase('ready');
-  status('Ready when you are.');
+  status('Ready');
 };
 
 
@@ -87,7 +87,7 @@ function start(){
   if(phase==='won') index=0;
   picker.selectedIndex=index;
   mode=$('difficulty').value;clearKeys();elapsed=0;reset();setPhase('play');status('Playing · '+names[mode]);kickLoop();}
-function pause(){if(phase==='play'){setPhase('pause');clearKeys();status('Paused. Resume whenever you’re ready.');}else if(phase==='pause'){setPhase('play');status('Playing · '+names[mode]);kickLoop();}}
+function pause(){if(phase==='play'){setPhase('pause');clearKeys();status('Paused');}else if(phase==='pause'){setPhase('play');status('Playing · '+names[mode]);kickLoop();}}
 const keyMap={ArrowLeft:'Left',ArrowRight:'Right',ArrowUp:'Up',ArrowDown:'Down',' ':'Thrust',a:'Left',d:'Right',w:'Up',s:'Down'};
 window.addEventListener('keydown',e=>{if(phase!=='play'||e.altKey||e.ctrlKey||e.metaKey||e.target.matches?.('button,select,a'))return;const k=keyMap[e.key];if(k){e.preventDefault();held.add(k);if(!e.repeat)press(k);refresh();}});
 window.addEventListener('keyup',e=>{held.delete(keyMap[e.key]);refresh();});
@@ -160,7 +160,7 @@ function draw(){
  if(['ready','next','won','done'].includes(phase)){
    c.fillStyle='#081626ec';c.fillRect(36,84,288,65);
    text(180,112,{ready:levels[index].name,next:'Level clear!',won:'All levels clear!',done:'Try again'}[phase],23,accent);
-   text(180,135,'Collect '+levels[index].goal+' pink orbs · Edges wrap',13,'#e8e7ff');
+
  }
 }
 

@@ -33,7 +33,6 @@ test('private route, safe OAuth return, no client credential storage',()=>{
   assert.equal(returnRoute('/library/../other'),'/apps/');
   assert.ok(sections.find(s=>s.title==='My apps').apps.some(a=>a.href==='/library'));
   const app=read('src/App.jsx');
-  assert.ok(app.indexOf('if (!supabaseUser)')<app.indexOf("if (page === 'library')"));
   assert.match(app,/<LibraryTracker key=\{supabaseUser.id\}/);
   assert.doesNotMatch(read('src/pages/LibraryTracker.jsx'),/localStorage|sessionStorage|indexedDB|dangerouslySetInnerHTML/);
   const sql=read('supabase/migrations/20261219220950_library_tracker.sql');

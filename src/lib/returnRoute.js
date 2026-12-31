@@ -1,9 +1,15 @@
 // The OAuth callback always goes to this origin. Only restore known app paths.
 export function returnRoute(path) {
   if (/^\/studio\/[1-9]\d?$/.test(path)) return path;
+  if (path === '/studio/meal-planner' || path === '/studio/meal-planner/') return '/studio/meal-planner';
+  if (path === '/studio/family-os' || path === '/studio/family-os/') return '/studio/family-os';
   if (path === '/studio/finglish' || path === '/studio/finglish/') return '/studio/finglish';
   if (path === '/studio/widgets' || path === '/studio/widgets/') return '/studio/widgets';
+  if (path === '/admin/external-accounts' || path === '/admin/external-accounts/') return '/admin/external-accounts';
+  if (path === '/admin/message-bus' || path === '/admin/message-bus/') return '/admin/message-bus';
+  if (path === '/admin/usage' || path === '/admin/usage/') return '/admin/usage';
   if (['/studio/connections','/studio/connections/','/admin/token-generator','/admin/connections','/admin/connections/'].includes(path)) return '/admin/connections';
+  if (path === '/studio/mira' || path === '/studio/mira/') return '/studio/mira';
   if (path === '/studio/list' || path === '/studio/piano') return path;
   if (path === '/benefits' || path === '/benefits/') return '/benefits';
   if (path === '/counters' || path === '/counters/') return '/counters';

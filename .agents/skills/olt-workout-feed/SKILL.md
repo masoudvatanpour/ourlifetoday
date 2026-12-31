@@ -43,3 +43,17 @@ Run `npm run verify` on Node 24, update the public review record if evidence or 
 - Muse still owns the 3 result-queue checks (30 min after class end, then hourly) and the PushPress Scaled auto-log.
 
 - Personal workout date control: preserve the native date picker and Pacific day value. Keep the single-column form track shrinkable, labels at min-width zero, and controls border-box with min/max widths; normalize iOS date appearance without clipping the focus outline.
+
+- Rescheduling uses one active reservation and one nonclaimable awaiting_cancel row. Complete the original cancellation with cancelled only after checking the provider. If claim_again is true, claim again immediately within the existing budget. Verify the new spot before reporting booked. Never infer a booking from an accepted request. Check status reads the queue once and does not wake the worker.
+
+- The shared bus can now claim and complete reservation and result work. Keep its claim checks aligned with legacy worker changes, especially fee windows and skip rules. Test both paths. A browser status update is a signal to re-read the owner-scoped data. Preserve unsaved inputs.
+
+- Native PushPress execution is separately registered and off by default. Follow docs/pushpress-executor.md. Scope it to reservations and never use Muse credentials, store provider payloads, replay uncertain writes or turn on access without provider permission and owner verification.
+
+The owner may authorize today's gym import separately via OAuth. Keep this distinct from personal workout plans. Only return enabled, date-matched Pacific data through the bounded projection in agent_private.mcp_page. Missing data stays empty. Test with tests/delegated.test.js.
+
+PushPress setup, read checks and revocation live in Admin → External Accounts. Keep member credentials in server secrets and preserve the live reservation recovery path.
+
+Use docs/pushpress-executor.md for optional encrypted import and rotation. Never put Vault data or token inputs in status responses or client code.
+
+For OAuth MCP v2 see docs/assistant-operations.md. Preserve separate read and add selections, owner isolation and read-only manual tokens. Exercise tests/delegated.test.js after changing these contracts.

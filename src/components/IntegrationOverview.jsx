@@ -1,5 +1,7 @@
+import { usePanelRefresh } from '../lib/usePanelRefresh';
+import InfoPopup from './InfoPopup';
 import { useEffect, useRef, useState } from 'react';
-import { RefreshCw, Plus, ShieldCheck, ChevronDown, Bot, Smartphone, PencilLine, Database, AlertTriangle, KeyRound, Copy } from 'lucide-react';
+import { Plus, ShieldCheck, ChevronDown, Bot, Smartphone, PencilLine, Database, AlertTriangle, KeyRound, Copy } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { PAIRING_APPS } from '../lib/pairingToken';
 import { connectionFields, expiryStatus, scopeLabels, activityStatus, quotaStatus, connectionDate, expiryCountdown, needsConnectionReview } from '../lib/connectionStatus';
@@ -9,17 +11,17 @@ const agents = ['muse','codex'];
 const format = connectionDate;
 const readURL = import.meta.env.VITE_SUPABASE_URL + '/functions/v1/olt-mcp';
 const entryChoices = {reminders:'Add reminders',goals:'Add daily goals',rentals:'Add rental reminders and expenses'};
-const mcpChoices = {shopping:'Item names and purchase status',reminders:'Active reminders and due dates',rentals:'Open maintenance and reminders',workouts:'Personal workout plans, not gym feed',goals:'Profile names, active goals and completion counts',history:'Saved questions and answers, including personal details'};
+export const mcpChoices = {shopping:'Item names and purchase status',reminders:'Active reminders and due dates',rentals:'Open maintenance and reminders',workouts:'Personal workout plans, not gym feed',goals:'Profile names, active goals and completion counts',history:'Saved questions and answers, including personal details'};
 const widgetChoices = {counters:'Today’s counter labels, person nicknames and values',workout:'Today’s workout summary',reminders:'Due, overdue and open counts only',library:'Books and holds needing attention, counts only'};
 
 export function ConnectionExpiry({ expiresAt, now }) {
   const state = expiryStatus(expiresAt,now);
   return <span className="connection-tag" data-tone={state.tone}>{state.text}</span>;
 }
-function ScopePicker({choices,initial=[],disabled,onChange}) {
+export function ScopePicker({choices,initial=[],disabled,onChange,legend='Permissions'}) {
   const [scopes,setScopes]=useState(initial);
   return <fieldset disabled={disabled} className="grid gap-2">
-    <legend className="font-bold mb-2">Permissions</legend>
+    <legend className="font-bold mb-2">{legend}</legend>
     {Object.entries(choices).map(([key,detail])=><label key={key} className="flex items-start gap-3 py-1">
       <input type="checkbox" name="scope" value={key} checked={scopes.includes(key)}
         onChange={e=>{const next=e.target.checked?[...scopes,key]:scopes.filter(s=>s!==key);setScopes(next);onChange?.(next);}}/>
@@ -72,7 +74,7 @@ export function ConnectionRow({name, expires, scopes, permission, activity, mete
     </details>
   </li>;
 }
-function PairForm({kind,rows,disabled,onCreate}) {
+function PairForm({owner,kind,rows,disabled,onCreate}) {
   const [open,setOpen]=useState(false);
   const [mode,setMode]=useState('external');
   const [app,setApp]=useState('directory');
@@ -87,7 +89,7 @@ function PairForm({kind,rows,disabled,onCreate}) {
     const success=await onCreate(kind,{label:String(data.get('label')||'').trim(),scopes:data.getAll('scope'),app,agent,actions:data.has('actions'),fingerprint:external?String(data.get('fingerprint')||'').trim():null});
     if(success){form.reset();setOpen(false);}
   }}>
-    {isWorker?<><label>App<select className="block w-full p-3 mt-1" value={app} onChange={e=>setApp(e.target.value)}>{PAIRING_APPS.map(a=><option key={a.id} value={a.id}>{a.title+(a.id==='reminders'?' (legacy sync)':'')}</option>)}</select></label>
+    {isWorker?<><label>App<select className="block w-full p-3 mt-1" value={app} onChange={e=>setApp(e.target.value)}>{PAIRING_APPS.filter(a=>owner || a.id!=='workout').map(a=><option key={a.id} value={a.id}>{a.title+(a.id==='reminders'?' (legacy sync)':'')}</option>)}</select></label>
       <label>Agent<select className="block w-full p-3 mt-1" value={agent} onChange={e=>setAgent(e.target.value)}><option value="muse">Muse</option><option value="codex">Codex</option></select></label>
       {app==='reminders'?<p className="text-sm">Legacy sync replaces the old reminders list. For new reminders, use an add-only client instead.</p>:<label className="flex gap-2 items-center"><input type="checkbox" name="actions"/>Allow navigation suggestions for review</label>}
       {taken&&<p role="status">This app and agent are already paired. Revoke that credential before replacing it.</p>}</>:<>
@@ -113,7 +115,7 @@ function WidgetPermissions({connection,disabled,onSave}) {
     </div>
   </details>;
 }
-export default function IntegrationOverview({ accountId }) {
+export default function IntegrationOverview({ accountId, owner }) {
   const [groups,setGroups]=useState(null),[access,setAccess]=useState('checking'),[revision,setRevision]=useState(0);
   const [meters,setMeters]=useState(null);
   const [busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[message,setMessage]=useState('');
@@ -171,6 +173,7 @@ export default function IntegrationOverview({ accountId }) {
     if(['entries','widget','mcp','worker'].includes(id))document.getElementById(id)?.scrollIntoView({block:'start'});
   },[groups,loading]);
   const disabled=busy||loading||!online||Boolean(secret);
+  usePanelRefresh(() => { if (!disabled) refresh(); });
   async function mutate(run,success){
     if(disabled)return false;
     setBusy(true);setMessage('');
@@ -206,11 +209,11 @@ export default function IntegrationOverview({ accountId }) {
     catch{setMessage('Clipboard unavailable. Use a supported secure browser.');}
   }
   const list=(kind,title,description,Icon,render,extra)=>{const items=groups?.[kind];return <section id={kind} className="connection-group" aria-labelledby={kind+'-heading'}>
-    <header className="connection-group-heading"><div className="connection-group-icon"><Icon size={22} aria-hidden/></div><div><h2 id={kind+'-heading'}>{title}</h2><p>{description}</p></div><span className="connection-group-count" aria-label={items==null?'Count unavailable':items.length+' connections'}>{items?.length??'—'}</span></header>
+    <header className="connection-group-heading"><div className="connection-group-icon"><Icon size={22} aria-hidden/></div><div><h2 id={kind+'-heading'}>{title}<InfoPopup title={'About '+title}>{description}</InfoPopup></h2></div><span className="connection-group-count" aria-label={items==null?'Count unavailable':items.length+' connections'}>{items?.length??'—'}</span></header>
     {items==null?<div className="panel connection-empty" role="status">{loading?'Checking connections…':'Couldn’t check these connections. Refresh to retry.'}</div>:<>
-      {items.length?<ul className="connection-cards">{items.map(render)}</ul>:<div className="panel connection-empty"><strong>No connections yet</strong><p>Connect a trusted client to get started.</p></div>}
+      {items.length?<ul className="connection-cards">{items.map(render)}</ul>:<div className="panel connection-empty"><strong>No connections yet</strong></div>}
       <div className="connection-group-actions">
-        {(kind==='entries'||kind==='worker'||!items.length)&&<PairForm kind={kind} rows={items} disabled={disabled||!!secret} onCreate={create}/>}
+        {(kind==='entries'||kind==='worker'||!items.length)&&<PairForm owner={owner} kind={kind} rows={items} disabled={disabled||!!secret} onCreate={create}/>}
         {extra}
       </div>
     </>}
@@ -228,11 +231,10 @@ export default function IntegrationOverview({ accountId }) {
       <div className="connection-summary-top">
         <div className="connection-summary-stat"><ShieldCheck size={25} aria-hidden/><div><strong>{groups?count:'—'}</strong><span>{incomplete?'Confirmed connections':'Connections'}</span></div></div>
         <div className="connection-summary-stat" data-tone={review?'warning':'neutral'}><AlertTriangle size={22} aria-hidden/><div><strong>{groups&&!loading?review:'—'}</strong><span>{partial?'Known issues':'Need review'}</span></div></div>
-        <button type="button" className="olt-quiet" onClick={refresh} disabled={disabled}><RefreshCw size={17} aria-hidden/>Refresh</button>
+        {!loading && (incomplete || meters===null) && <button type="button" className="olt-quiet" onClick={refresh} disabled={disabled}>Try again</button>}
       </div>
       <div className="connection-summary-status" role="status">
         <span>{!online?'Offline — connection status unavailable.':loading?(checkedAt&&groups?'Refreshing · previous metadata from '+format(checkedAt):'Checking connection status…'):incomplete?'Some checks failed. Refresh to retry.':'Updated '+format(checkedAt)}</span>
-        <p>Review expiry, permissions and usage. Pairing validity does not mean the agent is online.</p>
       </div>
     </div>
     {!loading&&online&&groups&&meters===null&&<p role="status" className="panel connection-notice">Quota and worker activity reporting unavailable. Refresh to retry; connection management still works.</p>}
@@ -242,7 +244,7 @@ export default function IntegrationOverview({ accountId }) {
     {online&&(!loading||groups)&&<div className="connection-grid">
       {access==='granted'&&<>
         {list('entries','Add-only clients','Write new entries · 30-day pairing',PencilLine,connection=><ConnectionRow key={connection.id} name={connection.label} expires={connection.expires_at} permission="May add only" scopes={names(connection.scopes)} meter={meter('entries',connection.id)} now={now} disabled={disabled} onRename={label=>rename('entry_connections',connection.id,label)} onDisconnect={()=>disconnect(connection.label,()=>confirmed(supabase.from('entry_connections').delete().eq('id',connection.id).select('id')),'Existing items will remain.')}/>)}
-        {list('mcp','Read-only MCP','Read selected app data · 7-day pairing',Database,connection=><ConnectionRow key={connection.id} name={connection.label} expires={connection.expires_at} permission="May read only" scopes={names(connection.scopes)} meter={meter('mcp',connection.id)} lastUsed={connection.last_used} now={now} disabled={disabled} onRename={label=>rename('studio_mcp',connection.id,label)} onDisconnect={()=>disconnect(connection.label,()=>confirmed(supabase.from('studio_mcp').delete().eq('id',connection.id).select('id')),'Future reads stop; copies already delivered may remain.')}><div className="grid gap-2"><p className="connection-muted">Streamable HTTP · bearer token</p>{copyServer}</div></ConnectionRow>,groups?.mcp?.length===0?copyServer:null)}
+        {list('mcp','Read-only MCP','Manual token · 7-day pairing',Database,connection=><ConnectionRow key={connection.id} name={connection.label} expires={connection.expires_at} permission="May read only" scopes={names(connection.scopes)} meter={meter('mcp',connection.id)} lastUsed={connection.last_used} now={now} disabled={disabled} onRename={label=>rename('studio_mcp',connection.id,label)} onDisconnect={()=>disconnect(connection.label,()=>confirmed(supabase.from('studio_mcp').delete().eq('id',connection.id).select('id')),'Future reads stop; copies already delivered may remain.')}><div className="grid gap-2"><p className="connection-muted">Streamable HTTP · bearer token</p>{copyServer}</div></ConnectionRow>,groups?.mcp?.length===0?copyServer:null)}
         {list('widget','iPhone widgets','Read phone summaries · 90-day pairing',Smartphone,connection=><ConnectionRow key={connection.owner_id+connection.expires_at} name="Scriptable widgets" expires={connection.expires_at} permission="May read summaries" scopes={names(connection.scopes)} meter={meter('widget',connection.owner_id)} lastUsed={connection.last_used} now={now} disabled={disabled} onDisconnect={()=>disconnect('Scriptable widgets',()=>confirmed(supabase.from('widget_connections').delete().eq('owner_id',connection.owner_id).eq('expires_at',connection.expires_at).select('owner_id')),'Future widget reads stop; previous Home Screen snapshots may remain.')}>
           <WidgetPermissions key={connection.scopes.join(',')} connection={connection} disabled={disabled} onSave={scopes=>{if(confirm('Update the apps the existing widget token may read?'))mutate(()=>confirmed(supabase.from('widget_connections').update({scopes}).eq('owner_id',connection.owner_id).eq('expires_at',connection.expires_at).select('owner_id')),'Widget permissions saved. Existing token unchanged.');}}/>
         </ConnectionRow>,<a className="olt-quiet connection-add" href="/studio/widgets">Widget setup &amp; layout</a>)}

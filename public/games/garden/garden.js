@@ -51,7 +51,7 @@
     $("next").hidden=!won || level===levels.length-1;
     $("hint").disabled=won;
     if(won)status.textContent=`It bloomed! ${moves} turns${assists?", "+assists+" helps":""}. ${level===levels.length-1?"You reached the final garden.":"Ready for the next garden?"}`;
-    else status.textContent=assists?"A pipe turned to help the stream.":"Start at the spring. Tap a tile to turn it clockwise.";
+    else status.textContent=assists?"A pipe turned to help the stream.":"";
     if(focus!==undefined)grid.children[focus]?.focus({preventScroll:true});
   }
   function load(index){

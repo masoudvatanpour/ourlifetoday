@@ -172,12 +172,11 @@ function paintHud() {
   $('confirm').disabled = !canAct() || state.phase !== 'act' || selected.length === 0;
   $('clear').disabled = selected.length === 0;
   paintGems();
-  const takeNeed = Math.min(3, GEMS.filter((g) => state.bank[g] > 0).length);
   $('confirm').textContent = selected.length === 1 && state.bank[selected[0]] >= 4 ? 'Take 2 ' + GEM_LABEL[selected[0]] : 'Take selected';
   $('hint').textContent =
     state.phase === 'discard'
-      ? 'Return tokens until you hold 10.'
-      : 'Tap gems to collect ' + takeNeed + ' colors, or tap a card to inspect.';
+      ? 'Token limit · 10'
+      : '';
   view?.layout(visibleState(), { seat, selected, canAct: canAct() });
 }
 
@@ -457,7 +456,7 @@ function showSetup() {
   mode = 'setup';
   $('setup').hidden = false;
   $('table').hidden = true;
-  setStatus('Choose seats, then start.');
+  setStatus('Ready');
 }
 
 function readSetup() {

@@ -1,5 +1,26 @@
 {
+  "headers": [
+    { "source": "/admin/(external-accounts|message-bus)", "headers": [
+      { "key": "Referrer-Policy", "value": "no-referrer" },
+      { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" },
+      { "key": "Cache-Control", "value": "private, no-store" }
+    ] },
+    { "source": "/(oauth/authorize|admin/connections)", "headers": [
+      { "key": "Referrer-Policy", "value": "no-referrer" },
+      { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" },
+      { "key": "Cache-Control", "value": "private, no-store" }
+    ] }
+  ],
   "rewrites": [
+    { "source": "/.well-known/oauth-authorization-server", "destination": "/oauth-issuer.json" },
+    { "source": "/.well-known/oauth-protected-resource/mcp", "destination": "/oauth-resource.json" },
+    { "source": "/.well-known/oauth-protected-resource", "destination": "/oauth-resource.json" },
+    { "source": "/oauth/token", "destination": "/api/oauth-token" },
+    { "source": "/mcp", "destination": "/api/mcp" },
+    { "source": "/", "destination": "/index.html" },
+    { "source": "/dice", "destination": "/dice.html" },
+    { "source": "/dice/", "destination": "/dice.html" },
+    { "source": "/weekly-family-planner", "destination": "/weekly-family-planner/index.html" },
     {
       "source": "/privacy",
       "destination": "/privacy/index.html"
@@ -252,6 +273,16 @@
       "source": "/games/mines/",
       "destination": "/games/mines/index.html"
     },
+    { "source": "/games/pinball", "destination": "/games/pinball/index.html" },
+    { "source": "/games/pinball/", "destination": "/games/pinball/index.html" },
+    {
+      "source": "/games/claw",
+      "destination": "/games/claw/index.html"
+    },
+    {
+      "source": "/games/claw/",
+      "destination": "/games/claw/index.html"
+    },
     {
       "source": "/games/basketball",
       "destination": "/games/basketball/index.html"
@@ -309,8 +340,8 @@
       "destination": "/games/fishing/index.html"
     },
     {
-      "source": "/((?!api/|packages/|studio-assets/|vendor/|apps/|games/|stories/|privacy/|workout/|assets/).*)",
-      "destination": "/index.html"
+      "source": "/((?!api/|index[.]html|robots[.]txt|sitemap[.]xml|dice[.]html|private[.]html|weekly-family-planner/|src/|packages/|studio-assets/|vendor/|apps/|games/|stories/|privacy/|workout/|assets/).*)",
+      "destination": "/private.html"
     }
   ],
   "functions": {

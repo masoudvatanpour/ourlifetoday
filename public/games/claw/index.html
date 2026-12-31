@@ -1,0 +1,56 @@
+<!doctype html>
+<html data-game="claw" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Plush Claw | Little Wins Arcade</title>
+  <script>if(location.pathname.endsWith('/claw'))document.head.append(Object.assign(document.createElement('base'),{href:location.pathname+'/'}));</script>
+  <link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../player.css">
+  <link rel="stylesheet" href="./style.css">
+  <script src="../player.js" defer></script>
+  <script type="module" src="./game.js"></script>
+<link rel="stylesheet" href="../primitives.css">
+</head>
+<body>
+  <a class="exit-game" href="../" aria-label="Exit game and return to Arcade">×</a>
+  <main class="machine">
+    <header>
+      <strong>Plush <em>Claw</em></strong>
+      <span id="score" aria-label="Prizes this round"></span>
+      <span id="timer" role="timer" aria-label="Seconds left to aim">30s</span>
+      <button id="collection" aria-label="Open prize collection" title="Collection">🏆</button>
+      <button id="restart" aria-label="Restart game" title="Restart">↻</button>
+      <button id="pause" aria-label="Pause game" title="Pause">II</button>
+    </header>
+    <section>
+      <div class="scene">
+        <canvas role="img" aria-label="Three-dimensional claw machine. Rotate the camera to inspect the pile. The prize chute is at the cabinet's front left." aria-describedby="status"></canvas>
+        <div class="orbit-controls" role="group" aria-label="Camera controls">
+          <button id="orbit-left" aria-label="Rotate camera left" title="Rotate left">↶</button>
+          <button id="orbit-home" aria-label="Reset camera" title="Reset camera">◎</button>
+          <button id="orbit-right" aria-label="Rotate camera right" title="Rotate right">↷</button>
+        </div>
+      </div>
+      <p role="status" id="status">Loading…</p>
+    </section>
+    <footer>
+      <button id="stick" aria-label="Move claw with joystick or arrow keys" aria-describedby="help"><i></i></button>
+      <button id="drop">DROP</button>
+    </footer>
+    <small hidden id="help">Drag machine to rotate · Pinch to zoom · Joystick aims · Auto-drop at 0</small>
+  </main>
+  <dialog id="prizes" aria-labelledby="collection-title">
+    <div class="collection-head">
+      <div><h1 id="collection-title">My collection</h1><p id="collection-count"></p></div>
+      <button id="close-collection" aria-label="Close collection">×</button>
+    </div>
+    <div id="recap-content"><ul id="shelf" aria-label="Collected plushies"></ul>
+      <p id="empty-collection">No prizes yet.</p></div>
+    <div class="collection-foot">
+      <small id="collection-storage">Saved on this device only.</small>
+      <button id="clear-collection" type="button">Clear collection</button>
+    </div>
+  </dialog>
+</body>
+</html>

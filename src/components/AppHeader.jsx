@@ -1,23 +1,19 @@
 import { ArrowLeft } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../lib/AuthContext';
 import { Brand } from './Brand';
-import SignOut from './SignOut';
+import { AppMenu } from './DirectoryHeader';
 
-export default function AppHeader({
-  title = 'Our Life Today',
-  backHref = '/apps/',
-  backLabel = 'All apps',
-  signOut = true,
-  extra = null,
-  brand = true,
-}) {
+export default function AppHeader({ title = 'Our Life Today', home = false, extra = null }) {
+  const { supabaseUser, loading } = useAuth();
   return (
-    <header className="entry-bar">
-      {brand ? <Brand title={title} /> : <span />}
-      <div className="flex items-center gap-2">
-        {extra}
-        <a className="olt-quiet" href={backHref}><ArrowLeft aria-hidden />{backLabel}</a>
-        {signOut && <SignOut />}
-      </div>
+    <header className="entry-bar app-header">
+      <Brand title={title} home={home} />
+      <Link className="olt-quiet apps-return" to="/apps/" replace={home} reloadDocument={!home}>
+        <ArrowLeft aria-hidden />Back to All Apps
+      </Link>
+      <AppMenu key={supabaseUser?.id ?? 'guest'} user={supabaseUser}
+        sessionLoading={loading} extra={extra} home={home} />
     </header>
   );
 }

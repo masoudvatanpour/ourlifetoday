@@ -93,26 +93,7 @@ html[data-game] .exit-game {
   font: 400 29px system-ui;
   padding: 0;
 }
-html[data-game] .game-privacy {
-  inset: auto auto 0 50%;
-  transform: translateX(-50%);
-  border-radius: 10px 10px 0 0;
-  font-size: 12px;
-  min-height: 44px;
-  min-width: 44px;
-  padding: 10px 15px;
-  writing-mode: horizontal-tb;
-  background: var(--panel);
-}
-/* Direct URLs add a 44px Privacy chip. Keep bottom actions above it with a gap. */
-html[data-game='basketball']:not(.embedded) #shoot {
-  bottom: max(var(--bottom), calc(52px + env(safe-area-inset-bottom, 0px)));
-}
-@media not ((orientation: landscape) and (max-height: 580px)) {
-  html:is([data-game='chess'], [data-game='checkers']):not(.embedded) #bar {
-    bottom: max(var(--bottom), calc(52px + env(safe-area-inset-bottom, 0px)));
-  }
-}
+
 svg {
   width: 23px;
   height: 23px;
@@ -602,8 +583,10 @@ html:is([data-game='checkers'], [data-game='chess']) body {
   right: var(--right);
 }
 #bar button {
+  flex: 1 1 0;
+  max-width: 10rem;
+  padding-inline: 4px;
   font-size: 14px;
-  padding: 0 clamp(8px, 3vw, 24px);
 }
 @media (max-width: 360px) {
   .name {
@@ -616,6 +599,7 @@ html:is([data-game='checkers'], [data-game='chess']) body {
     gap: 4px;
   }
   #bar button {
+    flex: none;
     font-size: 13px;
     padding: 0 8px;
   }
@@ -636,6 +620,7 @@ html:is([data-game='checkers'], [data-game='chess']) body {
     flex-direction: column;
   }
   #bar button {
+    flex: none;
     padding: 0 3px;
   }
   :is([data-game='chess'], [data-game='checkers']) .hud {
@@ -674,12 +659,5 @@ html:is([data-game='checkers'], [data-game='chess']) body {
   }
   #meter div {
     width: min(21vw, 230px);
-  }
-}
-@media (orientation: landscape) and (max-height:580px) {
-  html:is([data-game=chess],[data-game=checkers]) .game-privacy {
-    left:auto;
-    right:var(--right);
-    transform:none;
   }
 }

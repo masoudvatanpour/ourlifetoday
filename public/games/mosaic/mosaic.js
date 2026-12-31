@@ -42,7 +42,7 @@ function start(){
   buttons=lamps.map((_,i)=>{
     const b=document.createElement('button');b.type='button';b.className='mosaic-tile';b.onclick=()=>tap(i);return b;
   });$('board').replaceChildren(...buttons);draw();
-  $('status').textContent='Tap any lantern to change the pattern.';
+  $('status').textContent='';
 }
 $('hint').onclick=()=>{
   const i=solve()[0];if(i===undefined)return;

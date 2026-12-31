@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, BookOpen, ChevronLeft, ChevronRight, LockKeyhole, Trash2 } from 'lucide-react';
+import { BookOpen, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import SignOut from '../components/SignOut';
+import AppHeader from '../components/AppHeader';
 import './FamilyBooks.css';
 
 const safeImage = value => typeof value === 'string' && /^data:image\/(?:webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(value) ? value : null;
@@ -106,14 +106,12 @@ export default function FamilyBooks() {
 
   const spread = book && page > 0 ? book.pages[page-1] : null;
   const image = art?.page === page && art?.bookId === book?.id ? art : null;
-  return <main className="family-books">
-    <header className="fb-top">
-      <a className="olt-quiet" href="/apps/"><ArrowLeft size={18} aria-hidden /> All apps</a>
-      <span><LockKeyhole size={15} aria-hidden /> Private family shelf</span>
-      <SignOut />
-    </header>
+  return <>
+    <AppHeader title="Family Storybooks" />
+    <main className="family-books">
     {!selected && <section className="fb-shelf">
       <div className="fb-hero">
+        <small>Private family shelf</small>
         <BookOpen size={30} aria-hidden />
         <h1 ref={shelfHeading} tabIndex={-1}>Our family stories</h1>
         <p>Keep the adventures that belong to your family.</p>
@@ -161,8 +159,8 @@ export default function FamilyBooks() {
       </nav>
       <div className="fb-reader-footer"><button type="button" className="fb-quiet fb-delete" disabled={deleting} onClick={removeBook}><Trash2 size={16} aria-hidden /> Delete book</button></div>
     </section>}
-    <footer className="fb-footer"><a href="/apps/">All apps</a><a href="/privacy/#families">Privacy &amp; help</a><span>Sign out on shared devices.</span></footer>
-  </main>;
+    <footer className="fb-footer"><span>Sign out on shared devices.</span></footer>
+  </main></>;
 }
 
 function FamilyBookCard({ item, onOpen }) {

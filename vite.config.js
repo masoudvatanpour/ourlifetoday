@@ -4,7 +4,10 @@ import { join } from 'node:path';
 import react from '@vitejs/plugin-react';
 
 const gameEntries = {
+  'pinball/view.js': 'arcade/pinball.js',
   'parking/view.js': 'parking/view.js',
+  'claw/view.js': 'arcade/claw.js',
+  'claw/physics.js': 'arcade/claw-physics.js',
   'basketball/view.js': 'arcade/court.js',
   'sailing/view.js': 'arcade/regatta.js',
   'table.js': 'arcade/table.js',
@@ -16,9 +19,9 @@ const gameEntries = {
 export default defineConfig({
   build: {
     rollupOptions: {
-      input: { main: 'index.html', workoutAgent: 'src/workout-agent.js' },
+      input: { main: 'index.html', workoutAgent: 'src/workout-agent.js', appMenu: 'src/app-menu.js' },
       output: {
-        entryFileNames: chunk => chunk.name === 'workoutAgent'
+        entryFileNames: chunk => chunk.name === 'appMenu' ? 'src/app-menu.js' : chunk.name === 'workoutAgent'
           ? 'src/workout-agent.js' : 'assets/[name]-[hash].js',
       },
     },
@@ -58,7 +61,7 @@ export default defineConfig({
         const name = path.slice('/games/'.length);
         if (path.startsWith('/games/') && Object.hasOwn(gameEntries, name)) {
           req.url = '/src/' + gameEntries[name] + req.url.slice(path.length);
-        } else if (/^\/games\/(parking|basketball|sailing|chess|checkers|splendor)\/?$/.test(path)) {
+        } else if (/^\/games\/(parking|pinball|claw|basketball|sailing|chess|checkers|splendor)\/?$/.test(path)) {
           req.url = path.replace(/\/$/, '') + '/index.html' + req.url.slice(path.length);
         }
         next();

@@ -1,3 +1,4 @@
+import InfoPopup from '../components/InfoPopup';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Bell, Building2, CalendarDays, Check, ChevronRight, CircleDollarSign,
@@ -8,7 +9,6 @@ import { portfolio, money, types } from '../lib/rentals';
 import { today, formatDateDisplay } from '../lib/dateUtils';
 import { Brand } from '../components/Brand';
 import Editor from '../components/Editor';
-import SignOut from '../components/SignOut';
 import AppHeader from '../components/AppHeader';
 import './Rentals.css';
 
@@ -63,14 +63,14 @@ export default function Rentals() {
     <main className="content">
       <h1 className="mt-6">Rental Brain</h1>
       {!data && <p role="status">Loading portfolio…</p>}
-      {data === 'restricted' && <div className="space-y-4 mt-3"><p>This Google account doesn’t have rental access.</p><SignOut /></div>}
+      {data === 'restricted' && <div className="space-y-4 mt-3"><p>This Google account doesn’t have rental access.</p></div>}
       {data === 'error' && <button className="primary mt-4" onClick={() => { setData(null); setAttempt(n => n + 1); }}>Retry loading portfolio</button>}
     </main>
   </>);
-  return <Portfolio data={data} setData={setData} account={supabaseUser.email} />;
+  return <Portfolio data={data} setData={setData} />;
 }
 
-function Portfolio({ data, setData, account }) {
+function Portfolio({ data, setData }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const section = pathname.split('/')[2] || '';
@@ -183,14 +183,11 @@ function Portfolio({ data, setData, account }) {
         ))}
       </nav>
       <div className="workspace">
-        <header className="entry-bar">
-          <a className="olt-quiet" href="/apps/"><ArrowLeft />All apps</a>
-          <div className="flex gap-3 items-center"><small>{account}</small><SignOut /></div>
-        </header>
+        <AppHeader title="Rental Brain" />
         <main className="content">
           {isProperty && <Link to="/rentals/properties" className="inline-flex gap-2 items-center mb-5 text-sm"><ArrowLeft size={16} />Properties</Link>}
           <header className="page-head">
-            <div><h1>{title}</h1><p>{selected ? selected.status : formatDateDisplay(date)}</p></div>
+            <div><h1>{title}{finances && <InfoPopup title="How totals are calculated">Totals include this month’s recorded transactions. Maintenance counts toward costs.</InfoPopup>}</h1><p>{selected ? selected.status : formatDateDisplay(date)}</p></div>
             {(!id || selected) && <button className="primary" onClick={() => isList || !properties.length ? edit(propertyDefaults) : addEntry()}>
               <Plus size={17} />{isList || !properties.length ? 'Add property' : reminders ? 'Add reminder' : 'Add entry'}
             </button>}
@@ -205,7 +202,7 @@ function Portfolio({ data, setData, account }) {
               : [['Properties', properties.length], ['Monthly rent', money(stats.rent)], ['Open reminders', upcoming.length], ['Overdue', stats.overdue]])
               .map(([label,value]) => <div className="panel" key={label}><small>{label}</small><strong>{value}</strong></div>)}
           </div>}
-          {finances && <p className="mb-5 text-sm text-gray-500">Totals include this month’s recorded transactions. Maintenance counts toward costs.</p>}
+          
           {selected && <section className="panel p-5 mb-6">
             <div className="flex justify-between items-center"><h2>Lease details</h2><button className="olt-quiet" onClick={() => edit(selected)}><Pencil size={16} />Edit</button></div>
             <dl className="lease-details">

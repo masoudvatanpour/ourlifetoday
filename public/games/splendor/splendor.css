@@ -111,9 +111,6 @@ html[data-game='splendor'] .sr {
   gap: 6px;
   align-items: center;
 }
-html[data-game='splendor']:not(.embedded) .hud {
-  right: max(92px, calc(84px + env(safe-area-inset-right, 0px)));
-}
 .hud .name {
   margin-right: auto;
   padding: 8px 10px;
@@ -169,9 +166,6 @@ html[data-game='splendor']:not(.embedded) .hud {
   padding: 8px;
   border-radius: 14px;
   background: #140e0cd9;
-}
-html[data-game='splendor']:not(.embedded) .dock {
-  bottom: max(12px, calc(52px + env(safe-area-inset-bottom, 0px)));
 }
 .dock p { margin: 0; }
 .gems {

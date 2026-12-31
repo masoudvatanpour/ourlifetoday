@@ -273,9 +273,9 @@ test('pending withdraw becomes too late once the 30-minute window opens', async 
 
 test('Muse day status returns skip-first contract fields', async t => {
   const ctx = await setup(t);
-  const date = '2026-12-29';
+  const date = (await ctx.query("select (current_date + 1)::text as d"))[0].d;
   const id = await ctx.insertReservation({
-    date, startSql: "timestamptz '2026-12-29 19:30:00+00'", endSql: "timestamptz '2026-12-29 20:30:00+00'",
+    date, startSql: "current_date + interval '36 hours'", endSql: "current_date + interval '37 hours'",
   });
   await ctx.asUser(ctx.studio);
   await ctx.rpc('skip_reservation', { id });
@@ -434,17 +434,27 @@ test('cross-owner skip is rejected', async t => {
 
 test('workout_day_status is rate limited at 12 calls per minute', async t => {
   const ctx = await setup(t);
-  for (let i = 0; i < 12; i++) {
-    const ok = await ctx.dayStatus(ctx.muse, '2026-12-28');
-    assert.notEqual(ok.status, '429');
+  // Minute budget is a calendar-minute bucket: if the minute rolls over
+  // during the 12 calls, the budget legitimately resets, so retry in a
+  // fresh bucket instead of flaking. A non-429 within one minute fails.
+  const minute = async () => (await ctx.query("select date_trunc('minute',now())::text as m"))[0].m;
+  for (let attempt = 0; ; attempt++) {
+    await ctx.db.exec('reset role; update agent_private.connections set request_minute=null, request_minute_calls=0');
+    const start = await minute();
+    for (let i = 0; i < 12; i++) {
+      const ok = await ctx.dayStatus(ctx.muse, '2026-12-28');
+      assert.notEqual(ok.status, '429');
+    }
+    const limited = await ctx.dayStatus(ctx.muse, '2026-12-28');
+    if (limited.status === '429') break;
+    assert.notEqual(await minute(), start, 'day_status not limited within the same minute bucket');
+    assert.ok(attempt < 3, 'minute bucket kept rolling over');
   }
-  const limited = await ctx.dayStatus(ctx.muse, '2026-12-28');
-  assert.equal(limited.status, '429');
 });
 
 test('PR #54 metering wrappers keep skip_withdraw, mark_auto_logged and 12/min limits', async t => {
   const ctx = await setup(t, { withPr54: true });
-  const date = '2026-12-28';
+  const date = (await ctx.query("select (now() + interval '3 hours')::date::text as d"))[0].d;
   const id = await ctx.insertReservation({
     date, startSql: "now() + interval '3 hours'", endSql: "now() + interval '4 hours'",
   });
@@ -477,4 +487,327 @@ test('PR #54 metering wrappers keep skip_withdraw, mark_auto_logged and 12/min l
   assert.match(body, /workout_reserve_worker_metered_body/);
   const logBody = (await ctx.query(`select pg_get_functiondef('agent_private.workout_log_worker_metered_body(text,jsonb)'::regprocedure) as def`))[0].def;
   assert.match(logBody, /mark_auto_logged/);
+});
+
+test('reschedule holds one replacement until a verified cancellation, including an earlier target', async t => {
+  const c = await setup(t);
+  await c.db.exec(read('supabase/migrations/20261228204500_workout_reschedule.sql'));
+  const run = (op, args) => c.worker('workout_reserve_worker', op, args);
+  for (const outcome of ['cancelled','failed','late']) {
+    const start = new Date(Date.now() + (outcome === 'cancelled' ? 48 : outcome === 'failed' ? 72 : 96)*3600000);
+    const date = start.toISOString().slice(0,10);
+    const old = await c.insertReservation({date, startSql: "now()+interval '5 days'", endSql: "now()+interval '121 hours'"});
+    const session = {date, starts_at:start.toISOString(), ends_at:new Date(+start+3600000).toISOString(),class_type:'CrossFit'};
+    await c.query("insert into workout_schedule(id,payload) values(1,$1) on conflict(id) do update set payload=excluded.payload",[{sessions:[session]}]);
+    await c.asUser(c.outsider);
+    await assert.rejects(c.rpc('request_reservation',session),/sign in required/);
+    await c.asUser(c.studio);
+    const request = {...session,client_request_id:randomUUID()};
+    const result = await c.rpc('request_reservation',request);
+    assert.equal(result.status,'awaiting_cancel');
+    assert.equal((await c.rpc('request_reservation',request)).id,result.id);
+    assert.equal((await c.rpc('request_reservation',session)).id,result.id);
+    await c.asUser(c.otherStudio);
+    assert.equal((await c.query('select id from workout_reservations where id=$1',[result.id])).length,0);
+    if (outcome==='late') {
+      await c.db.exec('reset role');
+      await c.query("update workout_reservations set session_start=now()+interval '20 minutes',session_end=now()+interval '80 minutes' where id=$1",[old]);
+      await c.asWorker(c.muse);
+      assert.equal((await run('claim')).r,null);
+      continue;
+    }
+    await c.asWorker(c.muse);
+    const first = (await run('claim')).r;
+    assert.equal(first.id,old);
+    assert.equal(first.status,'cancel_requested');
+    assert.equal((await run('claim')).r,null);
+    assertWorkerOk(await run('complete',{id:old,lease:first.lease,status:outcome}));
+    const second = (await run('claim')).r;
+    if (outcome==='failed') {
+      assert.equal(second,null);
+    } else {
+      assert.equal(second.id,result.id);
+      assertWorkerOk(await run('complete',{id:second.id,lease:second.lease,status:'booked'}));
+      assert.equal((await c.dayStatus(c.muse,date)).r.reserved,true);
+    }
+  }
+});
+
+test('one bus routes reservation, log and Ask, isolates owners and rejects replay after revocation', async t => {
+  const c=await setup(t);
+  await c.db.exec(read('supabase/migrations/20261228204500_workout_reschedule.sql'));
+  await c.db.exec(`
+    alter function agent_private.worker(text,jsonb) rename to worker_metered_body;
+    alter table studio_access add column studio_role text default 'owner';
+    create schema realtime;
+    create table realtime.pings(data jsonb, event text, topic text);
+    create function realtime.send(jsonb,text,text,boolean) returns void language sql as
+    $$insert into realtime.pings values ($1,$2,$3)$$;
+  `);
+  await c.db.exec(read('supabase/migrations/20261228224035_agent_bus.sql'));
+  await c.db.exec(read('supabase/migrations/20261228224131_agent_bus_priority.sql'));
+  const call=async(op,args={})=>(await c.worker('agent_bus',op,args)).r;
+  await c.asWorker(c.muse);
+  assert.match((await call('open')).topic,/^olt-/);
+  assert.equal(await call('peek'),null);
+  const id=await c.insertReservation({date:'2031-01-01',startSql:"now()+interval '3 hours'",endSql:"now()+interval '4 hours'",status:'requested'});
+  assert.deepEqual(await c.query('select data,event from realtime.pings'),[{data:{},event:'wake'}]);
+  await c.asUser(c.otherStudio);
+  assert.equal((await c.query('select * from agent_bus_ticks')).length,0);
+  await c.asUser(c.studio);
+  assert.equal((await c.query('select agent_bus_health() h'))[0].h.events[0].state,'queued');
+  await c.asWorker(c.muse);
+  assert.equal((await call('peek')).kind,'reserve');
+  const first=await call('claim');
+  assert.equal(first.job.id,id);
+  assert.equal(await call('claim'),null);
+  const reply={kind:'reserve',id,lease:first.job.lease,status:'booked'};
+  assert.ok((await call('complete',{...reply,lease:randomUUID()})).error);
+  assert.ok((await call('complete',reply)).ok);
+  assert.ok((await call('complete',reply)).duplicate);
+  await c.db.exec(`reset role;
+    update agent_private.connections set request_minute_calls=0;
+    insert into agent_requests(connection_id,owner_id,app,agent,question)
+      select id,owner_id,app,agent,'sample' from agent_private.connections;
+    insert into workout_result_logs(owner_id,client_request_id,session_date,division,result_text)
+      select owner_id,'sample',current_date,'scaled','sample' from agent_private.connections;`);
+  await c.asWorker(c.muse);
+  const seen=[];
+  for(let i=0;i<2;i++){
+    const {kind,job}=await call('claim');
+    seen.push(kind);
+    assert.ok((await call('complete',{kind,id:job.id,lease:job.lease,...(kind==='ask'?{answer:'ok'}:{status:'logged'})})).ok);
+  }
+  assert.deepEqual(seen.sort(),['ask','result']);
+  await c.db.exec('reset role; delete from agent_private.connections');
+  await c.asWorker(c.muse);
+  assert.ok((await call('peek')).error);
+});
+
+test('bus safely releases a replacement, fences leases, and stops after three abandoned claims',async t=>{
+  const c=await setup(t);
+  await c.db.exec(read('supabase/migrations/20261228204500_workout_reschedule.sql'));
+  await c.db.exec(`
+    alter table studio_access add column studio_role text default 'owner';
+    create schema realtime;
+    create function realtime.send(jsonb,text,text,boolean) returns void language plpgsql as
+    $$begin raise exception 'offline'; end$$;
+  `);
+  const date='2031-03-04';
+  const old=await c.insertReservation({date,startSql:"now()+interval '3 hours'",endSql:"now()+interval '4 hours'"});
+  await c.db.exec(read('supabase/migrations/20261228224035_agent_bus.sql'));
+  await c.db.exec(read('supabase/migrations/20261228224131_agent_bus_priority.sql'));
+  const call=async(op,args={})=>(await c.worker('agent_bus',op,args)).r;
+  await c.asWorker(c.muse);
+  await call('open');
+  await c.db.exec('reset role');
+  const s={date,starts_at:new Date(Date.now()+9*3600000).toISOString(),ends_at:new Date(Date.now()+10*3600000).toISOString(),class_type:'CrossFit'};
+  await c.query('insert into workout_schedule(id,payload) values(1,$1)',[{sessions:[s]}]);
+  await c.asUser(c.studio);
+  const replacement=await c.rpc('request_reservation',s);
+  assert.ok((await c.query('select agent_bus_health() h'))[0].h.routes[0].error);
+  await c.asWorker(c.muse);
+  const a=await call('claim');
+  assert.equal(a.job.id,old);
+  assert.equal(await call('claim'),null);
+  assert.ok((await call('complete',{kind:a.kind,id:old,lease:a.job.lease,status:'cancelled'})).result.claim_again);
+  let previous;
+  for(let i=1;i<=3;i++){
+    const b=await call('claim');
+    assert.equal(b.attempt,i);
+    assert.equal(b.job.id,replacement.id);
+    if(previous)assert.ok((await call('complete',{...previous,status:'booked'})).error);
+    previous={kind:b.kind,id:b.job.id,lease:b.job.lease};
+    await c.db.exec("reset role; update workout_reservations set leased_until=now()-interval '1 second' where lease is not null");
+    await c.asWorker(c.muse);
+  }
+  assert.equal(await call('claim'),null);
+  await c.asUser(c.studio);
+  assert.ok((await c.query('select agent_bus_health() h'))[0].h.events.some(x=>x.state==='stopped'));
+});
+
+test('native reservation executor is owner-bound, never leases Ask, fences the provider effect and hands off safely',async t=>{
+  const c=await setup(t);
+  await c.db.exec(read('supabase/migrations/20261228204500_workout_reschedule.sql'));
+  await c.db.exec(`
+    alter table studio_access add column studio_role text default 'builder';
+    update studio_access set studio_role='owner' where user_id='${c.studio}';
+    create schema realtime;
+    create function realtime.send(jsonb,text,text,boolean) returns void language sql as $$select null::void$$;
+    create schema net; create table net.wakes(nonce text);
+    create function net.http_post(url text,body jsonb,headers jsonb,timeout_milliseconds int) returns void language sql as
+      $$insert into net.wakes values(headers->>'x-olt-wake')$$;
+  `);
+  await c.db.exec(read('supabase/migrations/20261228224035_agent_bus.sql'));
+  await c.db.exec(read('supabase/migrations/20261228233753_pushpress_executor.sql'));
+  const call=async(op,a={})=>(await c.query('select public.olt_pp_control($1,$2::jsonb) x',[op,a]))[0].x;
+  const owner={user:c.studio,origin:'https://abcdefghijklmnopqrst.supabase.co'};
+  await c.asUser(c.studio);
+  await assert.rejects(call('register',owner),/permission denied/);
+  await c.asUser(c.otherStudio);
+  await assert.rejects(call('status',owner),/permission denied/);
+  await c.db.exec('reset role; set role service_role');
+  await assert.rejects(call('register',{...owner,user:c.otherStudio}),/denied/);
+  assert.equal((await call('register',owner)).mode,'read');
+  await assert.rejects(call('enable',owner),/check first/);
+  const session=await call('check',owner);
+  const binding='sample';
+  await call('health',{...session,binding,expires:new Date(Date.now()+86400000).toISOString(),ms:250,calls:4});
+  const id=await c.insertReservation({date:'2030-12-31',startSql:"now()+interval '5 hours'",endSql:"now()+interval '6 hours'",status:'requested'});
+  assert.equal((await c.query('select * from net.wakes')).length,0);
+  await c.db.exec("insert into agent_requests(connection_id,owner_id,app,agent,question) select id,owner_id,app,agent,'sample' from agent_private.connections where agent='muse'");
+  await call('enable',{...owner,binding});
+  const [wake]=await c.query('select * from net.wakes');
+  const run=await call('start',wake);
+  await assert.rejects(call('start',wake),/denied/);
+  const job=await call('claim',run);
+  assert.equal(job.id,id);
+  assert.equal(await call('claim',run),null);
+  await c.asWorker(c.muse);
+  assert.equal((await c.worker('workout_reserve_worker','claim')).r,null);
+  await c.db.exec('reset role');
+  const details={run:run.run,id,lease:job.lease,expected:job.status};
+  assert.equal(await call('fence',details),true);
+  assert.equal(await call('fence',details),false);
+  assert.equal((await call('finish',{...details,outcome:'booked',reason:'verified',calls:7,ms:800})).outcome,'booked');
+  await assert.rejects(call('finish',{...details,outcome:'booked'}),/stale/);
+  assert.equal((await call('status',owner)).history[0].outcome,'booked');
+  await call('disable',owner);
+  assert.equal((await call('status',owner)).mode,'off');
+  await assert.rejects(call('claim',run),/inactive/);
+  await c.asWorker(c.muse);
+  assert.equal((await c.worker('agent_worker','claim')).r.question,'sample');
+});
+
+test('late cancellation requires explicit confirmation for the individual reservation',async t=>{
+ const c=await setup(t);
+ await c.db.exec(read('supabase/migrations/20261228204500_workout_reschedule.sql'));
+ const migration=read('supabase/migrations/20261229060000_workout_cancel_confirmation.sql');
+ await c.db.exec(migration.split('CREATE OR REPLACE FUNCTION public.olt_pp_control')[0]);
+ const id=await c.insertReservation({date:'2031-01-02',startSql:"now()+interval '20 minutes'",endSql:"now()+interval '80 minutes'"});
+ await c.asUser(c.studio);
+ await assert.rejects(c.rpc('cancel_reservation',{id}),/late cancellation confirmation required/);
+ await assert.rejects(c.rpc('cancel_reservation',{id,accept_late_cancel:'true'}),/late cancellation confirmation required/);
+ assert.equal((await c.rpc('cancel_reservation',{id,accept_late_cancel:true})).status,'cancel_requested');
+ await c.db.exec('reset role');
+ assert.equal((await c.query('select late_cancel_accepted from workout_reservations where id=$1',[id]))[0].late_cancel_accepted,true);
+});
+
+test('owner can defer Ask and recover a stopped request once, with backoff and no leaked content',async t=>{
+ const c=await setup(t);
+ await c.db.exec(read('supabase/migrations/20261228204500_workout_reschedule.sql'));
+ await c.db.exec(`
+  alter function agent_private.worker(text,jsonb) rename to worker_metered_body;
+  alter table studio_access add column studio_role text default 'builder';
+  update studio_access set studio_role='owner' where user_id='${c.studio}';
+  create schema realtime;
+  create function realtime.send(jsonb,text,text,boolean) returns void language sql as $$select null::void$$;
+ `);
+ await c.db.exec(read('supabase/migrations/20261228224035_agent_bus.sql'));
+ await c.db.exec(read('supabase/migrations/20261228224131_agent_bus_priority.sql'));
+ await c.db.exec(read('supabase/migrations/20261229144807_bus_operations.sql'));
+ await c.db.exec("insert into agent_requests(connection_id,owner_id,app,agent,question) select id,owner_id,app,agent,'private question' from agent_private.connections");
+ const control=async(action='status',id=null)=>(await c.query('select agent_bus_control($1,$2) as v',[action,id]))[0].v;
+ const claim=async()=> (await c.worker('agent_bus','claim',{})).r;
+ await c.asUser(c.otherStudio);
+ await assert.rejects(control(),/unauthorized/);
+ await c.asUser(c.studio);
+ const snapshot=await control();
+ assert.ok(!JSON.stringify(snapshot).includes('private question'));
+ const {id}=snapshot.events[0];
+ await assert.rejects(control('delay',randomUUID()),/unavailable/);
+ assert.equal((await control('delay',id)).events[0].state,'scheduled');
+ await c.asWorker(c.muse);
+ assert.equal(await claim(),null);
+ await c.asUser(c.studio);
+ await control('release',id);
+ for(let i=1;i<=3;i++){
+   await c.asWorker(c.muse);
+   assert.equal((await claim()).attempt,i);
+   await c.asUser(c.studio);
+   await assert.rejects(control('replay',id),/unavailable/);
+   await c.db.exec("reset role; update agent_requests set leased_until=now()-interval '1 second'");
+   await c.asWorker(c.muse);
+   assert.equal(await claim(),null);
+   await c.asUser(c.studio);
+   assert.equal((await control()).events[0].state,i===3?'stopped':'backoff');
+   await c.db.exec("reset role; update agent_requests set leased_until=now()-interval '3 minutes'");
+ }
+ await c.asUser(c.studio);
+ assert.equal((await control('replay',id)).events[0].state,'queued');
+ await assert.rejects(control('replay',id),/unavailable/);
+ await c.asWorker(c.muse);
+ assert.equal((await claim()).attempt,1);
+ await c.db.exec("reset role; update agent_requests set leased_until=now()-interval '3 minutes'; update agent_private.bus_events set attempts=3");
+ await c.asUser(c.studio);
+ await assert.rejects(control('replay',id),/unavailable/);
+});
+
+test('platform services isolate alerts, schedule reminders and results, and destroy paired vault entries',async t=>{
+ const c=await setup(t);
+ await c.db.exec(read('supabase/migrations/20261228204500_workout_reschedule.sql'));
+ await c.db.exec(`
+  alter table studio_access add column studio_role text default 'builder';
+  update studio_access set studio_role='owner' where user_id='${c.studio}';
+  create schema realtime;
+  create function realtime.send(jsonb,text,text,boolean) returns void language sql as $$select null::void$$;
+  create schema net;
+  create function net.http_post(url text,body jsonb,headers jsonb,timeout_milliseconds int) returns void language sql as $$select null::void$$;
+  create schema cron;
+  create function cron.schedule(text,text,text) returns void language sql as $$select null::void$$;
+  create schema vault;
+  create table vault.secrets(id uuid primary key default gen_random_uuid(), test_value text);
+  create view vault.decrypted_secrets as select id,test_value as decrypted_secret from vault.secrets;
+  create function vault.create_secret(text) returns uuid language sql as $$insert into vault.secrets(test_value) values($1) returning id$$;
+  create table workout_settings(enabled boolean);
+  grant select on workout_settings to authenticated;
+ `);
+ for(const f of ['20261218162000_rental_workspace','20261218172000_personal_reminders','20261219220950_library_tracker','20261221213856_benefits_hub',
+ '20261228224035_agent_bus','20261228233753_pushpress_executor','20261229144807_bus_operations','20261229162330_platform_services'])
+   await c.db.exec(read('supabase/migrations/'+f+'.sql'));
+ const [result]=await c.query("insert into workout_result_logs(owner_id,client_request_id,session_date,division,result_text) values($1,'demo',current_date,'scaled','demo') returning id",[c.studio]);
+ await c.asUser(c.studio);
+ const move=async(kind,mins)=>c.query('select agent_bus_schedule($1,$2,$3)',[kind,result.id,mins]);
+ await assert.rejects(move('reserve',15),/denied/);
+ await move('result',240);
+ await c.asWorker(c.muse);
+ assert.equal((await c.worker('agent_bus','claim',{})).r,null);
+ await c.asUser(c.studio);
+ await move('result',0);
+ await c.asWorker(c.muse);
+ assert.equal((await c.worker('agent_bus','claim',{})).r.kind,'result');
+ await c.asUser(c.studio);
+ await assert.rejects(move('result',15),/unavailable/);
+ const schedule=async(op,args={})=>(await c.query('select reminder_schedule($1,$2::jsonb) x',[op,args]))[0].x;
+ const start=(await c.query("select to_char((now() at time zone 'America/Los_Angeles')+interval '1 hour','YYYY-MM-DD\"T\"HH24:MI') v"))[0].v;
+ const [row]=await schedule('create',{title:'example',start,cadence:'weekly'});
+ await c.asUser(c.otherStudio);
+ assert.deepEqual(await schedule('list'),[]);
+ await assert.rejects(schedule('cancel',{id:row.id}),/unavailable/);
+ await c.db.exec("reset role; update agent_private.reminder_schedules set local_start=local_start-interval '2 hours'; select agent_private.run_reminder_schedules(); update agent_private.reminder_schedules set local_start=local_start-interval '7 days'; select agent_private.run_reminder_schedules()");
+ const feed=async()=>(await c.query('select notification_feed() f'))[0].f;
+ await c.asUser(c.otherStudio);
+ assert.deepEqual(await feed(),[]);
+ await c.asUser(c.studio);
+ const [alert]=await feed();
+ assert.equal(alert.total,1);
+ assert.equal(alert.category,'reminders');
+ assert.ok(!JSON.stringify(alert).includes('example'));
+ await c.query("insert into notification_marks(category,revision,muted_until) values('reminders',$1,null) on conflict(owner_id,category) do update set revision=excluded.revision",[alert.revision]);
+ assert.equal((await feed())[0].seen,true);
+ assert.deepEqual(await schedule('cancel',{id:row.id}),[]);
+ const secret=async(op,actor=c.studio,token=null)=>(await c.query('select olt_pushpress_credential($1,$2,null,$3) s',[op,actor,token]))[0].s;
+ await assert.rejects(secret('resolve'),/permission denied/);
+ await c.db.exec('reset role;set role service_role');
+ await assert.rejects(secret('resolve',c.otherStudio),/denied/);
+ const control=async(op,args={})=>(await c.query('select olt_pp_control($1,$2::jsonb) r',[op,{user:c.studio,...args}]))[0].r;
+ await control('register',{origin:'https://abcdefghijklmnopqrst.supabase.co'});
+ const run=await control('check');
+ await control('health',{...run,binding:digest('example123'),expires:new Date(Date.now()+86400000).toISOString(),ms:250,calls:4});
+ await assert.rejects(secret('import',c.studio,'wrongvalue'),/check first/);
+ assert.deepEqual(await secret('import',c.studio,'example123'),{source:'vault'});
+ assert.equal((await secret('resolve')).credential,'example123');
+ await control('disable');
+ await c.db.exec('reset role');
+ assert.deepEqual(await c.query('select id from vault.secrets'),[]);
 });

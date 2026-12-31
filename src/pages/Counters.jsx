@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Copy, Hash, Minus, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Copy, Hash, Minus, Plus, Trash2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import AppHeader from '../components/AppHeader';
 import { MAX_COUNT, counterToday, counterDayOffset, previewCount, copyCounters, displayCounters } from '../lib/counters';
@@ -219,10 +219,6 @@ export default function Counters() {
     <main className="content pb-12" style={{ maxWidth: 820 }}>
       <header className="page-head gap-2">
         <h1>Counters</h1>
-        <button className="olt-quiet" type="button" aria-label="Refresh counters" title="Refresh counters"
-          style={{ width:44, height:44, padding:0, justifyContent:'center' }} onClick={() => refresh(n => n + 1)} disabled={inFlight}>
-          <RefreshCw size={19} aria-hidden />
-        </button>
       </header>
 
       <form className="panel p-4 sm:p-5" onSubmit={add}>
@@ -264,7 +260,7 @@ export default function Counters() {
         </div>}
       </section>
 
-      {error && <p className="mt-4 text-red-800 font-semibold" role="alert">{error}</p>}
+      {error && <p className="mt-4 text-red-800 font-semibold" role="alert">{error} <button type="button" className="underline" disabled={inFlight} onClick={() => refresh(n => n + 1)}>Check saved counters</button></p>}
       {message && <p className="mt-4 text-emerald-800" role="status">{message}</p>}
       {rows?.length === 0 && <div className="panel p-8 mt-5 text-center">
         <Hash className="mx-auto text-emerald-800" size={36} aria-hidden />

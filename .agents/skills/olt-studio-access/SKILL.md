@@ -20,3 +20,23 @@ Read the repository's [AGENTS.md](../../../AGENTS.md) and use the existing [publ
 ## Finish
 
 Run `npm run verify` on Node 24, update the public review record if evidence or behavior changes, and report verified tests and unresolved deployment or account checks. Work with synthetic data and never publish real personal records, credentials or private assets. Follow the repository's PR/preview workflow; migration/function deployment is separate from a web build.
+
+## Builder access
+
+Apply 20261226190000_studio_builders.sql once on the single-owner installation, after the connection gate. Use Connection center → Manage admins for an existing confirmed Google user. The owner is the sole Super admin. Each builder is an Admin. Never duplicate an existing package key or provision a builder by hand. Only numbered app packages reviewed for embedded data are eligible. The browser makes independent AES-GCM copies and a filtered catalog. Refresh replaces all selections and rotates the copy key without touching pairings. Revoke removes Studio membership, copies and paired credentials. It cannot recall downloads or remove a normal Google account.
+
+Test owner, builder and outsider separately with tests/studio-connection-gate.test.js. Keep shared copies sandboxed without same-origin access. Check storage-dependent app behavior with synthetic data before sharing. Gym feed and schedule reads are shared, gym worker publication is owner-only. Never seed personal records from all Studio members. Development contributions should use reviewed fork PRs. The website role grants no repository, database console or deployment privileges.
+
+Manage admins lists accounts and shared apps. Saving a selection replaces the package set while preserving connections. Admin removal revokes membership, connections and offers. Keep management separate from recipient activation.
+
+### Weekly reports
+
+Keep Usage Reports at /admin/usage in the owner-only Admin menu and behind OwnerOnly, separate from Connection Center. Apply the weekly_usage migration before rollout. The RPC independently checks auth.uid() against studio_access and returns aggregate counts only. Weeks are completed Monday–Sunday Pacific periods with an optional viewer exclusion. Do not treat current records as an immutable event history. Test anonymous, builder and owner access with tests/weekly-usage.test.js.
+
+### Family OS
+
+Keep /studio/family-os in Family Apps. Map legacy catalog entries with plannerCard for both the card and direct route. Only the owner or an explicitly entitled catalog may open it. Keep browser plans keyed by account. The retired origin cannot be read here. Import only user-selected JSON with confirmation. Run tests/family-planner.test.js and test guest, outsider, owner and account changes.
+
+### Meal Planner
+
+Use mealCard on both the directory and /studio/meal-planner. Only owners and catalog recipients may enter. Keep local plans scoped to the account. Never ship household data in starter recipes. Validate and confirm JSON restores, including legacy mp_* arrays. Run tests/meals.test.js and check storage errors and switching users.

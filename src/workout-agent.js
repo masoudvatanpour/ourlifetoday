@@ -1,3 +1,5 @@
+import {dailyScores} from './lib/dailyScores.js';
+import { busUpdates } from './lib/busUpdates.js';
 import { installPullToRefresh } from './lib/pullToRefresh.js';
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -35,8 +37,10 @@ async function start() {
   const session = auth.session;
   if (!session) return location.replace('/login?next=/workout/');
   const owner = session.user.id;
+  let stopUpdates;
   supabase.auth.onAuthStateChange((_,next) => {
     if (next?.user.id !== owner) {
+      stopUpdates?.();
       document.getElementById('app').replaceChildren();
       document.getElementById('source-warning').hidden = true;
       document.getElementById('personal-warning').hidden = true;
@@ -97,7 +101,6 @@ async function start() {
     if (readError) throw readError;
     plans = new Map(rows.map(row=>[row.day,row]));
   }
-  await Promise.all([loadReserve(), loadLogs(), loadFeed(), loadPlans()]);
   function show(day) {
     const dates = [...new Set([today(),addDays(today(),1),...[...plans.keys()].filter(key=>key>today())])].sort();
     const feed = result.feed;
@@ -117,13 +120,17 @@ async function start() {
   }
   // Reserve tab (Studio only): schedule snapshot + my reservation queue.
   window.reserveState = { enabled: Boolean(studio), sessions: [], reservations: [], checkedAt: null, error: null, actionError: null };
+  let submitting = false;
+  let reserveVersion = 0;
+  const lastConfirmed = Object.create(null);
   async function loadReserve() {
+    const version = ++reserveVersion;
     if (!studio) return;
     const actionError = window.reserveState?.actionError || null;
     try {
       const schedReq = supabase.from('workout_schedule').select('payload,updated_at').abortSignal(AbortSignal.timeout(8000)).maybeSingle();
-      const skipSelect = 'id,session_start,session_end,session_date,coach,source,status,detail,skipped_at,withdraw_state,auto_logged,correction_needed';
-      const legacySelect = 'id,session_start,session_date,coach,source,status,detail';
+      const skipSelect = 'id,created_at,updated_at,session_start,session_end,session_date,coach,source,status,detail,skipped_at,withdraw_state,auto_logged,correction_needed';
+      const legacySelect = 'id,created_at,updated_at,session_start,session_date,coach,source,status,detail';
       let { data: rows, error: e2 } = await supabase.from('workout_reservations')
         .select(skipSelect).gte('session_date', today()).order('session_start')
         .abortSignal(AbortSignal.timeout(8000));
@@ -133,33 +140,52 @@ async function start() {
           .abortSignal(AbortSignal.timeout(8000)));
       }
       const { data: sched, error: e1 } = await schedReq;
+      if (version !== reserveVersion) return;
       if (e1 || e2) throw e1 || e2;
-      window.reserveState = { enabled: true, sessions: sched?.payload?.sessions || [],
+      for (const r of rows || []) {
+        if (['booked','waitlisted'].includes(r.status)) lastConfirmed[r.session_date] = r;
+      }
+      for (const date of Object.keys(lastConfirmed)) {
+        if (!rows?.some(r=>r.session_date===date && ['booked','waitlisted','cancel_requested','requested','booking'].includes(r.status))) delete lastConfirmed[date];
+      }
+      window.reserveState = { enabled: true, lastConfirmed, sessions: sched?.payload?.sessions || [],
         reservations: rows || [], checkedAt: sched?.payload?.checked_at || sched?.updated_at || null,
         error: null, actionError };
     } catch {
+      if (version !== reserveVersion) return;
       window.reserveState = { ...window.reserveState, enabled: true, actionError,
-        error: 'Reservations unavailable — the Reserve migration may not have run yet.' };
+        error: 'Could not refresh reservations. Check PushPress before retrying.' };
     }
   }
-  window.reserveAction = async (kind, value) => {
+  window.reserveAction = async (kind, value, late = false) => {
+    if (submitting || !studio) return;
+    submitting = true;
     let actionError = null;
+    const notice = document.getElementById('reservation-feedback');
+    if (notice && kind === 'refresh') notice.textContent = 'Checking status…';
     try {
-      const { error } = kind === 'book'
-        ? await supabase.rpc('request_reservation', { args: {
-            starts_at: value, join_waitlist: true,
-            client_request_id: 'app-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10) } })
-        : kind === 'skip'
-        ? await supabase.rpc('skip_reservation', { args: { id: value } })
-        : kind === 'unskip'
-        ? await supabase.rpc('unskip_reservation', { args: { id: value } })
-        : await supabase.rpc('cancel_reservation', { args: { id: value } });
-      if (error) throw error;
-    } catch {
-      actionError = 'Could not save that change. Please try again.';
+      if (kind !== 'refresh') {
+        const { data: receipt, error } = kind === 'book'
+          ? await supabase.rpc('request_reservation', { args: {
+              starts_at: value, accept_late_cancel: late, join_waitlist: true,
+              client_request_id: 'app-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10) } })
+          : kind === 'skip'
+          ? await supabase.rpc('skip_reservation', { args: { id: value } })
+          : kind === 'unskip'
+          ? await supabase.rpc('unskip_reservation', { args: { id: value } })
+          : await supabase.rpc('cancel_reservation', { args: { id: value, accept_late_cancel: late } });
+        if (error) throw error;
+        if (!receipt?.id || !receipt.status) throw new Error('Missing receipt');
+      }
+    } catch (error) {
+      actionError = error.message === 'late cancellation confirmation required'
+        ? 'The late cancellation window has started. Review the time and try again.'
+        : error.message === 'daily limit reached' ? 'Request limit reached. Check PushPress directly.'
+        : ['23505','P0001'].includes(error.code) ? 'Change not saved. Check your reservation before retrying.'
+        : 'Could not confirm this change. Check status before retrying.';
     }
     window.reserveState = { ...window.reserveState, actionError };
-    await loadReserve();
+    try { await loadReserve(); } finally { submitting = false; }
     const onLog = document.querySelector('.tab[data-day="log"][aria-selected="true"]');
     const onReserve = document.querySelector('.tab[data-day="reserve"][aria-selected="true"]');
     show(onLog ? 'log' : onReserve ? 'reserve' : (window.workoutView()?.day?.date || today()));
@@ -170,7 +196,7 @@ async function start() {
   async function loadLogs() {
     if (!studio) return;
     try {
-      const [{ data: logs, error: e1 }, { data: records, error: e2 }] = await Promise.all([
+      const [{ data: logs, error: e1 }, { data: records, error: e2 }, { data: days, error: e3 }] = await Promise.all([
         supabase.from('workout_result_logs')
           .select('id,session_date,session_start,division,result_text,status,clarification_question,clarification_answer,detail')
           .order('session_date', { ascending: false }).limit(30)
@@ -178,30 +204,57 @@ async function start() {
         supabase.from('workout_personal_records')
           .select('movement,record_lb,note,recorded_on').order('movement')
           .abortSignal(AbortSignal.timeout(8000)),
+        supabase.from('workout_score_days').select('session_date,scores,checked_at')
+          .order('session_date',{ascending:false}).limit(90).abortSignal(AbortSignal.timeout(8000)),
       ]);
       if (e1 || e2) throw e1 || e2;
-      window.logState = { enabled: true, logs: logs || [], records: records || [], error: null };
+      window.logState = { enabled: true, logs: dailyScores(days||[],logs||[]), records: records || [], error: e3?'PushPress history unavailable.':null };
     } catch {
       window.logState = { ...window.logState, enabled: true,
         error: 'Result logging unavailable — the result-log migration may not have run yet.' };
     }
   }
-  window.logAction = async (kind, value, division, text) => {
-    try {
-      if (!text?.trim()) throw new Error('empty');
-      const { error } = kind === 'submit'
-        ? await supabase.rpc('submit_result_log', { args: {
-            session_date: value, division, result_text: text.trim(),
-            client_request_id: 'app-log-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10) } })
-        : await supabase.rpc('answer_result_clarification', { args: { id: value, answer: text.trim() } });
-      if (error) throw error;
-    } catch {
-      window.logState = { ...window.logState, error: 'Could not save that result. Please try again.' };
-    }
-    await loadLogs();
-    show(document.querySelector('.tab[data-day="log"][aria-selected="true"]') ? 'log' : (window.workoutView()?.day?.date || today()));
+  let busy=false;
+  window.scoreView={};
+  window.logAction = async (kind,value,division,text)=>{
+    if(busy||!studio)return;
+    const el=id=>document.getElementById(id);
+    const date=el('score-date')?.value||value;
+    const input=[el('strength-result')?.value.trim() && 'Strength: '+el('strength-result').value.trim(),
+      el('metcon-result')?.value.trim() && 'Metcon '+el('score-type').value+': '+el('metcon-result').value.trim(),text?.trim()].filter(Boolean).join('\n');
+    const read=kind==='read';
+    const display=(message,error=false)=>{
+      window.scoreView={message,error};
+      const box=el('score-feedback');
+      if(box){box.textContent=message;box.setAttribute('role',error?'alert':'status');box.style.color=error?'#b42318':''}
+    };
+    if(!read&&(!input||!division))return display('Choose a division and enter your result.',true);
+    busy=true;
+    display(read?'Reading PushPress…':'Logging and checking PushPress…');
+    try{
+      const {data,error}=await supabase.functions.invoke('olt-score',{body:{op:read?'read':'log',date,division,input:read?'':input,requestId:crypto.randomUUID()},signal:AbortSignal.timeout(65000)});
+      if(error||!data)throw Error();
+      if(data.results) await loadLogs();
+      const lines=[data.error||(read?'PushPress · '+date:'Verified in PushPress · '+date)];
+      for(const part of data.results||[]){
+        if(!part.scores.length)continue;
+        lines.push((part.title||part.type)+(part.scores.length>1?' · '+part.scores.length+' entries':''));
+        if(!part.scores.length)lines.push('No score');
+        for(const score of part.scores){
+          const sets=score.sets?.length?score.sets:[score];
+          lines.push(score.division+' · '+sets.map(({primaryScore:a,secondaryScore:b})=>
+            /time/i.test(part.type)?a+':'+String(b).padStart(2,'0'):
+            /weight/i.test(part.type)?a+' × '+b+' '+(score.unit==='IMPERIAL'?'lb':score.unit==='METRIC'?'kg':''):
+            b==null?String(a):a+' + '+b).join(', '));
+          if(score.athleteComment)lines.push(score.athleteComment);
+        }
+      }
+      if(lines.length===1&&!data.error)lines.push('No scores recorded.');
+      display(lines.join('\n'),Boolean(data.error));
+    }catch{display('PushPress could not be confirmed. Check scores before submitting again.',true)}
+    finally{busy=false}
   };
-  await loadReserve();
+  await Promise.all([loadReserve(), loadLogs(), loadFeed(), loadPlans()]);
   show(today());
   updateStatus();
   const personalWarning = document.getElementById('personal-warning');
@@ -248,6 +301,19 @@ async function start() {
     event.preventDefault();
     refresh();
   });
+  if (studio) {
+    // Keep drafts and unsaved selections intact while a worker is active.
+    const activeTab = () => document.querySelector('.tab[aria-selected="true"]')?.dataset.day;
+    const editing = () => document.querySelector('#app textarea:focus,#app input:focus,#app select:focus') ||
+      Array.from(document.querySelectorAll('#app textarea,#app input')).some(el=>el.value) ||
+      Array.from(document.querySelectorAll('#app select')).some(el=>el.selectedIndex!==Math.max(0,Array.from(el.options).findIndex(o=>o.defaultSelected)));
+    stopUpdates = busUpdates(supabase,owner,async()=>{
+      const tab=activeTab();
+      if (submitting || refreshing || editing() || !['reserve','log'].includes(tab)) return;
+      if (tab==='reserve') await loadReserve(); else await loadLogs();
+      if (!document.hidden && tab===activeTab() && !submitting && !editing()) show(tab);
+    });
+  }
   if (studio) mount().catch(() => { /* Ask is optional; don't blank workouts. */ });
 
 }

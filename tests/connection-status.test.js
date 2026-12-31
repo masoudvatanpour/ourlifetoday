@@ -67,7 +67,10 @@ test('reminder form separates date input and submit on narrow screens',()=>{
   const css=readFileSync('src/index.css','utf8');
   const source=readFileSync('src/pages/Reminders.jsx','utf8');
   assert.match(source,/reminder-add-form/);
-  assert.match(css,/@media\(max-width:480px\)[\s\S]*?\.reminder-add-form \{ grid-template-columns:minmax\(0,1fr\); \}/);
+  assert.match(css,/@media\(max-width:540px\)[\s\S]*?\.reminder-add-form \{ grid-template-columns:minmax\(0,1fr\) 44px;/);
+  assert.match(css,/\.reminder-date \{ min-width:0;/);
+  assert.match(css,/\.reminder-add-form input \{ min-width:0; width:100%;/);
+  assert.match(css,/\.reminder-add-form > input \{ grid-column:1\/-1;/);
 });
 
 test('presence, seven-day expiry and quota thresholds display without assuming missing data is zero',()=>{
@@ -125,4 +128,15 @@ test('connection card renders a readable review with collapsed management and ho
     assert.match(unknown,/Usage unavailable/);
     assert.doesNotMatch(unknown,/NaN|<progress|0 left today|Recent authenticated request/);
   } finally {await vite.close();}
+});
+
+test('admins only get assigned tiles and the manager editor opens on demand',()=>{
+  const page=readFileSync('src/pages/Connections.jsx','utf8');
+  assert.match(page,/owner \? <>[\s\S]*<StudioTeam[\s\S]*<IntegrationOverview[\s\S]*: <ManagedConnections member=/);
+  assert.doesNotMatch(page,/Signing out keeps|These connections use/);
+  const team=readFileSync('src/components/StudioTeam.jsx','utf8');
+  assert.match(team,/<table className="team-table"/);
+  assert.match(team,/\(adding\|\|editing\)&&<form/);
+  assert.match(team,/<select value=""/);
+  assert.doesNotMatch(team,/type="checkbox"/);
 });
