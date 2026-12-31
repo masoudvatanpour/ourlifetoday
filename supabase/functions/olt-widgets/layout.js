@@ -58,8 +58,13 @@ export function widgetCard(kind,r,status=200){
     }));
     const top=topWidgetGoals(goals,{},todayKey,4);
     const rows=top.map(({goal,progress})=>{
-      const done=num(goal.done);
       const target=progress.target||yearlyTarget(goal);
+      if(goal.cadence==='milestone'){
+        const best=Number(goal.done);
+        const shown=Number.isFinite(best)&&best>=0?best:0;
+        return {label:clean(goal.title,60),value:shown+'/'+target};
+      }
+      const done=num(goal.done);
       const pace=progress.pace||progressFromDone(goal,done,todayKey).pace;
       return {label:clean(goal.title,60),value:done+'/'+target+' · '+pace};
     });

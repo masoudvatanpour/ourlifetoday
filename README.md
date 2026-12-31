@@ -179,7 +179,7 @@ Open My Studio → Connection center → iPhone / Scriptable widgets to pair and
 
 ## 2027 Goals
 
-Open My apps → 2027 Goals to track year-long OKRs. Each goal stores a per-period target for a yearly, quarterly, monthly or ISO-week cadence; the yearly total is derived. One tap logs +1 for a Pacific date in the goal year. Apply `supabase/migrations/20261231204500_yearly_goals.sql` before release. The optional widget scope is read-only and does not include a Home Screen +1.
+Open My apps → 2027 Goals to track year-long OKRs. Each goal stores a target for a By year end, daily, weekly, monthly, quarterly or yearly cadence; counting totals are derived. Daily totals use the actual day count for that year. Milestone goals save a numeric value and keep the personal best. One tap logs +1 for a Pacific date in the goal year. Apply `supabase/migrations/20261231204500_yearly_goals.sql` and `supabase/migrations/20261231233000_yearly_goals_daily_and_milestone.sql` before release. The optional widget scope is read-only and does not include a Home Screen +1.
 
 ## Counters
 

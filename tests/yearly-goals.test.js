@@ -2,10 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { returnRoute } from '../src/lib/returnRoute.js';
 import { sections } from '../src/lib/apps.js';
+import { readFileSync } from 'node:fs';
 import {
-  DEFAULT_YEAR, expectedByDate, goalProgress, isoWeekStart, overallScore, paceStatus, paceTolerance,
-  periodHits, periodsInYear, progressFromDone, resolvePendingLog, shouldClearFailedLoads, topWidgetGoals,
-  widgetYear, yearChoices, yearLogBounds, yearlyTarget, yearlyToday, yearSummary,
+  CADENCES, DEFAULT_YEAR, currentStreak, dailyDayStats, expectedByDate, goalProgress, goalTargetLabel,
+  isoWeekStart, mergeYearChoices, overallScore, paceStatus, paceTolerance, periodHits, periodsInYear,
+  progressFromDone, resolvePendingLog, shouldClearFailedLoads, topWidgetGoals, widgetYear, yearChoices,
+  yearLogBounds, yearlyTarget, yearlyToday, yearSummary,
 } from '../src/lib/yearlyGoals.js';
 
 test('Pacific dates stay on the prior calendar day at 11:30 PM PT on New Year Eve', () => {
@@ -115,4 +117,88 @@ test('year log bounds, year choices, pending resolve and failed-load recovery st
   assert.equal(progress.done, 1);
   assert.equal(progress.target, 5);
   assert.ok(['Ahead', 'On pace', 'Behind'].includes(progress.pace));
+  const merged = mergeYearChoices([2021, 2027], new Date('2026-12-31T20:00:00Z'));
+  assert.ok(merged.includes(2021));
+  assert.equal(merged[0] > merged[merged.length - 1], true);
+});
+
+test('daily cadence uses the real day count, including leap years', () => {
+  assert.equal(CADENCES[0], 'milestone');
+  assert.deepEqual(CADENCES.slice(1), ['daily', 'weekly', 'monthly', 'quarterly', 'yearly']);
+  assert.equal(periodsInYear('daily', 2027), 365);
+  assert.equal(periodsInYear('daily', 2028), 366);
+  assert.equal(yearlyTarget({ cadence: 'daily', period_target: 1, year: 2027 }), 365);
+  assert.equal(yearlyTarget({ cadence: 'daily', period_target: 1, year: 2028 }), 366);
+  assert.equal(goalTargetLabel({ cadence: 'daily', period_target: 1, year: 2027 }), '1 per day · 365 this year');
+  const daily = { cadence: 'daily', period_target: 1, year: 2027 };
+  assert.equal(expectedByDate(daily, '2027-01-01'), 1);
+  assert.equal(expectedByDate(daily, '2027-06-15'), 166);
+  const logs = [{ logged_on: '2027-01-01' }, { logged_on: '2027-01-02' }];
+  const hits = periodHits(daily, logs, '2027-01-03');
+  assert.equal(hits.hits, 2);
+  assert.equal(hits.started, 3);
+  assert.equal(hits.unit, 'days');
+  const stats = dailyDayStats(daily, logs, '2027-01-03');
+  assert.equal(stats.hits, 2);
+  assert.equal(stats.missed, 0);
+  const missed = dailyDayStats(daily, [{ logged_on: '2027-01-02' }], '2027-01-03');
+  assert.equal(missed.missed, 1);
+  const progress = goalProgress({ ...daily, id: 'd1' }, logs, '2027-01-03');
+  assert.equal(progress.current.label, 'Today');
+  assert.equal(progress.pace, 'On pace');
+});
+
+test('daily streaks stay consecutive across month, year and Pacific DST dates', () => {
+  const daily = { cadence: 'daily', period_target: 1, year: 2027 };
+  const month = [{ logged_on: '2027-01-31' }, { logged_on: '2027-02-01' }, { logged_on: '2027-02-02' }];
+  assert.equal(currentStreak(daily, month, '2027-02-02'), 3);
+  const dst = [{ logged_on: '2027-03-13' }, { logged_on: '2027-03-14' }, { logged_on: '2027-03-15' }];
+  assert.equal(currentStreak(daily, dst, '2027-03-15'), 3);
+  const fall = [{ logged_on: '2027-11-06' }, { logged_on: '2027-11-07' }, { logged_on: '2027-11-08' }];
+  assert.equal(currentStreak(daily, fall, '2027-11-08'), 3);
+  const yearEdge = { cadence: 'daily', period_target: 1, year: 2027 };
+  assert.equal(currentStreak(yearEdge, [{ logged_on: '2027-12-30' }, { logged_on: '2027-12-31' }], '2027-12-31'), 2);
+  assert.equal(currentStreak(daily, [{ logged_on: '2027-01-01' }, { logged_on: '2027-01-02' }], '2027-01-03'), 2);
+  const summary = yearSummary([{ ...daily, id: 'd1', title: 'Read', area: 'Personal', archived_at: null }], { d1: month }, '2027-02-02', 2027);
+  assert.equal(summary.rows[0].days.hits, 3);
+  assert.equal(summary.bestStreak.length, 3);
+});
+
+test('milestone goals use best value, meet at the target, and skip pace', () => {
+  const goal = { id: 'm1', title: 'Pull-ups', area: 'Health', cadence: 'milestone', period_target: 20, year: 2027, archived_at: null };
+  const logs = [
+    { logged_on: '2027-03-01', value: 12, created_at: '2027-03-01T18:00:00Z' },
+    { logged_on: '2027-04-01', value: 9, created_at: '2027-04-01T18:00:00Z' },
+  ];
+  const progress = goalProgress(goal, logs, '2027-06-01');
+  assert.equal(progress.best, 12);
+  assert.equal(progress.latest, 9);
+  assert.equal(progress.done, 12);
+  assert.equal(progress.pace, null);
+  assert.equal(progress.met, false);
+  assert.equal(progress.ratio, 12 / 20);
+  const met = goalProgress(goal, [...logs, { logged_on: '2027-05-01', value: 20 }], '2027-06-01');
+  assert.equal(met.met, true);
+  assert.equal(met.best, 20);
+  const score = overallScore([goal], { m1: logs }, '2027-06-01');
+  assert.equal(score.met, 0);
+  assert.equal(overallScore([goal], { m1: [...logs, { logged_on: '2027-05-01', value: 20 }] }, '2027-06-01').met, 1);
+  const summary = yearSummary([goal], { m1: logs }, '2027-06-01', 2027);
+  assert.equal(summary.missed.length, 1);
+  assert.equal(summary.missed[0].progress.best, 12);
+  const widget = progressFromDone(goal, 12, '2027-06-01');
+  assert.equal(widget.pace, null);
+  assert.equal(widget.done + '/' + widget.target, '12/20');
+  assert.equal(goalTargetLabel(goal), '20 by year end');
+});
+
+test('2027 Goals page keeps one-tap logging and drops leftover explanatory copy', () => {
+  const page = readFileSync(new URL('../src/pages/YearlyGoals.jsx', import.meta.url), 'utf8');
+  assert.match(page, /scrollIntoView\(\{ behavior: reduce \? 'auto' : 'smooth', block: 'start' \}/);
+  assert.match(page, /log_yearly_goal_value/);
+  assert.match(page, /inputMode="decimal"/);
+  assert.doesNotMatch(page, /Log date \(Pacific\)|Year-long OKRs|Logging opens on|Goal updated\. Existing logs were kept|InfoPopup/);
+  assert.match(readFileSync(new URL('../src/pages/YearlyGoals.css', import.meta.url), 'utf8'), /scroll-margin-top:\s*72px/);
+  assert.match(readFileSync(new URL('../supabase/migrations/20261231204500_yearly_goals.sql', import.meta.url), 'utf8'), /cadence in \('yearly', 'quarterly', 'monthly', 'weekly'\)/);
+  assert.match(readFileSync(new URL('../supabase/migrations/20261231233000_yearly_goals_daily_and_milestone.sql', import.meta.url), 'utf8'), /'daily', 'milestone'/);
 });

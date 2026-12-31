@@ -1,5 +1,9 @@
 # Our Life Today public app review
 
+### 2027 Goals restyle, daily cadence and By year end · 31 December 2026
+
+Affected surfaces: signed-in 2027 Goals at `/2027-goals`, Privacy & help, and the optional read-only 2027 Goals widget. All Apps, sign-in and unrelated apps keep their previous findings. Reassessed checks 1–20: (1) Observed · the shared notice now names cadence, targets, dates, optional values and notes. (2–5) Verify or N/A · no new terms, cookies, consent banner or purchase. (6) Observed · counting goals keep one-tap +1; milestone goals use an explicit Save. (7) Observed · owner RLS, a new nullable value column, and a value RPC that rejects counting goals, negative values and another account. (8–9) Verify · no new analytics or vendors. (10–14) Verify · explanatory copy and the info button are gone, controls reuse shared 44px primitives, History/Edit/details scroll with a 72px offset, and milestone cards have a named value field and Save. Pace remains text for counting goals; milestone goals show Best and Met. (15–20) no reviews, new claims, operator change, new artwork, audience change or widget write path. Device, screen-reader and hosted migration checks remain open. No personal data was used.
+
 ### 2027 Goals review fixes · 31 December 2026
 
 Affected surface: signed-in 2027 Goals at `/2027-goals`. All Apps, sign-in, Privacy & help and the widget scope keep the earlier 2027 Goals findings. Reassessed checks 1–20: (1–9, 15–20) no new collection, storage, vendors, purchases or claims; log reads are now limited to the selected year. (10–14) the progress ring label is available to assistive technology, History and Edit open inside the card, and each history row has one Remove control that stays disabled while a request is in flight. A successful reload clears a failed +1 lock. Device and screen-reader checks remain open.
