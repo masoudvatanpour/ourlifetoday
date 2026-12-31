@@ -453,8 +453,8 @@ export function createSplendorView(canvas, gl) {
   function setPreset(name) {
     preset = name;
     if (portrait() && name === 'table') {
-      camera.position.set(0, 22.8, 13.8);
-      controls.target.set(0, 0.08, -2.95);
+      camera.position.set(0, 24.6, 15.0);
+      controls.target.set(0, 0.06, -3.55);
     } else if (portrait() && name === 'hand') {
       camera.position.set(0, 22.6, 18.4);
       controls.target.set(0, 0.04, -1.15);
@@ -475,7 +475,7 @@ export function createSplendorView(canvas, gl) {
     camera.aspect = aspect || w / h;
     const nextPortrait = camera.aspect < 0.85;
     camera.fov = nextPortrait ? 54 : 42;
-    controls.maxDistance = nextPortrait ? 24 : 18;
+    controls.maxDistance = nextPortrait ? 36 : 18;
     camera.updateProjectionMatrix();
     if (nextPortrait !== wasPortrait) setPreset(preset);
     wasPortrait = nextPortrait;
