@@ -35,6 +35,7 @@ const Finglish = lazy(() => import('./pages/Finglish'));
 const Piano = lazy(() => import('./pages/Piano'));
 const Benefits = lazy(() => import('./pages/Benefits'));
 const Counters = lazy(() => import('./pages/Counters'));
+const YearlyGoals = lazy(() => import('./pages/YearlyGoals'));
 const LibraryTracker = lazy(() => import('./pages/LibraryTracker'));
 const FamilyBooks = lazy(() => import('./pages/FamilyBooks'));
 const DiceRoller = lazy(() => import('./pages/DiceRoller'));
@@ -146,6 +147,7 @@ function SessionContent({ page }) {
   if (page === 'mira') return <DeferredPage key={supabaseUser.id + page}><OwnerOnly userId={supabaseUser.id}><Mira /></OwnerOnly></DeferredPage>;
   if (page === 'benefits') return <DeferredPage key={supabaseUser.id + page}><OwnerOnly userId={supabaseUser.id}><Benefits key={supabaseUser.id} /></OwnerOnly></DeferredPage>;
   if (page === 'counters') return <DeferredPage key={supabaseUser.id + page}><Counters key={supabaseUser.id} /></DeferredPage>;
+  if (page === 'yearly-goals') return <DeferredPage key={supabaseUser.id + page}><YearlyGoals key={supabaseUser.id} /></DeferredPage>;
   if (page === 'library') return <DeferredPage key={supabaseUser.id + page}><LibraryTracker key={supabaseUser.id} /></DeferredPage>;
   if (page === 'family-books') return <DeferredPage key={supabaseUser.id + page}><FamilyBooks key={supabaseUser.id} /></DeferredPage>;
   if (page === 'finglish') return <DeferredPage key={supabaseUser.id + page}><Finglish key={supabaseUser.id} /></DeferredPage>;
@@ -221,6 +223,7 @@ export default function App() {
         <Route path="/parent/reminders" element={<Session page="reminders" />} />
         <Route path="/benefits" element={<Session page="benefits" />} />
         <Route path="/counters" element={<Session page="counters" />} />
+        <Route path="/2027-goals" element={<Session page="yearly-goals" />} />
         <Route path="/library" element={<Session page="library" />} />
         <Route path="/family-books" element={<Navigate to="/studio/family-books" replace />} />
         <Route path="/studio/family-books" element={<Session page="family-books" />} />

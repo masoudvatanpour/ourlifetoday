@@ -175,7 +175,11 @@ other client code in this repository, the algorithm and exercises are public.
 
 ## iPhone Home Screen widgets
 
-Open My Studio → Connection center → iPhone / Scriptable widgets to pair and manage the read-only Scriptable client. Choose the desired scopes (Counters, Workout, Reminders and/or Library). Open My Studio → iPhone widgets to copy the script and configure the dashboard or app parameters. The widget token is separate from Google or MCP credentials and expires after 90 days. Revoke the selected connection from My Studio → Connection center. The script requests a refresh after 30 minutes; iOS determines actual scheduling. Widget displays can be visible to others. The server reports Pacific dates and honors the workout setting. With no live feed, the protected bundled workout fallback is used only for the matching date; missing plans show empty. Deploy the iphone_widget_connections migration and olt-widgets edge function with its own scoped token verification before publishing the Vercel app.
+Open My Studio → Connection center → iPhone / Scriptable widgets to pair and manage the read-only Scriptable client. Choose the desired scopes (Counters, Workout, Reminders, Library and/or 2027 Goals). Open My Studio → iPhone widgets to copy the script and configure the dashboard or app parameters. The widget token is separate from Google or MCP credentials and expires after 90 days. Revoke the selected connection from My Studio → Connection center. The script requests a refresh after 30 minutes; iOS determines actual scheduling. Widget displays can be visible to others. The server reports Pacific dates and honors the workout setting. With no live feed, the protected bundled workout fallback is used only for the matching date; missing plans show empty. Deploy the iphone_widget_connections migration and olt-widgets edge function with its own scoped token verification before publishing the Vercel app.
+
+## 2027 Goals
+
+Open My apps → 2027 Goals to track year-long OKRs. Each goal stores a per-period target for a yearly, quarterly, monthly or ISO-week cadence; the yearly total is derived. One tap logs +1 for a Pacific date in the goal year. Apply `supabase/migrations/20261231204500_yearly_goals.sql` before release. The optional widget scope is read-only and does not include a Home Screen +1.
 
 ## Counters
 

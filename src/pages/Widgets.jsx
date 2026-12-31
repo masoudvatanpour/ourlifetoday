@@ -8,6 +8,7 @@ const choices={
   workout:['Today’s Workout','Today’s gym or personal workout plan and available prescriptions'],
   reminders:['Reminders','Counts due today, overdue and open; no titles'],
   library:['Library Tracker','Counts of books/holds needing attention; no titles or account nicknames'],
+  yearly_goals:['2027 Goals','Top yearly goals with progress and pace; no notes'],
 };
 export default function Widgets(){
   const [ready,setReady]=useState(false),[message,setMessage]=useState(''),[layout,setLayout]=useState(['counters','workout','reminders']);

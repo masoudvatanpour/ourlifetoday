@@ -7,7 +7,7 @@ test('standalone private pages load as split routes only after account auth',()=
   const login = app.indexOf('if (!supabaseUser) return <Navigate to="/login"');
   assert.ok(login >= 0, 'missing signed-out redirect');
   for(const [page,component] of [
-    ['benefits','Benefits'],['counters','Counters'],['library','LibraryTracker'],
+    ['benefits','Benefits'],['counters','Counters'],['yearly-goals','YearlyGoals'],['library','LibraryTracker'],
     ['family-books','FamilyBooks'],['finglish','Finglish'],['piano','Piano'],['widgets','Widgets'],
     ['connections','Connections'],['usage','UsageReports'],['mira','Mira'],
     ['external-accounts','ExternalAccounts'],['message-bus','MessageBus'],

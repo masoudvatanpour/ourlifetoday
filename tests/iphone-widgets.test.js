@@ -56,6 +56,7 @@ import {parseView,widgetLayout,widgetCard} from '../supabase/functions/olt-widge
 test('dashboard and arbitrary app combinations preserve order and reject unsupported views',()=>{
   assert.deepEqual(parseView('dashboard'),['counters','workout','reminders']);
   assert.deepEqual(parseView('library,counters'),['library','counters']);
+  assert.deepEqual(parseView('yearly_goals'),['yearly_goals']);
   for(const invalid of ['constructor','__proto__','counters,counters','workout,private','', ['workout']])assert.equal(parseView(invalid),null);
 });
 test('layout requests each scope independently; an unauthorized panel cannot leak other fields',async()=>{
@@ -70,6 +71,20 @@ test('layout requests each scope independently; an unauthorized panel cannot lea
   assert.equal(result.version,1);assert.equal(result.cards[0].headline,'Not connected');
   assert.ok(!JSON.stringify(result).includes('DO NOT LEAK'));
   assert.equal(result.cards[1].headline,'Strength');assert.equal(result.cards[2].headline,'3 due or overdue');
+});
+test('yearly goals widget stays read only and shows bounded progress with pace',async()=>{
+  const data={kind:'yearly_goals',date:'2027-06-01',year:2027,count:1,items:[{
+    id:'g1',title:'Hike with the kids',icon:'🏔️',year:2027,cadence:'yearly',period_target:5,done:1,
+    logs:[{logged_on:'2027-03-02'}],note:'secret',
+  }]};
+  const response=await handle(req('yearly_goals'),async(digest,kind)=>{assert.equal(kind,'yearly_goals');return data;});
+  assert.equal(response.status,200);
+  const card=widgetCard('yearly_goals',await response.json());
+  assert.equal(card.route,'/2027-goals');
+  assert.ok(card.rows[0].value.includes('/'));
+  assert.ok(/Ahead|On pace|Behind/.test(card.rows[0].value));
+  assert.ok(!JSON.stringify(card).includes('secret'));
+  assert.equal((await handle(req('yearly_goals',auth,'POST'),()=>assert.fail())).status,405);
 });
 test('counters snapshot supports read only and normalizes bounded rows',async()=>{
   const data={kind:'counters',count:12,items:Array.from({length:12},(_,i)=>({label:'a'.repeat(200),person:'test',total:i,private:'not included'}))};
@@ -92,7 +107,7 @@ test('widget device snapshot shares one TTL across layouts, labels transient sta
     async loadJSON(){
       calls++;this.response={statusCode:status};
       if(status!==200)throw Error('test failure');
-      return {version:1,cards:['counters','workout','reminders','library'].map(title=>({title,state:'ok'}))};
+      return {version:1,cards:['counters','workout','reminders','library','yearly_goals'].map(title=>({title,state:'ok'}))};
     }
   }
   const api=new Function('config','args','Color','Keychain','Request','Date',source+'\nreturn {snapshot,view:v=>view=v,forgetCache};')({runsInWidget:true,widgetFamily:'large'},{},class{},Keychain,Request,Clock);

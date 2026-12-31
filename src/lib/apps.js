@@ -6,6 +6,7 @@ export const sections = [
   ] },
   { title: 'My apps', apps: [
     { title: 'Family Goals', href: '/goals', icon: 'Target', color: '#ffe99e', detail: 'Daily check-ins and weekly targets' },
+    { title: '2027 Goals', href: '/2027-goals', icon: 'CalendarDays', color: '#fde7c7', detail: 'Yearly OKRs, pace and a year scorecard' },
     { title: 'Rental Brain', href: '/rentals', icon: 'Building2', color: '#cce5ff', detail: 'Properties, reminders and finances' },
     { title: 'Library Tracker', href: '/library', icon: 'BookOpen', color: '#d4edda', detail: 'Track book due dates and pickup deadlines' },
     { title: 'Counters', href: '/counters', icon: 'Hash', color: '#dce8fd', detail: 'Daily counters' },

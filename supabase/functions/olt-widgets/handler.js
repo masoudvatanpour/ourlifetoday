@@ -1,5 +1,5 @@
 import {normalizeWorkout} from './normalize.js';
-const kinds=new Set(['workout','reminders','library','counters']);
+const kinds=new Set(['workout','reminders','library','counters','yearly_goals']);
 const reply=(status,body,extra={})=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json','Cache-Control':'private, no-store',...extra}});
 export async function handle(req,read){
   if(req.method!=='GET')return reply(405,{error:'method'});

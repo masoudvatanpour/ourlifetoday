@@ -13,6 +13,7 @@ export function returnRoute(path) {
   if (path === '/studio/list' || path === '/studio/piano') return path;
   if (path === '/benefits' || path === '/benefits/') return '/benefits';
   if (path === '/counters' || path === '/counters/') return '/counters';
+  if (path === '/2027-goals' || path === '/2027-goals/') return '/2027-goals';
   if (path === '/library' || path === '/library/') return '/library';
   if (['/family-books','/family-books/','/studio/family-books','/studio/family-books/'].includes(path)) return '/studio/family-books';
   if (path === '/studio/classic-stories' || path === '/studio/classic-stories/') return '/studio/classic-stories';
