@@ -83,3 +83,32 @@ export async function interpret(parts,input,division,key){
  }
  return validate(plan,parts,input,division);
 }
+// The app sends labelled fields followed by optional free text. Never copy
+// the entire combined entry onto every score.
+export function scopedRows(rows,parts,input){
+ const lines=input.trim().split(/\r?\n/);
+ const strength=lines.find(l=>/^Strength:/i.test(l));
+ const metcon=lines.find(l=>/^Metcon (Time|Rounds \+ reps|Reps|Load):/i.test(l));
+ const notes=lines.filter(l=>l!==strength&&l!==metcon);
+ const isWeight=r=>/weight/i.test(parts[r.index].scoreType);
+ const lifts=rows.filter(isWeight);
+ const lift=lifts.length===1?lifts[0]:lifts.find(r=>/strength/i.test(parts[r.index].title));
+ if(strength&&metcon&&(!lift||rows.length!==2))throw Error('clarify');
+ return rows.map(row=>{
+  const p=parts[row.index];
+  let body;
+  if(rows.length===1)body=input;
+  else if(strength&&metcon){
+   const strengthNote=l=>/^(?:strength|lift)\s*:/i.test(l);
+   body=row===lift?[strength,...notes.filter(strengthNote)].join('\n'):
+    [metcon,...notes.filter(l=>!strengthNote(l))].join('\n');
+  }else{
+   // Unlabelled multi-part dictation has no reliable note boundary.
+   const values=row.sets.map(({primaryScore:a,secondaryScore:b})=>
+    /time/i.test(p.scoreType)?a+':'+String(b).padStart(2,'0'):
+    isWeight(row)?a+' × '+b+' lb':b==null?String(a):a+' + '+b);
+   body=(p.title||p.scoreType)+': '+values.join(', ');
+  }
+  return {...row,comment:"[Masoud's Muse] "+body.trim()};
+ });
+}

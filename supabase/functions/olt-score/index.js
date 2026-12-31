@@ -1,6 +1,6 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.103.3';
 import {identity,memberToken} from '../olt-pushpress/member.js';
-import {interpret,crossFitTypes} from './score.js';
+import {interpret,crossFitTypes,scopedRows} from './score.js';
 
 const db=createClient(Deno.env.get('SUPABASE_URL'),Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'),{auth:{persistSession:false,autoRefreshToken:false}});
 const query={
@@ -58,7 +58,7 @@ Deno.serve(async req=>{
   const before=await read();
   if(op==='read'){outcome='read';return reply({results:before})}
   let rows;
-  try{rows=await interpret(parts,input,division,Deno.env.get('OPENAI_API_KEY'))}
+  try{rows=scopedRows(await interpret(parts,input,division,Deno.env.get('OPENAI_API_KEY')),parts,input)}
   catch(e){return reply({results:before,error:e.message==='clarify'?'I couldn’t match all scores. Include the workout option with any ambiguous score. Nothing sent.':'Could not interpret this result. Nothing sent.'})}
   const expected=[];
   message='Score access expired. Nothing sent.';
@@ -68,17 +68,17 @@ Deno.serve(async req=>{
     if(before[i].scores.length)continue;
     if(!await gate('check'))throw Error();
     sent=true;outcome='uncertain';
-    const result=await api('save',{...parts[i].ref,s:row.sets,v:row.division,a:"[Masoud's Muse] "+input});
+    const result=await api('save',{...parts[i].ref,s:row.sets,v:row.division,a:row.comment});
     const id=result.workoutLogScore?.id;if(id==null)throw Error();
     expected.push({...row,id});
    }
   }catch{if(!sent)throw Error()}
   message='Could not confirm the result. Read PushPress before trying again.';
   const results=await read();
-  const verified=expected.length===rows.length&&expected.every(({index,id,sets,division})=>{
+  const verified=expected.length===rows.length&&new Set(expected.map(x=>String(x.id))).size===rows.length&&expected.every(({index,id,sets,division,comment})=>{
    const [s]=results[index].scores;
    const actual=s?.sets?.length?s.sets:[s];
-   return results[index].scores.length===1&&s.id===id&&s.division===division&&actual.length===sets.length&&sets.every((v,j)=>v.primaryScore===actual[j].primaryScore&&v.secondaryScore===actual[j].secondaryScore);
+   return results[index].scores.length===1&&s.id===id&&s.athleteComment?.replace(/\r\n/g,"\n")===comment.replace(/\r\n/g,"\n")&&s.division===division&&actual.length===sets.length&&sets.every((v,j)=>v.primaryScore===actual[j].primaryScore&&v.secondaryScore===actual[j].secondaryScore);
   });
   if(verified)outcome='verified';
   return reply({results,error:verified?null:rows.some(x=>before[x.index].scores.length)?'Existing scores were skipped. Review each part below.':'Save unconfirmed or incomplete. Check below before retrying.'});
