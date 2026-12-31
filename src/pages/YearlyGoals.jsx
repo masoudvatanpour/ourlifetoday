@@ -333,8 +333,10 @@ export default function YearlyGoals() {
     setError('');
     try {
       if (editing) {
+        const update = { ...payload, updated_at: new Date().toISOString() };
+        if (payload.cadence !== 'milestone') update.completed_at = null;
         const { data, error: saveError } = await supabase.from('yearly_goals')
-          .update({ ...payload, updated_at: new Date().toISOString() }).eq('id', editing.id).select(goalFields).single();
+          .update(update).eq('id', editing.id).select(goalFields).single();
         if (saveError) throw saveError;
         setGoals(old => old.map(goal => goal.id === data.id ? data : goal));
         flash('Goal updated.');

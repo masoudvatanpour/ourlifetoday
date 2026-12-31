@@ -3,9 +3,10 @@
 -- Does not edit 20261231204500_yearly_goals.sql.
 -- Least privilege follows the original yearly-goals grants: authenticated column
 -- access, owner RLS, security invoker RPCs, service-role widget read only.
--- A dedicated completion RPC is used instead of a plain table UPDATE because the
--- existing UPDATE grant does not include completed_at, and the RPC can refuse
--- non-milestone goals. olt_widget_read is redefined only to return completed_at.
+-- The completion RPC stays security invoker. authenticated may update completed_at,
+-- and a table check plus a BEFORE UPDATE trigger keep that mark on milestone goals
+-- only. Changing cadence away from milestone clears completed_at.
+-- olt_widget_read is redefined only to return completed_at.
 
 do $$
 declare
@@ -19,6 +20,7 @@ begin
     from pg_constraint c
     where c.conrelid = 'public.yearly_goals'::regclass
       and c.contype = 'c'
+      and c.conname <> 'yearly_goals_completed_milestone_only'
       and pg_get_constraintdef(c.oid) ilike '%cadence%'
   loop
     execute format('alter table public.yearly_goals drop constraint %I', rec.conname);
@@ -31,6 +33,26 @@ end $$;
 alter table public.yearly_goals add column if not exists completed_at timestamptz;
 grant select (completed_at) on public.yearly_goals to authenticated;
 grant update (completed_at) on public.yearly_goals to authenticated;
+
+alter table public.yearly_goals drop constraint if exists yearly_goals_completed_milestone_only;
+alter table public.yearly_goals
+  add constraint yearly_goals_completed_milestone_only
+  check (completed_at is null or cadence = 'milestone');
+
+create or replace function public.yearly_goal_completed_guard()
+returns trigger language plpgsql security invoker set search_path = '' as $$
+begin
+  if new.cadence is distinct from 'milestone' then
+    new.completed_at := null;
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.yearly_goal_completed_guard() from public, anon, authenticated;
+drop trigger if exists yearly_goals_completed_guard on public.yearly_goals;
+create trigger yearly_goals_completed_guard
+  before update on public.yearly_goals
+  for each row execute function public.yearly_goal_completed_guard();
 
 create or replace function public.set_yearly_goal_completed(p_goal_id uuid, p_completed boolean)
 returns jsonb

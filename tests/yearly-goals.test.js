@@ -2,12 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { returnRoute } from '../src/lib/returnRoute.js';
 import { sections } from '../src/lib/apps.js';
-import { readFileSync } from 'node:fs';
 import {
   CADENCES, DEFAULT_YEAR, currentStreak, dailyDayStats, expectedByDate, goalProgress, goalTargetLabel,
   isoWeekStart, mergeYearChoices, overallScore, paceStatus, paceTolerance, periodHits, periodsInYear,
   progressFromDone, resolvePendingLog, shouldClearFailedLoads, topWidgetGoals, widgetYear, yearChoices,
-  yearLogBounds, yearlyLoggingOpen, yearlyTarget, yearlyToday, yearSummary,
+  yearLogBounds, yearlyLoggingOpen, yearlyTarget, yearlyToday, yearSummary, validateGoalInput,
 } from '../src/lib/yearlyGoals.js';
 
 test('Pacific dates stay on the prior calendar day at 11:30 PM PT on New Year Eve', () => {
@@ -204,18 +203,16 @@ test('milestone goals count taps, meet by count or I did it, and skip pace', () 
   assert.equal(yearlyLoggingOpen(2027, '2027-01-01'), true);
 });
 
-test('2027 Goals page keeps one-tap logging and drops leftover explanatory copy', () => {
-  const page = readFileSync(new URL('../src/pages/YearlyGoals.jsx', import.meta.url), 'utf8');
-  assert.match(page, /scrollIntoView\(\{ behavior: reduce \? 'auto' : 'smooth', block: 'start' \}/);
-  assert.match(page, /set_yearly_goal_completed/);
-  assert.match(page, /I did it/);
-  assert.match(page, /Opens Jan 1/);
-  assert.doesNotMatch(page, /Log with details|Log date|Optional note|log_yearly_goal_value|inputMode="decimal"|type="date"/);
-  assert.doesNotMatch(page, /Log date \(Pacific\)|Year-long OKRs|Logging opens on|Goal updated\. Existing logs were kept|InfoPopup/);
-  assert.match(readFileSync(new URL('../src/pages/YearlyGoals.css', import.meta.url), 'utf8'), /scroll-margin-top:\s*72px/);
-  assert.match(readFileSync(new URL('../supabase/migrations/20261231204500_yearly_goals.sql', import.meta.url), 'utf8'), /cadence in \('yearly', 'quarterly', 'monthly', 'weekly'\)/);
-  const migration = readFileSync(new URL('../supabase/migrations/20261231233000_yearly_goals_daily_and_milestone.sql', import.meta.url), 'utf8');
-  assert.match(migration, /'daily', 'milestone'/);
-  assert.match(migration, /completed_at/);
-  assert.doesNotMatch(migration, /yearly_goal_logs add column if not exists value|log_yearly_goal_value/);
+test('daily and milestone goals validate, and logging stays closed before the goal year', () => {
+  assert.equal(validateGoalInput({ title: 'Read', area: 'Personal', year: 2027, cadence: 'daily', period_target: 1 }), '');
+  assert.equal(validateGoalInput({ title: 'Pull-ups', area: 'Health', year: 2027, cadence: 'milestone', period_target: 20 }), '');
+  assert.equal(validateGoalInput({ title: 'Nope', area: 'Health', year: 2027, cadence: 'hourly', period_target: 1 }), 'Choose a cadence.');
+  assert.equal(yearlyLoggingOpen(2027, yearlyToday(new Date('2027-01-01T07:30:00Z'))), false);
+  assert.equal(yearlyLoggingOpen(2027, yearlyToday(new Date('2027-01-01T08:00:00Z'))), true);
+  const open = goalProgress({ id: 'm1', cadence: 'milestone', period_target: 20, year: 2027, completed_at: null }, [], '2027-06-01');
+  assert.equal(open.pace, null);
+  assert.equal(open.met, false);
+  const done = goalProgress({ id: 'm1', cadence: 'milestone', period_target: 20, year: 2027, completed_at: '2027-06-01T18:00:00Z' }, [], '2027-06-01');
+  assert.equal(done.met, true);
+  assert.equal(done.ratio, 1);
 });
