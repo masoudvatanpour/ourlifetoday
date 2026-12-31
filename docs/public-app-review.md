@@ -1148,7 +1148,7 @@ Reviewed the owner-only Log form on `/workout/`. No change to directory, sign-in
 | 3 Cookies | Observed existing account session only. Choices remain in memory. |
 | 4 Consent | N/A for new tracking. None added. |
 | 5 Refunds | N/A for this form. No purchase. |
-| 6 Form consent | Observed Log disclosure and explicit confirmation for equipment notes. Check scores sends no draft. |
+| 6 Form consent | Observed explicit Log action and automatic matching to live set counts. Unresolved loads stay in metcon notes with a visible notice. Check scores sends no draft. |
 | 7 Minimization | Observed bounded option text from the selected program. No new history fields. |
 | 8 Analytics | Observed no additional events or draft logging. |
 | 9 Third parties | Observed same server integrations. Confirmed options skip model inference. |

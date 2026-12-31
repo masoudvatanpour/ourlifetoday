@@ -240,6 +240,7 @@ async function start() {
       if(error||!data)throw Error();
       if(data.results) await loadLogs();
       const lines=[data.error||(read?'PushPress · '+date:'Verified in PushPress · '+date)];
+      if(data.notice)lines.push(data.notice);
       for(const part of data.results||[]){
         if(!part.scores.length)continue;
         lines.push((part.title||part.type)+(part.scores.length>1?' · '+part.scores.length+' entries':''));
@@ -254,9 +255,13 @@ async function start() {
       }
       if(lines.length===1&&!data.error)lines.push('No scores recorded.');
       if(read||data.error&&!data.review){
-        const open=(data.results||[]).filter(p=>!p.scores.length);
-        if(open.length)lines.push('Available in PushPress',...open.map(p=>
-          (p.title||'Workout')+' · '+String(p.type).replace(/^for[ _]/i,'').replace(/_/g,' ').toLowerCase()));
+        const open=(data.results||[]).filter(p=>!p.scores.length&&p.fields?.length!==0);
+        if(open.length)lines.push('Available in PushPress',...open.map(p=>{
+          const count=p.sets>1?p.sets+' sets · ':'';
+          const names=p.fields?.join(' + ')||String(p.type).replace(/^for[ _]/i,'').replace(/_/g,' ').toLowerCase();
+          const unit=p.fields?.includes('weight')?(p.unit==='IMPERIAL'?' (lb)':p.unit==='METRIC'?' (kg)':''):'';
+          return (p.title||'Workout')+' · '+count+names+unit;
+        }));
       }
       display(lines.join('\n'),Boolean(data.error&&!data.review));
       if(data.review&&card?.isConnected&&draft()===submitted){
