@@ -23,6 +23,9 @@ for (const asset of ['game.js', 'drive.js', 'map.js', 'view.js', 'parking.css', 
 for (const asset of ['game.js', 'physics.js', 'view.js', 'style.css', 'cover.jpg', 'cannon-es-license.txt']) {
   checkFile('/games/claw/' + asset);
 }
+for (const asset of ['tables.js', 'tables.css', 'solar.webp', 'lunar.webp', 'view.js', 'relay.css', 'physics.mjs']) {
+  checkFile('/games/pinball/' + asset);
+}
 for (const game of ['chess', 'checkers', 'sailing', 'basketball']) {
   checkFile('/games/' + game + '/cover.jpg');
 }

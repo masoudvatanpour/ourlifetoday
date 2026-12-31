@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import test from 'node:test';
+import { runInNewContext } from 'node:vm';
 import { returnRoute } from '../src/lib/returnRoute.js';
 import { sections } from '../src/lib/apps.js';
 
@@ -169,4 +170,25 @@ test('public arcade uses only generic local mascot artwork and has no public fam
     }
   }
   assert.deepEqual(readdirSync(new URL('../public/stories/',import.meta.url)),['index.html']);
+});
+
+test('Pinball offers both tables on one card and keeps scores separate even with an unknown table URL', () => {
+  assert.equal(arcade.match(/href="\.\/pinball\/"/g).length, 1);
+  const html = read('public/games/pinball/index.html');
+  assert.deepEqual([...html.matchAll(/href="\?table=(\w+)"/g)].map(m => m[1]), ['solar', 'lunar']);
+  const elements = { solarBest: { textContent: '0' }, lunarBest: { textContent: '0' } };
+  const saved = { solarBest: 350, lunarBest: 900 };
+  let show;
+  runInNewContext(read('public/games/pinball/tables.js'), {
+    URLSearchParams, location: { search: '?table=unknown' },
+    document: { getElementById: id => elements[id] },
+    window: { addEventListener(event, fn) { if (event === 'pageshow') show = fn; } },
+    localStorage: { getItem(key) { return saved[key]; } },
+  });
+  assert.equal(elements.solarBest.textContent, '350');
+  assert.equal(elements.lunarBest.textContent, '900');
+  saved.solarBest = 500;
+  show();
+  assert.equal(elements.solarBest.textContent, '500');
+  assert.equal(elements.lunarBest.textContent, '900');
 });
