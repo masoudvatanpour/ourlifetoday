@@ -31,6 +31,9 @@ export const connectionFields = Object.freeze({
 });
 export const scopeLabels = Object.freeze({
   get_workout:'Gym programming by date', get_workout_status:'Class and result status',
+  gym_overview:'Gym and programming', training_summary:'Training summary',
+  workout_history:'Workout scores and notes', workout_progress:'Repeat workout progress',
+  compare_athlete:'Partner comparisons', gym_benchmarks:'Group comparisons',
   list_properties:'Property list', rental_summary:'Rental finances',
   add_reminder:'Add reminders', add_shopping_item:'Add groceries',
   add_expense:'Record rental expenses', add_rental_reminder:'Add rental reminders',

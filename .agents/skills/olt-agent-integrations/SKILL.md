@@ -50,3 +50,7 @@ Keep Vault resolution service-only, use the active nonce run or verified owner, 
 For delegated access, follow the client binding rollout in docs/agent-bridge.md. Preserve client-specific consent, exchange, renewal, replay handling and revocation. Run tests/delegated.test.js and tests/ai-boundary.test.js. Review docs/ai-boundaries.md before expanding AI integrations.
 
 MCP v2 supersedes the read-only OAuth guidance only for explicitly selected additions. Manual MCP remains read-only. Keep registration pinned and new permissions off by default. Run tests/delegated.test.js and the worker catalog suite when editing operations.js, authorization or receipt semantics. See docs/assistant-operations.md for the rollout and limitations.
+
+### Workout tools
+
+The six additional training reads require separate owner OAuth selections. Keep scopes aligned in operations.js, the grant validator, consent form, scope labels, agent catalog tests and docs/assistant-operations.md. Individual and group sharing are independent, live checks. Never add a member lookup by ID, expose a private note to a partner or grant the tools to an existing connection automatically. Run tests/training.test.js and the offline MCP SDK suite.

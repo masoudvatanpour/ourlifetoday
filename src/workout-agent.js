@@ -5,7 +5,7 @@ import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { workout } from './lib/agentApps.js';
 
-async function mount() {
+async function prepareReact() {
   // The static workout page doesn't go through Vite's HTML pipeline.
   if (import.meta.env.DEV) {
     const runtime = '/@react-refresh';
@@ -14,6 +14,8 @@ async function mount() {
     window.$RefreshReg$ = () => {};
     window.$RefreshSig$ = () => type => type;
   }
+}
+async function mount() {
   const root = createRoot(document.getElementById('workout-agent'));
   const { default: AgentPanel } = await import('./components/AgentPanel.jsx');
   function update() {
@@ -37,9 +39,11 @@ async function start() {
   const session = auth.session;
   if (!session) return location.replace('/login?next=/workout/');
   const owner = session.user.id;
-  let stopUpdates;
+  let stopUpdates, historyRoot, signedOut=false;
   supabase.auth.onAuthStateChange((_,next) => {
     if (next?.user.id !== owner) {
+      signedOut=true;
+      historyRoot?.unmount();
       stopUpdates?.();
       document.getElementById('app').replaceChildren();
       document.getElementById('source-warning').hidden = true;
@@ -347,7 +351,16 @@ async function start() {
       if (!document.hidden && tab===activeTab() && !submitting && !editing()) show(tab);
     });
   }
-  if (studio) mount().catch(() => { /* Ask is optional; don't blank workouts. */ });
+  await prepareReact();
+  if (!signedOut) {
+    const host=document.createElement('div');
+    document.getElementById('app').before(host);
+    historyRoot=createRoot(host);
+    import('./components/WorkoutComparisons.jsx').then(({default:History})=>{
+      if (!signedOut) historyRoot.render(createElement(History,{supabase,owner}));
+    }).catch(()=>{host.textContent='Reload to open workout history and sharing.';});
+  }
+  if (!signedOut && studio) mount().catch(() => { /* Ask is optional; don't blank workouts. */ });
 
 }
 installPullToRefresh({

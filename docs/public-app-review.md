@@ -1173,3 +1173,30 @@ Reviewed the owner-only Log form on `/workout/`. No change to directory, sign-in
 | 18 Rights | Observed no new assets. Program excerpts stay in the authorized view. |
 | 19 Local law | Verify applicable privacy obligations before wider access. |
 | 20 Other | Observed owner gate, duplicate check and fresh validation. Verify live scoring options with the owner. |
+
+### 31 December 2026 — Workout history and connected assistant permissions
+
+Reviewed Today’s Workout, the owner’s consent form and connected assistant. The public directory, sign-in, static data exclusion, existing class and score actions and other apps are unchanged. Local Chromium at 360 and 1280 pixels used synthetic sessions and blocked live services. The signed-out workout link returned to login. The new panel only requests status after opening. PostgreSQL fixtures exercised scoped reads, mismatched workouts, import validation, distinct accounts, group size and withdrawal.
+
+| Check | Today’s Workout | Connection Center and hosted MCP |
+|---|---|---|
+| 1 Privacy | Observed private imports and separate disclosure choices. Review retention notices before wider use. | Observed explicit reads. Only personal history includes private notes. |
+| 2 Terms | Verify gym and provider permissions before importing outside data. No new provider calls. | Verify client retention and reuse terms before expansion. |
+| 3 Cookies | Existing session only. Drafts remain in memory. | Existing session and OAuth flow unchanged. |
+| 4 Consent | Observed unchecked choices for each sharing mode. | Existing grants remain unchanged. |
+| 5 Refunds | N/A. No checkout. | N/A. No paid action. |
+| 6 Form consent | Reviewed self-import, preview, adult affirmation, recipient, expiry and revocation. | Separate selections explain notes, aliases and comparisons. |
+| 7 Minimization | Only allowlisted score fields and program details saved. No member directory. | Responses bounded by tool, recipient and date. |
+| 8 Analytics | No new analytics or file logging. | Activity keeps outcomes without query bodies. |
+| 9 Third parties | No new embeds. Connected assistants disclosed. | Results only to approved clients. Review recipient policies. |
+| 10 Accessibility | Observed narrow layout and live feedback. Verify physical devices and screen readers. | Reused native checkboxes. Verify assistive technology with longer list. |
+| 11 Alt text | N/A. No new images. | N/A. Text only. |
+| 12 Contrast | Dark green on white and visible focus. Verify forced colors. | Existing theme. Verify device contrast on secondary descriptions. |
+| 13 Keyboard | Tested Enter, focus and labeled controls. Verify mobile file picker. | Existing native selection and cancel controls. |
+| 14 Labels | Separate import, deletion, invitation, share and stop controls. | Each tool has a distinct name and description. |
+| 15 Reviews | N/A. No testimonials. | N/A. No testimonials. |
+| 16 Claims | Examples are illustrative. Imported results are self-reported. | Name-only matches tentative. Small groups suppressed and participants identified as opt-in. |
+| 17 Business | Verify current operator and privacy contact. | Same operator. No new business details. |
+| 18 Rights | No new media. Verify rights for any uploaded data. | No new assets or raw provider feed. |
+| 19 Local law | Verify health-data privacy, age, retention and deletion obligations before broader use. | Verify relevant consent and disclosure obligations for AI recipients. |
+| 20 Other | One-use invitations, separate choices and withdrawal. Confirm sender identity independently. | Tested scope isolation and minimum samples. Group data may remain recognizable. Previously shared responses may persist. |

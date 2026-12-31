@@ -21,7 +21,9 @@ test('offline catalog separates the four MCP surfaces and their schemas', async 
   const tools=await catalog();
   const shared=['goals','history','reminders','rentals','shopping','workouts'].map(s=>'olt_read_'+s);
   for (const [mode,expected] of Object.entries({
-    manual:shared, oauth:[...shared,'olt_read_today','olt_get_workout','olt_get_workout_status','olt_list_properties',
+    manual:shared, oauth:[...shared,'olt_read_today','olt_get_workout','olt_get_workout_status',
+      'olt_gym_overview','olt_training_summary','olt_workout_history','olt_workout_progress',
+      'olt_compare_athlete','olt_gym_benchmarks','olt_list_properties',
       'olt_rental_summary','olt_add_expense','olt_add_reminder','olt_add_rental_reminder','olt_add_shopping_item'],
     worker:['olt_claim','olt_receipt','olt_reply','olt_suggest'],
     entries:['olt_add_expense','olt_add_goal','olt_add_reminder','olt_add_rental_reminder'],

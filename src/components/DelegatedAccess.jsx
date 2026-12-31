@@ -10,6 +10,12 @@ import { ScopePicker, mcpChoices } from './IntegrationOverview';
 const choices={today:'Today’s imported gym session, including scaled movements',...mcpChoices,
   get_workout:'Imported workouts for other dates, including available history',
   get_workout_status:'Class times, bookings, skips and result status by date',
+  gym_overview:'Gym program archive, class times and availability',
+  training_summary:'My training frequency, movements and personal records',
+  workout_history:'My workout scores, imports and private training notes',
+  workout_progress:'My repeat workout scores, changes and best results',
+  compare_athlete:'Partner aliases and both scores on shared workout dates, with their permission',
+  gym_benchmarks:'My scores and group statistics from at least five willing peers',
   list_properties:'Property IDs, addresses, occupancy and lease dates',
   rental_summary:'Monthly rent estimates, recorded income, expenses and net totals',
 };

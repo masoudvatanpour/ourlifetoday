@@ -42,12 +42,18 @@ The worker suite exercises the official SDK against the real proxy and handler w
 
 ## OAuth MCP v2
 
-The hosted server supports 11 reads and four additions. The original seven permissions are unchanged. Existing clients gain nothing until the owner reconnects. Read-only manual tokens, local entries and worker credentials keep their prior boundaries.
+The hosted server supports 17 reads and four additions. The original seven permissions are unchanged. Existing clients gain nothing until the owner reconnects. Read-only manual tokens, local entries and worker credentials keep their prior boundaries.
 
 | New tool | Selection and meaning |
 |---|---|
 | olt_get_workout | Pacific date, imported programming only. Check stale and updated_at |
 | olt_get_workout_status | Pacific date, recorded booking state, start/end, skip, withdrawal and result state. No provider action |
+| olt_gym_overview | Gym, freshness, program archive and scheduled classes with reported availability. Class times are a snapshot. |
+| olt_training_summary | Logged days, scored parts, division counts, monthly frequency, common programmed movements and recorded personal bests |
+| olt_workout_history | Search scores, sets and private notes by workout, movement, division or date |
+| olt_workout_progress | First, best, previous and latest comparable attempts, including changes since the previous result |
+| olt_compare_athlete | Omit alias to see consenting aliases. Supply one exact alias to compare scores on shared dates. |
+| olt_gym_benchmarks | Median, applicable mean and tie-adjusted percentile with five or more other opt-in athletes per matching result |
 | olt_list_properties | Paginated IDs, addresses, occupancy and lease dates. No tenant contacts |
 | olt_rental_summary | YYYY-MM month and optional exact property_id. Counts properties, includes maintenance in expenses and estimates full-month rent for currently leased properties overlapping the month. No proration, historical rent schedule or bank confirmation |
 | olt_add_reminder | title and optional date |
@@ -67,3 +73,16 @@ Apply 20261229230000_mcp_operations.sql after oauth_client_binding. Deploy olt-m
 2. In a test account select only reminders addition. Verify discovery excludes reads. Submit one synthetic reminder twice with the same reference. Expect added then already_added and a single item in Reminders. Remove the item manually.
 3. Check a known class against the Reserve and Log views. Compare an individual rental month and the property count with Rental Brain. Do not test expenses against real ledgers.
 4. Confirm renewal after 15 minutes and refusal after disconnection. If rolling back, disable new additions in the handler first and revoke grants containing them before reverting the client. Preserve the additive migration.
+
+
+### Workout comparison guide
+
+Apply 20261231220751_workout_intelligence.sql after the score and OAuth operations migrations. Deploy olt-mcp, then the app. The owner reconnects from the assistant, keeping desired existing permissions and selecting individual new reads. No addition permissions are necessary. The MCP has no membership, invitation, import or sharing writes.
+
+Use inclusive Pacific dates in from and to. Search workout names without worrying about capitalization or punctuation. For example, ask “When did I last do Sprint, and how did my time change?” Check history as well as progress when titles match across different versions. Inspect match_basis before making claims. A name alone cannot establish that the prescription was identical. Progress separates score formats, units, divisions, rep sequences and available programming or entered variants. The workout archive preserves the last observed version per day. Programmed movements do not prove performance.
+
+Time is minutes and seconds. Positive changes mean seconds faster, additional reps or higher top-set load. Rounds compare whole rounds first and then extra reps without assuming a round length. Notes, unknown formats and ambiguous duplicate attempts are excluded from numerical comparisons. History reads the latest synced scores and includes older standalone log notes. An import with the same date, normalized title, type and division yields to a synced score. Counts reflect available coverage only. Use nextOffset on paged results. Gym overview accepts a separate program offset in tens. Use smaller date windows for more than 50 classes.
+
+The signed-in workout panel accepts the athlete’s own CSV in batches of 500 with a 20,000 result limit per account. Use the blank template and preview, and repeat an optional variant label only for the same prescription. Deleting imports leaves synced results intact. This path makes no external provider requests.
+
+One owner-issued invitation lasts 24 hours and can be used once. Confirm the display name out of band. Adults can share direct and group results separately for 90 days. The recipient’s authorized clients can compare on matching workout dates. Direct responses contain an alias and numeric results. Pool results exclude the viewer and suppress groups smaller than five. Percentile gives half credit for ties. No tool returns peer notes, account IDs or a gym roster. A small participating sample can be recognizable and does not represent the whole gym. Revocation or disabling Workouts ends access to future queries. Previous answers can remain with recipients. Review permission, privacy notices and retention before any broader rollout.
