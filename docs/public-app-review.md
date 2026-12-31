@@ -1136,3 +1136,30 @@ Local evidence includes Chromium captures from 320×568 through desktop and land
 ### 31 December 2026 — Splendor QA branch merged with current main
 
 Affected surfaces: signed-out `/games/splendor/` after merging current `main`, including the 30 December Arcade cover and simpler Splendor control copy. Reassessed checks 1–20 for Arcade/Splendor: (1–9, 15–20) local play and the optional relay boundary are unchanged; catalog art remains the local Splendor cover from main; (10–14) setup targets, host Start match sheet close, Menu/score-line clearance, portrait Noble framing, reserved-count wrapping, press feedback and reduced-motion reset were rechecked on the merged build. After the privacy chip was removed on main, portrait Table framing was pulled back so gem stacks stay clear of the dock. Online room codes sit in the unused mobile dock space beside Take selected and Clear gems, so the code no longer adds a row that covers the gem stacks at 360×740. Empty hint text is hidden. Keyboard, physical devices and screen readers remain unverified. No personal data was used.
+
+### 31 December 2026 — Today’s Workout score matching
+
+Reviewed the owner-only Log form on `/workout/`. No change to directory, sign-in, static feed exclusion, reservation worker or other apps. Local Chromium tests at 360 and 1280 pixels used synthetic sessions and mocked services. Guest navigation returned to sign-in. Provider write and readback were simulated. See `tests/rounds-score.test.js` for mapping and confirmation cases.
+
+| Check | Result for this change |
+|---|---|
+| 1 Privacy | Verify existing provider notice and retention. No additional recipient. |
+| 2 Terms | Verify ongoing provider permission before expanding use. |
+| 3 Cookies | Observed existing account session only. Choices remain in memory. |
+| 4 Consent | N/A for new tracking. None added. |
+| 5 Refunds | N/A for this form. No purchase. |
+| 6 Form consent | Observed Log disclosure and explicit confirmation for equipment notes. Check scores sends no draft. |
+| 7 Minimization | Observed bounded option text from the selected program. No new history fields. |
+| 8 Analytics | Observed no additional events or draft logging. |
+| 9 Third parties | Observed same server integrations. Confirmed options skip model inference. |
+| 10 Accessibility | Observed narrow layout and status feedback. Verify physical iOS and screen readers. |
+| 11 Alt text | N/A for text-only changes. |
+| 12 Contrast | Observed existing dark green and white controls. Check device contrast modes. |
+| 13 Keyboard | Observed native buttons, Enter activation and invalidation on edit. |
+| 14 Labels | Observed score and division in each button and workout in accessible name. |
+| 15 Reviews | N/A. No testimonials. |
+| 16 Claims | Observed score verification still depends on provider readback. |
+| 17 Business | Verify existing operator contact separately. No new claims. |
+| 18 Rights | Observed no new assets. Program excerpts stay in the authorized view. |
+| 19 Local law | Verify applicable privacy obligations before wider access. |
+| 20 Other | Observed owner gate, duplicate check and fresh validation. Verify live scoring options with the owner. |

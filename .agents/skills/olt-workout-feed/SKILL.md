@@ -57,3 +57,7 @@ PushPress setup, read checks and revocation live in Admin → External Accounts.
 Use docs/pushpress-executor.md for optional encrypted import and rotation. Never put Vault data or token inputs in status responses or client code.
 
 For OAuth MCP v2 see docs/assistant-operations.md. Preserve separate read and add selections, owner isolation and read-only manual tokens. Exercise tests/delegated.test.js after changing these contracts.
+
+## Synchronous score logging
+
+The Studio owner’s Log action uses `olt-score`. Check scores reads and syncs the owner’s PushPress history without calling OpenAI. Keep typed rounds and extra reps independent of loads and notes. A count of dumbbells or kettlebells does not establish a rep count. Ask before saving such details with the metcon alone. Explicit sets stay separate. Recheck the live options and existing scores on confirmation, then verify writes against readback. Run the score mapping, parts, rounds, synchronous and daily score tests. Deploy the function separately from the web client.

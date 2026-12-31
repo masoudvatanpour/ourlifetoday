@@ -131,6 +131,7 @@
   .skip-action:active, .undo-skip:active { transform:translateY(var(--press-depth, 3px)); box-shadow:none; }
   .too-late { color:#713b12; font-weight:800; }
   .log-card { padding:1rem; margin-top:.8rem; }
+  [data-score-review] p { overflow-wrap:anywhere; margin:1rem 0 .5rem; }
   .day-result { margin:.8rem 0; padding:1rem; background:#effaf4; color:#154533; border-color:#b7ddcd; overflow-wrap:anywhere; }
   .day-result h2 { margin:0; color:inherit; font-size:1rem; }
   .day-result p { margin:.35rem 0 0; white-space:pre-wrap; line-height:1.5; }
@@ -397,7 +398,7 @@ function workoutHelp(key) {
 function workoutHelpText(key) {
   return {
     schedule: ["Schedule updates", "Muse checks for a schedule twice a day with the workout update."],
-    log: ["How to log a result", "Use your keyboard mic or type. Enter each set as reps × pounds. OpenAI matches your result to the workout. Your entry is saved in PushPress notes. Check scores before retrying."],
+    log: ["How to log a result", "Type or use your keyboard mic. Enter each lift as reps × pounds. For rounds and extra reps, use 5 + 12 or 5 rounds and 12 reps. Put equipment and changing weights in notes. Check scores before retrying."],
     skip: ["Skipping a day", "Skip this day if you will not attend. Muse checks for skipped reservations before logging results and won’t auto-log a skipped day."]
   }[key];
 }
@@ -410,7 +411,7 @@ function logFormHtml(dateStr, heading) {
     <select id="score-type" aria-label="Metcon score type"><option>Time</option><option>Rounds + reps</option><option>Reps</option><option>Load</option></select>
     <textarea id="metcon-result" rows="1" aria-label="Metcon score" placeholder="Metcon · 9:20 or 5 + 12"></textarea>
     <textarea id="log-text" rows="3" aria-label="Dictation or notes" placeholder="Or dictate your result and any changes"></textarea>
-    <p class="reserve-note">OpenAI matches scores. Your entry goes into PushPress notes.</p>
+    <p class="reserve-note">Log may use OpenAI to match scores. PushPress saves your entry in notes.</p>
     <div class="log-row"><button type="button" class="state-action" data-log-submit="${esc(dateStr)}">Log</button>
     <button type="button" class="state-action" data-score-read>Check scores</button></div>
     <p id="score-feedback" style="white-space:pre-wrap;overflow-wrap:anywhere" role="status">${esc(window.scoreView?.message||"")}</p></section>`;
