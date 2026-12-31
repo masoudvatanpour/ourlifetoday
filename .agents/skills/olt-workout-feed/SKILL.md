@@ -61,3 +61,7 @@ For OAuth MCP v2 see docs/assistant-operations.md. Preserve separate read and ad
 ## Synchronous score logging
 
 The Studio owner’s Log action uses `olt-score`. Check scores reads and syncs the owner’s PushPress history without calling OpenAI. Keep typed rounds and extra reps independent of loads and notes. Read the live score types, row counts, units and divisions before matching. Use per-hand loads and one rep per prescribed carry row for a matched strength carry. Explicit sets override defaults. If only the metcon is clear, preserve ambiguous load details in the notes and state that the strength was not scored separately. Recheck the live options and existing scores on confirmation, then verify writes against readback. Run the score mapping, parts, rounds, synchronous and daily score tests. Deploy the function separately from the web client.
+
+## Saved history and comparisons
+
+Keep verified score snapshots authoritative. The optional history panel accepts only the signed-in athlete’s own structured results and calls workout_comparisons. The gym archive follows workout_feed. There is no external crawler or member directory. Do not import leaderboards, contact details or third-party notes. Turning off Workouts ends sharing. Test import validation, consent expiry and withdrawal in tests/training.test.js. See docs/assistant-operations.md for matching and rollout.
