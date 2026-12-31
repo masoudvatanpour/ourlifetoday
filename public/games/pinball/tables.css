@@ -1,0 +1,145 @@
+html:not(.picking) #picker, html.picking main > :not(#picker) { display: none }
+html.picking[data-game] body {
+  background:
+    radial-gradient(ellipse at 28% 52%, #164e7c50, transparent 55%),
+    radial-gradient(ellipse at 74% 48%, #67255a50, transparent 53%),
+    #08081a;
+}
+html.picking[data-game] body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(1px 1px at 20% 42%, #fff, transparent) 0 0 / 71px 97px,
+    radial-gradient(1.5px 1.5px at 85% 76%, #8ffaff, transparent) 0 0 / 153px 177px,
+    radial-gradient(1px 1px at 62% 14%, #d5acff, transparent) 0 0 / 104px 163px;
+  opacity: .65;
+}
+html.picking[data-game] body>main {
+  grid-template:minmax(0,1fr) / minmax(0,1fr);
+  display:grid;
+  width:min(100%,860px);
+  height:100%;
+  align-items:center;
+  padding:8px;
+}
+#picker {
+  width:100%;
+  height:min(100%, 900px);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:clamp(15px,4dvh,40px);
+  text-align:center;
+}
+.marquee {text-transform:uppercase}
+html.picking[data-game] .marquee h1 {
+  margin:0 0 .25em;
+  font:italic 1000 clamp(38px,min(12vw,9dvh),94px)/.95 Arial,sans-serif;
+  letter-spacing:-.06em;
+  padding-right:.12em;
+  background:linear-gradient(white 10%, #a5deff 48%, #909eff 50%, #f8ebff 95%);
+  color:transparent;
+  background-clip:text;
+  filter:drop-shadow(0 .05em 0 #58359e) drop-shadow(0 0 17px #7776ff5e);
+}
+.marquee div {
+  font:800 clamp(10px,1.8dvh,15px)/1.2 system-ui,sans-serif;
+  display:flex;align-items:center;gap:12px;letter-spacing:.2em;
+  color:#e7dafa;
+}
+.marquee div::before,.marquee div::after {
+  content:"";flex:1;height:2px;
+  background:linear-gradient(90deg,transparent,#65e4fa);
+}
+.marquee div::after{background:linear-gradient(90deg,#ff9959,transparent)}
+.tables {
+  width:min(100%, 95dvh);
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:clamp(14px,2.6vw,28px);
+  height:min(68dvh, 70vw, 610px);
+  min-height:0;
+}
+.table {
+  --accent:#6affff;--glow:#00acff;--shade:#171337;--base:#092039;
+  border:2px solid var(--accent);
+  border-radius:22px;
+  overflow:hidden;
+  position:relative;
+  background:linear-gradient(120deg,var(--base),var(--shade));
+  color:#fff;
+  box-shadow:0 6px 0 var(--base),0 0 32px color-mix(in srgb,var(--glow) 20%,transparent);
+  text-decoration:none;
+  transition:transform .16s;
+  isolation:isolate;
+}
+.table.moon {--accent:#ffcd73;--glow:#ff6834;--base:#361821;--shade:#231433}
+.table img {
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  object-position:50% 38%;
+  z-index:-2;
+}
+.table::after{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(0deg,var(--base) 0%,var(--shade) 16%,transparent 44%);
+}
+.table .caption {position:absolute;bottom:6%;left:7%;text-align:left}
+.table strong {
+  display:block;
+  font:italic 1000 clamp(20px,min(4.9vw,5dvh),48px)/.94 Arial,sans-serif;
+  letter-spacing:-.045em;
+  text-transform:uppercase;
+  text-shadow:0 2px 4px #000b;
+}
+.table em {color:var(--accent);display:block}
+.table .best {display:block;color:#fff;margin-top:12px;font:700 clamp(12px,1.7dvh,16px) ui-monospace,monospace;text-transform:uppercase}
+.table .play {
+  width:clamp(40px,min(7vw,8dvh),64px);
+  aspect-ratio:1;
+  border-radius:50%;
+  background:var(--accent);
+  color:var(--base);
+  box-shadow:0 0 24px color-mix(in srgb,var(--glow) 48%,transparent), inset 0 -4px #0002;
+  position:absolute;
+  right:7%;bottom:7%;display:grid;place-items:center;
+}
+.table .play::before{content:"";width:34%;height:42%;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%);margin-left:9%}
+@media(hover:hover){.table:hover{transform:translateY(-4px)}}
+html[data-game] a.table:focus-visible{outline:3px solid white;outline-offset:5px}
+.table:active{transform:translateY(2px)}
+#problem {font-size:14px;color:#fff2c4;max-width:40ch}
+.switch:not([hidden]){
+  display:flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none;
+  background:#221c40;color:#fff;border:1px solid #8b82b9;border-radius:13px;
+  font:bold 14px/1.1 system-ui;text-align:center;
+}
+footer #tables{flex:0 0 22%;font-size:12px;text-transform:uppercase;height:clamp(52px,8vh,76px)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choices>*{padding:0 8px}
+.choices #again {min-width:0}
+#heading{margin:6px 0 0;font:italic 900 clamp(22px,4dvh,32px) Arial}
+@media(max-width:619px) and (orientation:portrait){
+  html.picking[data-game] body>main{padding-top:46px;padding-bottom:20px}
+  #picker{height:100%;gap:clamp(18px,5dvh,40px)}
+  .tables{width:100%;height:min(69dvh,132vw);grid-template-columns:1fr;grid-template-rows:1fr 1fr;gap:clamp(14px,3dvh,26px)}
+  .table img{height:140%;width:68%;top:-15%;left:43%;transform:rotate(9deg);object-position:50% 45%}
+  .table::after {background:linear-gradient(95deg,var(--base) 3%,var(--shade) 36%,transparent 70%)}
+  .table .caption{top:12%;left:6%;bottom:auto}
+  .table strong{font-size:clamp(23px,min(9.7vw,5.25dvh),48px)}
+  .table .play{left:6%;bottom:10%;width:clamp(32px,6.1dvh,54px)}
+  .table .best{margin-top:8px}
+}
+@media(max-height:620px) and (orientation:landscape){
+  html.picking[data-game] body>main{padding:6px 2px 12px}
+  .tables{width:min(100%,156dvh);height:65dvh}
+  .table strong{font-size:clamp(18px,5.9dvh,36px)}
+  .table .best{margin-top:6px}
+  .table::after {background:linear-gradient(0deg,var(--base),#080721dc 28%,transparent 75%)}
+  .table .play{width:36px}
+  #tables{grid-area:2/3}
+  article p{line-height:1.35;font-size:12px;margin:6px 0}
+}
+@media(prefers-reduced-motion:reduce){.table{transition:none!important;transform:none!important}}

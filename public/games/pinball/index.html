@@ -1,8 +1,8 @@
 <!doctype html>
-<html data-game="pinball" lang="en">
+<html data-game="pinball" lang="en" class="picking">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Solar Rush • Pinball</title>
+<title>Pinball</title>
 <script>if(location.pathname.endsWith('/pinball'))document.head.append(Object.assign(document.createElement('base'),{href:location.pathname+'/'}));</script>
 <link rel="stylesheet" href="../tokens.css">
 <link rel="stylesheet" href="../player.css">
@@ -65,10 +65,37 @@ p{line-height:1.75;font-size:14px;margin:10px 0 18px;white-space:pre-line}
  p{font-size:12px;line-height:1.5}
 }
 </style>
+<link rel="stylesheet" href="./relay.css">
+<link rel="stylesheet" href="./tables.css">
 <link rel="stylesheet" href="../primitives.css">
 <body>
 <nav aria-label="Arcade" style="position:fixed;z-index:5"><a class="exit-game" href="../" aria-label="Exit game and return to Arcade">×</a></nav>
 <main>
+  <div id="picker">
+    <div class="marquee">
+      <h1>Pinball</h1>
+      <div>Choose a table</div>
+    </div>
+    <div class="tables">
+      <a href="?table=solar" class="table solar">
+        <img src="./solar.webp" alt="" loading="lazy">
+        <span class="caption">
+          <strong>Solar <em>Rush</em></strong>
+          <span class="best">Best <span id="solarBest">0</span></span>
+        </span>
+        <span class="play" aria-hidden="true"></span>
+      </a>
+      <a href="?table=lunar" class="table moon">
+        <img src="./lunar.webp" alt="" loading="lazy">
+        <span class="caption">
+          <strong>Lunar <em>Relay</em></strong>
+          <span class="best">Best <span id="lunarBest">0</span></span>
+        </span>
+        <span class="play" aria-hidden="true"></span>
+      </a>
+    </div>
+    <div id="problem" role="alert" hidden>Couldn’t load the table. Try reloading or use a browser with WebGL 2.</div>
+  </div>
   <header>
     <div><small>SCORE</small><b id="score">000000</b></div>
     <div><small>BEST</small><b id="best">000000</b></div>
@@ -95,13 +122,15 @@ p{line-height:1.75;font-size:14px;margin:10px 0 18px;white-space:pre-line}
   </section>
   <footer>
     <button id="left" aria-label="Left flipper">‹ LEFT</button>
-    <button id="nudge">NUDGE</button>
+    <a class="switch" href="./" id="tables">Tables</a>
+    <button id="nudge" hidden>NUDGE</button>
     <button id="right" aria-label="Right flipper">RIGHT ›</button>
   </footer>
   <article hidden role="dialog" aria-labelledby="heading" aria-describedby="summary">
-    <small>SOLAR RUSH</small><h1 id="heading"></h1><p id="summary"></p><button id="again"></button>
+    <small>SOLAR RUSH</small><h2 id="heading"></h2><p id="summary"></p>
+    <div class="choices"><button id="again"></button><a class="switch" id="change" href="./">Change table</a></div>
   </article>
 </main>
-<script type="module" src="./view.js"></script>
+<script type="module" src="./tables.js"></script>
 </body>
 </html>

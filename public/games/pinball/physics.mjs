@@ -50,6 +50,57 @@ for (let s of [-1, 1]) {
   )
 }
 pads.push({ x: -0.56, y: -2.08, r: 0.86, color: 'gold', bonus: 1000 })
+// Select a layout once at page load. Rendered geometry uses the same switches,
+// ramp curves and flipper lengths as the fixed-step simulation.
+export let lunar = false
+export const core = { x: -0.56, y: 1.38, radius: 0.74, capacity: 6 }
+export const portal = { x: 2.93, y: -3.07 }
+
+export function loadLunar() {
+  if (lunar) return
+  lunar = true
+  Object.assign(portal, { x: 1.45, y: -3.25 })
+  Object.assign(pads[0], { x: -1.65, y: -4.62, r: 0.61 })
+  Object.assign(pads[2], { x: 0.48, y: -4.62, r: 0.61 })
+  Object.assign(pads[4], { x: -0.56, y: -2.17, r: 0.64 })
+  Object.assign(pads[1], { x: -3.61, y: -0.69, r: 0.285, color: 'blue' })
+  Object.assign(pads[3], { x: -3.71, y: 0.44, r: 0.285, color: 'blue' })
+  pads.push(
+    { x: -2.84, y: 0.5, r: 0.285, color: 'blue', bonus: 300 },
+    { x: -3.39, y: -5.07, r: 0.44, color: 'pink', bonus: 650 },
+  )
+  flips.push({ x: 3.13, y: 0.1, s: -1, r: 0.18, color: 'pink', a: 0.42, length: 1.39, key: 1 })
+  rail(3.83, -0.57, 3.13, 0.1, 'pink', 0.14)
+  // Two return-lane dividers and spring posts flank the banks.
+  for (const sign of [-1, 1]) {
+    const x = -0.56 + sign * 3.49
+    rail(x, 2.14, x, 3.65, sign < 0 ? 'blue' : 'pink', 0.105)
+    rail(x, 3.65, x - sign * 0.95, 4.61, 'gold', 0.105)
+  }
+  missions[1] = ['Ride a ramp', 'orbit', 1]
+  reset()
+}
+
+export function lunarPath(t, route) {
+  // Smooth cubic bends shared by the wireforms and the rolling ball.
+  const p =
+    route === 'loop'
+      ? [
+          [-2.35, -0.55],
+          [-2.8, -4.4],
+          [-5.11, -3.56],
+          [-4.49, 1.53],
+        ]
+      : [
+          [1.02, -1.18],
+          [6.91, -7.06],
+          [-3.01, -10.31],
+          [-3.83, -5.89],
+        ]
+  const u = 1 - t
+  const coord = (i) => u ** 3 * p[0][i] + 3 * u * u * t * p[1][i] + 3 * u * t * t * p[2][i] + t ** 3 * p[3][i]
+  return { x: coord(0), y: coord(1), z: 1.47 * Math.sin(Math.PI * t) }
+}
 function serve() {
   balls.length = 0
   ball = { lane: true, x: 4.44, y: 5.18, vx: 0, vy: 0 }
@@ -132,16 +183,17 @@ export function step(dt) {
   time += dt
   flips.forEach((o, i) => {
     // Rising edges only. Rotate the illuminated top lanes, even during a long hold.
-    if (keys[i] && !o.pressed && !ready && !wait && state.lanes) {
+    const pressed = keys[o.key ?? i]
+    if (i < 2 && pressed && !o.pressed && !ready && !wait && state.lanes) {
       const bits = state.lanes
       state.lanes = i ? ((bits << 1) & 7) | (bits >> 2) : (bits >> 1) | ((bits & 1) << 2)
       emit('rotate', { x: o.x })
     }
-    o.pressed = keys[i]
-    let da = Math.max(-13 * dt, Math.min(10 * dt, (keys[i] ? -0.56 : 0.42) - o.a))
+    o.pressed = pressed
+    let da = Math.max(-13 * dt, Math.min(10 * dt, (pressed ? -0.56 : 0.42) - o.a))
     o.a += da
-    o.u = o.x + o.s * 1.92 * Math.cos(o.a)
-    o.v = o.y + 1.92 * Math.sin(o.a)
+    o.u = o.x + o.s * (o.length ?? 1.92) * Math.cos(o.a)
+    o.v = o.y + (o.length ?? 1.92) * Math.sin(o.a)
     o.omega = (o.s * da) / dt
   })
   state.notice = Math.max(0, state.notice - dt)
@@ -238,24 +290,33 @@ export function step(dt) {
 }
 function move(b, dt) {
   if (b.ride) {
-    b.ride += dt
-    Object.assign(b, path(Math.min(1, b.ride)))
+    b.ride += dt / (b.route === 'loop' ? 0.75 : 1)
+    const t = Math.min(1, b.ride)
+    Object.assign(b, lunar ? lunarPath(t, b.route) : path(t))
     if (b.ride >= 1) {
       b.ride = 0
-      b.vx = -4
+      b.vx = !lunar ? -4 : b.route === 'loop' ? 0.3 : -2
       b.vy = 12
-      returnShot('orbit')
+      returnShot(b.route === 'loop' ? 'loop' : 'orbit')
     }
     return
   }
   if (b.lock) {
     b.lock = Math.max(0, b.lock - dt)
     if (!b.lock) {
-      b.x = -3.82
-      b.y = -3.5
-      b.vx = 6
-      b.vy = 12
-      returnShot('warpOut')
+      if (b.core) {
+        b.core = false
+        b.vx = 4.2
+        b.vy = -17
+        award(7500, 'reactor', 'RELAY ONLINE')
+        state.boost = 15
+      } else {
+        b.x = -3.82
+        b.y = -3.5
+        b.vx = 6
+        b.vy = 12
+        returnShot('warpOut')
+      }
     }
     return
   }
@@ -286,15 +347,32 @@ function move(b, dt) {
   }
 
   if (b.lane) return
-  if (b.vy < -4 && b.x < -3.2 && prev > -1.15 && b.y <= -1.15) {
+  if (lunar && state.energy === core.capacity && Math.hypot(b.x - core.x, b.y - core.y) < core.radius) {
+    Object.assign(b, { lock: 0.52, core: true, x: core.x, y: core.y })
+    state.energy = 0
+    emit('chargeCore')
+    return
+  }
+  if (lunar && b.vy < -4) {
+    for (const route of ['orbit', 'loop']) {
+      const entry = lunarPath(0, route)
+      if (prev > entry.y && b.y <= entry.y && Math.abs(b.x - entry.x) < 0.52) {
+        b.route = route
+        b.ride = 0.001
+        emit('ramp', { x: b.x })
+        return
+      }
+    }
+  }
+  if (!lunar && b.vy < -4 && b.x < -3.2 && prev > -1.15 && b.y <= -1.15) {
     b.ride = 0.001
     emit('ramp', { x: b.x })
     return
   }
-  if (Math.hypot(b.x - 2.93, b.y + 3.07) < 0.46) {
+  if (Math.hypot(b.x - portal.x, b.y - portal.y) < 0.46) {
     b.lock = 0.58
-    b.x = 2.93
-    b.y = -3.07
+    b.x = portal.x
+    b.y = portal.y
     emit('warp', { x: b.x })
     return
   }
@@ -358,6 +436,7 @@ export const missions = [
 ]
 function fresh() {
   return {
+    energy: 0,
     mission: 0,
     count: 0,
     rank: 1,
@@ -397,6 +476,10 @@ function finishRush() {
   state.stars = state.pops = state.rush = 0
 }
 function bumper(o) {
+  if (lunar && state.energy < core.capacity && ++state.energy === core.capacity) {
+    announce('SHOOT THE CORE', 3)
+    emit('coreLit')
+  }
   const jackpot = balls.length > 1 && o === pads[4]
   const lit = state.rush > 0
   if (jackpot) state.jackpots = Math.min(2, state.jackpots + 1)
@@ -419,10 +502,11 @@ function returnShot(kind) {
     state.jackpots = 0
     award(0, 'super', 'SUPER JACKPOT', {}, state.jackpot * 3)
   } else if (kind === 'orbit') award(2500, kind, 'ORBIT')
+  else if (kind === 'loop') award(1800, kind, 'SLINGSHOT')
   else award(2000, kind, 'WARP')
-  progress('orbit')
+  if (!lunar || kind !== 'warpOut') progress('orbit')
 }
-const majorHits = new Set(['nova', 'super', 'jackpot', 'rank', 'power', 'shield'])
+const majorHits = new Set(['reactor', 'nova', 'super', 'jackpot', 'rank', 'power', 'shield'])
 function award(n, kind, label = '', source = {}, extra = 0) {
   state.combo = time - state.last < 1.2 ? Math.min(5, state.combo + 1) : 1
   state.last = time

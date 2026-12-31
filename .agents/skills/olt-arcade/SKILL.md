@@ -49,8 +49,12 @@ The premium machine uses pinned, locally bundled Cannon ES (MIT) in `src/arcade/
 
 The 30-second aim clock counts visible, unpaused play time and starts a physical drop at zero; pause and the trophy dialog suspend the clock. The taller cabinet, solid single-piece prongs (pivoting only at the claw head), 22 plushies and glass chute guard share physical and rendered dimensions. Award trophies only from physically delivered toys; anonymous variant counts persist in local browser storage with an explicit Clear collection action and notice. Restart does not clear trophies. No account sync; denied storage falls back to session memory. Test expiry, manual drop, pause, collection reopen/reload and clearing as well as chute delivery.
 
-## Solar Rush Pinball
+## Pinball · Solar Rush and Lunar Relay
 
-Keep the fixed-step simulation in public/games/pinball/physics.mjs and the WebGL scene in src/arcade/pinball.js. Use the Vite pinball/view.js entry and the shared player. Test independent pointers, charge cancellation, orbit, warp, multiball drains and score reconciliation with tests/pinball.test.js and a touch device. Only the numeric browser best score persists.
+Keep the fixed-step simulation in public/games/pinball/physics.mjs and the WebGL scene in src/arcade/pinball.js. Use the Vite pinball/view.js entry and the shared player. Test independent pointers, charge cancellation, orbit, warp, multiball drains and score reconciliation with tests/pinball.test.js and a touch device. Only one numeric browser best score per table persists. Keep the existing `solarBest` key and use `lunarBest` for Lunar Relay.
 
 Pinball binds the two flippers by ID in `src/arcade/pinball-controls.js`. Keep Nudge separate. Lane shifts happen once on a press. Exercise the gold launch zone, three distinct stars, timed five-bumper rush, two multiball jackpots plus a ramp or warp return, and the once-only drain bonus. Use the game event kinds in `src/arcade/pinball-audio.js` for local Web Audio effects. Keep audio gesture-initiated, optional, and quiet on mute, pause or hide. Test the visual cues with reduced motion and without audio.
+
+Keep one Arcade card. The base path opens the chooser in `public/games/pinball/tables.js`. The links `?table=solar` and `?table=lunar` load the selected scene in a fresh document. Regenerate local WebP previews from the rendered playfields if they change. Test switching before launch, from pause and after game over, plus Escape and focus return after navigating inside the player.
+
+For Lunar Relay, run `node --test tests/lunar-relay.test.js`. Keep the raised returns and extra flipper in `src/arcade/lunar-relay.js` and the shared scene aligned with the physics layout. Confirm that one right press moves both right flippers and shifts lanes once, both ramps return, and six bumper hits charge the core for a 7,500-point award and 15 seconds of double scoring.

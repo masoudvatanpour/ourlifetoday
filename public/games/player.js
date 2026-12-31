@@ -26,12 +26,13 @@
       const frame = document.createElement('iframe');
       frame.title = title;
       frame.src = url;
+      // A table selection loads a new document inside the same player.
       frame.addEventListener('load', () => {
         frame.contentDocument?.addEventListener('keydown', event => {
           if (event.key === 'Escape') closeGame(event);
         }, true);
         frame.focus();
-      }, { once: true });
+      });
       player.append(frame);
       player.showModal();
       // Browsers may deny fullscreen. The dialog still fills the viewport.
