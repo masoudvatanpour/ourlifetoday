@@ -1,6 +1,6 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.103.3';
 import {identity,memberToken} from '../olt-pushpress/member.js';
-import {interpret} from './score.js';
+import {interpret,crossFitTypes} from './score.js';
 
 const db=createClient(Deno.env.get('SUPABASE_URL'),Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'),{auth:{persistSession:false,autoRefreshToken:false}});
 const query={
@@ -39,8 +39,11 @@ Deno.serve(async req=>{
    return obj.data;
   }
   message='Could not identify a unique CrossFit workout in PushPress.';
-  const types=(await api('types',{d})).getClassTypes.filter(x=>/^crossfit$/i.test(x.name.trim()));
+  message='Unable to read PushPress programs.';
+  const types=crossFitTypes((await api('types',{d})).getClassTypes);
+  message=types.length?'Multiple CrossFit programs found. Nothing sent.':'No CrossFit program found for that date.';
   if(types.length!==1)throw Error();
+  message='Unable to load scored workout parts for that date.';
   const days=(await api('day',{d,t:types[0].uid})).getWorkoutOfDay;
   const parts=days.flatMap(x=>x.parts.map(p=>({...p,ref:{w:x.workoutUid||x.uid,p:p.workoutPartUid,c:Number(x.classTypeId)||null,d}}))).filter(p=>p.scoreType&&!/no.?score/i.test(p.scoreType));
   if(!parts.length||parts.length>6||new Set(parts.map(p=>p.ref.p)).size!==parts.length)throw Error();
@@ -54,6 +57,10 @@ Deno.serve(async req=>{
   message='Unable to read your PushPress scores. No submission made.';
   const before=await read();
   if(op==='read'){outcome='read';return reply({results:before})}
+  const lifts=parts.filter(p=>/weight/i.test(p.scoreType));
+  if(lifts.length>1 && /^Strength:\s*[\d.,\s×x]+(?:lb[s]?|pounds?)?\s*$/im.test(input) && !/snatch|deadlift|squat|press|clean|jerk|compete|fitness|bench/i.test(input)){
+   return reply({results:before,error:'Which strength movement? Include the lift or option with your sets. '+lifts.map(p=>p.title).join(' / ')+'. Nothing sent.'});
+  }
   let rows;
   try{rows=await interpret(parts,input,division,Deno.env.get('OPENAI_API_KEY'))}
   catch(e){return reply({results:before,error:e.message==='clarify'?'Check division, movement, reps × lb for each set and time (m:ss) or rounds + reps. Unclear or unsupported score. Nothing sent.':'Could not interpret this result. Nothing sent.'})}
