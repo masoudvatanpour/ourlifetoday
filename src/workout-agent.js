@@ -1,3 +1,4 @@
+import {dailyScores} from './lib/dailyScores.js';
 import { busUpdates } from './lib/busUpdates.js';
 import { installPullToRefresh } from './lib/pullToRefresh.js';
 import { createElement } from 'react';
@@ -195,7 +196,7 @@ async function start() {
   async function loadLogs() {
     if (!studio) return;
     try {
-      const [{ data: logs, error: e1 }, { data: records, error: e2 }] = await Promise.all([
+      const [{ data: logs, error: e1 }, { data: records, error: e2 }, { data: days, error: e3 }] = await Promise.all([
         supabase.from('workout_result_logs')
           .select('id,session_date,session_start,division,result_text,status,clarification_question,clarification_answer,detail')
           .order('session_date', { ascending: false }).limit(30)
@@ -203,9 +204,11 @@ async function start() {
         supabase.from('workout_personal_records')
           .select('movement,record_lb,note,recorded_on').order('movement')
           .abortSignal(AbortSignal.timeout(8000)),
+        supabase.from('workout_score_days').select('session_date,scores,checked_at')
+          .order('session_date',{ascending:false}).limit(90).abortSignal(AbortSignal.timeout(8000)),
       ]);
       if (e1 || e2) throw e1 || e2;
-      window.logState = { enabled: true, logs: logs || [], records: records || [], error: null };
+      window.logState = { enabled: true, logs: dailyScores(days||[],logs||[]), records: records || [], error: e3?'PushPress history unavailable.':null };
     } catch {
       window.logState = { ...window.logState, enabled: true,
         error: 'Result logging unavailable — the result-log migration may not have run yet.' };
@@ -231,8 +234,10 @@ async function start() {
     try{
       const {data,error}=await supabase.functions.invoke('olt-score',{body:{op:read?'read':'log',date,division,input:read?'':input,requestId:crypto.randomUUID()},signal:AbortSignal.timeout(65000)});
       if(error||!data)throw Error();
+      if(data.results) await loadLogs();
       const lines=[data.error||(read?'PushPress · '+date:'Verified in PushPress · '+date)];
       for(const part of data.results||[]){
+        if(!part.scores.length)continue;
         lines.push((part.title||part.type)+(part.scores.length>1?' · '+part.scores.length+' entries':''));
         if(!part.scores.length)lines.push('No score');
         for(const score of part.scores){
@@ -244,6 +249,7 @@ async function start() {
           if(score.athleteComment)lines.push(score.athleteComment);
         }
       }
+      if(lines.length===1&&!data.error)lines.push('No scores recorded.');
       display(lines.join('\n'),Boolean(data.error));
     }catch{display('PushPress could not be confirmed. Check scores before submitting again.',true)}
     finally{busy=false}

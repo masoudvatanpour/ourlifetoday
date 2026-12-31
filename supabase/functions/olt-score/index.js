@@ -55,8 +55,18 @@ Deno.serve(async req=>{
    }));
   }
   message='Unable to read your PushPress scores. No submission made.';
+  async function remember(results){
+   try{
+    const scores=results.flatMap(part=>part.scores.map(s=>({
+     title:part.title,type:part.type,division:s.division,unit:s.unit,note:s.athleteComment,
+     sets:(s.sets?.length?s.sets:[s]).map(({primaryScore,secondaryScore})=>({primaryScore,secondaryScore}))
+    })));
+    const {error}=await db.from('workout_score_days').upsert({owner_id:user.id,session_date:d,scores,checked_at:new Date().toISOString()},{onConflict:'owner_id,session_date'});
+    return error?'PushPress read succeeded, but daily history could not sync. Use Check scores.':null;
+   }catch{return 'Daily history sync failed. Use Check scores.'}
+  }
   const before=await read();
-  if(op==='read'){outcome='read';return reply({results:before})}
+  if(op==='read'){outcome='read';return reply({results:before,error:await remember(before)})}
   let rows;
   try{rows=scopedRows(await interpret(parts,input,division,Deno.env.get('OPENAI_API_KEY')),parts,input)}
   catch(e){return reply({results:before,error:e.message==='clarify'?'I couldn’t match all scores. Include the workout option with any ambiguous score. Nothing sent.':'Could not interpret this result. Nothing sent.'})}
@@ -80,8 +90,9 @@ Deno.serve(async req=>{
    const actual=s?.sets?.length?s.sets:[s];
    return results[index].scores.length===1&&s.id===id&&s.athleteComment?.replace(/\r\n/g,"\n")===comment.replace(/\r\n/g,"\n")&&s.division===division&&actual.length===sets.length&&sets.every((v,j)=>v.primaryScore===actual[j].primaryScore&&v.secondaryScore===actual[j].secondaryScore);
   });
+  const syncError=await remember(results);
   if(verified)outcome='verified';
-  return reply({results,error:verified?null:rows.some(x=>before[x.index].scores.length)?'Existing scores were skipped. Review each part below.':'Save unconfirmed or incomplete. Check below before retrying.'});
+  return reply({results,error:verified?syncError:rows.some(x=>before[x.index].scores.length)?'Existing scores were skipped. Review each part below.':'Save unconfirmed or incomplete. Check below before retrying.'});
  }catch{return reply({error:message})}
  finally{if(started)try{await gate(outcome)}catch{}}
 });

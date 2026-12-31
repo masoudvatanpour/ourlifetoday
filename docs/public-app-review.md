@@ -1091,3 +1091,7 @@ Public family audience including children. Arcade now shows 27 cards. The other 
 ### 2026-12-30 · Workout score submission
 
 Studio workout form only. No directory, signed-out route, payment, tracking or other app changes. Server verifies user, owner, enabled workout settings, active binding and daily limit. Only service role can invoke score gate. Explicit Log sends workout fields and entry to OpenAI for interpretation and saves entry to PushPress notes. Check scores reads own entries only. No new local storage. Run metadata contains request ID, time, outcome and count, pruned on subsequent starts. Keyboard controls and status text supplied. Signed-out deployment, assistive technology, gym-specific units/divisions and live writes still need verification.
+
+### Workout score history · 2026-12-30
+
+Owner-only Workout reads and post-write checks persist the member’s returned scores and comments per date, replacing that date on subsequent checks. Account deletion cascades. Server writes only, owner RLS and enabled workout settings required. No changes to signed-out surfaces, billing, notifications, model inputs or browser storage. Existing escaped daily cards and log history render the snapshot. Verified anonymous database access denied. Signed-in mobile rendering needs confirmation.
