@@ -52,3 +52,5 @@ The 30-second aim clock counts visible, unpaused play time and starts a physical
 ## Solar Rush Pinball
 
 Keep the fixed-step simulation in public/games/pinball/physics.mjs and the WebGL scene in src/arcade/pinball.js. Use the Vite pinball/view.js entry and the shared player. Test independent pointers, charge cancellation, orbit, warp, multiball drains and score reconciliation with tests/pinball.test.js and a touch device. Only the numeric browser best score persists.
+
+Pinball binds the two flippers by ID in `src/arcade/pinball-controls.js`. Keep Nudge separate. Lane shifts happen once on a press. Exercise the gold launch zone, three distinct stars, timed five-bumper rush, two multiball jackpots plus a ramp or warp return, and the once-only drain bonus. Use the game event kinds in `src/arcade/pinball-audio.js` for local Web Audio effects. Keep audio gesture-initiated, optional, and quiet on mute, pause or hide. Test the visual cues with reduced motion and without audio.

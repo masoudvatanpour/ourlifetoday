@@ -1065,28 +1065,32 @@ Private family tool on the main origin. The directory replaces an authorized leg
 
 Public family audience including children. Arcade now shows 27 cards. The other titles in the inventory include hidden direct routes. Checked both pinball rewrites, the built module, local assets and player wiring. Shared operator and jurisdiction questions in the main review remain open.
 
+Star Rush and audio update, 30 December 2026. Rechecked the Arcade column below for the signed-out game at `/games/pinball`, `/games/pinball/` and its same-origin player. Only this game's files and behavior changed. The catalog, legacy redirect, directory count, sign-in, other games, private data and APIs remain unchanged. The directory column retains its original findings.
+
 |Check|Directory|Arcade catalog, player and direct pinball|
 |---|---|---|
-|1 Privacy notice|Observed count-only edit|Verify coverage of shared browser best score|
-|2 Terms|No new terms|No registration or purchases|
-|3 Cookie notice|No new storage|Verify local storage treatment by jurisdiction|
-|4 Consent|No change|Verify local score retention choice. No ad tracking added|
-|5 Forms|No inputs added|Game controls only|
-|6 Form consent|N/A|N/A, no submissions|
-|7 Minimization|No new data|Only numeric solarBest persists until site data is cleared. Shared across this browser profile. No account link|
-|8 Analytics|No new events|No tracking calls in game. Verify host logs separately|
-|9 Embeds|Existing Arcade link|Same-origin frame and bundled Three.js, no vendor widget|
-|10 Accessibility|Existing card|Pause, mute and reduced effects. Verify device input, zoom and nonvisual play. WebGL 2 required|
-|11 Alternatives|Count is text|Decorative cover beside title. Labelled canvas, no full nonvisual equivalent|
-|12 Contrast|Unchanged styles|Verify small playfield labels against neon lighting|
-|13 Keyboard|Existing link|Arrows, Space, N and P. Verify focus return on devices|
-|14 Labels|Observed updated count|Named controls, visible exit and mission status|
-|15 Reviews|None added|None added|
-|16 Claims|Count checked by tests|Card matches orbit and jackpot mechanics|
-|17 Business details|Unchanged|Existing return through Arcade, verify shared operator information|
-|18 Rights|No new assets|Generated cover, original procedural scene and synthesized effects. Existing Three.js license|
-|19 Local law|No audience change|Verify child-directed storage and accessibility requirements with counsel|
-|20 Other risks|No auth changes|No uploads, personal fixtures or backend. Verify real mobile performance and embedded exit|
+|1 Privacy notice|Observed count-only edit|Verify the shared notice covers the browser best score. No new recipients or data purposes.|
+|2 Terms|No new terms|Observed no registration, uploads or acceptance flow. Existing operator review remains open.|
+|3 Cookie notice|No new storage|Observed only the existing numeric solarBest in browser storage. Verify notice treatment.|
+|4 Consent|No change|Verify local score retention choice by jurisdiction. No ads or optional tracking added.|
+|5 Refund policy|No inputs added|N/A. Free game without transactions.|
+|6 Form consent|N/A|N/A. No forms, microphone, recordings or permission prompts.|
+|7 Minimization|No new data|Observed score visible across the browser profile until site data is cleared. Sound and current play stay in memory. Denied storage permits play.|
+|8 Analytics|No new events|Observed local requests only in browser tests. Verify hosting logs separately.|
+|9 Embeds|Existing Arcade link|Observed same-origin player, bundled Three.js and browser audio. No new vendor or media requests.|
+|10 Accessibility|Existing card|Observed pause, mute, visible callouts and reduced effects. Verify assistive play and physical devices. WebGL 2 required.|
+|11 Alternatives|Count is text|Observed named canvas and controls, decorative icons hidden. Full nonvisual gameplay remains open.|
+|12 Contrast|Unchanged styles|Observed high-contrast HUD text on dark panels. Verify small labels over neon effects on device.|
+|13 Keyboard|Existing link|Observed key launches, simultaneous arrows, pause, resume and replay. Verify screen-reader focus and zoom.|
+|14 Labels|Observed updated count|Observed separate named flippers, Nudge, launch, sound state and exit.|
+|15 Reviews|None added|N/A. No reviews or testimonials.|
+|16 Claims|Count checked by tests|Observed unchanged card matches orbit and multiball. Scoring checks cover stars, jackpot, bonus and replay.|
+|17 Business details|Unchanged|Verify existing shared operator and contact information. No new claims.|
+|18 Rights|No new assets|Observed original procedural artwork and synthesized effects. Existing Three.js license. No outside recordings.|
+|19 Local law|No audience change|Verify child-directed storage, accessibility requirements and operator jurisdiction with counsel.|
+|20 Other risks|No auth changes|Observed bounded particle count, local audio graph, independent pointer release and embedded exit. Verify mobile performance and actual speaker balance.|
+
+Local evidence. Chromium with virtual touch and WebGL tested the built page from 320×568 through desktop and landscape, including two flippers at once, launch cancellation, perfect release, mute and pause, keyboard play and embedded exit. A reduced-motion three-ball run with storage and audio unavailable reconciled the total and restarted. Offline Web Audio probes produced nonzero stereo output for the tested cues and a combined impact burst. Regression coverage lives in `tests/pinball.test.js`. Physical iOS, assistive technology and hosting settings remain unverified.
 
 ### 2026-12-30 · Workout score submission
 
