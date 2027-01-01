@@ -33,6 +33,8 @@ export function prioritizePersonalApps({ training, studio = [], signedIn }) {
     ...(signedIn && training ? [workouts] : []),
     ...(reminders ? [reminders] : []),
     ...(finglish ? [finglish] : []),
+    ...(signedIn ? [{ title: 'Home Dashboard', href: '/home', icon: 'PanelsTopLeft',
+      color: '#cfe4ff', detail: 'Your day, family and home at a glance', privateOnly: true }] : []),
     ...sections[1].apps.filter(app => app.href !== '/parent/reminders' && app.href !== '/goals'),
   ].filter(app => signedIn || !app.privateOnly);
   const familyApps = [

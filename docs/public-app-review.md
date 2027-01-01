@@ -1,5 +1,36 @@
 # Our Life Today public app review
 
+### Home Dashboard · 1 January 2027
+
+New private /home entry for signed-in household accounts. Reviewed All Apps, Google sign-in, the authenticated dashboard and the public forecast endpoint separately below. The existing private shell rewrite handles /home. The child dashboard, search catalog, Ask context, games, Studio packages and source app routes are unchanged. No credentials, database migrations, billing or device location permissions are added.
+
+| Check | All Apps | Google sign-in | Home Dashboard | Forecast endpoint |
+|---|---|---|---|---|
+| Privacy policy | Observed · No guest card or counts | Observed · Existing sign-in notice | Verify · City and local storage explained at selection, confirm notice coverage | Verify · Provider and host logging retention |
+| Terms | Observed · Existing directory | Observed · Same Google flow | Observed · Existing account terms | Verify · Monitor NWS service requirements |
+| Cookie policy | Observed · No additional storage | Observed · Existing return key | Observed · Account-specific layout, city, weekly pickups on device and tab poll budgets. Clear via reset, city removal, off or site data | Observed · Public weather cache only |
+| Cookie consent | N/A · No optional tracking added | Observed · Existing user action | Observed · City selection before requests, no GPS | N/A · No tracking cookies set by function |
+| Refunds | N/A · No purchase | N/A · No purchase | N/A · No purchase | N/A · No purchase |
+| Form consent | N/A · Launcher | Observed · Existing notice | Observed · Labeled controls, optional preset, no marketing | N/A · City enum only |
+| Necessary data | Observed · Signed-in title and link | Observed · Exact return path | Observed · Source account policies, visibility gates, no persisted card rows | Observed · Public city centers, reduced weather fields |
+| Analytics | Observed · No new SDK | Observed · Unchanged | Observed · No added analytics | Verify · Host logs |
+| External embeds | N/A · None added | Observed · Existing OAuth | Observed · Local assets and same-origin weather | Observed · Server calls fixed NWS origin without user credentials |
+| Accessibility | Observed · Existing card pattern | Observed · Existing login template | Verify · Browser reflow and automated checks, physical devices and screen reader still open | N/A · JSON |
+| Alternatives | Observed · Text title | Observed · Named destination | Observed · Readable chart values and icon labels | N/A · JSON |
+| Contrast | Observed · Existing directory tokens | Observed · Existing palette | Verify · Automated light and dark checks, clock gradient requires device review | N/A · JSON |
+| Keyboard | Observed · Link | Observed · Existing sign-in button | Observed · Arrow buttons alongside drag, native controls | N/A · JSON |
+| Labels | Observed · Home Dashboard | Observed · Destination heading | Observed · Accessible actions, shared display exit warning | Observed · Generic error responses |
+| Reviews | N/A · No reviews | N/A · No reviews | N/A · No reviews | N/A · No reviews |
+| Claims | Observed · Descriptive link only | Observed · No added claims | Observed · Approximate daylight, weekly collection presets, dated workouts | Observed · Forecast, no current observation claim |
+| Business details | Verify · Existing owner review | Verify · Existing owner review | Verify · Existing owner review | Verify · Existing owner review |
+| Rights | Observed · Existing icon set | Observed · No new art | Observed · Original SVG landscape, existing fonts and Lucide, NOAA solar approximation | Observed · NWS source identified in UI |
+| Local laws | Verify · Existing operator review | Verify · Existing operator review | Verify · Family and child privacy obligations with operator | Verify · Regional provider and log review |
+| Other risks | Observed · No guest access to rows | Observed · Unknown return destinations rejected | Verify · Display hides personal cards but anyone can exit. Use only on trusted devices | Verify · Fixed inputs and bounded requests, monitor service quotas |
+
+Source boundaries reviewed for checks 1–20 per app. Reminders updates one active slug, Shopping updates one unchecked Studio row, and Counters uses the existing atomic RPC for today's row. Library Tracker reads titles and deadlines. Family Goals reads profiles, current goals and approved progress. Yearly Goals excludes hidden and archived entries. Workouts requires the preference and limits gym data to Studio. Family OS and Meal Planner use authorized device data. Each retains its existing public surface, terms, storage and policies. New presentation and action review is in the dashboard column above. No read or write path was added to Daybook, Benefits, rentals or the child dashboard.
+
+Evidence from synthetic Chromium sessions includes signed-out redirection, 320–1440 px layouts, light and dark scans, reorder, resize, hide, reload, mock mutations and an unconfirmed save, and display reload without personal card requests. Network tests use fixtures. Live sign-in, production records, NWS and wake lock on physical hardware require further verification. Reference material includes the [NWS API](https://www.weather.gov/documentation/services-web-api) and [NOAA solar equations](https://www.gml.noaa.gov/grad/solcalc/solareqns.PDF).
+
 ### Large widget fit · 1 January 2027
 
 Affected surface: the optional Scriptable large widget. Rows now stay inside the widget width, and a target of 1 shows To do or Done instead of 0/1. No new data or scope. Reassessed checks 1–20: (1–9, 15–20) unchanged. (10–14) Verify · a physical large widget check remains open. No personal data was used.

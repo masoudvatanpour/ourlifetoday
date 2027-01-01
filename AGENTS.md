@@ -15,6 +15,7 @@ Use the applicable skill(s) below **in addition to** the public-app-review skill
 | Area | Skill |
 |---|---|
 | Directory, in-app notifications, Google login, route return, badges, mobile refresh | [olt-app-shell](.agents/skills/olt-app-shell/SKILL.md) |
+| Home Dashboard, layout, forecast and shared display | [olt-home-dashboard](.agents/skills/olt-home-dashboard/SKILL.md) |
 | Family Goals, progress, rewards, parent tools | [olt-family-goals](.agents/skills/olt-family-goals/SKILL.md) |
 | Little Wins Arcade and individual games | [olt-arcade](.agents/skills/olt-arcade/SKILL.md) |
 | Dice Roller | [olt-dice-roller](.agents/skills/olt-dice-roller/SKILL.md) |
