@@ -46,7 +46,7 @@ main .actions .settings label{display:grid;gap:4px;min-width:0;grid-template-col
   <button type="button" class="left" data-key="Left" aria-label="Left"></button>
 </div>
 <div class="actions"><div class="settings"><label>Level<select id="level"></select></label><label>Difficulty <select id="difficulty"><option value="easy">Relaxed</option><option value="normal" selected>Standard</option><option value="hard">Expert</option></select></label></div><div class="control-row"><button type="button" id="start">Start</button><button type="button" id="pause" disabled>Pause</button></div></div>
-<p id="notice" role="status">Ready</p><p hidden id="shortcuts">Use arrows, the round pad, or swipe the board.</p></main>
+<p id="notice" role="status"></p><p hidden id="shortcuts">Use arrows, the round pad, or swipe the board.</p></main>
 <script type="module">
 import {size as n, levels, directions as dirs, advance, newFood} from './circuit.js';
 
@@ -58,7 +58,7 @@ picker.onchange = () => {
   clearKeys();
   reset();
   setPhase('ready');
-  status('Ready');
+  status('');
 };
 
 
@@ -86,8 +86,8 @@ function start(){
   if(phase==='next') index++;
   if(phase==='won') index=0;
   picker.selectedIndex=index;
-  mode=$('difficulty').value;clearKeys();elapsed=0;reset();setPhase('play');status('Playing · '+names[mode]);kickLoop();}
-function pause(){if(phase==='play'){setPhase('pause');clearKeys();status('Paused');}else if(phase==='pause'){setPhase('play');status('Playing · '+names[mode]);kickLoop();}}
+  mode=$('difficulty').value;clearKeys();elapsed=0;reset();setPhase('play');status('');kickLoop();}
+function pause(){if(phase==='play'){setPhase('pause');clearKeys();status('Paused');}else if(phase==='pause'){setPhase('play');status('');kickLoop();}}
 const keyMap={ArrowLeft:'Left',ArrowRight:'Right',ArrowUp:'Up',ArrowDown:'Down',' ':'Thrust',a:'Left',d:'Right',w:'Up',s:'Down'};
 window.addEventListener('keydown',e=>{if(phase!=='play'||e.altKey||e.ctrlKey||e.metaKey||e.target.matches?.('button,select,a'))return;const k=keyMap[e.key];if(k){e.preventDefault();held.add(k);if(!e.repeat)press(k);refresh();}});
 window.addEventListener('keyup',e=>{held.delete(keyMap[e.key]);refresh();});
@@ -129,7 +129,7 @@ function step(dt){
  report();
  if(score===goal){
    const lastLevel=index===levels.length-1;
-   setPhase(lastLevel?'won':'next');
+   setPhase(lastLevel?'won':'next');window.celebrate();
    clearKeys();
    status(lastLevel?'All eight circuits complete!':'Level clear! Next up · '+levels[index+1].name);
    $('start').focus({preventScroll:true});

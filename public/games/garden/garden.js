@@ -11,7 +11,7 @@
   const dirWords = ["north","east","south","west"];
   const $ = (id) => document.getElementById(id);
   const grid = $("grid"), levelSelect = $("level"), status = $("status");
-  let size, first, last, path, tiles, moves, assists, level, won;
+  let size, first, last, path, tiles, moves, level, won;
   const rotate = (mask) => ((mask << 1) & 15) | (mask >> 3);
   function neighbor(cell, d) {
     const x = cell % size + DIRS[d][0], y = Math.floor(cell / size) + DIRS[d][1];
@@ -50,14 +50,14 @@
     won=wet.has(last);
     $("next").hidden=!won || level===levels.length-1;
     $("hint").disabled=won;
-    if(won)status.textContent=`It bloomed! ${moves} turns${assists?", "+assists+" helps":""}. ${level===levels.length-1?"You reached the final garden.":"Ready for the next garden?"}`;
-    else status.textContent=assists?"A pipe turned to help the stream.":"";
+    status.textContent=won?(level===levels.length-1?"All gardens complete":"Garden complete"):"";
+    if(won) window.celebrate(level===levels.length-1?"🌸 All gardens complete":"🌸 Garden complete");
     if(focus!==undefined)grid.children[focus]?.focus({preventScroll:true});
   }
   function load(index){
     level=index; levelSelect.value=String(index);
     [size,,path]=levels[index];
-    first=path[0]; last=path.at(-1); moves=assists=0; won=false;
+    first=path[0]; last=path.at(-1); moves=0; won=false;
     grid.style.setProperty("--size",size);
     tiles=Array.from({length:size*size},(_,i)=>{
       const k=path.indexOf(i);
@@ -78,7 +78,7 @@
     if(won)return;
     const i=path.find((i)=>tiles[i].mask!==tiles[i].goal);
     if(i===undefined)return;
-    assists++; tiles[i].mask=tiles[i].goal; render(i);
+    tiles[i].mask=tiles[i].goal; render(i);
   });
   $("reset").addEventListener("click",()=>load(level));
   $("next").addEventListener("click",()=>{if(won&&level<levels.length-1)load(level+1);});

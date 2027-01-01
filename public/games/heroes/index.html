@@ -164,7 +164,7 @@ function step() {
   const [gx, gy] = L.goal;
   if (!won && starsGot === stars.length &&
       Math.abs(player.x + player.w / 2 - gx) < 60 && Math.abs(player.y + player.h - (gy + 75)) < 90) {
-    won = true; running = false;
+    won = true; running = false; window.celebrate();
     const last = levelIdx === LEVELS.length - 1;
     document.getElementById('overlay-title').textContent = last ? '🎉 You did it, ' + HEROES[heroKey].name + '!' : 'Level complete!';
     document.getElementById('overlay-text').textContent = last

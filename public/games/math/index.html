@@ -211,9 +211,10 @@ function pick(btn, value) {
 }
 
 function finish() {
+  if(score) window.celebrate();
   document.getElementById('overlay-title').textContent = `🏆 Math star, ${HEROES[heroKey].name}!`;
   document.getElementById('overlay-text').textContent =
-    `You earned ${score} of ${TOTAL} stars. Sprout did a happy dinosaur dance!`;
+    `${score} / ${TOTAL} stars`;
   document.getElementById('overlay').style.display = 'block';
   document.getElementById('overlay').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }

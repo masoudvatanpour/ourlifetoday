@@ -65,7 +65,8 @@ test('each game has one card, a full-screen player and an accessible exit', () =
   // Memory Match is embedded with two modes, sharing one card.
   const count = folders.length + files.length + 1 - hiddenFolders.length - hiddenFiles.length;
   assert.equal(visibleArcade.match(/class="collection-card\b/g).length, count);
-  assert.ok(arcade.includes('<p class="intro">' + count + ' games</p>'));
+  assert.doesNotMatch(visibleArcade, /class="intro"|Cloud Hopper/);
+  assert.doesNotMatch(visibleArcade.split('<section id="game"')[0], /Untimed|5 min/);
   assert.match(apps.find(app => app.href === '/games/').detail, new RegExp('^' + count + ' games'));
 
   assert.match(arcade, /id="play"/);
@@ -191,4 +192,16 @@ test('Pinball offers both tables on one card and keeps scores separate even with
   show();
   assert.equal(elements.solarBest.textContent, '500');
   assert.equal(elements.lunarBest.textContent, '900');
+});
+
+test('both pinball tables keep navigation above play and only flippers in the footer', () => {
+  const page = read('public/games/pinball/index.html');
+  assert.match(page, /<header>[\s\S]*id="tables"[\s\S]*<\/header>/);
+  const footer = page.match(/<footer>([\s\S]*?)<\/footer>/)[1];
+  assert.deepEqual([...footer.matchAll(/id="(.*?)"/g)].map(m => m[1]), ['left','right']);
+});
+
+test('the shared score pill excludes the rectangular Prism Break canvas', () => {
+  assert.match(read('public/games/primitives.css'), /#stage:not\(canvas\)/);
+  assert.match(read('public/games/prism/prism.css'), /\.stage\{[^}]*border-radius:0/);
 });

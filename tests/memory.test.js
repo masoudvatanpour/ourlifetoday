@@ -24,6 +24,7 @@ function setup(mode) {
   const elements = {};
   const get = id => elements[id] ??= element();
   runInNewContext(script, {
+    window: { celebrate() { get("result").celebrated = true; } },
     URLSearchParams, location: { search: '?mode=' + mode }, Math: Object.assign(Object.create(Math), { random: () => 0.9999 }),
     document: {
       activeElement: element(), getElementById: get, createElement: element,
@@ -72,8 +73,20 @@ test('Memory Match deals complete pairs, skips the free center and replays the s
     }
     assert.equal(faces.size, count);
     assert.equal(get('result').hidden, false);
+    assert.equal(get("result").celebrated, true);
     get('again').click();
     assert.equal(get('pairs').textContent, '0 / ' + count);
     assert.equal(get('moves').textContent, 0);
   }
+});
+
+test('timer selection lives in the game and cancels the previous clock', () => {
+  const { get, advance } = setup('free');
+  get('timed').onclick();
+  assert.equal(get('clock').textContent, '5:00');
+  assert.equal(get('clock-field').hidden, false);
+  get('play').onclick();
+  advance(301000);
+  assert.equal(get('clock-field').hidden, true);
+  assert.equal(get('game').hidden, false);
 });

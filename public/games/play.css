@@ -115,7 +115,7 @@ svg {
   z-index: 3;
   pointer-events: none;
 }
-.hud button {
+.play-tools button {
   pointer-events: auto;
   font-size: 14px;
   padding: 0 10px;
@@ -234,7 +234,7 @@ html[data-game='sailing'] .dpad {
   position: absolute;
   left: var(--left);
   right: var(--right);
-  bottom: var(--bottom);
+  bottom: calc(var(--bottom) + 30px);
   display: flex;
   align-items: end;
   justify-content: space-between;
@@ -592,7 +592,7 @@ html:is([data-game='checkers'], [data-game='chess']) body {
   .name {
     font-size: 17px;
   }
-  .hud button {
+  .play-tools button {
     padding: 0 7px;
   }
   #bar {
@@ -604,60 +604,41 @@ html:is([data-game='checkers'], [data-game='chess']) body {
     padding: 0 8px;
   }
 }
-@media (orientation: landscape) and (max-height: 580px) {
-  #table {
-    inset: 6px max(128px, var(--right)) 8px max(128px, var(--left));
-  }
-  #surface {
-    width: min(100dvh - 65px, 100vw - 260px);
-  }
-  #bar {
-    left: auto;
-    width: 112px;
-    top: 50%;
-    bottom: auto;
-    transform: translateY(-50%);
-    flex-direction: column;
-  }
-  #bar button {
-    flex: none;
-    padding: 0 3px;
-  }
-  :is([data-game='chess'], [data-game='checkers']) .hud {
-    left: var(--left);
-    top: calc(var(--top) + 51px);
-    right: auto;
-    flex-direction: column;
-    width: 105px;
-    align-items: start;
-  }
-  #turn {
-    font-size: 15px;
-  }
-  #log {
-    font-size: 12px;
-  }
+[data-game=chess] #table {bottom:calc(var(--bottom) + 104px)}
+[data-game=chess] #surface {width:min(100%, 100dvh - var(--top) - var(--bottom) - 216px, 850px)}
+.opponent {
+  position:absolute; bottom:calc(var(--bottom) + 51px); left:0; right:0;
+  display:flex; justify-content:center; align-items:center; gap:10px; color:white;
 }
+.opponent select {padding:0 10px; color:#211939; background:white}
 @media (orientation: portrait) {
   [data-game='basketball'] :is(#meter, #status) {
     bottom: 39%;
   }
 }
-@media (orientation: landscape) {
-  [data-game='basketball'] #shoot {
-    left: auto;
-    right: calc(var(--right) + 3vw);
-    transform: none;
-    bottom: calc(var(--bottom) + 4vh);
-  }
-  [data-game='basketball'] :is(#meter, #status) {
-    left: calc(var(--left) + 3vw);
-    transform: none;
-    right: auto;
-    bottom: calc(var(--bottom) + 4vh);
-    max-width: 30vw;
-  }
-  #meter div {
-    width: min(21vw, 230px);
+.play-tools {
+  position:absolute; bottom:calc(var(--bottom) + 51px);
+  left:var(--left);right:var(--right);
+  display:flex;justify-content:center;gap:5px;pointer-events:none;
+}
+.play-tools button {pointer-events:auto; padding:0 8px}
+[data-game=chess] .opponent {right:auto;font-size:0}
+[data-game=chess] .opponent select {font-size:14px;max-width:calc(49vw - 6px);padding:0 4px}
+[data-game=chess] .play-tools, [data-game=chess] .opponent {
+  width:min(49%,260px)
+}
+[data-game=chess] .play-tools {left:auto;right:51%;justify-content:flex-end}
+[data-game=chess] .opponent {left:51%;justify-content:flex-start}
+[data-game=checkers] #table {bottom:calc(var(--bottom) + 104px)}
+[data-game=checkers] #surface {width:min(100%,100dvh - var(--top) - var(--bottom) - 216px,850px)}
+[data-game=sailing] .play-tools {bottom:max(4px,env(safe-area-inset-bottom))}
+[data-game=sailing] #status {bottom:calc(var(--bottom) + 122px)}
+[data-game=basketball] .play-tools {
+  bottom:var(--bottom);max-width:310px;margin:auto;justify-content:space-between;
+}
+@media (orientation:landscape) {
+  [data-game=basketball] :is(#meter,#status) {
+    left:50%;right:auto;transform:translateX(-50%);bottom:calc(var(--bottom) + 56px);
+    max-width:80vw;
   }
 }

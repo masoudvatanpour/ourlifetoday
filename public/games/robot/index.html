@@ -119,22 +119,22 @@ function add(c){if(busy||won||commands.length>=budget)return;commands.push(c);up
 function finish(text){busy=false;selected=-1;$('status').textContent=text;update();}
 async function run(){
  if(busy||won||!commands.length)return;
- busy=true;state=start;const turn=++statusSeq;draw();$('status').textContent='Pip is running your program…';
+ busy=true;state=start;const turn=++statusSeq;draw();$('status').textContent='';
  for(const [i,c] of commands.entries()){
   selected=i;update();
   await new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion: reduce)').matches?45:210));
   if(turn!==statusSeq)return;
   const step=move(state,c);
-  if(!step){finish('Bump! Command '+(i+1)+' hit a wall or rock. Edit your program and try again.');return;}
+  if(!step){finish('Command '+(i+1)+' blocked');return;}
   state=step;draw();
  }
- won=done(state);
- finish(won?(stage===stages.length-1?'Vault open! You finished the final stage.':'Relay complete! Every crystal made it to the pad.'):'Not quite. Collect every crystal and end on the landing pad.');
+ won=done(state);if(won)window.celebrate('Relay complete!');
+ finish(won?'Stage clear':'Missing crystals or landing pad');
 }
 document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>add(b.dataset.c));
 $('levels').onclick=e=>{const b=e.target.closest('[data-level]');if(b){const i=+b.dataset.level;setup(i);$('levels').querySelector('[data-level="'+i+'"]').focus();}};
 $('run').onclick=run;$('undo').onclick=()=>{commands.pop();update()};
-$('clear').onclick=()=>{commands=[];state=start;draw();update();$('status').textContent='Program cleared.';};
+$('clear').onclick=()=>{commands=[];state=start;draw();update();$('status').textContent='';};
 $('hint').onclick=()=>{
  const offset=commands.findIndex((c,i)=>optimal[i]!==c);
  const n=offset<0?commands.length:offset;

@@ -190,7 +190,7 @@ html[data-game] :is(button, .control-row > *):disabled {
 html[data-game] :is(.hud, .readout, .club-hud, .score, .stats, .badge) {
   font-variant-numeric: tabular-nums;
 }
-html[data-game] :is(.hud .pill, .score, #status, #goal, #stage, #score) {
+html[data-game] :is(.hud .pill, .score, #status, #goal, #stage:not(canvas), #score) {
   border-radius: var(--game-radius-pill);
 }
 dialog {

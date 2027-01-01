@@ -50,7 +50,7 @@ async function show() {
 function tap(shape) {
   if (mode !== 'play') return;
   if (shape !== pattern[index]) {
-    mode = 'miss'; render('Not quite. Watch the same pattern and try again.');
+    mode = 'miss'; render('Not quite');
     byId('repeat').focus();
     return;
   }
@@ -59,9 +59,9 @@ function tap(shape) {
   setTimeout(() => { if (mode !== 'watch') choice.classList.remove('lit'); }, 120);
   if (++index === pattern.length) {
     mode = round === maxRounds ? 'done' : 'won';
-    render(mode === 'done' ? 'Pattern pro! You finished every round.' : 'You matched the pattern!');
+    window.celebrate(mode === 'done' ? 'All rounds complete!' : '★ Round clear'); render(mode === 'done' ? 'All rounds complete' : 'Round clear');
     byId(mode === 'done' ? 'start' : 'next').focus();
-  } else render('Nice! What comes next?');
+  } else render('');
 }
 function randomShape(exclude = -1) {
  const choices = shapes.map((_, i) => i).filter(i => i !== exclude);

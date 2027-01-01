@@ -116,7 +116,8 @@ html[data-game] a.table:focus-visible{outline:3px solid white;outline-offset:5px
   background:#221c40;color:#fff;border:1px solid #8b82b9;border-radius:13px;
   font:bold 14px/1.1 system-ui;text-align:center;
 }
-footer #tables{flex:0 0 22%;font-size:12px;text-transform:uppercase;height:clamp(52px,8vh,76px)}
+header #tables,header #nudge{flex:0 0 52px;font-size:12px;letter-spacing:0}
+@media(max-width:360px){header{flex-wrap:wrap}}
 .choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .choices>*{padding:0 8px}
 .choices #again {min-width:0}
@@ -139,7 +140,7 @@ footer #tables{flex:0 0 22%;font-size:12px;text-transform:uppercase;height:clamp
   .table .best{margin-top:6px}
   .table::after {background:linear-gradient(0deg,var(--base),#080721dc 28%,transparent 75%)}
   .table .play{width:36px}
-  #tables{grid-area:2/3}
+
   article p{line-height:1.35;font-size:12px;margin:6px 0}
 }
 @media(prefers-reduced-motion:reduce){.table{transition:none!important;transform:none!important}}

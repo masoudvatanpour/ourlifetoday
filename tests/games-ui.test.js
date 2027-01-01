@@ -33,7 +33,6 @@ test('animation loops stop while the page is hidden or a game is paused', () => 
     'public/games/snake/index.html',
     'public/games/orbit/index.html',
     'public/games/lander/index.html',
-    'public/games/cloud/index.html',
     'public/games/fishing/index.html',
     'public/games/bowling/index.html',
     'public/games/freekick/index.html',

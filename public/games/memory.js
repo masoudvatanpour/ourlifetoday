@@ -13,7 +13,6 @@
   const game = byId("game");
   const result = byId("result");
   const board = byId("board");
-  const feedback = byId("feedback");
   const clock = byId("clock");
 
   const sizes = document.querySelectorAll(".board-sizes button");
@@ -90,9 +89,8 @@
     phase = "result";
     byId("result-icon").textContent = won ? "🏆" : "⏰";
     byId("result-title").textContent = won ? "You found every pair!" : "Time’s up!";
-    byId("result-summary").textContent = won
-      ? `Amazing memory! You finished in ${moves} moves.`
-      : `You found ${pairs} of ${pairCount} pairs. Try again whenever you like!`;
+    byId("result-summary").textContent = won ? moves + " moves" : pairs + " of " + pairCount + " pairs";
+    if (won) window.celebrate();
     show(result);
     byId("result-title").focus();
   }
@@ -106,11 +104,12 @@
   function start(challenge) {
     stopTimers();
     timed = challenge;
+    byId("play").setAttribute("aria-pressed", String(!timed));
+    byId("timed").setAttribute("aria-pressed", String(timed));
     phase = "playing";
     open = [];
     pairCount = Math.floor(size * size / 2);
     pairs = moves = 0;
-    feedback.textContent = "";
     score();
     byId("clock-field").hidden = !timed;
     board.style.setProperty("--size", size);
@@ -140,7 +139,6 @@
     setCard(card, "up");
     open.push(card);
     if (open.length === 1) {
-      feedback.textContent = `${card.name}`;
       return;
     }
 
@@ -154,9 +152,7 @@
       pairs++;
       score();
       if (pairs === pairCount) finish(true);
-      else feedback.textContent = `Match! ${pairs} of ${pairCount} pairs.`;
     } else {
-      feedback.textContent = `${first.name} and ${second.name}. Try again!`;
       reveal = setTimeout(() => {
         setCard(first, "down");
         setCard(second, "down");
@@ -172,9 +168,10 @@
       size = Number(button.dataset.size);
       for (const option of sizes) option.setAttribute("aria-pressed", String(option === button));
       start(timed);
-      feedback.textContent = `New round`;
     });
   }
+  byId("play").onclick = () => { if (timed) start(false); };
+  byId("timed").onclick = () => { if (!timed) start(true); };
   byId("again").addEventListener("click", () => start(timed));
   byId("menu").addEventListener("click", menu);
 

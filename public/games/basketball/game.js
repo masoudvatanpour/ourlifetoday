@@ -193,6 +193,7 @@ function step(dt) {
       side = 0;
       if (points.length === 5) {
         const n = points.filter(Boolean).length;
+        if(n) queueMicrotask(() => window.celebrate());
         dialog(
           n === 5 ? 'Perfect round!' : n + ' of 5 made',
           pro ? 'Pro · Rooftop' : 'Rooftop',

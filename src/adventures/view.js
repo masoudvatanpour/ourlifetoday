@@ -275,6 +275,7 @@ function sign(g, label, x, y, z, color) {
   );
   g.add(m);
   m.position.set(x, y, z);
+  return m;
 }
 function cafe(g, scene, s, rand) {
   const colors = [0xdb573d, 0x208477, 0xc64362];
@@ -338,7 +339,7 @@ function cafe(g, scene, s, rand) {
       put(b, 'box', c, j * 0.39, 3.3, 0, 0.391, 0.14, 2.25).rotation.x = 0.27;
       put(b, 'ball', c, j * 0.39, 3, 1.07, 0.2, 0.23, 0.108);
     }
-    sign(
+    b.userData.sign = sign(
       scene,
       ['CARROT', 'LETTUCE', 'TOMATO'][i],
       p.x,
@@ -591,8 +592,9 @@ export function renderer(canvas) {
     sets = env.children.filter((o) => o.isGroup);
     for (const b of sets) {
       scene.add(b);
-      b.userData.radius = s.cafe ? 1.85 : 2.6;
       bake(b);
+      // Include offset umbrellas and the full span of rotated palm leaves.
+      b.userData.bounds = new T.Box3().setFromObject(b, true).expandByScalar(0.48);
     }
     bake(env);
     scored = 0;
@@ -607,6 +609,7 @@ export function renderer(canvas) {
       for (let i = 0; i < 3; i++) produce(carry, i, 0, 0.29, 0);
     }
   }
+  const sight = new T.Ray(), contact = new T.Vector3();
   function draw({ state, yaw, moving, dt, goal, reduced }) {
     if (s !== state) setup(state);
     const w = canvas.clientWidth,
@@ -681,14 +684,15 @@ export function renderer(canvas) {
     camera.updateProjectionMatrix();
     camera.position.set(x + backX * dist, 4.28 + 0.28 * s.y, z + backZ * dist);
     camera.lookAt(x - backX * 1.9, 1.18 + s.y * 0.4, z - backZ * 1.9);
+    sight.origin.copy(camera.position);
+    sight.direction.set(x, s.y + 0.72, z).sub(sight.origin);
+    const distance = sight.direction.length();
+    sight.direction.normalize();
     for (const b of sets) {
-      const dx = b.position.x - x,
-        dz = b.position.z - z,
-        a = dx * backX + dz * backZ;
-      b.visible =
-        a < 0.5 ||
-        a > dist + 2.8 ||
-        Math.abs(dx * backZ - dz * backX) > b.userData.radius;
+      const bounds = b.userData.bounds;
+      b.visible = !bounds.containsPoint(sight.origin) &&
+        (!sight.intersectBox(bounds, contact) || contact.distanceTo(sight.origin) > distance);
+      if (b.userData.sign) b.userData.sign.visible = b.visible;
       if (
         s.cafe &&
         Math.abs(b.position.z) === 2 &&
