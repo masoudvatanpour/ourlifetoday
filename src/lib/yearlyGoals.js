@@ -441,6 +441,14 @@ export function mergeYearChoices(savedYears = [], now = new Date()) {
   return [...years].sort((a, b) => b - a);
 }
 
+export function oneTimeMilestone(goal) {
+  return goal?.cadence === 'milestone' && Number(goal.period_target) === 1;
+}
+
+export function oneTimeMilestoneLabel(progress) {
+  return progress?.met ? 'Done' : 'Not done';
+}
+
 export function goalTargetLabel(goal) {
   const total = yearlyTarget(goal);
   if (goal.cadence === 'milestone') return goal.period_target + ' by year end';
@@ -638,13 +646,14 @@ export function goalScorecard(goals, hiddenIds, logsByGoal, todayKey, year) {
     const progress = goalProgress(goal, logsByGoal[goal.id] || [], todayKey);
     const marked = progress.completed && progress.done < progress.target;
     const shown = Math.min(progress.done, progress.target);
+    const once = oneTimeMilestone(goal);
     return {
       title: goal.title,
       area: normalizeArea(goal.area),
       art: goalArtId(goal),
       percent: Math.round(progress.ratio * 100),
-      count: marked ? 'Marked complete' : shown + ' / ' + progress.target,
-      status: marked ? '' : progress.met ? 'Met' : (inYear && progress.pace) || '',
+      count: once ? oneTimeMilestoneLabel(progress) : marked ? 'Marked complete' : shown + ' / ' + progress.target,
+      status: once || marked ? '' : progress.met ? 'Met' : (inYear && progress.pace) || '',
     };
   }));
   return { year, rows, score: overallScore(visible, logsByGoal, todayKey) };

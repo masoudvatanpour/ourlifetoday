@@ -9,7 +9,7 @@ import {
   CADENCES, DEFAULT_YEAR, currentStreak, dailyDayStats, expectedByDate, goalProgress, goalTargetLabel,
   isoWeekStart, mergeYearChoices, overallScore, paceStatus, paceTolerance, periodHits, periodsInYear,
   progressFromDone, resolvePendingLog, scorecardCategory, groupGoalsByArea, shouldClearFailedLoads,
-  goalArtId, normalizeArea, topWidgetGoals, visibleScorecardGoals, goalScorecard, widgetYear, yearChoices,
+  goalArtId, normalizeArea, oneTimeMilestone, oneTimeMilestoneLabel, topWidgetGoals, visibleScorecardGoals, goalScorecard, widgetYear, yearChoices,
   yearLogBounds, yearlyLoggingOpen, yearlyTarget, yearlyToday, yearSummary, validateGoalInput,
 } from '../src/lib/yearlyGoals.js';
 
@@ -309,8 +309,24 @@ test('the scorecard and its exports use only visible goals for the selected year
     '2027-01-03',
     2027,
   );
-  assert.equal(overflow.rows[0].count, '1 / 1');
-  assert.equal(overflow.rows[0].status, 'Met');
+  assert.equal(overflow.rows[0].count, 'Done');
+  assert.equal(overflow.rows[0].status, '');
+});
+
+test('one-time By year end goals use Done and Not done instead of a count', () => {
+  const goal = { id: 'once', title: 'Run a marathon', area: 'Health', cadence: 'milestone', period_target: 1, year: 2027, archived_at: null, completed_at: null };
+  assert.equal(oneTimeMilestone(goal), true);
+  assert.equal(oneTimeMilestone({ ...goal, period_target: 20 }), false);
+  assert.equal(oneTimeMilestoneLabel(goalProgress(goal, [], '2027-06-01')), 'Not done');
+  assert.equal(oneTimeMilestoneLabel(goalProgress({ ...goal, completed_at: '2027-06-01T18:00:00Z' }, [], '2027-06-01')), 'Done');
+  assert.equal(oneTimeMilestoneLabel(goalProgress(goal, [{ logged_on: '2027-06-01' }], '2027-06-01')), 'Done');
+  const open = goalScorecard([goal], [], {}, '2027-06-01', 2027);
+  assert.equal(open.rows[0].count, 'Not done');
+  assert.equal(open.rows[0].status, '');
+  const done = goalScorecard([{ ...goal, completed_at: '2027-06-01T18:00:00Z' }], [], {}, '2027-06-01', 2027);
+  assert.equal(done.rows[0].count, 'Done');
+  const counted = goalScorecard([{ ...goal, period_target: 20, title: 'Pull-ups' }], [], { once: Array.from({ length: 3 }, () => ({ logged_on: '2027-06-01' })) }, '2027-06-01', 2027);
+  assert.equal(counted.rows[0].count, '3 / 20');
 });
 
 test('Save PDF produces a real single page for eight goals and paginates longer lists', async () => {

@@ -104,7 +104,11 @@ test('yearly goals widget formats daily totals and milestone count or Done',()=>
   const counted=widgetCard('yearly_goals',{kind:'yearly_goals',date:'2027-06-01',year:2027,count:1,items:[{
     id:'m1',title:'Date nights',icon:'❤️',year:2027,cadence:'milestone',period_target:1,done:3,
   }]});
-  assert.equal(counted.rows[0].value,'Met');
+  assert.equal(counted.rows[0].value,'Done');
+  const todo=widgetCard('yearly_goals',{kind:'yearly_goals',date:'2027-06-01',year:2027,count:1,items:[{
+    id:'m2',title:'Run a marathon',icon:'🏃',year:2027,cadence:'milestone',period_target:1,done:0,
+  }]});
+  assert.equal(todo.rows[0].value,'To do');
   assert.equal(counted.headline,'1 of 1 met');
   assert.equal(counted.detail,'');
 });
