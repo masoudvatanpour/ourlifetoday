@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { emptyResource, resourceTransition, directoryStatus, countStatus } from '../src/lib/directoryStatus.js';
-import { prioritizePersonalApps } from '../src/lib/directoryCatalog.js';
+import { groupLabels, prioritizePersonalApps } from '../src/lib/directoryCatalog.js';
 
 const page=readFileSync(new URL('../src/pages/AllApps.jsx',import.meta.url),'utf8');
 const css=readFileSync(new URL('../src/index.css',import.meta.url),'utf8');
@@ -100,8 +100,10 @@ test('My apps daily, Kids & family, Studio experiments, Admin panel grouping',()
   const guest=prioritizePersonalApps({training:true,studio,signedIn:false});
   assert.ok(!guest.personalApps.some(a=>['/workout/','/studio/finglish','/studio/piano','/studio/meal-planner','/studio/family-os','/benefits'].includes(a.href)));
   assert.ok(!guest.familyApps.some(a=>['/studio/piano','/studio/meal-planner','/studio/family-os'].includes(a.href)));
+  assert.equal(groupLabels['My apps'], 'Family Apps');
   for (const directory of [guest, member, nonmember, disabled]) {
-    assert.deepEqual(directory.familyApps.slice(0, 2).map(a => a.href), ['/games/', '/2027-goals']);
+    assert.ok(directory.personalApps.some(app => app.href === '/2027-goals'), 'Yearly Goals in Family Apps');
+    assert.deepEqual(directory.familyApps.slice(0, 2).map(a => a.href), ['/games/', '/dice']);
     assert.equal(Object.values(directory).flat().filter(app => app.href === '/2027-goals').length, 1);
   }
   assert.deepEqual(guest.studioApps,[]);
