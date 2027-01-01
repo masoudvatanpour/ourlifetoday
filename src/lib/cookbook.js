@@ -6,27 +6,35 @@ export const chapters = [
   {
     id: "brisket",
     title: "Brisket",
-    subtitle: "Hot-and-fast, with variations",
+    subtitle: "Smoke fat side down, finish wrapped fat side up",
     image: brisketImage,
     intro:
-      "One primary method, congregated from several cooks: a cold binder and rub, a stable hot grill, wrap once the bark is set, and cook to probe-tender rather than to a number.",
+      "Cook at 250°F. Use the internal temperature to time the wrap and the feel of the probe to decide when to stop cooking. Allow about 2 hours for the wrapped rest.",
     sections: [
       {
-        heading: "Primary method — hot and fast at 350°F",
+        heading: "Primary method — 250°F",
         items: [
-          "Trim the fat cap to about 1/4 inch; remove hard fat and square the edges so thin parts do not scorch.",
-          "While the meat is still cold, coat it entirely with a mustard and steak-sauce binder, then garlic rub, Montreal steak seasoning, and black pepper.",
-          "Smoke with apple wood at a stable 350°F, fat side toward the heat.",
-          "Spritz dry spots about hourly; leave the bark alone while it is still wet.",
-          "At 165–170°F, once the bark is set and dark, wrap in foil or butcher paper with a little tallow.",
-          "Cook to probe-tender, roughly 200–205°F — the probe should slide in with almost no resistance. Feel beats temperature.",
-          "Rest wrapped at least 1 hour; 2–3 hours is better. Slice the flat against the grain; cube the point for burnt ends or thick slices.",
+          "Trim the fat cap to about ¼ inch. Remove hard fat and square up thin edges.",
+          "While the brisket is cold, coat it with mustard and steak sauce, then season with garlic rub, Montreal steak seasoning and black pepper.",
+          "Smoke unwrapped at 250°F with the fat side down and the lean side up. Place the probe in the thickest part of the flat, away from the fat seam.",
+          "At about 160°F internal, wrap tightly in foil or butcher paper. Turn the brisket fat side up and keep it that way through the rest. Allow roughly 4 hours to reach the wrap, but follow the thermometer.",
+          "Finish in a 250°F oven on a rimmed pan. Allow roughly 3 more hours, checking sooner if the internal temperature reaches 195°F.",
+          "Starting at 195°F, probe the thickest part of the flat through the wrap in a few places. Pull it when the probe slides in like soft butter, usually around 200–205°F. If it still feels tight, keep cooking and check again in 15 minutes. If tender sooner, pull it then.",
         ],
       },
       {
-        heading: "Variations worth keeping",
+        heading: "Rest wrapped for 1–2 hours total",
         items: [
-          "Low-and-slow: 250°F unwrapped the whole way for maximum bark; plan on a much longer cook and a long stall.",
+          "Leave the brisket wrapped on the pan, fat side up. Rest on the counter for 20–30 minutes while the oven cools to 160°F. If the oven only goes down to 170°F, use that setting.",
+          "Return the wrapped brisket to the low oven for the rest of the time. Aim for 2 hours total, including the counter rest. Leave the probe in and keep the meat at or above 140°F.",
+          "Unwrap only when ready to serve. Save the juices, separate the flat and point, and slice each across its grain.",
+        ],
+      },
+      {
+        heading: "Variations",
+        items: [
+          "Hot and fast — Smoke over apple wood at 350°F with the fat facing the heat. Spritz dry spots about hourly. When the bark is dark and set at 165–170°F, wrap with a little tallow. Cook until probe-tender and rest wrapped as above.",
+          "Extra bark — Cook at 250°F without wrapping until tender. Allow extra time for the stall.",
           "Foil-pan crutch: set the brisket in a foil pan with a splash of broth and cover — faster, softer bark, juices saved for serving.",
           "Tallow wrap: smear rendered tallow on the paper before wrapping for a richer flat.",
           "Burnt ends: cube the point after resting, sauce lightly, and return to the heat until the edges caramelize.",
