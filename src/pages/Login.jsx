@@ -41,6 +41,7 @@ export default function Login() {
             destination === '/studio/widgets' ? 'Sign in to iPhone widgets' :
             destination.startsWith('/studio/') ? 'Sign in to continue' :
             destination === '/benefits' ? 'Sign in to continue' :
+            destination === '/home' ? 'Sign in to Home Dashboard' :
             destination === '/counters' ? 'Sign in to Counters' :
             destination.startsWith('/2027-goals') ? 'Sign in to Yearly Goals' :
             destination === '/library' ? 'Sign in to Library Tracker' :

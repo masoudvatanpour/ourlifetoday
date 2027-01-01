@@ -34,6 +34,7 @@ const Widgets = lazy(() => import('./pages/Widgets'));
 const Finglish = lazy(() => import('./pages/Finglish'));
 const Piano = lazy(() => import('./pages/Piano'));
 const Benefits = lazy(() => import('./pages/Benefits'));
+const HomeDashboard = lazy(() => import('./pages/HomeDashboard'));
 const Counters = lazy(() => import('./pages/Counters'));
 const YearlyGoals = lazy(() => import('./pages/YearlyGoals'));
 const LibraryTracker = lazy(() => import('./pages/LibraryTracker'));
@@ -146,6 +147,7 @@ function SessionContent({ page }) {
   if (!supabaseUser) return <Navigate to="/login" state={{ from: returnRoute(pathname + search) }} replace />;
   if (page === 'mira') return <DeferredPage key={supabaseUser.id + page}><OwnerOnly userId={supabaseUser.id}><Mira /></OwnerOnly></DeferredPage>;
   if (page === 'benefits') return <DeferredPage key={supabaseUser.id + page}><OwnerOnly userId={supabaseUser.id}><Benefits key={supabaseUser.id} /></OwnerOnly></DeferredPage>;
+  if (page === 'home') return <DeferredPage key={supabaseUser.id + page}><HomeDashboard uid={supabaseUser.id} /></DeferredPage>;
   if (page === 'counters') return <DeferredPage key={supabaseUser.id + page}><Counters key={supabaseUser.id} /></DeferredPage>;
   if (page === 'yearly-goals') return <DeferredPage key={supabaseUser.id + page}><YearlyGoals key={supabaseUser.id} /></DeferredPage>;
   if (page === 'library') return <DeferredPage key={supabaseUser.id + page}><LibraryTracker key={supabaseUser.id} /></DeferredPage>;
@@ -222,6 +224,7 @@ export default function App() {
         </Route>
         <Route path="/parent/reminders" element={<Session page="reminders" />} />
         <Route path="/benefits" element={<Session page="benefits" />} />
+        <Route path="/home" element={<Session page="home" />} />
         <Route path="/counters" element={<Session page="counters" />} />
         <Route path="/2027-goals" element={<Session page="yearly-goals" />} />
         <Route path="/library" element={<Session page="library" />} />

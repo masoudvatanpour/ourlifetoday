@@ -12,6 +12,7 @@ export function returnRoute(path) {
   if (path === '/studio/mira' || path === '/studio/mira/') return '/studio/mira';
   if (path === '/studio/list' || path === '/studio/piano') return path;
   if (path === '/benefits' || path === '/benefits/') return '/benefits';
+  if (path === '/home' || path === '/home/') return '/home';
   if (path === '/counters' || path === '/counters/') return '/counters';
   if (path === '/2027-goals' || path === '/2027-goals/') return '/2027-goals';
   if (/^\/2027-goals\/?\?goal=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(path)) {
