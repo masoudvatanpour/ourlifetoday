@@ -110,6 +110,12 @@ test('yearly goals widget formats daily totals and milestone count or Done',()=>
   }]});
   assert.equal(todo.rows[0].value,'To do');
   assert.equal(todo.rows[0].once,true);
+  const yearlyOnce=widgetCard('yearly_goals',{kind:'yearly_goals',date:'2027-06-01',year:2027,count:1,items:[{
+    id:'y1',title:'Deadlift',year:2027,cadence:'yearly',period_target:1,done:0,
+  }]});
+  assert.equal(yearlyOnce.rows[0].once,true);
+  assert.equal(yearlyOnce.rows[0].value,'To do');
+  assert.equal(yearlyOnce.rows[0].pace,null);
   assert.equal(todo.rows[0].cadence,'By year end');
   assert.equal(widgetCard('reminders',{today:0,overdue:0,active:6}).summary,'0 due · 6 open');
   assert.equal(counted.headline,'1 of 1 met');
@@ -237,7 +243,7 @@ function widgetApi(family,parameter){
   class DateFormatter{string(){return '9:25 PM';}}
   const Font={systemFont:n=>n,boldSystemFont:n=>n,semiboldSystemFont:n=>n};
   return new Function('config','args','Color','ListWidget','LinearGradient','Size','Font','SFSymbol','DateFormatter','Device',
-    source+'\nreturn {render,selectedKinds,view:()=>view,family:()=>family};')(
+    source+'\nreturn {render,selectedKinds,homeCanvas,goalColumns,goalRowBudget,view:()=>view,family:()=>family};')(
     {runsInWidget:true,widgetFamily:family},{widgetParameter:parameter},class{},Stack,class{},Size,Font,{named:()=>({image:{}})},DateFormatter,
     {screenSize:()=>({width:390,height:844})});
 }
@@ -265,6 +271,24 @@ test('single-kind yearly_goals renders the goals card at small, medium and large
     assert.ok(!texts.some(text=>/Use large size/.test(text)),family+' hides the large-size hint');
     assert.ok(texts.includes(card.headline));
   }
+});
+
+test('large widget rows stay inside the widget width and keep a readable row height',()=>{
+  const api=widgetApi('large','dashboard');
+  const canvas=api.homeCanvas();
+  assert.ok(canvas.width<=338-28);
+  const cols=api.goalColumns(canvas.width);
+  assert.ok(cols.row+20<=canvas.width);
+  assert.equal(cols.meter,76);
+  assert.equal(cols.pill,58);
+  const eight=api.goalRowBudget(8*26,8);
+  assert.equal(eight.shown,8);
+  assert.equal(eight.more,0);
+  assert.ok(eight.rowH>=26);
+  const cramped=api.goalRowBudget(5*26,8);
+  assert.ok(cramped.shown<8);
+  assert.equal(cramped.more,8-cramped.shown);
+  assert.ok(cramped.rowH>=24);
 });
 
 test('yearly goals rows fit the widget height and mark leftover goals',()=>{

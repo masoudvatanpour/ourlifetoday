@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabase';
 import {
   DEFAULT_YEAR, currentStreak, goalProgress, groupGoalsByArea, mergeYearChoices,
   goalArtId, normalizeArea, overallScore, resolvePendingLog, shouldClearFailedLoads,
-  goalScorecard, oneTimeMilestone, yearLogBounds, yearlyLoggingOpen, yearlyToday,
+  goalScorecard, oneTimeGoal, oneTimeMilestone, yearLogBounds, yearlyLoggingOpen, yearlyToday,
 } from '../lib/yearlyGoals';
 import CategoryArt from './YearlyGoalArt';
 import YearlyGoalEditor from './YearlyGoalEditor';
@@ -111,7 +111,8 @@ function GoalRow({ goal, logs, today, closedLabel, hidden, disabled, blocked, on
   const progress = goalProgress(goal, logs, today);
   const percent = Math.round(progress.ratio * 100);
   const milestone = goal.cadence === 'milestone';
-  const once = oneTimeMilestone(goal);
+  const once = oneTimeGoal(goal);
+  const onceAction = oneTimeMilestone(goal);
   const current = !closedLabel && !milestone && goal.cadence !== 'yearly' && progress.current;
   const streak = current && goal.cadence === 'daily' ? currentStreak(goal, logs, today) : 0;
   const marked = progress.completed && progress.done < progress.target;
@@ -134,7 +135,7 @@ function GoalRow({ goal, logs, today, closedLabel, hidden, disabled, blocked, on
         {once
           ? progress.met
             ? <span className="yg-pace" data-pace="Met">Done</span>
-            : <span>By year end</span>
+            : <span>{milestone ? 'By year end' : 'Not done'}</span>
           : marked ? <span>Marked complete</span>
           : <span>{Math.min(progress.done, progress.target)} / {progress.target} {milestone ? 'by year end' : 'this year'}</span>}
         {period && <span>{current
@@ -146,7 +147,7 @@ function GoalRow({ goal, logs, today, closedLabel, hidden, disabled, blocked, on
       </div>
     </div>
     <div className="yg-log">
-      {once
+      {onceAction
         ? <button type="button" className="yg-mark" disabled={disabled || blocked || Boolean(closedLabel)}
             title={closedLabel || undefined}
             aria-label={closedLabel || (progress.met ? 'Undo ' : 'Done: ') + goal.title}

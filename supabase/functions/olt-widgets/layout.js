@@ -62,8 +62,8 @@ export function widgetCard(kind,r,status=200){
     const rows=top.map(({goal,progress})=>{
       const target=progress.target||yearlyTarget(goal);
       const done=Math.min(num(goal.done),target);
-      const once=goal.cadence==='milestone'&&target===1;
-      const pace=progress.met||goal.cadence==='milestone'?null:(progress.pace||null);
+      const once=target===1;
+      const pace=once||progress.met||goal.cadence==='milestone'?null:(progress.pace||null);
       const value=once?(progress.met?'Done':'To do')
         :progress.met?(goal.completed_at&&num(goal.done)<target?'Done':'Met')
         :goal.cadence==='milestone'?done+'/'+target

@@ -1,5 +1,9 @@
 # Our Life Today public app review
 
+### Large widget fit · 1 January 2027
+
+Affected surface: the optional Scriptable large widget. Rows now stay inside the widget width, and a target of 1 shows To do or Done instead of 0/1. No new data or scope. Reassessed checks 1–20: (1–9, 15–20) unchanged. (10–14) Verify · a physical large widget check remains open. No personal data was used.
+
 ### Large home-screen widget · 1 January 2027
 
 Affected surfaces: the optional Scriptable widget and signed-in Yearly Goals deep links at `/2027-goals?goal=`. The large layout shows Counters, Reminders, Library, the workout, and yearly goals. Goal rows open that goal. No new scope, token, or stored field. Reassessed checks 1–20: (1–9, 15–20) same widget opt-in and bounded titles. (10–14) Verify · row links are ordinary URLs; a physical large widget remains open. No personal data was used.
