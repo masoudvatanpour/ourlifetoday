@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, EyeOff, Pencil, Plus, Download, RotateCcw, Share2, Target } from 'lucide-react';
+import { Check, Circle, EyeOff, Pencil, Plus, Download, RotateCcw, Share2, Target } from 'lucide-react';
 import AppHeader from '../components/AppHeader';
 import { supabase } from '../lib/supabase';
 import {
   DEFAULT_YEAR, currentStreak, goalProgress, groupGoalsByArea, mergeYearChoices,
   goalArtId, normalizeArea, overallScore, resolvePendingLog, shouldClearFailedLoads,
-  goalScorecard, yearLogBounds, yearlyLoggingOpen, yearlyToday,
+  goalScorecard, oneTimeMilestone, yearLogBounds, yearlyLoggingOpen, yearlyToday,
 } from '../lib/yearlyGoals';
 import CategoryArt from './YearlyGoalArt';
 import YearlyGoalEditor from './YearlyGoalEditor';
@@ -107,16 +107,17 @@ function Overview({ year, score, card, onAdd, onShare, disabled }) {
   </section>;
 }
 
-function GoalRow({ goal, logs, today, closedLabel, hidden, disabled, blocked, onEdit, onTap, onComplete }) {
+function GoalRow({ goal, logs, today, closedLabel, hidden, disabled, blocked, onEdit, onTap, onComplete, onUndoOnce }) {
   const progress = goalProgress(goal, logs, today);
   const percent = Math.round(progress.ratio * 100);
   const milestone = goal.cadence === 'milestone';
+  const once = oneTimeMilestone(goal);
   const current = !closedLabel && !milestone && goal.cadence !== 'yearly' && progress.current;
   const streak = current && goal.cadence === 'daily' ? currentStreak(goal, logs, today) : 0;
   const marked = progress.completed && progress.done < progress.target;
   const status = progress.met ? 'Met' : !closedLabel && progress.pace;
   const period = { daily: 'day', weekly: 'week', monthly: 'month', quarterly: 'quarter' }[goal.cadence];
-  return <li className="yg-row">
+  return <li className={'yg-row' + (once && progress.met ? ' yg-once-done' : '')}>
     <CategoryArt id={goalArtId(goal)} />
     <div className="yg-title">
       <h3>{goal.title}</h3>
@@ -124,28 +125,46 @@ function GoalRow({ goal, logs, today, closedLabel, hidden, disabled, blocked, on
         aria-haspopup="dialog" onClick={event => onEdit(goal, event.currentTarget)}><Pencil size={16} aria-hidden /></button>
     </div>
     <div className="yg-details">
-      <ProgressBar title={goal.title} percent={percent} />
+      {once
+        ? <span className={'yg-once' + (progress.met ? ' is-done' : '')} role="img" aria-label={progress.met ? goal.title + ' done' : goal.title + ' not done'}>
+            {progress.met ? <Check size={18} aria-hidden /> : <Circle size={18} aria-hidden />}
+          </span>
+        : <ProgressBar title={goal.title} percent={percent} />}
       <div className="yg-meta">
-        {marked ? <span>Marked complete</span>
+        {once
+          ? progress.met
+            ? <span className="yg-pace" data-pace="Met">Done</span>
+            : <span>By year end</span>
+          : marked ? <span>Marked complete</span>
           : <span>{Math.min(progress.done, progress.target)} / {progress.target} {milestone ? 'by year end' : 'this year'}</span>}
         {period && <span>{current
           ? current.done + ' / ' + current.target + (goal.cadence === 'daily' ? ' today' : ' this ' + period)
           : goal.period_target + ' per ' + period}</span>}
         {streak > 0 && <span>{streak}-day streak</span>}
-        {!marked && status && <span className="yg-pace" data-pace={status}>{status}</span>}
+        {!once && !marked && status && <span className="yg-pace" data-pace={status}>{status}</span>}
         {hidden && <span className="yg-hidden"><EyeOff size={14} aria-hidden /> Off scorecard</span>}
       </div>
     </div>
     <div className="yg-log">
-      <button type="button" className="yg-plus" aria-label={closedLabel || 'Log ' + goal.title} title={closedLabel || undefined}
-        disabled={disabled || blocked || Boolean(closedLabel)} onClick={() => onTap(goal)}>+1</button>
-      {milestone && (!progress.met || goal.completed_at) &&
-        <button type="button" className="yg-mark" disabled={disabled || blocked || Boolean(closedLabel)} onClick={() => onComplete(goal, !goal.completed_at)}
-          title={closedLabel || undefined}
-          aria-label={closedLabel || (goal.completed_at ? 'Undo completion of ' : 'Mark done: ') + goal.title}>
-          {goal.completed_at ? <RotateCcw size={17} aria-hidden /> : <Check size={19} aria-hidden />}
-          {goal.completed_at ? 'Undo' : 'Done'}
-        </button>}
+      {once
+        ? <button type="button" className="yg-mark" disabled={disabled || blocked || Boolean(closedLabel)}
+            title={closedLabel || undefined}
+            aria-label={closedLabel || (progress.met ? 'Undo ' : 'Done: ') + goal.title}
+            onClick={() => progress.met ? onUndoOnce(goal, logs) : onComplete(goal, true)}>
+            {progress.met ? <RotateCcw size={17} aria-hidden /> : <Check size={19} aria-hidden />}
+            {progress.met ? 'Undo' : 'Done'}
+          </button>
+        : <>
+          <button type="button" className="yg-plus" aria-label={closedLabel || 'Log ' + goal.title} title={closedLabel || undefined}
+            disabled={disabled || blocked || Boolean(closedLabel)} onClick={() => onTap(goal)}>+1</button>
+          {milestone && (!progress.met || goal.completed_at) &&
+            <button type="button" className="yg-mark" disabled={disabled || blocked || Boolean(closedLabel)} onClick={() => onComplete(goal, !goal.completed_at)}
+              title={closedLabel || undefined}
+              aria-label={closedLabel || (goal.completed_at ? 'Undo completion of ' : 'Mark done: ') + goal.title}>
+              {goal.completed_at ? <RotateCcw size={17} aria-hidden /> : <Check size={19} aria-hidden />}
+              {goal.completed_at ? 'Undo' : 'Done'}
+            </button>}
+        </>}
     </div>
   </li>;
 }
@@ -337,6 +356,23 @@ export default function YearlyGoals() {
     }, 'Could not confirm that change. Check saved goals before trying again.');
   }
 
+  function undoOnce(goal, logs) {
+    if (closedLabel || !oneTimeMilestone(goal)) return;
+    return write(async () => {
+      if (goal.completed_at) {
+        const { data, error } = await supabase.rpc('set_yearly_goal_completed', { p_goal_id: goal.id, p_completed: false });
+        if (error || data?.id !== goal.id) throw new Error('unconfirmed');
+        setGoals(old => old.map(item => item.id === goal.id ? { ...item, completed_at: data.completed_at } : item));
+      }
+      for (const log of logs.filter(row => !row.pending)) {
+        const { data, error } = await supabase.rpc('undo_yearly_goal_log', { p_log_id: log.id });
+        if (error || data !== log.id) throw new Error('unconfirmed');
+        setLogs(old => old.filter(row => row.id !== log.id));
+      }
+      flash('Marked open.');
+    }, 'Could not confirm that change. Check saved goals before trying again.');
+  }
+
   function undo(log) {
     return write(async () => {
       const { data, error } = await supabase.rpc('undo_yearly_goal_log', { p_log_id: log.id });
@@ -447,7 +483,7 @@ export default function YearlyGoals() {
               {group.goals.map(goal => <GoalRow key={goal.id} goal={goal} logs={logsByGoal[goal.id] || []}
                 today={today} closedLabel={closedLabel} hidden={hiddenIds.has(goal.id)}
                 disabled={inFlight} blocked={failedIds.has(goal.id)}
-                onEdit={openEditor} onTap={tap} onComplete={setCompleted} />)}
+                onEdit={openEditor} onTap={tap} onComplete={setCompleted} onUndoOnce={undoOnce} />)}
             </ul>
           </section>)}
         </> : <section className="panel yg-empty">
