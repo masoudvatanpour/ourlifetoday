@@ -87,10 +87,8 @@ test('My apps daily, Kids & family, Studio experiments, Admin panel grouping',()
   assert.ok(!member.personalApps.some(a=>a.href==='/goals'));
   assert.deepEqual(member.adminApps.map(a=>a.href),['/studio/widgets','/admin/connections']);
   assert.deepEqual(member.studioApps.map(a=>a.href),['/studio/list']);
-  // Reminders bell color is distinct from the workout icon color.
   const reminders=member.personalApps.find(a=>a.href==='/parent/reminders');
   assert.equal(reminders.icon,'Bell');
-  assert.notEqual(reminders.color, member.personalApps[0].color);
   const disabled=prioritizePersonalApps({training:false,studio,signedIn:true});
   assert.equal(disabled.personalApps[0].href,'/parent/reminders');
   assert.ok(!disabled.personalApps.some(a=>a.href==='/workout/'));
@@ -108,6 +106,18 @@ test('My apps daily, Kids & family, Studio experiments, Admin panel grouping',()
   }
   assert.deepEqual(guest.studioApps,[]);
   assert.deepEqual(guest.adminApps,[]);
+});
+
+test('directory icons keep distinct colors in each group across sign-in', () => {
+  const guest = prioritizePersonalApps({signedIn:false});
+  const member = prioritizePersonalApps({signedIn:true, training:true});
+  for (const group of ['personalApps', 'familyApps']) {
+    const colors = member[group].map(app => app.color);
+    assert.equal(new Set(colors).size, colors.length);
+    for (const app of guest[group]) {
+      assert.equal(member[group].find(item => item.href === app.href)?.color, app.color);
+    }
+  }
 });
 
 test('mobile cards have compact two-column reflow, accessible fresh-count badges',()=>{

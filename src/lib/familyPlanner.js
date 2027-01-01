@@ -7,7 +7,7 @@ export function plannerCard(catalog) {
   const item = JSON.parse(catalog.content).find(familyItem);
   if (!item && !catalog.owner) return null;
   return { ...item, title:item?.title || 'Family OS', href:plannerPath, icon:'CalendarDays',
-    detail:'Daily plans, weekly activities and tasks', color:'#d4edda', privateOnly:true };
+    detail:'Daily plans, weekly activities and tasks', color:'#c5e98a', privateOnly:true };
 }
 
 export const emptyPlan = () => ({members:[], tasks:[], schedule:[], todayEvents:[]});

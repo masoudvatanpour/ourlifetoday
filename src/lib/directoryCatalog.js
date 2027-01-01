@@ -34,7 +34,7 @@ export function prioritizePersonalApps({ training, studio = [], signedIn }) {
     ...(reminders ? [reminders] : []),
     ...(finglish ? [finglish] : []),
     ...(signedIn ? [{ title: 'Home Dashboard', href: '/home', icon: 'PanelsTopLeft',
-      color: '#cfe4ff', detail: 'Your day, family and home at a glance', privateOnly: true }] : []),
+      color: '#9dcaff', detail: 'Your day, family and home at a glance', privateOnly: true }] : []),
     // The public Yearly Goals listing belongs in Family Apps (My apps).
     ...sections[0].apps.filter(app => app.href === '/2027-goals'),
     ...sections[1].apps.filter(app => app.href !== '/parent/reminders' && app.href !== '/goals'),
