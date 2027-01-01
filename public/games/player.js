@@ -14,6 +14,16 @@
   const touchOptions = { passive: false, capture: true };
 
   if (player && !root.dataset.game) {
+    const categories = document.querySelector('.category-jump');
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.category-jump summary')) categories.open = false;
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && categories.open) {
+        categories.open = false;
+        categories.querySelector('summary').focus();
+      }
+    });
     let catalogY = 0, launcher;
 
     // Keep the catalog mounted so closing a game preserves its scroll position.
@@ -46,10 +56,6 @@
         launch(card.href, card.querySelector('h3').textContent, card);
       });
     });
-    for (const [id, mode] of [['play', 'free'], ['timed', 'timed']]) {
-      document.getElementById(id).addEventListener('click', () =>
-        launch('./?mode=' + mode, 'Memory Match', document.getElementById(id)));
-    }
     player.addEventListener('cancel', closeGame);
     player.querySelector('.exit-game').addEventListener('click', closeGame);
     function closeGame(event) {
@@ -87,3 +93,31 @@
   observer.observe(document.body);
   observer.observe(stage);
 })();
+
+// Short, non-interactive victory cue. The game retains focus and owns replay.
+window.celebrate = (title = '') => {
+  const game = document.documentElement.dataset.game;
+  const flower = game === 'garden';
+  const space = ['orbit','lander','prism','pinball'].includes(game);
+  const layer = document.createElement('div');
+  layer.className = 'victory';
+  layer.setAttribute('aria-hidden','true');
+  const badge = document.createElement('strong');
+  badge.textContent = title || (flower ? '🌸' : space ? '✦' : '🏆');
+  layer.append(badge);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    for (let i = 0; i < 32; i++) {
+      const bit = document.createElement('i');
+      const angle = i * Math.PI / 16;
+      bit.textContent = flower ? (i % 2 ? '🌼' : '🌸') : space ? '✦' : '■';
+      bit.style.color = ['#ffe276','#ff829b','#70ffe3','#bfadff'][i % 4];
+      bit.style.setProperty('--dx', Math.cos(angle) * (23 + i % 5 * 6) + 'vmin');
+      bit.style.setProperty('--dy', Math.sin(angle) * (23 + i % 5 * 6) + 'vmin');
+      bit.style.animationDelay = i % 4 * 55 + 'ms';
+      layer.append(bit);
+    }
+  }
+  document.querySelector('.victory')?.remove();
+  (document.querySelector('dialog[open]') || document.body).append(layer);
+  setTimeout(() => layer.remove(), 1650);
+};

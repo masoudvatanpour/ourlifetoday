@@ -30,7 +30,6 @@
       <header class="catalog-heading">
         <div class="catalog-title">
           <h1 id="title">Arcade</h1>
-          <p class="intro">27 games</p>
         </div>
         <details class="category-jump">
           <summary>Browse categories</summary>
@@ -119,10 +118,6 @@
       <section class="collection" id="new" aria-labelledby="new-heading">
         <h2 id="new-heading">Quick play</h2>
         <div class="collection-grid">
-          <a class="collection-card" href="./cloud/">
-            <img class="collection-art" src="./covers/cloud.webp" alt="" width="436" height="288" loading="lazy">
-            <div class="collection-caption"><h3 data-summary="Bounce a bunny across springy, drifting clouds in five stages.">Cloud Hopper</h3></div>
-          </a>
           <a class="collection-card" href="./ice/">
             <img class="collection-art" src="./covers/ice.webp" alt="" width="436" height="288" loading="lazy">
             <div class="collection-caption"><h3 data-summary="Use snowbanks to steer a sliding penguin through seven puzzles.">Penguin Ice Slide</h3></div>
@@ -238,14 +233,10 @@
       <section class="collection" id="brain" aria-labelledby="brain-heading">
         <h2 id="brain-heading">Learning &amp; memory</h2>
         <div class="collection-grid">
-          <article class="collection-card memory-card">
+          <a class="collection-card memory-card" href="./?mode=free">
             <img class="collection-art" src="./covers/memory.webp" alt="" width="436" height="288" loading="lazy">
             <div class="collection-caption"><h3 data-summary="Find 8, 12, or 18 matching pairs.">Memory Match</h3></div>
-            <div class="memory-modes" role="group" aria-label="Play Memory Match">
-              <button id="play" type="button" aria-label="Untimed Memory Match">Untimed</button>
-              <button id="timed" type="button" aria-label="5 minutes of Memory Match">5 min</button>
-            </div>
-          </article>
+          </a>
           <a class="collection-card" href="./pattern/">
             <img class="collection-art" src="./covers/pattern.webp" alt="" width="436" height="288" loading="lazy">
             <div class="collection-caption"><h3 data-summary="Remember the lights as the sequence gets longer.">Pattern Pop</h3></div>
@@ -264,18 +255,21 @@
 
     <section id="game" class="game" aria-labelledby="game-title" hidden>
       <h1 id="game-title" tabindex="-1">Memory Match!</h1>
-      <div class="board-sizes" role="group" aria-label="Start a new round by board size">
-        <button type="button" data-size="4" aria-pressed="true">4×4</button>
-        <button type="button" data-size="5" aria-pressed="false">5×5</button>
-        <button type="button" data-size="6" aria-pressed="false">6×6</button>
-      </div>
       <dl class="score">
         <div><dt>Pairs</dt><dd id="pairs">0 / 8</dd></div>
         <div><dt>Moves</dt><dd id="moves">0</dd></div>
         <div id="clock-field" hidden><dt>Time</dt><dd id="clock">5:00</dd></div>
       </dl>
       <div class="board" id="board" aria-label="Memory Match cards"></div>
-      <p class="feedback" id="feedback" role="status"></p>
+      <div class="board-sizes" role="group" aria-label="Start a new round by board size">
+        <button type="button" data-size="4" aria-pressed="true">4×4</button>
+        <button type="button" data-size="5" aria-pressed="false">5×5</button>
+        <button type="button" data-size="6" aria-pressed="false">6×6</button>
+      </div>
+      <div class="memory-modes" role="group" aria-label="Timer">
+        <button id="play" type="button" aria-pressed="true">Untimed</button>
+        <button id="timed" type="button" aria-pressed="false">5 minutes</button>
+      </div>
     </section>
 
     <section id="result" class="result" aria-labelledby="result-title" hidden>

@@ -121,6 +121,7 @@ function step(dt) {
   if (s.done) {
     const pb = s.time < (best[s.index] || Infinity);
     if (pb) best[s.index] = s.time;
+    queueMicrotask(() => window.celebrate());
     dialog(
       'Finish!',
       s.name + ' · ' + s.time.toFixed(1) + ' seconds' + (pb ? ' · Best this session' : ''),

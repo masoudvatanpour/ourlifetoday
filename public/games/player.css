@@ -98,7 +98,7 @@ html[data-game] .dpad { margin-block: 8px; width: clamp(126px, 20vh, 160px); }
 [data-game] #recap-content { max-height: 22vh; overflow: auto; overscroll-behavior: contain; }
 [data-game="memory"] .game { padding: .8rem; }
 [data-game="memory"] .score { margin: .5rem auto; }
-[data-game="memory"] .feedback { margin-top: .5rem; }
+
 
 /* Dino shows one level at a time. Keep the level menu within reach. */
 [data-game="dino"] :is(.road, section[aria-labelledby="road-h"], footer, .kicker, .stats, .bubble, .level-tag) { display:none; }
@@ -117,53 +117,6 @@ html[data-game] .dpad { margin-block: 8px; width: clamp(126px, 20vh, 160px); }
 [data-game="dino"] .canvas-wrap:has(.show) canvas { display:none; }
 [data-game="dino"] .win-overlay.show { position:static; padding: 8px; }
 [data-game="dino"] .win-card { padding: 10px; }
-
-/* Put landscape controls alongside tall playing fields. */
-@media (orientation: landscape) and (min-width: 600px) {
-  html:is([data-game="snake"], [data-game="orbit"], [data-game="lander"], [data-game="prism"], [data-game="garden"]) body > main,
-  html[data-game="maze"] body > main .p-card {
-    width: min(100%, 60rem);
-    display: grid;
-    grid-template-columns: 56% minmax(0, 1fr);
-    column-gap: 1.25rem;
-    align-items: center;
-    align-content: center;
-  }
-  html[data-game="maze"] body > main { width: min(100%, 60rem); }
-  [data-game] main:has(> .dpad) > .stage,
-  [data-game="garden"] .field, [data-game="maze"] .maze-board {
-    grid-column: 1;
-    grid-row: 2 / span 10;
-    width: 100%;
-    margin: auto;
-  }
-  [data-game] main:has(> .dpad) > :is(.hud,.readout),
-  [data-game="garden"] .toolbar, [data-game="maze"] .p-head {
-    grid-area: 1 / 1;
-  }
-  [data-game] main:has(> .dpad) > :not(.stage,.hud,.readout),
-  [data-game="garden"] main > :not(.field,.toolbar),
-  [data-game="maze"] .p-card > :not(.maze-board,.p-head) { grid-column: 2; }
-  [data-game] main:has(> .dpad) .actions { justify-content:center; }
-  [data-game] main:has(> .dpad) p { margin: .3rem 0; }
-  [data-game="dino"] .game-shell { display:grid; grid-template-columns: 1fr 170px; }
-  [data-game="dino"] .controls { grid-area: 1 / 2 / 3; flex-direction:column; }
-  [data-game="dino"] .howto { grid-column: 1 / -1; }
-}
-
-@media (orientation: landscape) and (min-width: 640px) {
-  html[data-game="ice"] body > main {
-    display: grid;
-    grid-template-columns: 52% minmax(0, 1fr);
-    gap: 10px 24px;
-    max-width: 960px;
-    align-items: center;
-  }
-  [data-game="ice"] .deck { display:contents; }
-  [data-game="ice"] .hud { grid-area:1 / 1; }
-  [data-game="ice"] .board { grid-area:2 / 1 / span 6; }
-  [data-game="ice"] main > :not(.deck), [data-game="ice"] .deck > :not(.board,.hud) { grid-column:2; }
-}
 
 /* One action row per task. Hidden actions leave their space to visible ones. */
 html[data-game] .control-row {
@@ -303,3 +256,31 @@ html[data-game="bowling"] .buttons {
 }
 html[data-game="bowling"] .buttons label { grid-column: 1 / -1; }
 html[data-game="bowling"] .buttons input { flex: 1; }
+
+.victory {
+  position: fixed; inset: 0; z-index: 100; pointer-events: none;
+  display: grid; place-items: center; overflow: hidden;
+}
+.victory strong {
+  grid-area: 1/1; background: #201641; color: #fff0af; border: 2px solid #ffd776;
+  padding: .55em 1em; border-radius: 2em; font: 900 clamp(18px,5vmin,32px) system-ui;
+  box-shadow: 0 5px 25px #15052a55;
+}
+.victory i { grid-area: 1/1; font: bold 4vmin system-ui; }
+@media (prefers-reduced-motion: no-preference) {
+  .victory strong { animation: cheer 1.6s both; }
+  .victory i { animation: scatter 1.25s ease-out both; }
+}
+@keyframes cheer {
+  0%,100% {opacity:0;transform:scale(.6)}
+  20%,80% {opacity:1;transform:scale(1)}
+}
+@keyframes scatter {
+  from {opacity:0;transform:scale(.2)}
+  20% {opacity:1}
+  to {opacity:0;transform:translate(var(--dx),var(--dy)) rotate(220deg)}
+}
+html[data-game=robot] .layout {grid-template-columns:1fr}
+html[data-game=robot] .layout svg {max-height:32dvh}
+html[data-game] #notice:empty {display:none}
+html[data-game=maze] #status:not(:empty) {min-height:1.5em}

@@ -189,6 +189,7 @@ function pause(kind) {
   $('audio').hidden = win || pick || !window.AudioContext;
   $('pick').hidden = pick || (win && end);
   if (!menu.open) menu.showModal();
+  if(win) window.celebrate();
   $('primary').focus();
   hum();
 }

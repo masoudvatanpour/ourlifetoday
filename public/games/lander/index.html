@@ -43,7 +43,7 @@ button:disabled{opacity:.45;cursor:default}
   <button type="button" class="left" data-key="Left" aria-label="Left"></button>
 </div>
 <div class="actions"><label>Difficulty <select id="difficulty"><option value="easy">Relaxed</option><option value="normal" selected>Standard</option><option value="hard">Expert</option></select></label><div class="control-row"><button type="button" id="start">Start</button><button type="button" id="pause" disabled>Pause</button></div></div>
-<p id="notice" role="status">Ready</p><p hidden id="shortcuts">Use Left and Right to steer. Hold Up or Space to brake and Down to descend faster.</p></main>
+<p id="notice" role="status"></p><p hidden id="shortcuts">Use Left and Right to steer. Hold Up or Space to brake and Down to descend faster.</p></main>
 <script>(()=>{"use strict";
 
 const $=id=>document.getElementById(id), c=$('field').getContext('2d'), w=360,h=365, held=new Set(), pointerKeys=new Map();
@@ -66,8 +66,8 @@ function refresh(){for(const e of document.querySelectorAll('[data-key]'))e.clas
 function clearKeys(){held.clear();pointerKeys.clear();refresh();}
 function setPhase(p){phase=p;$('pause').disabled=!['play','pause'].includes(p);$('pause').textContent=p==='pause'?'Resume':'Pause';$('start').textContent=p==='ready'?'Start':p==='done'?'Play again':'Restart';}
 function finish(msg){status(msg);setPhase('done');clearKeys();$('start').focus({preventScroll:true});}
-function start(){mode=$('difficulty').value;clearKeys();elapsed=0;reset();setPhase('play');status('Playing · '+names[mode]);kickLoop();}
-function pause(){if(phase==='play'){setPhase('pause');clearKeys();status('Paused');}else if(phase==='pause'){setPhase('play');status('Playing · '+names[mode]);kickLoop();}}
+function start(){mode=$('difficulty').value;clearKeys();elapsed=0;reset();setPhase('play');status('');kickLoop();}
+function pause(){if(phase==='play'){setPhase('pause');clearKeys();status('Paused');}else if(phase==='pause'){setPhase('play');status('');kickLoop();}}
 const keyMap={ArrowLeft:'Left',ArrowRight:'Right',ArrowUp:'Up',ArrowDown:'Down',' ':'Thrust',a:'Left',d:'Right',w:'Up',s:'Down'};
 window.addEventListener('keydown',e=>{if(phase!=='play'||e.altKey||e.ctrlKey||e.metaKey||e.target.matches?.('button,select,a'))return;const k=keyMap[e.key];if(k){e.preventDefault();held.add(k);if(!e.repeat)press(k);refresh();}});
 window.addEventListener('keyup',e=>{held.delete(keyMap[e.key]);refresh();});
@@ -118,7 +118,7 @@ function step(dt){
  const cap={easy:48,normal:38,hard:30}[mode];
  if(aimed&&vy<=cap&&Math.abs(vx)<33){
    y=pad.y-12;vx=vy=0;settled=true;report();
-   if(level===3)finish('Perfect mission. You landed on all three moon pads!');
+   window.celebrate('Touchdown!');if(level===3)finish('Mission complete');
    else{status('Gentle landing! Heading to the next pad…');stageClear=1.4;}
  }else{
    y=Math.min(y,floorAt(x)-12);

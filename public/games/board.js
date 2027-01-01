@@ -43,8 +43,45 @@ const buttons = Array.from({ length: 64 }, (_, i) => {
   grid.append(b);
   return b;
 });
+const opponent = chess ? $('opponent') : null;
+let level = '', worker;
+function cancelReply() {
+  worker?.terminate();
+  worker = null;
+}
+function respond() {
+  if (!level || match || board.result || board.turn !== 'b') return;
+  const failed = () => {
+    cancelReply();
+    level = opponent.value = '';
+    paint();
+    dialog('Computer unavailable', '', [['Continue locally', close]], close);
+  };
+  try {
+    const active = new Worker(new URL('./chess/opponent.js', import.meta.url), { type: 'module' });
+    worker = active;
+    active.onmessage = ({ data }) => {
+      if (worker !== active) return;
+      cancelReply();
+      const move = board.legal.find(m => m.notation === data);
+      if (move) play(code(move));
+      else failed();
+    };
+    active.onerror = () => { if (worker === active) failed(); };
+    active.postMessage({ moves: board.moves, level });
+  } catch { failed(); }
+}
+if (opponent) opponent.onchange = () => {
+  const next = opponent.value;
+  const change = () => { level = opponent.value = next; reset(); };
+  if (!board.moves.length || board.result) return change();
+  opponent.value = level;
+  dialog('Change opponent?', 'Start a new game?', [
+    ['New game', change, 'hot'], ['Keep playing', close],
+  ], close);
+};
 function canPlay() {
-  return !board.result && (!match || (match.ready && board.turn === match.side));
+  return (!level || board.turn === "w") && !board.result && (!match || (match.ready && board.turn === match.side));
 }
 function paint(animate = false) {
   const { turn, legal, cells, last, check, locked, result } = board;
@@ -62,7 +99,7 @@ function paint(animate = false) {
         : '';
   label(
     'turn',
-    result ||
+    result || (level && turn === 'b' && 'Computer thinking…') ||
       (match && !match.ready
         ? match.status
         : (match && turn === match.side ? 'Your turn' : names[turn] + ' to move') + extra),
@@ -78,10 +115,11 @@ function paint(animate = false) {
       cells.filter((p) => p?.[0] === 'b').length;
   label(
     'log',
-    [match ? 'You play ' + names[match.side] : tally || (!last ? 'Two players' : ''), detail]
+    [match ? 'You play ' + names[match.side] : level ? 'You play White' : tally || (!last ? 'Two players' : ''), detail]
       .filter(Boolean)
       .join('   ·   '),
   );
+  if (opponent) opponent.disabled = !!match;
   $('undo').disabled = !board.moves.length || !!match;
   label('friend', match ? 'Match info' : 'Invite friend');
   $('view').disabled = !view;
@@ -130,6 +168,7 @@ function fallback() {
   paint();
 }
 function reset() {
+  cancelReply();
   match?.room?.close();
   match = null;
   close();
@@ -157,8 +196,11 @@ function play(id, remote = false) {
   hit(330, 0.09, 0.13);
   hit(880, 0.062, 0.13, true);
   paint(true);
+  respond();
   if (board.result) {
     if (match) match.finished = true;
+    if (board.result.includes('wins') && (!level || board.turn === 'b') &&
+        (!match || board.turn !== match.side)) queueMicrotask(() => window.celebrate());
     dialog(
       board.result,
       '',
@@ -206,7 +248,8 @@ $('view').onclick = () => {
 $('new').onclick = newGame;
 $('undo').onclick = () => {
   if (match || !board.moves.length) return;
-  const moves = board.moves.slice(0, -1);
+  cancelReply();
+  const moves = board.moves.slice(0, level && board.turn === 'w' ? -2 : -1);
   board = createGame(type, Chess);
   for (const id of moves) board.play(id);
   selected = board.locked;
@@ -277,6 +320,11 @@ function info() {
 }
 async function start(key) {
   if (connecting) return;
+  cancelReply();
+  if (opponent) {
+    level = opponent.value = '';
+    opponent.disabled = true;
+  }
   connecting = true;
   const current = { side: key ? 'b' : 'w', status: 'Connecting…', ready: false };
   match = current;

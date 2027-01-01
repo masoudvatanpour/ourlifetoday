@@ -181,6 +181,7 @@ function tick(now){
     }
   }
   while(recorded<s.prizes.length){
+    window.celebrate("Prize collected!");
     addPrize(collection,s.prizes[recorded++]);storageOK=saveCollection(storage,collection);
   }
   const finished=s.phase==='complete';

@@ -73,7 +73,7 @@ This supersedes prior notes about per-game links, catalog and app footers, and t
 
 | Surface | Route to help and local guidance |
 | --- | --- |
-| Arcade and each of the 38 games in the inventory below | Exit to Arcade and use Back to apps. No floating link covers controls. Online invitations retain sharing guidance. |
+| Arcade and each of the 37 games in the inventory below | Exit to Arcade and use Back to apps. No floating link covers controls. Online invitations retain sharing guidance. |
 | Dice Roller and retired Storybooks | Return to All Apps. The retirement page contains no book data. |
 | Library Tracker, Finglish, iPhone widgets | App header returns to All Apps. Keep the card-number warning, OpenAI disclosure and cached widget explanation respectively. |
 | Family Storybooks and Connection Center | Return via All Apps. Shared-device advice and connection management remain available. No changes to Studio packages or permissions. |
@@ -145,10 +145,19 @@ Only the signed-in plan view changes. The existing session gate and guest catalo
 
 ## Arcade detail
 
-All 38 titles inherit the Arcade column. The table records the specific evidence and next check for each title. Paths are relative to `/games/`. Launch checks do not establish accessibility throughout a game. The 13 gradient warnings were checked against computed foreground colors and the lightest background stops. Solid fallback colors now cover missing gradients. Ratios below apply only to the originally flagged launch text.
+### 2026-12-31 · Arcade play and directory count
+
+Rechecked the existing 20 rows separately for All Apps and the Arcade catalog, embedded player and game links in the inventory. All Apps changes only the displayed total to 26. Cloud Hopper, its cover and both rewrites were removed. The other direct-only games remain outside the catalog. No sign-in or account-route changes.
+
+- 1–9 observed. Existing disclosures, storage, vendor and invitation boundaries unchanged. Chess search runs in a same-origin worker with local moves, no server opponent or new storage. No additional tracking, payments, permissions or media providers.
+- 10–14 observed in Chromium. Checked category position, keyboard exit, both timer controls, square Prism corners, garden completion, CPU replies and pinball navigation on narrow and desktop layouts. Tested Orbit progression with synthetic pod, shield and collision inputs. Tested 3D loading and map switching on both adventures. Victory effects accept reduced motion and ignore pointer input. Verify physical iOS controls, screen readers, contrast over changing scenery and all camera angles. The existing nonvisual gameplay gaps remain.
+- 15–20 observed for this change. No testimonials, business information or new licensing claims. Local effects use CSS, canvas and system glyphs. Chess retains the bundled library and license. Existing operator, jurisdiction and child privacy questions remain open.
+
+
+All 37 titles inherit the Arcade column. The table records the specific evidence and next check for each title. Paths are relative to `/games/`. Launch checks do not establish accessibility throughout a game. The 13 gradient warnings were checked against computed foreground colors and the lightest background stops. Solid fallback colors now cover missing gradients. Ratios below apply only to the originally flagged launch text.
 
 | Path | Game | Individual finding or next check |
-|---|---|---||------|
+|---|---|---|
 | `?mode=free` | Memory Match | Both free and timed modes loaded. Preserve untimed play and announce matched pairs. |
 | `four/` | Four in a Row | 7.12 to 1. 24 Dec droppers use the shared press style. Preserve column keys and provide board state beyond color. |
 | `checkers/` | Checkers | Verify chain captures, seat ownership and announcements on both views. |
@@ -164,7 +173,6 @@ All 38 titles inherit the Arcade column. The table records the specific evidence
 | `parking/` | Parking Practice | 24 Dec direct exit uses the shared 44×44 yellow ×. Verify wheel rotation, pedal combinations, centering and nonvisual collision cues. |
 | `sailing/` | Sailing Regatta | Verify keyboard steering, wind, gate direction and speed cues. |
 | `fishing/` | Lake Fishing | Check range control and a nonvisual cue for catches. |
-| `cloud/` | Cloud Hopper | 7.4 to 1. Check motion alternatives and keyboard timing. |
 | `ice/` | Penguin Ice Slide | Named board group added. Verify equivalent board state. |
 | `firefly/` | Firefly Orchestra | Check equivalent visual and sound cues and keyboard input. |
 | `robot/` | Robot Relay | 7.76 to 1. Verify command feedback and keyboard sequencing. |
@@ -412,7 +420,7 @@ Local evidence: Node 24 regression tests and production build. Fresh Chromium pr
 Each column covers the signed-out family game, its original card still in the catalog, both direct URL forms, and the embedded same-origin player. The app directory, authentication, legacy redirect, backend and other game rules are unchanged.
 
 | Check | Dino Egg Adventure | Guinea Pig Café |
-|---|---|---||------|
+|---|---|---|
 | 1 Privacy | Observed · Standalone Privacy link and catalog footer | Observed · Same entry points |
 | 2 Terms | Verify · Existing family-use terms | Verify · Existing family-use terms |
 | 3 Storage | Observed · Session in memory only | Observed · Orders and stars in memory only |

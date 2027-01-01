@@ -639,3 +639,11 @@ dialog button {
 .dpad {
   align-items: flex-end;
 }
+.hud .tools {
+  position:fixed;left:50%;transform:translateX(-50%);
+  bottom:max(5px,env(safe-area-inset-bottom))
+}
+.readings {top:var(--top);bottom:auto;left:auto;right:var(--edge);transform:none}
+@media(max-width:660px) {
+  html[data-game=parking] .dpad {bottom:calc(var(--bottom) + 44px)}
+}

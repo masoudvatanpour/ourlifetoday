@@ -266,3 +266,7 @@ nav [aria-current='true'] {
     max-width: 38%;
   }
 }
+.world-tools {
+  position:absolute; left:50%; transform:translateX(-50%);
+  bottom:max(5px,env(safe-area-inset-bottom)); display:flex; gap:8px;
+}

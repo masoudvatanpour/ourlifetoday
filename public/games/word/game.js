@@ -66,15 +66,15 @@ byId('start').addEventListener('click', () => {
 byId('check').addEventListener('click', () => {
  if (mode !== 'play' || answer.length !== letters.length) return;
  if (answer.map(i => letters[i]).join('') !== rounds[round][0]) {
-  answer = []; render('Not quite. The letters are back so you can try again.');
+  answer = []; render('Not quite');
   byId('letters').firstElementChild.focus();
   return;
  }
  mode = round === 7 ? 'done' : 'won';
- render(mode === 'done' ? 'Word wizard! You solved all eight words.' : 'You solved it!');
+ window.celebrate(mode === 'done' ? 'All rounds complete!' : '★ Round clear'); render(mode === 'done' ? 'All rounds complete' : 'Round clear');
  byId(mode === 'done' ? 'start' : 'next').focus();
 });
 byId('hint').addEventListener('click', () => { byId('status').textContent = 'It starts with ' + rounds[round][0][0] + '.'; });
-byId('retry').addEventListener('click', () => { answer = []; render('Try the letters in another order.'); byId('letters').firstElementChild.focus(); });
+byId('retry').addEventListener('click', () => { answer = []; render(''); byId('letters').firstElementChild.focus(); });
 byId('next').addEventListener('click', () => { round++; newWord(); });
 render('');

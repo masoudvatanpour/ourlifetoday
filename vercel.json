@@ -202,14 +202,6 @@
       "destination": "/workout/index.html"
     },
     {
-      "source": "/games/cloud",
-      "destination": "/games/cloud/index.html"
-    },
-    {
-      "source": "/games/cloud/",
-      "destination": "/games/cloud/index.html"
-    },
-    {
       "source": "/games/ice",
       "destination": "/games/ice/index.html"
     },

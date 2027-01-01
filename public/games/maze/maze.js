@@ -59,7 +59,7 @@ function start(fresh){
   tiles=links.map((dirs,i)=>{
     const b=document.createElement('button');b.type='button';b.className='maze-cell';
     ['Top','Right','Bottom','Left'].forEach((edge,d)=>{if(dirs[d]>=0)b.style['border'+edge+'Color']='transparent';});
-    b.onclick=()=>{ const d=links[at].indexOf(i);if(d>=0)go(d,true);else $('status').textContent='Move one connected square at a time.'; };
+    b.onclick=()=>{ const d=links[at].indexOf(i);if(d>=0)go(d,true);else $('status').textContent=''; };
     return b;
   });board.replaceChildren(...tiles);
   $('status').textContent='';draw();
@@ -69,8 +69,8 @@ function go(dir,focus=false){
   const q=links[at][dir];
   if(q<0){$('status').textContent=`A wall blocks the rover to the ${labels[dir].toLowerCase()}.`;return;}
   at=q;steps++;trace.add(at);draw();
-  if(at===links.length-1){$('status').textContent=`Flag found! ${steps} steps. Shortest path: ${optimal}.`;$('next').focus();}
-  else { $('status').textContent=`Rover: row ${Math.floor(at/size)+1}, column ${at%size+1}.`;if(focus)tiles[at].focus(); }
+  if(at===links.length-1){window.celebrate('Flag found!');$('status').textContent=`${steps} steps · Best route ${optimal}`;$('next').focus();}
+  else { $('status').textContent='';if(focus)tiles[at].focus(); }
 }
 moves.forEach(b=>b.onclick=()=>go(Number(b.dataset.dir)));
 document.addEventListener('keydown',e=>{

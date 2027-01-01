@@ -182,6 +182,7 @@ function pause() {
       : 'Next ' + (cafe ? 'shift' : 'level')
     : 'Resume';
   menu.showModal();
+  if(s.done) window.celebrate();
   $('#resume').focus();
 }
 $('#resume').onclick = () => {

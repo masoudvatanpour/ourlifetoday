@@ -11,6 +11,7 @@
   const pad=()=>hard()?103:134;
   function state(p, text){
     phase=p; message(text);
+    if (p==="win" || p==="between") window.celebrate();
     n("go", {ready:"Launch",running:"Pause",pause:"Resume",between:"Next wave",over:"Play again",win:"Play again"}[p]);
   }
   function layout() {
@@ -33,13 +34,13 @@
     ready("");
   }
   function start(){
-    if(phase==="running"){state("pause","Paused. Resume when ready.");return;}
-    if(phase==="pause"){state("running","Bounce the light into the prisms.");kick();return;}
+    if(phase==="running"){state("pause","");return;}
+    if(phase==="pause"){state("running","");kick();return;}
     if(phase==="over"||phase==="win"){reset();kick();return;}
-    if(phase==="between"){wave++;scoreboard();bricks=layout();ready("New wave! Launch when ready.");kick();return;}
+    if(phase==="between"){wave++;scoreboard();bricks=layout();ready("");kick();return;}
     const speed=(hard()?350:272)+(wave-1)*34;
     dx=speed*.36;dy=-Math.sqrt(speed*speed-dx*dx);
-    state("running","Bounce the light into the prisms.");
+    state("running","");
     kick();
   }
   function burst(b){
@@ -73,14 +74,14 @@
       else {dy=-dy;y=oy;}
       b.hp--;score+=b.hp?5:10;scoreboard();burst(b);
       if(!bricks.some((a)=>a.hp)){
-        state(wave===3?"win":"between",wave===3?"You cleared every prism!":"Wave clear! Ready for a trickier pattern?");
+        state(wave===3?"win":"between",wave===3?"You cleared every prism!":"");
       }
       break;
     }
     if(y>H+R){
       lives--;scoreboard();
-      if(!lives)state("over","Out of light. Play again whenever you’re ready.");
-      else ready("Light dropped. Launch again to keep going.");
+      if(!lives)state("over","");
+      else ready("Life lost");
     }
   }
   function rounded(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
