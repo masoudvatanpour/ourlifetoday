@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { returnRoute } from '../src/lib/returnRoute.js';
 import { sections } from '../src/lib/apps.js';
 import {
@@ -97,11 +98,20 @@ test('widget ranking prefers behind goals and uses 2027 before that year starts'
   assert.equal(top[0].progress.pace, 'Behind');
 });
 
-test('2027 Goals is a signed-in My apps route and keeps Counters tap safety', () => {
+test('2027 Goals is a public listing with a signed-in own-account route', () => {
   assert.equal(returnRoute('/2027-goals'), '/2027-goals');
   assert.equal(returnRoute('/2027-goals/'), '/2027-goals');
-  assert.ok(sections.find(section => section.title === 'My apps').apps.some(app => app.href === '/2027-goals'));
-  assert.ok(!sections.find(section => section.title === 'Public').apps.some(app => app.href === '/2027-goals'));
+  assert.ok(sections.find(section => section.title === 'Public').apps.some(app => app.href === '/2027-goals'));
+  assert.ok(!sections.find(section => section.title === 'My apps').apps.some(app => app.href === '/2027-goals'));
+  const catalog = readFileSync(new URL('../src/lib/directoryCatalog.js', import.meta.url), 'utf8');
+  const directory = readFileSync(new URL('../src/pages/AllApps.jsx', import.meta.url), 'utf8');
+  assert.match(catalog, /publicApps = sections\[0\]\.apps\.filter\(app => app\.href === '\/2027-goals'\)/);
+  assert.match(directory, /title: 'Public', apps: publicApps/);
+  assert.match(directory, /app\.href === '\/2027-goals'/);
+  const page = readFileSync(new URL('../src/pages/YearlyGoals.jsx', import.meta.url), 'utf8');
+  // Category art appears once per goal row, never in the category header.
+  assert.equal(page.match(/<CategoryArt/g).length, 1);
+  assert.doesNotMatch(page, /yg-score-chips/);
 });
 
 test('year log bounds, year choices, pending resolve and failed-load recovery stay behavioral', () => {

@@ -508,15 +508,9 @@ export default function YearlyGoals() {
           <button type="button" className="yg-close yg-no-print" aria-label="Close scorecard" onClick={() => setScorecard(false)}><X size={20} aria-hidden /></button>
         </div>
         <div className="yg-score-track" aria-hidden="true"><span style={{ width: summary.score.score + '%' }} /></div>
-        <div className="yg-score-chips">
-          <span>Best streak <strong>{summary.bestStreak.length || 0}</strong></span>
-          <span>Best month <strong>{summary.bestMonths[0]?.count || 0}</strong></span>
-          <span>Categories <strong>{scoreGroups.length}</strong></span>
-        </div>
         {scoreGroups.length ? scoreGroups.map(group => <section className="yg-score-group" key={group.category.id} aria-label={group.category.label}>
           <header>
-            <CategoryArt id={group.category.id} label={group.category.label} />
-            <div><h3>{group.category.label}</h3><p>{group.met} of {group.rows.length} met</p></div>
+            <h3>{group.category.label}</h3>
             <strong>{group.score}%</strong>
           </header>
           <ul>
@@ -528,13 +522,12 @@ export default function YearlyGoals() {
                 <div className="yg-score-goal">
                   <div className="yg-score-goal-head">
                     <strong>{row.goal.title}</strong>
-                    <span>{row.progress.done}/{row.progress.target}</span>
+                    <span>{row.progress.done}/{row.progress.target} · {pct}% · {status}</span>
                   </div>
                   <div className="yg-progress" role="progressbar" aria-label={row.goal.title + ' progress'}
                     aria-valuemin="0" aria-valuemax="100" aria-valuenow={pct}>
                     <span style={{ width: pct + '%' }} />
                   </div>
-                  <p>{pct}% · {status}</p>
                 </div>
                 <button type="button" className="yg-hide yg-no-print"
                   aria-label={'Hide ' + row.goal.title + ' from scorecard'}

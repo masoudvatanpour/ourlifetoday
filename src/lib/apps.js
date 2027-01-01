@@ -3,10 +3,10 @@ export const sections = [
   { title: 'Public', apps: [
     { title: 'Little Wins Arcade', href: '/games/', icon: 'Gamepad2', color: '#dfd2ff', detail: '27 games for kids and families', id: 'games' },
     { title: 'Dice Roller', href: '/dice', icon: 'Dices', color: '#fde7c7', detail: 'Roll one die or several, hold dice and see the total' },
+    { title: '2027 Goals', href: '/2027-goals', icon: 'CalendarDays', color: '#fde7c7', detail: 'Create your own 2027 goals and share a scorecard' },
   ] },
   { title: 'My apps', apps: [
     { title: 'Family Goals', href: '/goals', icon: 'Target', color: '#ffe99e', detail: 'Daily check-ins and weekly targets' },
-    { title: '2027 Goals', href: '/2027-goals', icon: 'CalendarDays', color: '#fde7c7', detail: 'Yearly OKRs, pace and a year scorecard' },
     { title: 'Rental Brain', href: '/rentals', icon: 'Building2', color: '#cce5ff', detail: 'Properties, reminders and finances' },
     { title: 'Library Tracker', href: '/library', icon: 'BookOpen', color: '#d4edda', detail: 'Track book due dates and pickup deadlines' },
     { title: 'Counters', href: '/counters', icon: 'Hash', color: '#dce8fd', detail: 'Daily counters' },

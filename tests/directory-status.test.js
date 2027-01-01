@@ -100,6 +100,8 @@ test('My apps daily, Kids & family, Studio experiments, Admin panel grouping',()
   const guest=prioritizePersonalApps({training:true,studio,signedIn:false});
   assert.ok(!guest.personalApps.some(a=>['/workout/','/studio/finglish','/studio/piano','/studio/meal-planner','/studio/family-os','/benefits'].includes(a.href)));
   assert.ok(!guest.familyApps.some(a=>['/studio/piano','/studio/meal-planner','/studio/family-os'].includes(a.href)));
+  assert.deepEqual(guest.publicApps.map(a=>a.href),['/2027-goals']);
+  assert.ok(!guest.familyApps.some(a=>a.href==='/2027-goals'));
   assert.deepEqual(guest.studioApps,[]);
   assert.deepEqual(guest.adminApps,[]);
 });

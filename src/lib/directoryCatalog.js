@@ -35,14 +35,16 @@ export function prioritizePersonalApps({ training, studio = [], signedIn }) {
     ...(finglish ? [finglish] : []),
     ...sections[1].apps.filter(app => app.href !== '/parent/reminders' && app.href !== '/goals'),
   ].filter(app => signedIn || !app.privateOnly);
+  const publicApps = sections[0].apps.filter(app => app.href === '/2027-goals');
   const familyApps = [
-    ...sections[0].apps,
+    ...sections[0].apps.filter(app => app.href !== '/2027-goals'),
     ...(goals ? [goals] : []),
     ...authorizedStudio.filter(isFamilyApp),
   ];
   const adminApps = authorizedStudio.filter(isAdminApp);
   return {
     personalApps,
+    publicApps,
     familyApps,
     adminApps,
     studioApps: authorizedStudio.filter(app =>

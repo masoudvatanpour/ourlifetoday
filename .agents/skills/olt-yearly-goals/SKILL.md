@@ -9,7 +9,7 @@ Read the repository's [AGENTS.md](../../../AGENTS.md) and use the existing [publ
 
 ## Maintenance workflow
 
-- Start at `src/pages/YearlyGoals.jsx`, `src/lib/yearlyGoals.js`, `supabase/migrations/20261231204500_yearly_goals.sql`, `supabase/migrations/20261231233000_yearly_goals_daily_and_milestone.sql`, `supabase/migrations/20261231235900_yearly_goals_scorecard_hidden.sql`, `src/lib/returnRoute.js` and the `/2027-goals` catalog entry. This app is separate from daily Counters and Family Goals chores. Each goal belongs to a signed-in account and stores a per-period target; yearly totals are derived from cadence.
+- Start at `src/pages/YearlyGoals.jsx`, `src/lib/yearlyGoals.js`, `supabase/migrations/20261231204500_yearly_goals.sql`, `supabase/migrations/20261231233000_yearly_goals_daily_and_milestone.sql`, `supabase/migrations/20261231235900_yearly_goals_scorecard_hidden.sql`, `src/lib/returnRoute.js` and the `/2027-goals` catalog entry. This app is separate from daily Counters and Family Goals chores. Listed in the public directory section so anyone can find it; creating goals requires Google sign-in (no Studio gate) and each goal belongs to that signed-in account and stores a per-period target; yearly totals are derived from cadence.
 
 - Cadence is milestone (shown as By year end), daily, weekly, monthly, quarterly or yearly. Daily totals use the actual number of days in the goal year. Weeks are ISO weeks (Monday–Sunday) in `America/Los_Angeles`. A goal year includes every ISO week that overlaps that calendar year, including partial weeks at the edges. Logs use Pacific dates and the UI logs today only. Milestone goals also count +1 taps and can be marked complete with `completed_at`.
 
@@ -17,7 +17,7 @@ Read the repository's [AGENTS.md](../../../AGENTS.md) and use the existing [publ
 
 - Pace is Ahead / On pace / Behind from the count expected by today. Tolerance is `max(1, 10% of the count expected by today)`. Periodic goals also show periods hit out of the year's period count. Daily goals also show current and best streaks. Milestone goals have no pace badge and are met when marked complete or count >= target.
 
-- The scorecard is the shareable view: illustrated meaning-based categories (trail, court, strength, hydration, music, etc.), progress bars, and totals recomputed from visible goals only. The small × sets `scorecard_hidden` (device-local fallback until that migration is hosted) and the hidden tray restores it; hiding never archives, deletes, or changes logs/widget data. Share text and print exclude hidden goals and all controls.
+- The scorecard is the shareable view: plain category titles with one illustrated tile per goal (trail, court, strength, hydration, music, etc.), progress bars, and totals recomputed from visible goals only. The small × sets `scorecard_hidden` (device-local fallback until that migration is hosted) and the hidden tray restores it; hiding never archives, deletes, or changes logs/widget data. Share text and print exclude hidden goals and all controls.
 
 - The iPhone widget is read-only. The existing widget API accepts GET only and has no safe interactive write path, so there is no Home Screen +1. Goal titles, progress and pace may appear on a paired widget after explicit scope opt-in. Notes stay in the app.
 
