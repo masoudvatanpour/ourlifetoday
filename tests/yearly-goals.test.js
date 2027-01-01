@@ -104,6 +104,8 @@ test('Yearly Goals is a public listing with a signed-in own-account route', () =
   assert.equal(sections.find(section => section.title === 'Public').apps.find(app => app.href === '/2027-goals').title, 'Yearly Goals');
   assert.equal(returnRoute('/2027-goals'), '/2027-goals');
   assert.equal(returnRoute('/2027-goals/'), '/2027-goals');
+  assert.equal(returnRoute('/2027-goals?goal=11111111-1111-1111-1111-111111111111'), '/2027-goals?goal=11111111-1111-1111-1111-111111111111');
+  assert.equal(returnRoute('/2027-goals?goal=not-a-goal'), '/apps/');
   assert.ok(sections.find(section => section.title === 'Public').apps.some(app => app.href === '/2027-goals'));
   assert.ok(!sections.find(section => section.title === 'My apps').apps.some(app => app.href === '/2027-goals'));
   const directory = readFileSync(new URL('../src/pages/AllApps.jsx', import.meta.url), 'utf8');

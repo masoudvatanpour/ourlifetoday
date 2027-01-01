@@ -1,5 +1,9 @@
 # Our Life Today public app review
 
+### Large home-screen widget · 1 January 2027
+
+Affected surfaces: the optional Scriptable widget and signed-in Yearly Goals deep links at `/2027-goals?goal=`. The large layout shows Counters, Reminders, Library, the workout, and yearly goals. Goal rows open that goal. No new scope, token, or stored field. Reassessed checks 1–20: (1–9, 15–20) same widget opt-in and bounded titles. (10–14) Verify · row links are ordinary URLs; a physical large widget remains open. No personal data was used.
+
 ### Yearly Goals one-time goals · 1 January 2027
 
 Affected surfaces: signed-in Yearly Goals at `/2027-goals` and the optional read-only widget. By year end goals with a target of 1 show Done or Not done instead of 0/1. The card uses one Done/Undo control. No new data, permission or migration. Reassessed checks 1–20: (1–9, 15–20) unchanged collection and widget scope. (10–14) Verify · the Done control stays 44px and uses Opens Jan 1 before the year opens; device checks remain open. No personal data was used.

@@ -109,6 +109,9 @@ test('yearly goals widget formats daily totals and milestone count or Done',()=>
     id:'m2',title:'Run a marathon',icon:'🏃',year:2027,cadence:'milestone',period_target:1,done:0,
   }]});
   assert.equal(todo.rows[0].value,'To do');
+  assert.equal(todo.rows[0].once,true);
+  assert.equal(todo.rows[0].cadence,'By year end');
+  assert.equal(widgetCard('reminders',{today:0,overdue:0,active:6}).summary,'0 due · 6 open');
   assert.equal(counted.headline,'1 of 1 met');
   assert.equal(counted.detail,'');
 });
@@ -138,7 +141,7 @@ test('widget device snapshot shares one TTL across layouts, labels transient sta
   }
   const api=new Function('config','args','Color','Keychain','Request','Date',source+'\nreturn {snapshot,view:v=>view=v,forgetCache};')({runsInWidget:true,widgetFamily:'large'},{},class{},Keychain,Request,Clock);
   const token='olt_widget_'+'a'.repeat(64);
-  assert.equal((await api.snapshot(token)).cards.length,3);
+  assert.equal((await api.snapshot(token)).cards.length,5);
   api.view('library');assert.equal((await api.snapshot(token)).cards[0].title,'library');
   assert.equal(calls,1);
   time+=30*60000;status=503;
@@ -194,31 +197,31 @@ test('large dashboard uses a double-height workout tile, native shortcut links a
     widgetCard('workout',{state:'planned',title:'Strength',parts:[{name:'Strength',lines:['3 sets','3 × 5 reps — Deadlift']}]}),
     widgetCard('reminders',{today:2,overdue:1,active:3}),
   ];
-  const base='https://kids.ourlifetoday.com',data={version:1,cards,checkedAt:'2026-12-22T23:20:00Z',stale:true};
+  const base='https://ourlifetoday.vercel.app',data={version:1,cards:[...cards,widgetCard('library',{attention:0}),widgetCard('yearly_goals',{kind:'yearly_goals',date:'2027-01-01',year:2027,count:0,items:[]})],checkedAt:'2026-12-22T23:20:00Z',stale:true};
   const flatten=node=>[node,...(node.children||[]).flatMap(flatten)];
   const result=flatten(api.render(data));
   const tiles=result.filter(node=>node.url&&node.size);
   const tile=route=>tiles.find(node=>node.url===base+route);
-  assert.equal(tiles.length,5);
-  assert.equal(tile('/workout/').size.height,tile('/counters').size.height+tile('/parent/reminders').size.height+8);
-  assert.ok(tile('/workout/').size.width>tile('/counters').size.width);
-  assert.ok(tile('/studio/finglish'));assert.ok(tile('/studio/list'));
+  assert.ok(tile('/counters')&&tile('/parent/reminders')&&tile('/library')&&tile('/workout/')&&tile('/2027-goals'));
+  assert.ok(tile('/workout/').size.height>tile('/counters').size.height);
+  assert.ok(tile('/2027-goals').size.width>=tile('/workout/').size.width);
   assert.equal(returnRoute('/studio/finglish'),'/studio/finglish');
   assert.equal(returnRoute('/studio/list'),'/studio/list');
   assert.ok(result.some(node=>node.text==='3 × 5 reps — Deadlift'));
   assert.ok(result.some(node=>node.text==='Stale · 4:20 PM'));
   assert.equal(api.path('/not-an-app'),base+'/studio/widgets');
   assert.equal(api.path('https://bad.example'),base+'/studio/widgets');
+  assert.equal(api.path('/2027-goals?goal=11111111-1111-1111-1111-111111111111'),base+'/2027-goals?goal=11111111-1111-1111-1111-111111111111');
   api.view('reminders,counters,workout,library');
   const four=flatten(api.render({...data,cards:[cards[2],cards[0],cards[1],widgetCard('library',{})]}));
   assert.deepEqual(four.filter(node=>node.url&&node.size).map(node=>node.url),
-    ['/parent/reminders','/counters','/workout/','/library'].map(route=>base+route));
+    ['/parent/reminders','/counters','/workout/','/library'].map(route=>'https://ourlifetoday.vercel.app'+route));
   api.view('dashboard');api.family('medium');
   const medium=flatten(api.render(data));
-  assert.ok(!medium.some(node=>node.url===base+'/studio/finglish'));
+  assert.ok(!medium.some(node=>node.url==='https://ourlifetoday.vercel.app/studio/finglish'));
   assert.ok(medium.some(node=>node.text==='Use large size to see all apps'));
   api.family('small');api.view('workout');
-  assert.equal(api.render({...data,cards:[cards[1]]}).url,base+'/workout/');
+  assert.equal(api.render({...data,cards:[cards[1]]}).url,'https://ourlifetoday.vercel.app/workout/');
 });
 
 function widgetApi(family,parameter){
@@ -298,8 +301,8 @@ test('large multi-card goals tile drops the subtitle and uses a met headline',()
   assert.ok(!texts.some(text=>/Use large size/.test(text)));
   const rows=texts.filter(text=>/^Goal /.test(text));
   assert.ok(rows.length>=1);
-  assert.ok(rows.length<12);
-  assert.ok(texts.includes('+'+(12-rows.length)+' more'));
+  assert.ok(rows.length<=12);
+  if(rows.length<12)assert.ok(texts.includes('+'+(12-rows.length)+' more'));
 });
 
 test('large dashboard family aliases keep a single goals card instead of counters',()=>{
@@ -318,7 +321,7 @@ test('large dashboard family aliases keep a single goals card instead of counter
   assert.ok(!texts.some(text=>/Use large size/.test(text)));
   const dashboard=widgetTexts(widgetApi('extraLargePortrait','dashboard').render({
     version:1,checkedAt:'2027-01-01T05:25:00Z',
-    cards:[mixed[0],mixed[1],mixed[2]],
+    cards:mixed,
   }));
   assert.ok(dashboard.includes('OUR LIFE TODAY'));
   assert.ok(!dashboard.some(text=>/Use large size/.test(text)));

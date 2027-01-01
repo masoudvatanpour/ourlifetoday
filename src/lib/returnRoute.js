@@ -14,6 +14,9 @@ export function returnRoute(path) {
   if (path === '/benefits' || path === '/benefits/') return '/benefits';
   if (path === '/counters' || path === '/counters/') return '/counters';
   if (path === '/2027-goals' || path === '/2027-goals/') return '/2027-goals';
+  if (/^\/2027-goals\/?\?goal=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(path)) {
+    return '/2027-goals?goal=' + path.slice(path.indexOf('goal=') + 5);
+  }
   if (path === '/library' || path === '/library/') return '/library';
   if (['/family-books','/family-books/','/studio/family-books','/studio/family-books/'].includes(path)) return '/studio/family-books';
   if (path === '/studio/classic-stories' || path === '/studio/classic-stories/') return '/studio/classic-stories';
