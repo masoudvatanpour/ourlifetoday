@@ -597,38 +597,7 @@ export function scorecardCategory(goal) {
   return SCORECARD_CATEGORIES.find(category => category.id === 'personal');
 }
 
-export function scorecardGroups(rows) {
-  const order = new Map(SCORECARD_CATEGORIES.map((category, index) => [category.id, index]));
-  const groups = new Map();
-  for (const row of rows || []) {
-    const category = scorecardCategory(row.goal);
-    if (!groups.has(category.id)) groups.set(category.id, { category, rows: [] });
-    groups.get(category.id).rows.push(row);
-  }
-  return [...groups.values()]
-    .map(group => ({
-      ...group,
-      score: group.rows.length
-        ? Math.round(group.rows.reduce((sum, row) => sum + row.progress.ratio, 0) / group.rows.length * 100)
-        : 0,
-      met: group.rows.filter(row => row.progress.met).length,
-    }))
-    .sort((a, b) => order.get(a.category.id) - order.get(b.category.id));
-}
-
 export function visibleScorecardGoals(goals, hiddenIds) {
   const hidden = hiddenIds instanceof Set ? hiddenIds : new Set(hiddenIds || []);
   return (goals || []).filter(goal => !goal.archived_at && !hidden.has(goal.id));
-}
-
-
-export function goalMetaLine(goal, progress, streak = 0) {
-  if (goal.cadence === 'milestone') {
-    return goalTargetLabel(goal) + ' · ' + progress.done + '/' + progress.target + (progress.met ? ' · Met' : '');
-  }
-  const parts = [goalTargetLabel(goal), String(progress.pace || '').toLowerCase()];
-  if (goal.cadence === 'daily') parts.push('today ' + progress.current.done + '/' + progress.current.target);
-  else if (goal.cadence !== 'yearly') parts.push(progress.current.label + ' ' + progress.current.done + '/' + progress.current.target);
-  if (goal.cadence === 'daily' && streak) parts.push('streak ' + streak);
-  return parts.filter(Boolean).join(' · ');
 }

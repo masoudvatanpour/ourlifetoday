@@ -68,6 +68,7 @@ test('yearly goals stay owner-scoped, log atomically, and reject another account
   assert.deepEqual(await query('select id from public.yearly_goals'), []);
   assert.deepEqual(await query(`update public.yearly_goals set scorecard_hidden=false where id=$1 returning id`, [id]), []);
   await assert.rejects(query(`select public.log_yearly_goal($1,'2026-12-31',null)`, [id]), /Goal unavailable|row-level security|violates/);
+  assert.deepEqual(await query('delete from public.yearly_goals where id=$1 returning id', [id]), []);
   await session(alice);
   const logId = (await query('select id from public.yearly_goal_logs'))[0].id;
   assert.equal((await query('select public.undo_yearly_goal_log($1) as id', [logId]))[0].id, logId);
@@ -106,6 +107,12 @@ test('yearly goals stay owner-scoped, log atomically, and reject another account
   await query(`select public.set_yearly_goal_completed($1, true)`, [switchId]);
   await query(`update public.yearly_goals set cadence='weekly' where id=$1`, [switchId]);
   assert.equal((await query('select completed_at from public.yearly_goals where id=$1', [switchId]))[0].completed_at, null);
+
+  // Permanently removing a goal cascades to its own logs only. Archive above retained them.
+  await query("select public.log_yearly_goal($1,'2026-12-31',null)", [weeklyId]);
+  assert.deepEqual(await query('delete from public.yearly_goals where id=$1 returning id', [weeklyId]), [{ id: weeklyId }]);
+  assert.deepEqual(await query('select goal_id from public.yearly_goal_logs'), [{ goal_id: mileId }]);
+  assert.deepEqual(await query('delete from public.yearly_goals where id=$1 returning id', [weeklyId]), []);
 
   await session(bob);
   await assert.rejects(query(`select public.set_yearly_goal_completed($1, true)`, [mileId]), /Goal unavailable|row-level security|violates/);

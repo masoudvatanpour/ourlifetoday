@@ -138,7 +138,7 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
   const training = resources.workout.value;
   const canUseDaybook = user && !sessionLoading && !sessionError &&
     (daybook ? resources.studio.value : studio)?.some(app=>app.href==='/studio/mira');
-  const { personalApps, publicApps, familyApps, studioApps, adminApps } = prioritizePersonalApps({ training, studio, signedIn: !!user });
+  const { personalApps, familyApps, studioApps, adminApps } = prioritizePersonalApps({ training, studio, signedIn: !!user });
   const current = category === 'Studio' && !studioApps.length ? 'All apps' : category;
   const summary = directoryStatus(resources,online);
 
@@ -157,12 +157,12 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
       setSaving(false);
     }
   }
-  const filters = [['All apps', LayoutGrid], ['Public', Sparkles], ['My apps', House], ['Kids & family', Gamepad2]];
+  const filters = [['All apps', LayoutGrid], ['My apps', House], ['Kids & family', Gamepad2]];
   if (studioApps.length) filters.push(['Studio', PanelsTopLeft]);
   const groups = [
     ...(user
-      ? [{ title: 'My apps', apps: personalApps }, { title: 'Public', apps: publicApps }, { title: 'Kids & family', apps: familyApps }]
-      : [{ title: 'Public', apps: publicApps }, { title: 'Kids & family', apps: familyApps }, { title: 'My apps', apps: personalApps }]),
+      ? [{ title: 'My apps', apps: personalApps }, { title: 'Kids & family', apps: familyApps }]
+      : [{ title: 'Kids & family', apps: familyApps }, { title: 'My apps', apps: personalApps }]),
     { title: 'Studio', apps: studioApps },
   ];
   const initialChecksPending = !!user && ['studio','workout'].some(key =>
