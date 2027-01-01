@@ -1,6 +1,6 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.103.3';
 import {identity,memberToken} from '../olt-pushpress/member.js';
-import {interpret,crossFitTypes,scopedRows,roundsReview,confirmRounds,scoreForm} from './score.js';
+import {confirmedScore,clarification,interpret,crossFitTypes,scopedRows,roundsReview,confirmRounds,scoreForm} from './score.js';
 
 const db=createClient(Deno.env.get('SUPABASE_URL'),Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'),{auth:{persistSession:false,autoRefreshToken:false}});
 const query={
@@ -21,12 +21,13 @@ Deno.serve(async req=>{
   if(req.method!=='POST')throw Error();
   const {data:{user}}=await db.auth.getUser(req.headers.get('authorization')?.replace(/^Bearer /,'')||'invalid');
   if(!user||user.is_anonymous)throw Error();
-  const {date:d,input,division,requestId,op,roundsChoice}=await req.json();
-  if(!['read','log'].includes(op)||!/^\d{4}-\d\d-\d\d$/.test(d)||!(Math.abs(Date.parse(d)-Date.now())<9*86400000)||typeof input!=='string'||input.length>1200||!requestId)throw Error();
+  const {date:d,input,division,requestId,op,roundsChoice,answer}=await req.json();
+  if(!['read','log','manual'].includes(op)||!/^\d{4}-\d\d-\d\d$/.test(d)||!(Math.abs(Date.parse(d)-Date.now())<9*86400000)||typeof input!=='string'||input.length>1200||!requestId)throw Error();
   const {data:r}=await db.rpc('olt_pushpress_credential',{operation:'resolve',actor:user.id,run_id:null,candidate:null});
   const token=r?.source==='environment'?memberToken(Deno.env.get('PUSHPRESS_JWT')):r?.credential;
   identity(token);
-  const fingerprint=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token))),b=>b.toString(16).padStart(2,'0')).join('');
+  const digest=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),b=>b.toString(16).padStart(2,'0')).join('');
+  const fingerprint=await digest(token);
   gate=async action=>(await db.rpc('olt_score_gate',{actor:user.id,request_id_arg:requestId,fingerprint,action,n:calls})).data===true;
   if(Deno.env.get('PUSHPRESS_POLICY_CONFIRMED')?.trim().toLowerCase()!=='yes'||Deno.env.get('PUSHPRESS_PERMISSION')?.trim().toLowerCase()!=='reserve')throw Error();
   message='Score access disabled, busy or daily limit reached.';
@@ -67,34 +68,34 @@ Deno.serve(async req=>{
    }catch{return 'Daily history sync failed. Use Check scores.'}
   }
   const before=await read();
-  if(op==='read'){outcome='read';return reply({results:before,error:await remember(before)})}
+  const revision=await digest(JSON.stringify([d,parts.map(p=>p.ref),form]));
+  if(op==='read'){outcome='read';return reply({results:before,revision,error:await remember(before)})}
   let rows;
   try{
-   rows=roundsChoice===undefined
+   if(op==='manual'){
+    if(answer?.revision!==revision)throw Error('choice');
+    rows=confirmedScore(form,answer,input);
+   }else rows=roundsChoice===undefined
     ?scopedRows(await interpret(parts,input,division,Deno.env.get('OPENAI_API_KEY')),parts,input)
     :confirmRounds(parts,input,division,roundsChoice);
   }catch(e){
-   if(e.message==='rounds')return reply({results:before,error:'Enter rounds and extra reps together, like 5 + 12. Nothing sent.'});
-   if(e.message==='choice')return reply({results:before,error:'That workout option changed. Review the date and try Log again. Nothing sent.'});
-   const review=roundsChoice===undefined?roundsReview(parts,input,division):null;
+   if(e.message==='fields')return reply({results:before,revision,error:'Check the numbers and division for this workout. Nothing sent.'});
+   if(e.message==='choice')return reply({results:before,revision,error:'That workout option changed. Review the date and try Log again. Nothing sent.'});
+   const review=roundsChoice===undefined&&['clarify','equipment','weight','ai'].includes(e.message)?roundsReview(parts,input,division):null;
    if(review){
     const choices=review.options.filter(o=>!before[o.index].scores.length).map(o=>o.label);
-    if(!choices.length)return reply({results:before,error:'PushPress already has your score. Nothing sent.'});
+    if(!choices.length)return reply({results:before,revision,error:'PushPress already has your score. Nothing sent.'});
     const error=review.note
      ?'Keep the equipment details in the metcon notes? For a separate lift, enter reps × weight instead.'
      :review.lift?'Confirm the metcon and separate lift ('+review.lift+').':'Confirm your metcon.';
-    return reply({results:before,error,review:{score:review.score,division:review.division,choices}});
+    return reply({results:before,revision,error,review:{score:review.score,division:review.division,choices}});
    }
-   if(e.message==='equipment')return reply({results:before,error:'I found the weight but couldn’t match a set. Enter reps × weight or add a metcon score to keep the details as notes. Nothing sent.'});
-   const error=e.message==='clarify'
-    ?'Check the score type and workout name. For a separate lift, enter reps × weight. Nothing sent.'
-    :'Could not interpret this result. Nothing sent.';
-   return reply({results:before,error});
+   return reply({results:before,revision,...clarification(form,input,e.message)});
   }
   const expected=[];
   const matches=(s,row)=>{
    const actual=s?.sets?.length?s.sets:[s];
-   return s?.athleteComment?.replace(/\r\n/g,"\n")===row.comment.replace(/\r\n/g,"\n")&&
+   return (s?.athleteComment??'').replace(/\r\n/g,"\n")===row.comment.replace(/\r\n/g,"\n")&&
     s.division===row.division&&actual.length===row.sets.length&&
     row.sets.every((v,j)=>v.primaryScore===actual[j].primaryScore&&v.secondaryScore===actual[j].secondaryScore);
   };

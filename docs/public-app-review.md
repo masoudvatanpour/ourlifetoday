@@ -1276,3 +1276,30 @@ Reviewed the owner-only Log form on `/workout/`. No change to directory, sign-in
 ### 1 January 2027 — Cookbook tab in Meal Planner
 
 Affected: Meal Planner (`/studio/meal-planner`, existing Studio/catalog gate unchanged) plus three generic generated food images embedded in the Meal Planner bundle. Reassessed checks 1–20: (1–9) no new collection, storage, trackers, embeds or recipients; chapter text is generic, saved-post recipes paraphrased with attribution and outbound links only (no automatic third-party requests); personal notes read from new owner-RLS `cookbook_notes` table, never in repo/bundle, and the tab degrades to an empty-notes message before the migration is applied. (10–14) semantic article/heading/list structure, alt text on hero images, existing Meal Planner contrast/focus styles, native tab buttons. (15–17) no reviews, claims, purchases or business details added. (18) hero images are AI-generated for this app; recipe text paraphrased with source attribution. (19–20) no audience broadening; signed-out users still hit the existing Meal Planner gate. Verify signed-in notes read after migration; physical iOS/screen reader unverified.
+
+### 1 January 2027 · Today’s Workout score entry
+
+The affected surface is the private Workout log and its authenticated score function. The public static shell contains form markup and no account data. Directory, sign-in, deep link routing and other apps are unchanged.
+
+| Check | Workout |
+|---|---|
+| 1 Privacy | Observed. The form names OpenAI and PushPress before entry is submitted. Verify provider retention notices. |
+| 2 Terms | Verify gym service terms if the audience changes. |
+| 3 Storage | Observed. No new browser storage. Existing score history and account deletion rules continue. |
+| 4 Consent | Observed. No new cookies or advertising. |
+| 5 Refunds | N/A. No purchase. |
+| 6 Form | Observed. Explicit Log invokes interpretation. Check scores and direct entry skip inference. |
+| 7 Minimization | Observed. Allowlisted form metadata, entry and selected division only. Synthetic tests exclude prior scores and provider identifiers. |
+| 8 Tracking | Observed. No new tracking or entry logging. |
+| 9 Providers | Observed. Existing server integrations only. Model has no tools. |
+| 10 Accessibility | Verify real mobile screen reader focus and reflow. Missing finish time receives a labelled input and status. |
+| 11 Alternatives | N/A. No added media. |
+| 12 Contrast | Verify rendered controls and native focus in light and dark environments. |
+| 13 Keyboard | Observed native inputs, buttons and disclosure. Verify physical keyboard and iOS. |
+| 14 Labels | Observed. Division, numeric fields, units and per-workout submission are named. |
+| 15 Reviews | N/A. No endorsements. |
+| 16 Claims | Observed. Success requires matching provider readback. Uncertain writes are never retried automatically. |
+| 17 Business | Verify existing operator and contact disclosures. |
+| 18 Rights | N/A. No new assets or third-party libraries. |
+| 19 Jurisdiction | Verify health-data obligations before broadening access. |
+| 20 Other | Observed. Synthetic signed-out denial, changed-form rejection, no overwrite, no unverified success. Verify live provider behavior separately. |

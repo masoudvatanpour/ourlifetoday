@@ -19,7 +19,7 @@ test('interpretation strips provider references and prior scores',async t=>{
  const {interpret}=await import('../supabase/functions/olt-score/score.js');
  t.mock.method(globalThis,'fetch',async (_,options)=>{
   assert.doesNotMatch(options.body,/private-marker/);
-  return Response.json({choices:[{message:{content:JSON.stringify({unclear:false,modified:false,rows:[{index:0,sets:[[7,15]]}]})}}]});
+  return Response.json({choices:[{message:{content:JSON.stringify({missing:'none',modified:false,rows:[{index:0,sets:[{minutes:7,seconds:15}]}]})}}]});
  });
  const [row]=await interpret([{...parts[1],ref:'private-marker',scores:['private-marker']}],'7:15','scaled','private-marker');
  assert.equal(row.division,'Scaled');
