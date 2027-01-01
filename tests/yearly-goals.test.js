@@ -1,13 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { PDFDocument } from 'pdf-lib';
+import { scorecardPdf } from '../src/lib/yearlyGoalsPdf.js';
 import { returnRoute } from '../src/lib/returnRoute.js';
 import { sections } from '../src/lib/apps.js';
 import {
   CADENCES, DEFAULT_YEAR, currentStreak, dailyDayStats, expectedByDate, goalProgress, goalTargetLabel,
   isoWeekStart, mergeYearChoices, overallScore, paceStatus, paceTolerance, periodHits, periodsInYear,
   progressFromDone, resolvePendingLog, scorecardCategory, groupGoalsByArea, shouldClearFailedLoads,
-  topWidgetGoals, visibleScorecardGoals, widgetYear, yearChoices,
+  topWidgetGoals, visibleScorecardGoals, goalScorecard, widgetYear, yearChoices,
   yearLogBounds, yearlyLoggingOpen, yearlyTarget, yearlyToday, yearSummary, validateGoalInput,
 } from '../src/lib/yearlyGoals.js';
 
@@ -106,10 +108,6 @@ test('2027 Goals is a public listing with a signed-in own-account route', () => 
   const directory = readFileSync(new URL('../src/pages/AllApps.jsx', import.meta.url), 'utf8');
   assert.doesNotMatch(directory, /['"]Public['"]|publicApps/);
   assert.match(directory, /app\.href === '\/2027-goals'/);
-  const page = readFileSync(new URL('../src/pages/YearlyGoals.jsx', import.meta.url), 'utf8');
-  // Category art appears once per goal row, never in the category header.
-  assert.equal(page.match(/<CategoryArt/g).length, 1);
-  assert.doesNotMatch(page, /yg-score-chips/);
 });
 
 test('year log bounds, year choices, pending resolve and failed-load recovery stay behavioral', () => {
@@ -247,12 +245,56 @@ test('scorecard categories use goal meaning, not generic emoji, and hidden goals
   assert.equal(summary.score.score, 0);
 });
 
-test('goal removal is an explicit edit-only confirmation and the scorecard has no row actions', () => {
+test('the scorecard and its exports use only visible goals for the selected year, in My goals order', () => {
+  const base = { year: 2027, cadence: 'milestone', period_target: 2, area: 'Health' };
+  const goals = [
+    { ...base, id: 'a', title: 'Practice', area: 'Arts', completed_at: '2027-01-01' },
+    { ...base, id: 'b', title: 'Walk', note: 'private' },
+    { ...base, id: 'c', title: 'Visit', area: 'Family', cadence: 'yearly' },
+    { ...base, id: 'd', title: 'Hidden', area: 'Hidden area' },
+    { ...base, id: 'e', title: 'Archived', archived_at: '2027-01-01' },
+    { ...base, id: 'f', title: 'Next year', year: 2028 },
+  ];
+  const logs = { b: [{ logged_on: '2027-01-01', note: 'private log' }] };
+  const card = goalScorecard(goals, new Set(['d']), logs, '2027-01-02', 2027);
+  assert.equal(card.year, 2027);
+  assert.deepEqual(card.rows, [
+    { title: 'Visit', area: 'Family', percent: 0, count: '0 / 2', status: 'On pace' },
+    { title: 'Walk', area: 'Health', percent: 50, count: '1 / 2', status: '' },
+    { title: 'Practice', area: 'Arts', percent: 100, count: 'Marked complete', status: '' },
+  ]);
+  assert.equal(card.score.score, 50);
+  assert.equal(card.score.total, 3);
+  assert.equal(card.score.met, 1);
+  assert.equal(goalScorecard(goals, ['a', 'b', 'c', 'd'], logs, '2027-01-02', 2027).score.total, 0);
+});
+
+test('Save PDF produces a real single page for eight goals and paginates longer lists', async () => {
+  const goals = Array.from({ length: 12 }, (_, i) => ({
+    year: 2027, id: String(i), title: 'Goal ' + i, area: 'Custom area', cadence: 'yearly', period_target: 10,
+  }));
+  goals[0].title = 'W'.repeat(90);
+  for (const [count, pages] of [[8, 1], [12, 2]]) {
+    const bytes = await scorecardPdf(goalScorecard(goals.slice(0, count), [], {}, '2027-05-01', 2027));
+    assert.equal(Buffer.from(bytes.subarray(0, 5)).toString(), '%PDF-');
+    const pdf = await PDFDocument.load(bytes);
+    assert.equal(pdf.getTitle(), '2027 Goals');
+    assert.equal(pdf.getPageCount(), pages);
+  }
+});
+
+test('goal removal is an explicit edit-only confirmation and the scorecard is one read-only list', () => {
   const page = readFileSync(new URL('../src/pages/YearlyGoals.jsx', import.meta.url), 'utf8');
   const editor = readFileSync(new URL('../src/pages/YearlyGoalEditor.jsx', import.meta.url), 'utf8');
   assert.doesNotMatch(page, /<X\b|yg-hide|Delete goal/);
   assert.match(editor, /goal && <>[\s\S]*confirmDelete\(true\)[\s\S]*Delete goal/);
   assert.match(editor, /confirming \?[\s\S]*Keep goal[\s\S]*onDelete\(goal\)[\s\S]*Delete permanently/);
   assert.match(page, /\.delete\(\)\.eq\('id', goal.id\)\.select\('id'\)\.single\(\)/);
-  assert.match(page, /scorecard \? visibleScorecardGoals\(active, hiddenIds\) : active/);
+  const list = page.slice(page.indexOf('function ScorecardList('), page.indexOf('function Overview('));
+  assert.equal(list.match(/<CategoryArt/g).length, 1);
+  assert.match(list, /<h2>\{row.title\}<\/h2>\s*<span [^>]*>\{row.area\}<\/span>/);
+  assert.doesNotMatch(list, /<button|<section|yg-group/);
+  assert.match(page, /goalScorecard\(goals, hiddenIds, logsByGoal, today, year\)/);
+  assert.match(page, /download=\{card.year \+ '-Goals.pdf'\}/);
+  assert.doesNotMatch(page, /window\.print\(/);
 });
