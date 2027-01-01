@@ -9,7 +9,7 @@ import {
   CADENCES, DEFAULT_YEAR, currentStreak, dailyDayStats, expectedByDate, goalProgress, goalTargetLabel,
   isoWeekStart, mergeYearChoices, overallScore, paceStatus, paceTolerance, periodHits, periodsInYear,
   progressFromDone, resolvePendingLog, scorecardCategory, groupGoalsByArea, shouldClearFailedLoads,
-  goalArtId, normalizeArea, oneTimeMilestone, oneTimeMilestoneLabel, topWidgetGoals, visibleScorecardGoals, goalScorecard, widgetYear, yearChoices,
+  goalArtId, normalizeArea, oneTimeGoal, oneTimeMilestone, oneTimeMilestoneLabel, topWidgetGoals, visibleScorecardGoals, goalScorecard, widgetYear, yearChoices,
   yearLogBounds, yearlyLoggingOpen, yearlyTarget, yearlyToday, yearSummary, validateGoalInput,
 } from '../src/lib/yearlyGoals.js';
 
@@ -319,6 +319,9 @@ test('one-time By year end goals use Done and Not done instead of a count', () =
   const goal = { id: 'once', title: 'Run a marathon', area: 'Health', cadence: 'milestone', period_target: 1, year: 2027, archived_at: null, completed_at: null };
   assert.equal(oneTimeMilestone(goal), true);
   assert.equal(oneTimeMilestone({ ...goal, period_target: 20 }), false);
+  assert.equal(oneTimeGoal({ cadence: 'yearly', period_target: 1, year: 2027 }), true);
+  assert.equal(oneTimeGoal({ cadence: 'daily', period_target: 1, year: 2027 }), false);
+  assert.equal(goalScorecard([{ id: 'y', title: 'Deadlift', area: 'Health', cadence: 'yearly', period_target: 1, year: 2027 }], [], {}, '2027-06-01', 2027).rows[0].count, 'Not done');
   assert.equal(oneTimeMilestoneLabel(goalProgress(goal, [], '2027-06-01')), 'Not done');
   assert.equal(oneTimeMilestoneLabel(goalProgress({ ...goal, completed_at: '2027-06-01T18:00:00Z' }, [], '2027-06-01')), 'Done');
   assert.equal(oneTimeMilestoneLabel(goalProgress(goal, [{ logged_on: '2027-06-01' }], '2027-06-01')), 'Done');

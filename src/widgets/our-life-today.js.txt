@@ -136,68 +136,81 @@ function goalUrl(item){
 function paceTint(pace){
   return pace==="Ahead"?"#9FD3FF":pace==="Behind"?"#FFB38A":"#B7E39A";
 }
+function goalColumns(inner){
+  const meter=76,pill=58,gap=6,pad=20;
+  const name=Math.max(72,inner-pad-meter-pill-gap*2);
+  return {name,meter,pill,gap,row:name+gap+meter+gap+pill};
+}
+function goalRowBudget(available,count){
+  const prefer=26,min=24;
+  if(count>0&&count*min<=available)return {shown:count,rowH:Math.max(min,Math.floor(available/count)),more:0};
+  const shown=Math.max(1,Math.floor(available/prefer)),fit=Math.min(count,shown);
+  return {shown:fit,rowH:prefer,more:Math.max(0,count-fit)};
+}
 function goalsTile(parent,card,width,height){
   const s=tile(parent,width,height,card.route,"#2C4A3B");
-  const head=s.addStack();head.centerAlignContent();
+  const cols=goalColumns(width);
+  const head=s.addStack();head.centerAlignContent();head.size=new Size(cols.row,32);
   const titles=head.addStack();titles.layoutVertically();
   label(titles,"YEARLY GOALS",9,"bold",color("#FFD58A"),1);
   label(titles,card.headline||"No yearly goals",16,"bold",white,1);
   head.addSpacer();
-  if(card.summary)label(head,card.summary,9,"regular",muted,1);
-  s.addSpacer(6);
+  if(card.summary){const sum=label(head,card.summary,9,"regular",muted,1);sum.lineLimit=1;}
+  s.addSpacer(4);
   const rows=Array.isArray(card.rows)?card.rows:[];
-  let font=12,gap=4,rowH=28;
-  const fit=()=>Math.max(1,Math.floor((height-52)/(rowH+gap)));
-  while(rows.length>fit()&&font>9){font-=1;rowH-=2;gap=Math.max(2,gap-1);}
-  const shown=rows.slice(0,fit());
-  for(const item of shown){
-    const row=s.addStack();row.layoutHorizontally();row.centerAlignContent();row.url=goalUrl(item);
-    const name=row.addStack();name.layoutVertically();
-    label(name,item.label,font,"semibold",white,1);
-    if(item.cadence)label(name,item.cadence,8,"regular",muted,1);
-    row.addSpacer(6);
-    if(item.once){
-      try{const symbol=SFSymbol.named(item.met?"checkmark.circle.fill":"circle");if(symbol){const image=row.addImage(symbol.image);image.imageSize=new Size(12,12);image.tintColor=item.met?color("#B7E39A"):muted;row.addSpacer(4);}}catch{}
-      label(row,item.met?"Done":"To do",9,"semibold",item.met?color("#B7E39A"):muted,1);
+  const budget=goalRowBudget(Math.max(26,height-48),rows.length);
+  const shown=rows.slice(0,budget.shown);
+  shown.forEach((item,index)=>{
+    if(index){const line=s.addStack();line.size=new Size(cols.row,1);line.backgroundColor=color("#3E5C4E");}
+    const row=s.addStack();row.layoutHorizontally();row.centerAlignContent();row.size=new Size(cols.row,budget.rowH-1);row.url=goalUrl(item);
+    const name=row.addStack();name.layoutVertically();name.size=new Size(cols.name,budget.rowH-2);
+    const title=label(name,item.label,12,"semibold",white,1);title.lineLimit=1;title.minimumScaleFactor=.7;
+    if(item.cadence){const sub=label(name,item.cadence,9,"regular",muted,1);sub.lineLimit=1;}
+    row.addSpacer(cols.gap);
+    if(item.once||item.target===1){
+      const end=row.addStack();end.layoutHorizontally();end.centerAlignContent();end.size=new Size(cols.meter+cols.gap+cols.pill,budget.rowH-2);
+      end.addSpacer();
+      try{const symbol=SFSymbol.named(item.met?"checkmark.circle.fill":"circle");if(symbol){const image=end.addImage(symbol.image);image.imageSize=new Size(12,12);image.tintColor=item.met?color("#B7E39A"):muted;end.addSpacer(4);}}catch{}
+      label(end,item.met?"Done":"To do",9,"semibold",item.met?color("#B7E39A"):muted,1);
     }else{
-      const meter=row.addStack();meter.layoutVertically();meter.size=new Size(72,rowH);
-      const track=meter.addStack();track.size=new Size(72,5);track.backgroundColor=color("#3E5C4E");track.cornerRadius=2;
-      const fill=track.addStack();fill.size=new Size(Math.max(2,Math.round(72*Math.min(1,Number(item.ratio)||0))),5);
-      fill.backgroundColor=color("#B7E39A");fill.cornerRadius=2;
-      const count=String(item.done??"")+" / "+Number(item.target||0).toLocaleString("en-US");
-      const num=label(meter,item.target?count:item.value,9,"regular",muted,1);num.rightAlignText?.();
-      row.addSpacer(6);
-      if(item.pace){
-        const pill=row.addStack();pill.backgroundColor=color(paceTint(item.pace));pill.cornerRadius=8;pill.setPadding(2,5,2,5);
-        label(pill,item.pace,8,"bold",color("#1F3B2E"),1);
-      }
+      const meter=row.addStack();meter.layoutVertically();meter.size=new Size(cols.meter,budget.rowH-2);
+      const track=meter.addStack();track.size=new Size(cols.meter,5);track.backgroundColor=color("#3E5C4E");track.cornerRadius=2;
+      const ratio=Math.min(1,Number(item.ratio)||0);
+      if(ratio>0){const fill=track.addStack();fill.size=new Size(Math.max(1,Math.round(cols.meter*ratio)),5);fill.backgroundColor=color("#B7E39A");fill.cornerRadius=2;}
+      const count=String(item.done??0)+" / "+Number(item.target||0).toLocaleString("en-US");
+      const num=label(meter,count,9,"regular",muted,1);num.lineLimit=1;num.rightAlignText?.();
+      row.addSpacer(cols.gap);
+      const pill=row.addStack();pill.layoutHorizontally();pill.centerAlignContent();pill.size=new Size(cols.pill,18);
+      if(item.pace){pill.backgroundColor=color(paceTint(item.pace));pill.cornerRadius=8;pill.addSpacer();label(pill,item.pace,8,"bold",color("#1F3B2E"),1);pill.addSpacer();}
     }
-    s.addSpacer(gap);
-  }
-  const more=Math.max(0,rows.length-shown.length);
-  if(more)label(s,"+"+more+" more",9,"regular",muted,1);
-  s.addSpacer();return s;
+  });
+  if(budget.more)label(s,"+"+budget.more+" more",9,"regular",muted,1);
+  return s;
 }
 function homeCanvas(){
-  let shortSide=390,longSide=844;
-  try{const screen=Device.screenSize();shortSide=Math.min(screen.width,screen.height);longSide=Math.max(screen.width,screen.height);}catch{}
-  const tall=rawFamily==="extraLargePortrait"||rawFamily==="extraLarge";
-  return {width:Math.max(300,Math.min(370,Math.floor(shortSide-24))),
-    height:tall?Math.max(520,Math.min(680,Math.floor(longSide*.72))):Math.max(330,Math.min(400,Math.floor(longSide*.42)))};
+  let shortSide=390;
+  try{const screen=Device.screenSize();shortSide=Math.min(screen.width,screen.height);}catch{}
+  // Large widget sizes on common iPhones. Content width subtracts the widget padding.
+  const sizes=[[375,329,345],[390,338,354],[393,348,364],[414,360,376],[430,364,382]];
+  let width=338,height=354;
+  for(const [screen,w,h] of sizes)if(shortSide+1>=screen){width=w;height=h;}
+  if(rawFamily==="extraLarge"||rawFamily==="extraLargePortrait")height=Math.round(height*1.55);
+  return {width:width-28,height:height-25};
 }
 function dashboard(parent,cards){
   const byRoute=Object.fromEntries(cards.map(card=>[card.route,card]));
   const counters=byRoute["/counters"]||cards[0],reminders=byRoute["/parent/reminders"]||cards[2],library=byRoute["/library"];
   const workout=byRoute["/workout/"]||cards[1],goals=byRoute["/2027-goals"];
   const {width,height}=homeCanvas(),leftWidth=Math.floor((width-tileGap)*.48),rightWidth=width-tileGap-leftWidth;
-  const topHeight=Math.floor(height*.42),stackGap=6,tileH=Math.floor((topHeight-stackGap*2)/3);
-  const row=centeredRow(parent),left=row.addStack();left.layoutVertically();
+  const topHeight=Math.min(118,Math.floor(height*.34)),stackGap=5,tileH=Math.floor((topHeight-stackGap*2)/3);
+  const row=parent.addStack();row.layoutHorizontally();row.topAlignContent();
+  const left=row.addStack();left.layoutVertically();
   compactTile(left,counters,leftWidth,tileH);left.addSpacer(stackGap);
   compactTile(left,reminders,leftWidth,tileH);left.addSpacer(stackGap);
   compactTile(left,library||{title:"Library",route:"/library",headline:"Open Library",color:"#B8D8FF"},leftWidth,tileH);
   row.addSpacer(tileGap);tallWorkoutTile(row,workout,rightWidth,topHeight);
   parent.addSpacer(tileGap);
-  if(goals)goalsTile(parent,goals,width,Math.max(140,height-topHeight-tileGap));
+  if(goals)goalsTile(parent,goals,width,Math.max(160,height-topHeight-22));
 }
 function largeGrid(parent,cards){
   // Custom parameters retain their chosen order and never add shortcut tiles.
@@ -228,7 +241,7 @@ function render(data){
   if(multi&&family==="large"){
     const h=w.addStack();h.centerAlignContent();
     label(h,"OUR LIFE TODAY",11,"bold",color("#CDEE9B"));h.addSpacer();
-    const df=new DateFormatter();df.dateFormat="EEE, MMM d";label(h,df.string(new Date(data.checkedAt)),10,"regular",muted);w.addSpacer(9);
+    const df=new DateFormatter();df.dateFormat="EEE, MMM d";label(h,df.string(new Date(data.checkedAt)),10,"regular",muted);w.addSpacer(6);
     if(view==="dashboard")dashboard(w,cards);
     else largeGrid(w,cards);
   }else if(multi&&family==="medium"){

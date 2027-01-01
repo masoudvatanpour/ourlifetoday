@@ -445,6 +445,10 @@ export function oneTimeMilestone(goal) {
   return goal?.cadence === 'milestone' && Number(goal.period_target) === 1;
 }
 
+export function oneTimeGoal(goal) {
+  return Boolean(goal) && yearlyTarget(goal) === 1;
+}
+
 export function oneTimeMilestoneLabel(progress) {
   return progress?.met ? 'Done' : 'Not done';
 }
@@ -655,7 +659,7 @@ export function goalScorecard(goals, hiddenIds, logsByGoal, todayKey, year) {
     const progress = goalProgress(goal, logsByGoal[goal.id] || [], todayKey);
     const marked = progress.completed && progress.done < progress.target;
     const shown = Math.min(progress.done, progress.target);
-    const once = oneTimeMilestone(goal);
+    const once = oneTimeGoal(goal);
     return {
       title: goal.title,
       area: normalizeArea(goal.area),
