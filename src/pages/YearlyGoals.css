@@ -4,7 +4,7 @@
   padding-top: clamp(16px, 3vw, 32px);
   font-variant-numeric: tabular-nums;
 }
-.yg-page button, .yg-page summary { min-height: 44px; touch-action: manipulation; }
+.yg-page button, .yg-page summary, .yg-overview a { min-height: 44px; touch-action: manipulation; }
 .yg-page button:disabled { opacity: .6; }
 .yg-toolbar, .yg-overview, .yg-title, .yg-form header, .yg-manage,
 .yg-history li, .yg-archive li {
@@ -73,7 +73,7 @@
   letter-spacing: -.04em;
 }
 .yg-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.yg-overview button, .yg-mark, .yg-plus, .yg-edit, .yg-manage button {
+.yg-overview :is(button, a), .yg-mark, .yg-plus, .yg-edit, .yg-manage button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -82,9 +82,9 @@
   font-weight: 700;
   font-size: .9rem;
 }
-.yg-overview button { background: var(--lime); color: #113c2f; padding: 0 14px; }
-.yg-overview button + button { color: white; background: #ffffff15; border: 1px solid #ffffff85; }
-.yg-overview button:focus-visible { outline-color: var(--lime); }
+.yg-overview :is(button, a) { background: var(--lime); color: #113c2f; padding: 0 14px; }
+.yg-overview button + :is(button, a) { color: white; background: #ffffff15; border: 1px solid #ffffff85; }
+.yg-overview :is(button, a):focus-visible { outline-color: var(--lime); }
 .yg-ring {
   width: clamp(5.5rem, 24vw, 7rem);
   flex: none;
@@ -128,7 +128,7 @@
 .yg-art-music, .yg-art-learning { background: #e9e4fd; }
 .yg-art-family, .yg-art-home { background: #fff1d0; }
 .yg-title { grid-area: title; gap: 2px; }
-.yg-title h3 { min-width: 0; font-size: 1.0625rem; font-weight: 700; line-height: 1.3; letter-spacing: -.02em; }
+.yg-title :is(h2, h3) { font-family: var(--font-body); min-width: 0; font-size: 1.0625rem; font-weight: 700; line-height: 1.3; letter-spacing: -.02em; }
 .yg-edit { flex: 0 0 44px; margin: -10px -5px -10px 0; color: var(--muted); }
 .yg-details { grid-area: detail; }
 .yg-progress { height: 6px; border-radius: var(--radius-pill); background: #e6ece8; }
@@ -151,7 +151,37 @@
 .yg-plus { min-width: 48px; font-size: 1.0625rem; color: var(--green); background: #e4f2e9; }
 .yg-mark { background: var(--green); color: white; padding: 0 10px; }
 .yg-percent { justify-self: end; color: var(--green); font-size: 1rem; font-weight: 700; }
-.yg-scorecard .yg-row { padding-block: 14px; }
+/* Scorecard keeps the regular text and art sizes. Counts sit alongside the
+   bar, and the area wraps with the title when a phone needs more room. */
+.yg-score-list { margin-top: 14px; }
+.yg-scorecard .yg-row { padding-block: 13px; }
+.yg-scorecard .yg-title { display: block; line-height: 1.3; }
+.yg-scorecard .yg-title h2 { display: inline; }
+.yg-area {
+  display: inline-block;
+  vertical-align: 2px;
+  margin-inline-start: 8px;
+  max-width: calc(100% - 8px);
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  font: 700 .75rem/1.3 var(--font-body);
+  background: #edf0ee;
+  color: #43574d;
+}
+.yg-area[data-area="Family"] { color: #7c431b; background: #fff0d9; }
+.yg-area[data-area="Health"] { color: #145841; background: #def2e8; }
+.yg-area[data-area="Personal"] { color: #5b4186; background: #f0eafe; }
+.yg-area[data-area="Work"] { color: #214f7c; background: #e2eefb; }
+.yg-scorecard .yg-details {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: .8125rem;
+  color: var(--muted);
+}
+.yg-scorecard .yg-progress { flex: 1 1 4rem; }
+.yg-scorecard .yg-overview a { text-decoration: none; }
 .yg-archive summary { cursor: pointer; color: var(--green); font-weight: 700; }
 .yg-archive li { padding: 12px 16px; }
 .yg-empty { display: grid; place-items: center; gap: 14px; text-align: center; padding: 36px 18px; }
@@ -206,7 +236,7 @@
 @media (hover: hover) {
   .yg-views button:hover, .yg-edit:hover, .yg-plus:hover { background: #d2e8da; color: var(--green); }
   .yg-mark:hover { background: var(--green-hover); }
-  .yg-overview button:hover { filter: brightness(1.08); }
+  .yg-overview :is(button, a):hover { filter: brightness(1.08); }
   .yg-manage button:hover, .yg-history li button:hover { text-decoration: underline; }
 }
 @media (max-width: 36rem) {
@@ -219,17 +249,25 @@
   .yg-log { gap: 6px; flex-direction: column; }
   .yg-row:has(.yg-mark) { grid-template-areas: "art title action" "detail detail action"; }
   .yg-mark { flex-direction: column; font-size: .75rem; padding: 4px 8px; gap: 0; min-width: 48px; }
-  .yg-scorecard .yg-row { grid-template-areas: "art title action" "art detail detail"; row-gap: 6px; }
+  .content.yg-scorecard { padding-block: 10px max(12px, env(safe-area-inset-bottom)); }
+  .yg-scorecard .yg-toolbar { margin-bottom: 10px; }
+  .yg-scorecard .yg-overview { padding: 13px 16px; }
+  .yg-scorecard .yg-overview p { margin: 3px 0 10px; }
+  .yg-scorecard .yg-score-list { margin-top: 12px; }
+  .yg-scorecard .yg-row { grid-template-areas: "art title action" "art detail detail"; row-gap: 5px; padding-block: 10px; }
   .yg-meta { gap: 2px 10px; }
-  .yg-overview button { padding-inline: 10px; }
+  .yg-overview :is(button, a) { padding-inline: 10px; }
   .yg-category-art, .yg-icon { border-radius: 11px; }
+}
+@media (max-width: 36rem) and (max-height: 52rem) {
+  .yg-scorecard .yg-row { padding-block: 8px; }
 }
 @media (max-width: 22rem) {
   .yg-row, .yg-scorecard .yg-row { column-gap: 6px; padding-inline: 10px; }
   .yg-overview { padding: 14px; }
   .yg-overview .yg-actions { gap: 6px; }
-  .yg-overview button { padding-inline: 8px; }
-  .yg-overview button svg { display: none; }
+  .yg-overview :is(button, a) { padding-inline: 8px; }
+  .yg-overview :is(button, a) svg { display: none; }
   .yg-views button { padding-inline: 8px; }
   .yg-toolbar { gap: 6px; }
 }

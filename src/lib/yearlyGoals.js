@@ -601,3 +601,22 @@ export function visibleScorecardGoals(goals, hiddenIds) {
   const hidden = hiddenIds instanceof Set ? hiddenIds : new Set(hiddenIds || []);
   return (goals || []).filter(goal => !goal.archived_at && !hidden.has(goal.id));
 }
+
+// All scorecard outputs use this flat, display-only snapshot. Keep IDs, notes,
+// raw logs and any goals excluded from the scorecard out of export code.
+export function goalScorecard(goals, hiddenIds, logsByGoal, todayKey, year) {
+  const visible = visibleScorecardGoals(goals, hiddenIds).filter(goal => goal.year === year);
+  const inYear = todayKey.startsWith(year + '-');
+  const rows = groupGoalsByArea(visible).flatMap(group => group.goals.map(goal => {
+    const progress = goalProgress(goal, logsByGoal[goal.id] || [], todayKey);
+    const marked = progress.completed && progress.done < progress.target;
+    return {
+      title: goal.title,
+      area: goal.area,
+      percent: Math.round(progress.ratio * 100),
+      count: marked ? 'Marked complete' : progress.done + ' / ' + progress.target,
+      status: marked ? '' : progress.met ? 'Met' : (inYear && progress.pace) || '',
+    };
+  }));
+  return { year, rows, score: overallScore(visible, logsByGoal, todayKey) };
+}

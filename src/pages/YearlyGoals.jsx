@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, EyeOff, Pencil, Plus, Printer, RotateCcw, Share2, Target } from 'lucide-react';
+import { Check, EyeOff, Pencil, Plus, Download, RotateCcw, Share2, Target } from 'lucide-react';
 import AppHeader from '../components/AppHeader';
 import { supabase } from '../lib/supabase';
 import {
   DEFAULT_YEAR, currentStreak, goalProgress, groupGoalsByArea, mergeYearChoices,
   overallScore, resolvePendingLog, scorecardCategory, shouldClearFailedLoads,
-  visibleScorecardGoals, yearLogBounds, yearlyLoggingOpen, yearlyToday,
+  goalScorecard, yearLogBounds, yearlyLoggingOpen, yearlyToday,
 } from '../lib/yearlyGoals';
 import CategoryArt from './YearlyGoalArt';
 import YearlyGoalEditor from './YearlyGoalEditor';
@@ -25,15 +25,73 @@ function saveLocalHidden(ids) {
   catch { /* The current session still honors the choice. */ }
 }
 
-function Overview({ year, score, scorecard, onAdd, onShare, disabled }) {
+// Prepare a real download link so a tap stays a native browser action, even
+// on phones. Invalidate it immediately if the selected year or goals change.
+function ScorecardPdf({ card, disabled }) {
+  const [file, setFile] = useState(null);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let cancelled = false;
+    let url;
+    import('../lib/yearlyGoalsPdf').then(async ({ scorecardPdf }) => {
+      if (cancelled) return;
+      const bytes = await scorecardPdf(card);
+      if (cancelled) return;
+      url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+      setFile({ card, url });
+    }).catch(() => {
+      if (!cancelled) setFile({ card, error: true });
+    });
+    return () => {
+      cancelled = true;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [card, attempt]);
+
+  const ready = file?.card === card && !disabled;
+  if (ready && file.error) return <button type="button" onClick={() => {
+    setFile(null);
+    setAttempt(n => n + 1);
+  }}><RotateCcw size={17} aria-hidden /> Retry PDF</button>;
+  if (!ready) return <button type="button" disabled aria-busy="true">PDF…</button>;
+  return <a href={file.url} download={card.year + '-Goals.pdf'} target="_blank" rel="noopener noreferrer">
+    <Download size={17} aria-hidden /> Save PDF
+  </a>;
+}
+
+function ProgressBar({ title, percent }) {
+  return <div className="yg-progress" role="progressbar" aria-label={title + ' progress'} aria-valuenow={percent}>
+    <span style={{ width: percent + '%' }} />
+  </div>;
+}
+
+function ScorecardList({ rows }) {
+  return <ul className="panel yg-list yg-score-list" aria-label="Scorecard goals">
+    {rows.map((row, index) => <li className="yg-row" key={index}>
+      <CategoryArt id={scorecardCategory(row).id} />
+      <div className="yg-title">
+        <h2>{row.title}</h2>
+        <span className="yg-area" data-area={row.area}>{row.area}</span>
+      </div>
+      <strong className="yg-percent">{row.percent}%</strong>
+      <div className="yg-details">
+        <ProgressBar title={row.title} percent={row.percent} />
+        <span>{row.count}</span>
+        {row.status && <span className="yg-pace" data-pace={row.status}>{row.status}</span>}
+      </div>
+    </li>)}
+  </ul>;
+}
+
+function Overview({ year, score, card, onAdd, onShare, disabled }) {
   return <section className="yg-overview" aria-labelledby="yg-heading">
     <div>
-      <h1 id="yg-heading">{year} {scorecard ? 'scorecard' : 'progress'}</h1>
+      <h1 id="yg-heading">{year} {card ? 'scorecard' : 'progress'}</h1>
       <p>{score.met} of {score.total} {score.total === 1 ? 'goal' : 'goals'} met</p>
       <div className="yg-actions yg-no-print">
-        {scorecard ? <>
+        {card ? <>
           <button type="button" onClick={onShare} disabled={disabled}><Share2 size={17} aria-hidden /> Share</button>
-          <button type="button" onClick={() => window.print()} disabled={disabled}><Printer size={17} aria-hidden /> Print</button>
+          <ScorecardPdf card={card} disabled={disabled} />
         </> : <button type="button" onClick={onAdd} disabled={disabled}><Plus size={18} aria-hidden /> Add goal</button>}
       </div>
     </div>
@@ -49,7 +107,7 @@ function Overview({ year, score, scorecard, onAdd, onShare, disabled }) {
   </section>;
 }
 
-function GoalRow({ goal, logs, today, closedLabel, hidden, scorecard, disabled, blocked, onEdit, onTap, onComplete }) {
+function GoalRow({ goal, logs, today, closedLabel, hidden, disabled, blocked, onEdit, onTap, onComplete }) {
   const progress = goalProgress(goal, logs, today);
   const percent = Math.round(progress.ratio * 100);
   const milestone = goal.cadence === 'milestone';
@@ -59,30 +117,28 @@ function GoalRow({ goal, logs, today, closedLabel, hidden, scorecard, disabled, 
   const status = progress.met ? 'Met' : !closedLabel && progress.pace;
   const period = { daily: 'day', weekly: 'week', monthly: 'month', quarterly: 'quarter' }[goal.cadence];
   return <li className="yg-row">
-    {goal.icon && !scorecard && goal.icon !== '🎯'
+    {goal.icon && goal.icon !== '🎯'
       ? <span aria-hidden="true" className="yg-icon">{goal.icon}</span>
       : <CategoryArt id={scorecardCategory(goal).id} />}
     <div className="yg-title">
       <h3>{goal.title}</h3>
-      {!scorecard && <button type="button" className="yg-edit" aria-label={'Edit ' + goal.title} disabled={disabled}
-        aria-haspopup="dialog" onClick={event => onEdit(goal, event.currentTarget)}><Pencil size={16} aria-hidden /></button>}
+      <button type="button" className="yg-edit" aria-label={'Edit ' + goal.title} disabled={disabled}
+        aria-haspopup="dialog" onClick={event => onEdit(goal, event.currentTarget)}><Pencil size={16} aria-hidden /></button>
     </div>
     <div className="yg-details">
-      <div className="yg-progress" role="progressbar" aria-label={goal.title + ' progress'} aria-valuenow={percent}>
-        <span style={{ width: percent + '%' }} />
-      </div>
+      <ProgressBar title={goal.title} percent={percent} />
       <div className="yg-meta">
         {marked ? <span>Marked complete</span>
           : <span>{progress.done} / {progress.target} {milestone ? 'by year end' : 'this year'}</span>}
-        {!scorecard && period && <span>{current
+        {period && <span>{current
           ? current.done + ' / ' + current.target + (goal.cadence === 'daily' ? ' today' : ' this ' + period)
           : goal.period_target + ' per ' + period}</span>}
-        {!scorecard && streak > 0 && <span>{streak}-day streak</span>}
+        {streak > 0 && <span>{streak}-day streak</span>}
         {!marked && status && <span className="yg-pace" data-pace={status}>{status}</span>}
         {hidden && <span className="yg-hidden"><EyeOff size={14} aria-hidden /> Off scorecard</span>}
       </div>
     </div>
-    {scorecard ? <strong className="yg-percent">{percent}%</strong> : !closedLabel &&
+    {!closedLabel &&
       <div className="yg-log">
         <button type="button" className="yg-plus" aria-label={'Log ' + goal.title} disabled={disabled || blocked} onClick={() => onTap(goal)}>+1</button>
         {milestone && (!progress.met || goal.completed_at) &&
@@ -217,9 +273,9 @@ export default function YearlyGoals() {
 
   const active = (goals || []).filter(goal => !goal.archived_at);
   const archived = (goals || []).filter(goal => goal.archived_at);
-  const shown = scorecard ? visibleScorecardGoals(active, hiddenIds) : active;
-  const score = overallScore(shown, logsByGoal, today);
-  const groups = groupGoalsByArea(shown);
+  const card = useMemo(() => scorecard && goals ? goalScorecard(goals, hiddenIds, logsByGoal, today, year) : null,
+    [scorecard, goals, hiddenIds, logsByGoal, today, year]);
+  const score = card?.score ?? overallScore(active, logsByGoal, today);
   const closedLabel = !yearlyLoggingOpen(year, today) ? 'Logging opens January 1, ' + year + '.'
     : today > year + '-12-31' ? 'Logging closed December 31, ' + year + '.' : '';
 
@@ -337,17 +393,13 @@ export default function YearlyGoals() {
   }
 
   async function shareScorecard() {
-    const lines = groups.flatMap(group => group.goals.map(goal => {
-      const progress = goalProgress(goal, logsByGoal[goal.id] || [], today);
-      if (progress.completed && progress.done < progress.target) return goal.title + ': Marked complete';
-      return goal.title + ': ' + progress.done + '/' + progress.target + ' (' + Math.round(progress.ratio * 100) + '%)';
-    }));
+    const lines = card.rows.map(row => row.title + ': ' + row.count + ' (' + row.percent + '%)');
     const text = year + ' scorecard · ' + score.score + '% average progress · ' +
       score.met + ' of ' + score.total + (score.total === 1 ? ' goal' : ' goals') + ' met\n' + lines.join('\n');
     try {
       if (navigator.share) await navigator.share({ title: year + ' scorecard', text });
       else if (navigator.clipboard) { await navigator.clipboard.writeText(text); flash('Scorecard copied.'); }
-      else window.print();
+      else flash('Sharing unavailable. Use Save PDF instead.');
     } catch (error) {
       if (error.name !== 'AbortError') flash('Could not share the scorecard.');
     }
@@ -383,14 +435,14 @@ export default function YearlyGoals() {
       {message && !editor && <p className="yg-toast yg-no-print" role="status">{message}</p>}
       {!goals && loading && <p className="panel yg-empty" role="status">Loading goals…</p>}
       {goals && <>
-        {shown.length ? <>
-          <Overview year={year} score={score} scorecard={scorecard} onAdd={add} onShare={shareScorecard} disabled={inFlight} />
+        {score.total > 0 ? <>
+          <Overview year={year} score={score} card={card} onAdd={add} onShare={shareScorecard} disabled={inFlight} />
           {closedLabel && !scorecard && <p className="yg-closed">{closedLabel}</p>}
-          {groups.map(group => <section key={group.area} className="yg-group" aria-label={group.area + ' goals'}>
+          {card ? <ScorecardList rows={card.rows} /> : groupGoalsByArea(active).map(group => <section key={group.area} className="yg-group" aria-label={group.area + ' goals'}>
             <h2>{group.area}</h2>
             <ul className="panel yg-list">
               {group.goals.map(goal => <GoalRow key={goal.id} goal={goal} logs={logsByGoal[goal.id] || []}
-                today={today} closedLabel={closedLabel} hidden={hiddenIds.has(goal.id)} scorecard={scorecard}
+                today={today} closedLabel={closedLabel} hidden={hiddenIds.has(goal.id)}
                 disabled={inFlight} blocked={failedIds.has(goal.id)}
                 onEdit={openEditor} onTap={tap} onComplete={setCompleted} />)}
             </ul>
@@ -402,8 +454,8 @@ export default function YearlyGoals() {
           <button type="button" className="primary yg-no-print" disabled={inFlight}
             onClick={scorecard ? () => setScorecard(false) : add}>{scorecard ? 'Back to my goals' : 'Add goal'}</button>
         </section>}
-        {scorecard && shown.length > 0 && shown.length < active.length &&
-          <p className="yg-footnote yg-no-print">{active.length - shown.length} hidden · Change visibility in Edit goal</p>}
+        {scorecard && score.total > 0 && score.total < active.length &&
+          <p className="yg-footnote yg-no-print">{active.length - score.total} hidden · Change visibility in Edit goal</p>}
         {!scorecard && archived.length > 0 && <details className="yg-archive">
           <summary>Archived goals ({archived.length})</summary>
           <ul className="panel yg-list">

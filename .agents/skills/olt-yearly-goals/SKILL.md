@@ -17,7 +17,7 @@ Read the repository's [AGENTS.md](../../../AGENTS.md) and use the existing [publ
 
 - Pace is Ahead / On pace / Behind from the count expected by today. Tolerance is `max(1, 10% of the count expected by today)`. Show current period counts in the active year. Daily goals also show the current streak. Milestone goals have no pace badge and are met when marked complete or count >= target.
 
-- My goals and Scorecard are mutually exclusive views grouped by the same saved areas. Keep the illustrated scorecard rows free of actions. The editor’s Include on scorecard checkbox controls `scorecard_hidden`. Preserve device fallback for a missing column. Exclude hidden and archived goals from scorecard totals, Share and Print. Hiding does not affect logs, private progress or widget data.
+- Group My goals by saved area. Keep Scorecard as a single read-only list in that order, with each saved area tagged beside its title. Use the same display-only `goalScorecard` snapshot for the screen, Share and Save PDF. Generate the PDF on the device in `src/lib/yearlyGoalsPdf.js` and revoke the download URL on changes or unmount. The editor’s Include on scorecard checkbox controls `scorecard_hidden`. Preserve device fallback for a missing column. Exclude hidden and archived goals from scorecard totals and exports. Keep notes and individual log records out of both exports. Hiding does not affect logs, private progress or widget data.
 
 - The iPhone widget is read-only. The existing widget API accepts GET only and has no safe interactive write path, so there is no Home Screen +1. Goal titles, progress and pace may appear on a paired widget after explicit scope opt-in. Notes stay in the app.
 
