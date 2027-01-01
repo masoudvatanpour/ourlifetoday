@@ -536,6 +536,15 @@ export function progressFromDone(goal, done, todayKey = yearlyToday()) {
   };
 }
 
+export function widgetPaceSummary(rows) {
+  const counts = { 'On pace': 0, Ahead: 0, Behind: 0 };
+  for (const row of rows || []) if (Object.hasOwn(counts, row?.pace)) counts[row.pace] += 1;
+  return [['On pace', 'on pace'], ['Ahead', 'ahead'], ['Behind', 'behind']]
+    .filter(([pace]) => counts[pace])
+    .map(([pace, label]) => counts[pace] + ' ' + label)
+    .join(' · ');
+}
+
 export function topWidgetGoals(goals, logsByGoal, todayKey = yearlyToday(), limit = 4) {
   const year = widgetYear(todayKey);
   return goals

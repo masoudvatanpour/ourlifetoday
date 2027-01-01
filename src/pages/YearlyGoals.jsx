@@ -117,7 +117,7 @@ function GoalRow({ goal, logs, today, closedLabel, hidden, disabled, blocked, on
   const marked = progress.completed && progress.done < progress.target;
   const status = progress.met ? 'Met' : !closedLabel && progress.pace;
   const period = { daily: 'day', weekly: 'week', monthly: 'month', quarterly: 'quarter' }[goal.cadence];
-  return <li className={'yg-row' + (once && progress.met ? ' yg-once-done' : '')}>
+  return <li id={'goal-' + goal.id} className={'yg-row' + (once && progress.met ? ' yg-once-done' : '')}>
     <CategoryArt id={goalArtId(goal)} />
     <div className="yg-title">
       <h3>{goal.title}</h3>
@@ -220,6 +220,18 @@ export default function YearlyGoals() {
     const timer = setInterval(() => setToday(yearlyToday()), 60_000);
     return () => { clearInterval(timer); clearTimeout(toastTimer.current); };
   }, []);
+
+  useEffect(() => {
+    if (!goals) return;
+    const id = new URLSearchParams(window.location.search).get('goal') || window.location.hash.replace(/^#goal-/, '');
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id || '')) return;
+    const node = document.getElementById('goal-' + id);
+    if (!node) return;
+    node.classList.add('yg-focus');
+    node.scrollIntoView({ block: 'center' });
+    const timer = setTimeout(() => node.classList.remove('yg-focus'), 2400);
+    return () => clearTimeout(timer);
+  }, [goals]);
 
   async function refresh() {
     if (lock.current) return;
