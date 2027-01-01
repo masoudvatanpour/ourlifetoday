@@ -9,7 +9,7 @@ import {
   CADENCES, DEFAULT_YEAR, currentStreak, dailyDayStats, expectedByDate, goalProgress, goalTargetLabel,
   isoWeekStart, mergeYearChoices, overallScore, paceStatus, paceTolerance, periodHits, periodsInYear,
   progressFromDone, resolvePendingLog, scorecardCategory, groupGoalsByArea, shouldClearFailedLoads,
-  topWidgetGoals, visibleScorecardGoals, goalScorecard, widgetYear, yearChoices,
+  goalArtId, normalizeArea, topWidgetGoals, visibleScorecardGoals, goalScorecard, widgetYear, yearChoices,
   yearLogBounds, yearlyLoggingOpen, yearlyTarget, yearlyToday, yearSummary, validateGoalInput,
 } from '../src/lib/yearlyGoals.js';
 
@@ -83,7 +83,7 @@ test('period hits, goal cards and the year summary count met periods and streaks
   assert.equal(summary.running, true);
   assert.equal(summary.ended, false);
   assert.equal(summary.missed.length, 1);
-  assert.equal(summary.areas[0].area, 'Family');
+  assert.equal(summary.areas[0].area, 'Family & Relationships');
   assert.ok(summary.bestMonths[0].count >= 2);
   const recap = yearSummary([{ ...goal, archived_at: null }], { g1: logs }, '2028-01-01', 2027);
   assert.equal(recap.ended, true);
@@ -100,7 +100,8 @@ test('widget ranking prefers behind goals and uses 2027 before that year starts'
   assert.equal(top[0].progress.pace, 'Behind');
 });
 
-test('2027 Goals is a public listing with a signed-in own-account route', () => {
+test('Yearly Goals is a public listing with a signed-in own-account route', () => {
+  assert.equal(sections.find(section => section.title === 'Public').apps.find(app => app.href === '/2027-goals').title, 'Yearly Goals');
   assert.equal(returnRoute('/2027-goals'), '/2027-goals');
   assert.equal(returnRoute('/2027-goals/'), '/2027-goals');
   assert.ok(sections.find(section => section.title === 'Public').apps.some(app => app.href === '/2027-goals'));
@@ -224,6 +225,40 @@ test('daily and milestone goals validate, and logging stays closed before the go
 });
 
 
+test('legacy area labels group with the renamed built-in areas', () => {
+  assert.equal(normalizeArea('Family'), 'Family & Relationships');
+  assert.equal(normalizeArea('Health'), 'Health & Fitness');
+  assert.equal(normalizeArea('Personal'), 'Personal Growth');
+  assert.equal(normalizeArea('Work'), 'Work');
+  assert.equal(normalizeArea(' Arts '), 'Arts');
+  const goals = [
+    { id: 'old', title: 'Visit', area: 'Family', cadence: 'yearly', period_target: 2, year: 2027, archived_at: null },
+    { id: 'new', title: 'Dinner', area: 'Family & Relationships', cadence: 'yearly', period_target: 2, year: 2027, archived_at: null },
+    { id: 'fit', title: 'Walk', area: 'Health', cadence: 'yearly', period_target: 2, year: 2027, archived_at: null },
+  ];
+  const groups = groupGoalsByArea(goals);
+  assert.deepEqual(groups.map(group => group.area), ['Family & Relationships', 'Health & Fitness']);
+  assert.deepEqual(groups[0].goals.map(goal => goal.id), ['old', 'new']);
+  const summary = yearSummary(goals, {}, '2027-01-01', 2027);
+  assert.equal(summary.areas[0].area, 'Family & Relationships');
+  assert.equal(summary.areas[0].goals, 2);
+  assert.equal(summary.areas[1].goals, 1);
+  assert.equal(goalScorecard(goals, [], {}, '2027-01-01', 2027).rows[0].area, 'Family & Relationships');
+});
+
+test('legacy emoji and stored scene keys resolve to scorecard images', () => {
+  assert.equal(goalArtId({ title: 'Summit', area: 'Outdoors', icon: '🏔️' }), 'trail');
+  assert.equal(goalArtId({ title: 'Read', area: 'Personal', icon: '📚' }), 'learning');
+  assert.equal(goalArtId({ title: 'Anything', area: 'Work', icon: 'music' }), 'music');
+  assert.equal(goalArtId({ title: 'Weekend hikes', area: 'Family', icon: '🎯' }), 'trail');
+  assert.equal(goalArtId({ title: 'Weekend hikes', area: 'Family', icon: '' }), 'trail');
+  assert.equal(goalArtId({ title: 'Quiet goal', area: 'Health', icon: 'not-an-image' }), 'vitality');
+  assert.equal(validateGoalInput({ title: 'Read', area: 'Personal Growth', year: 2027, cadence: 'daily', period_target: 1, icon: 'learning' }), '');
+  assert.equal(validateGoalInput({ title: 'Read', area: 'Personal Growth', year: 2027, cadence: 'daily', period_target: 1, icon: '📚' }), 'Choose an image.');
+  const card = goalScorecard([{ id: 'g', title: 'Quiet goal', area: 'Health', icon: '💪', cadence: 'yearly', period_target: 2, year: 2027 }], [], {}, '2027-01-02', 2027);
+  assert.equal(card.rows[0].art, 'strength');
+});
+
 test('scorecard categories use goal meaning, not generic emoji, and hidden goals leave totals', () => {
   assert.equal(scorecardCategory({ title: 'Weekend hikes', area: 'Family' }).label, 'Trail & peaks');
   assert.equal(scorecardCategory({ title: 'Volleyball night points', area: 'Family' }).label, 'Court & play');
@@ -240,7 +275,7 @@ test('scorecard categories use goal meaning, not generic emoji, and hidden goals
   assert.equal(summary.rows.length, 1);
   assert.equal(summary.areas.length, 1);
   const groups = groupGoalsByArea(visible);
-  assert.deepEqual(groups.map(group => group.area), ['Family']);
+  assert.deepEqual(groups.map(group => group.area), ['Family & Relationships']);
   assert.deepEqual(groups[0].goals, [goals[0]]);
   assert.equal(summary.score.score, 0);
 });
@@ -259,9 +294,9 @@ test('the scorecard and its exports use only visible goals for the selected year
   const card = goalScorecard(goals, new Set(['d']), logs, '2027-01-02', 2027);
   assert.equal(card.year, 2027);
   assert.deepEqual(card.rows, [
-    { title: 'Visit', area: 'Family', percent: 0, count: '0 / 2', status: 'On pace' },
-    { title: 'Walk', area: 'Health', percent: 50, count: '1 / 2', status: '' },
-    { title: 'Practice', area: 'Arts', percent: 100, count: 'Marked complete', status: '' },
+    { title: 'Visit', area: 'Family & Relationships', art: 'travel', percent: 0, count: '0 / 2', status: 'On pace' },
+    { title: 'Walk', area: 'Health & Fitness', art: 'vitality', percent: 50, count: '1 / 2', status: '' },
+    { title: 'Practice', area: 'Arts', art: 'personal', percent: 100, count: 'Marked complete', status: '' },
   ]);
   assert.equal(card.score.score, 50);
   assert.equal(card.score.total, 3);
@@ -287,7 +322,7 @@ test('Save PDF produces a real single page for eight goals and paginates longer 
     const bytes = await scorecardPdf(goalScorecard(goals.slice(0, count), [], {}, '2027-05-01', 2027));
     assert.equal(Buffer.from(bytes.subarray(0, 5)).toString(), '%PDF-');
     const pdf = await PDFDocument.load(bytes);
-    assert.equal(pdf.getTitle(), '2027 Goals');
+    assert.equal(pdf.getTitle(), 'Yearly Goals');
     assert.equal(pdf.getPageCount(), pages);
   }
 });

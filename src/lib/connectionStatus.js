@@ -36,7 +36,7 @@ export const scopeLabels = Object.freeze({
   add_expense:'Record rental expenses', add_rental_reminder:'Add rental reminders',
   today:'Today’s gym workout', shopping:'Shopping list', reminders:'Reminders', rentals:'Rental Brain',
   workouts:'Workouts', workout:'Workout', goals:'Family Goals',
-  history:'OpenAI history', library:'Library Tracker', counters:'Counters', yearly_goals:'2027 Goals',
+  history:'OpenAI history', library:'Library Tracker', counters:'Counters', yearly_goals:'Yearly Goals',
 });
 
 

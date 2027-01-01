@@ -4,7 +4,7 @@ import AppHeader from '../components/AppHeader';
 import { supabase } from '../lib/supabase';
 import {
   DEFAULT_YEAR, currentStreak, goalProgress, groupGoalsByArea, mergeYearChoices,
-  overallScore, resolvePendingLog, scorecardCategory, shouldClearFailedLoads,
+  goalArtId, normalizeArea, overallScore, resolvePendingLog, shouldClearFailedLoads,
   goalScorecard, yearLogBounds, yearlyLoggingOpen, yearlyToday,
 } from '../lib/yearlyGoals';
 import CategoryArt from './YearlyGoalArt';
@@ -68,7 +68,7 @@ function ProgressBar({ title, percent }) {
 function ScorecardList({ rows }) {
   return <ul className="panel yg-list yg-score-list" aria-label="Scorecard goals">
     {rows.map((row, index) => <li className="yg-row" key={index}>
-      <CategoryArt id={scorecardCategory(row).id} />
+      <CategoryArt id={row.art} />
       <div className="yg-title">
         <h2>{row.title}</h2>
         <span className="yg-area" data-area={row.area}>{row.area}</span>
@@ -117,9 +117,7 @@ function GoalRow({ goal, logs, today, closedLabel, hidden, disabled, blocked, on
   const status = progress.met ? 'Met' : !closedLabel && progress.pace;
   const period = { daily: 'day', weekly: 'week', monthly: 'month', quarterly: 'quarter' }[goal.cadence];
   return <li className="yg-row">
-    {goal.icon && goal.icon !== '🎯'
-      ? <span aria-hidden="true" className="yg-icon">{goal.icon}</span>
-      : <CategoryArt id={scorecardCategory(goal).id} />}
+    <CategoryArt id={goalArtId(goal)} />
     <div className="yg-title">
       <h3>{goal.title}</h3>
       <button type="button" className="yg-edit" aria-label={'Edit ' + goal.title} disabled={disabled}
@@ -138,16 +136,17 @@ function GoalRow({ goal, logs, today, closedLabel, hidden, disabled, blocked, on
         {hidden && <span className="yg-hidden"><EyeOff size={14} aria-hidden /> Off scorecard</span>}
       </div>
     </div>
-    {!closedLabel &&
-      <div className="yg-log">
-        <button type="button" className="yg-plus" aria-label={'Log ' + goal.title} disabled={disabled || blocked} onClick={() => onTap(goal)}>+1</button>
-        {milestone && (!progress.met || goal.completed_at) &&
-          <button type="button" className="yg-mark" disabled={disabled || blocked} onClick={() => onComplete(goal, !goal.completed_at)}
-            aria-label={(goal.completed_at ? 'Undo completion of ' : 'Mark done: ') + goal.title}>
-            {goal.completed_at ? <RotateCcw size={17} aria-hidden /> : <Check size={19} aria-hidden />}
-            {goal.completed_at ? 'Undo' : 'Done'}
-          </button>}
-      </div>}
+    <div className="yg-log">
+      <button type="button" className="yg-plus" aria-label={closedLabel || 'Log ' + goal.title} title={closedLabel || undefined}
+        disabled={disabled || blocked || Boolean(closedLabel)} onClick={() => onTap(goal)}>+1</button>
+      {milestone && (!progress.met || goal.completed_at) &&
+        <button type="button" className="yg-mark" disabled={disabled || blocked || Boolean(closedLabel)} onClick={() => onComplete(goal, !goal.completed_at)}
+          title={closedLabel || undefined}
+          aria-label={closedLabel || (goal.completed_at ? 'Undo completion of ' : 'Mark done: ') + goal.title}>
+          {goal.completed_at ? <RotateCcw size={17} aria-hidden /> : <Check size={19} aria-hidden />}
+          {goal.completed_at ? 'Undo' : 'Done'}
+        </button>}
+    </div>
   </li>;
 }
 
@@ -166,6 +165,11 @@ export default function YearlyGoals() {
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [failedIds, setFailedIds] = useState(new Set());
+  useEffect(() => {
+    const previous = document.title;
+    document.title = 'Yearly Goals';
+    return () => { document.title = previous; };
+  }, []);
   const lock = useRef(false);
   const loadAbort = useRef(null);
   const toastTimer = useRef(null);
@@ -276,8 +280,8 @@ export default function YearlyGoals() {
   const card = useMemo(() => scorecard && goals ? goalScorecard(goals, hiddenIds, logsByGoal, today, year) : null,
     [scorecard, goals, hiddenIds, logsByGoal, today, year]);
   const score = card?.score ?? overallScore(active, logsByGoal, today);
-  const closedLabel = !yearlyLoggingOpen(year, today) ? 'Logging opens January 1, ' + year + '.'
-    : today > year + '-12-31' ? 'Logging closed December 31, ' + year + '.' : '';
+  const closedLabel = !yearlyLoggingOpen(year, today) ? 'Opens Jan 1'
+    : today > year + '-12-31' ? 'Closed Dec 31' : '';
 
   function setVisibility(id, hidden) {
     const next = new Set(hiddenIds);
@@ -345,7 +349,7 @@ export default function YearlyGoals() {
     const goal = editor.goal;
     return write(async () => {
       if (goal) {
-        const update = { ...payload, updated_at: new Date().toISOString() };
+        const update = { ...payload, area: normalizeArea(payload.area), updated_at: new Date().toISOString() };
         if (payload.cadence !== 'milestone') update.completed_at = null;
         const changed = hidden !== hiddenIds.has(goal.id);
         if (changed && !localOnly) update.scorecard_hidden = hidden;
@@ -356,7 +360,7 @@ export default function YearlyGoals() {
         if (changed) setVisibility(goal.id, hidden);
         flash(changed && localOnly ? 'Scorecard choice saved on this device only.' : 'Goal updated.');
       } else {
-        const { data, error } = await supabase.from('yearly_goals').insert(payload).select(goalFields).single();
+        const { data, error } = await supabase.from('yearly_goals').insert({ ...payload, area: normalizeArea(payload.area) }).select(goalFields).single();
         if (error || !data?.id) throw new Error('insert');
         setGoals(old => [...old, data]);
         setSavedYears(old => old.includes(data.year) ? old : [...old, data.year]);
@@ -417,7 +421,7 @@ export default function YearlyGoals() {
 
   const add = event => openEditor(null, event.currentTarget);
   return <>
-    <AppHeader title={year + ' Goals'} />
+    <AppHeader title="Yearly Goals" />
     <main className={'content yg-page' + (scorecard ? ' yg-scorecard' : '')}>
       <header className="yg-toolbar yg-no-print">
         <div role="group" aria-label="Goal view" className="yg-views">
@@ -437,7 +441,6 @@ export default function YearlyGoals() {
       {goals && <>
         {score.total > 0 ? <>
           <Overview year={year} score={score} card={card} onAdd={add} onShare={shareScorecard} disabled={inFlight} />
-          {closedLabel && !scorecard && <p className="yg-closed">{closedLabel}</p>}
           {card ? <ScorecardList rows={card.rows} /> : groupGoalsByArea(active).map(group => <section key={group.area} className="yg-group" aria-label={group.area + ' goals'}>
             <h2>{group.area}</h2>
             <ul className="panel yg-list">

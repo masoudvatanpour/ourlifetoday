@@ -2,8 +2,22 @@ import { today } from './dateUtils.js';
 
 export const DEFAULT_YEAR = 2027;
 export const CADENCES = ['milestone', 'daily', 'weekly', 'monthly', 'quarterly', 'yearly'];
-export const PRESET_AREAS = ['Family', 'Health', 'Work', 'Personal'];
-export const GOAL_ICONS = ['🎯', '🏔️', '💪', '📚', '🏃', '🧘', '👨‍👩‍👧‍👦', '✈️', '🎨', '💼', '🌱', '❤️', '🏠', '🎵', '🧠', '⭐'];
+export const PRESET_AREAS = ['Family & Relationships', 'Health & Fitness', 'Work', 'Personal Growth'];
+const LEGACY_AREAS = {
+  Family: 'Family & Relationships',
+  Health: 'Health & Fitness',
+  Personal: 'Personal Growth',
+};
+
+export function normalizeArea(area) {
+  const value = String(area || '').trim();
+  return LEGACY_AREAS[value] || value;
+}
+const LEGACY_ICON_ART = {
+  '🏔': 'trail', '💪': 'strength', '📚': 'learning', '🏃': 'vitality',
+  '🧘': 'mind', '👨‍👩‍👧‍👦': 'family', '✈': 'travel', '🎨': 'music', '💼': 'work',
+  '🌱': 'personal', '❤': 'family', '🏠': 'home', '🎵': 'music', '🧠': 'mind', '⭐': 'personal',
+};
 export const MAX_PERIOD_TARGET = 1000;
 export const MAX_NOTE = 200;
 export const MAX_TITLE = 120;
@@ -283,7 +297,7 @@ export function groupGoalsByArea(goals) {
   const groups = [];
   const index = new Map();
   for (const goal of goals) {
-    const area = goal.area;
+    const area = normalizeArea(goal.area);
     if (!index.has(area)) {
       index.set(area, groups.length);
       groups.push({ area, goals: [] });
@@ -373,7 +387,7 @@ export function yearSummary(goals, logsByGoal, todayKey = yearlyToday(), year = 
   const missed = rows.filter(row => !row.progress.met);
   const allLogs = active.flatMap(goal => logsByGoal[goal.id] || []);
   const areas = groupGoalsByArea(active).map(group => {
-    const areaRows = rows.filter(row => row.goal.area === group.area);
+    const areaRows = rows.filter(row => normalizeArea(row.goal.area) === group.area);
     const done = areaRows.reduce((sum, row) => sum + row.progress.done, 0);
     const target = areaRows.reduce((sum, row) => sum + row.progress.target, 0);
     return {
@@ -561,7 +575,7 @@ export function validateGoalInput(input) {
   const period_target = Number(input.period_target);
   if (!title || title.length > MAX_TITLE) return 'Enter a goal title.';
   if (!area || area.length > MAX_AREA) return 'Enter an area.';
-  if (icon && icon.length > MAX_ICON) return 'Choose a shorter icon.';
+  if (icon && !SCORECARD_CATEGORIES.some(category => category.id === icon)) return 'Choose an image.';
   if (!Number.isInteger(year) || year < 2000 || year > 2100) return 'Enter a valid year.';
   if (!CADENCES.includes(cadence)) return 'Choose a cadence.';
   if (!Number.isInteger(period_target) || period_target < 1 || period_target > MAX_PERIOD_TARGET) {
@@ -590,11 +604,24 @@ export function scorecardCategory(goal) {
   const text = ((goal?.title || '') + ' ' + (goal?.area || '')).toLowerCase();
   const rule = CATEGORY_RULES.find(([, pattern]) => pattern.test(text));
   if (rule) return SCORECARD_CATEGORIES.find(category => category.id === rule[0]);
-  const area = String(goal?.area || '').toLowerCase();
-  if (area === 'family') return SCORECARD_CATEGORIES.find(category => category.id === 'family');
-  if (area === 'health') return SCORECARD_CATEGORIES.find(category => category.id === 'vitality');
+  const area = normalizeArea(goal?.area).toLowerCase();
+  if (area === 'family & relationships') return SCORECARD_CATEGORIES.find(category => category.id === 'family');
+  if (area === 'health & fitness') return SCORECARD_CATEGORIES.find(category => category.id === 'vitality');
   if (area === 'work') return SCORECARD_CATEGORIES.find(category => category.id === 'work');
   return SCORECARD_CATEGORIES.find(category => category.id === 'personal');
+}
+
+function bareIcon(value) {
+  return String(value || '').replace(/\uFE0F/g, '').trim();
+}
+
+// Stored keys win. Legacy emoji map to the closest scene. Anything else uses
+// the same title and area scene the scorecard already chose.
+export function goalArtId(goal) {
+  const icon = bareIcon(goal?.icon);
+  if (SCORECARD_CATEGORIES.some(category => category.id === icon)) return icon;
+  if (icon && icon !== '🎯' && LEGACY_ICON_ART[icon]) return LEGACY_ICON_ART[icon];
+  return scorecardCategory(goal).id;
 }
 
 export function visibleScorecardGoals(goals, hiddenIds) {
@@ -613,7 +640,8 @@ export function goalScorecard(goals, hiddenIds, logsByGoal, todayKey, year) {
     const shown = Math.min(progress.done, progress.target);
     return {
       title: goal.title,
-      area: goal.area,
+      area: normalizeArea(goal.area),
+      art: goalArtId(goal),
       percent: Math.round(progress.ratio * 100),
       count: marked ? 'Marked complete' : shown + ' / ' + progress.target,
       status: marked ? '' : progress.met ? 'Met' : (inYear && progress.pace) || '',

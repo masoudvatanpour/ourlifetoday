@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Archive, History, Trash2 } from 'lucide-react';
 import {
-  CADENCES, GOAL_ICONS, MAX_AREA, MAX_PERIOD_TARGET, MAX_TITLE, PRESET_AREAS,
-  goalTargetLabel, validateGoalInput,
+  CADENCES, MAX_AREA, MAX_PERIOD_TARGET, MAX_TITLE, PRESET_AREAS, SCORECARD_CATEGORIES,
+  goalArtId, goalTargetLabel, normalizeArea, validateGoalInput,
 } from '../lib/yearlyGoals';
+import CategoryArt from './YearlyGoalArt';
 
 const cadenceLabels = {
   milestone: 'By year end', daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly',
@@ -12,11 +13,12 @@ const cadenceLabels = {
 const dateFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
 function initialForm(goal, year) {
-  if (!goal) return { title: '', icon: '', area: 'Family', customArea: '', year, cadence: 'yearly', period_target: 1 };
-  const custom = !PRESET_AREAS.includes(goal.area);
+  if (!goal) return { title: '', icon: '', area: 'Family & Relationships', customArea: '', year, cadence: 'yearly', period_target: 1 };
+  const area = normalizeArea(goal.area);
+  const custom = !PRESET_AREAS.includes(area);
   return {
-    title: goal.title, icon: goal.icon || '', area: custom ? 'Custom' : goal.area,
-    customArea: custom ? goal.area : '', year, cadence: goal.cadence, period_target: goal.period_target,
+    title: goal.title, icon: !goal.icon || goal.icon === '🎯' ? '' : goalArtId(goal), area: custom ? 'Custom' : area,
+    customArea: custom ? area : '', year, cadence: goal.cadence, period_target: goal.period_target,
   };
 }
 
@@ -42,9 +44,10 @@ export default function YearlyGoalEditor({ goal, year, hidden, logs, busy, error
 
   function submit(event) {
     event.preventDefault();
+    const area = normalizeArea(form.area === 'Custom' ? form.customArea : form.area);
+    const title = form.title.trim();
     const payload = {
-      title: form.title.trim(), icon: form.icon.trim() || null, year,
-      area: (form.area === 'Custom' ? form.customArea : form.area).trim(),
+      title, icon: form.icon || goalArtId({ title, area, icon: '' }), year, area,
       cadence: form.cadence, period_target: Number(form.period_target),
     };
     const issue = validateGoalInput(payload);
@@ -80,20 +83,25 @@ export default function YearlyGoalEditor({ goal, year, hidden, logs, busy, error
           <input required maxLength={MAX_TITLE} value={form.title} onChange={e => change('title', e.target.value)}
             placeholder="Hike with the family" />
         </label>
-        <div className="yg-fields">
-          <label>Area
-            <select value={form.area} onChange={e => change('area', e.target.value)}>
-              {[...PRESET_AREAS, 'Custom'].map(area => <option key={area}>{area}</option>)}
-            </select>
+        <label>Area
+          <select value={form.area} onChange={e => change('area', e.target.value)}>
+            {[...PRESET_AREAS, 'Custom'].map(area => <option key={area}>{area}</option>)}
+          </select>
+        </label>
+        <fieldset className="yg-art-picker">
+          <legend>Image</legend>
+          <label className={!form.icon ? 'is-selected' : ''}>
+            <input type="radio" name="yg-icon" value="" checked={!form.icon} onChange={() => change('icon', '')} />
+            <CategoryArt id={goalArtId({ title: form.title, area: form.area === 'Custom' ? form.customArea : form.area, icon: '' })} />
+            <span>Automatic</span>
           </label>
-          <label>Icon
-            <select value={form.icon} onChange={e => change('icon', e.target.value)}>
-              <option value="">Automatic</option>
-              {form.icon && !GOAL_ICONS.includes(form.icon) && <option>{form.icon}</option>}
-              {GOAL_ICONS.map(icon => <option key={icon}>{icon}</option>)}
-            </select>
-          </label>
-        </div>
+          {SCORECARD_CATEGORIES.map(category => <label key={category.id} className={form.icon === category.id ? 'is-selected' : ''}>
+            <input type="radio" name="yg-icon" value={category.id} checked={form.icon === category.id}
+              onChange={() => change('icon', category.id)} />
+            <CategoryArt id={category.id} />
+            <span>{category.label}</span>
+          </label>)}
+        </fieldset>
         {form.area === 'Custom' && <label>Custom area
           <input required maxLength={MAX_AREA} value={form.customArea} onChange={e => change('customArea', e.target.value)} />
         </label>}

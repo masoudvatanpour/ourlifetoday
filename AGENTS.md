@@ -22,7 +22,7 @@ Use the applicable skill(s) below **in addition to** the public-app-review skill
 | Library Tracker | [olt-library-tracker](.agents/skills/olt-library-tracker/SKILL.md) |
 | Benefits Hub | [olt-benefits-hub](.agents/skills/olt-benefits-hub/SKILL.md) |
 | Counters | [olt-daily-counters](.agents/skills/olt-daily-counters/SKILL.md) |
-| 2027 Goals | [olt-yearly-goals](.agents/skills/olt-yearly-goals/SKILL.md) |
+| Yearly Goals | [olt-yearly-goals](.agents/skills/olt-yearly-goals/SKILL.md) |
 | Reminders and schedules | [olt-reminders](.agents/skills/olt-reminders/SKILL.md) |
 | Family Storybooks and classic narration | [olt-family-storybooks](.agents/skills/olt-family-storybooks/SKILL.md) |
 | Meal Planner, recipes and backups | [olt-studio-access](.agents/skills/olt-studio-access/SKILL.md) |
