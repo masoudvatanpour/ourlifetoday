@@ -4,7 +4,7 @@ import AppHeader from '../components/AppHeader';
 import { supabase } from '../lib/supabase';
 import {
   CADENCES, DEFAULT_YEAR, GOAL_ICONS, MAX_PERIOD_TARGET, MAX_TITLE, PRESET_AREAS,
-  currentStreak, goalProgress, goalTargetLabel, groupGoalsByArea, mergeYearChoices,
+  currentStreak, goalMetaLine, goalProgress, groupGoalsByArea, mergeYearChoices,
   overallScore, resolvePendingLog, scorecardGroups, shouldClearFailedLoads, validateGoalInput,
   visibleScorecardGoals, yearLogBounds,
   yearlyLoggingOpen, yearlyToday, yearSummary,
@@ -581,21 +581,8 @@ export default function YearlyGoals() {
               <div className="yg-card-main">
                 <Ring done={progress.done} target={progress.target} complete={goal.cadence === 'milestone' && progress.met} label={goal.title + ' ' + progress.done + ' of ' + progress.target} />
                 <div className="yg-card-copy">
-                  <h3>{goal.icon ? goal.icon + ' ' : ''}{goal.title}</h3>
-                  <p className="yg-target">{goalTargetLabel(goal)}</p>
-                  <div className="yg-meta">
-                    {goal.cadence === 'milestone'
-                      ? <>
-                        <span>{progress.done}/{progress.target}</span>
-                        {progress.met && <span className="yg-pace" data-pace="Met">Met</span>}
-                      </>
-                      : <>
-                        <span className="yg-pace" data-pace={progress.pace}>{progress.pace}</span>
-                        <span>{goal.cadence === 'daily' ? 'Today' : progress.current.label}: {progress.current.done}/{progress.current.target}</span>
-                        {goal.cadence !== 'yearly' && <span>{progress.hits.hits} of {progress.hits.started} {progress.hits.unit} hit</span>}
-                        {goal.cadence === 'daily' && <span>Streak {streak}</span>}
-                      </>}
-                  </div>
+                  <h3>{goal.title}</h3>
+                  <p className="yg-target" title={goalMetaLine(goal, progress, streak)}>{goalMetaLine(goal, progress, streak)}</p>
                   {blocked && <p className="yg-alert" role="alert">Could not confirm all taps. Refresh before continuing.</p>}
                 </div>
                 <div className="yg-card-actions">

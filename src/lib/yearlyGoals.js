@@ -411,17 +411,18 @@ export function yearLogBounds(year) {
 }
 
 export function yearChoices(now = new Date()) {
-  const current = yearlyYear(now);
-  const years = new Set([DEFAULT_YEAR]);
-  for (let year = current - 3; year <= current + 3; year += 1) years.add(year);
-  return [...years].filter(year => year >= 2000 && year <= 2100).sort((a, b) => b - a);
+  // Yearly goals start in 2027; never offer earlier years.
+  const last = Math.min(2100, Math.max(DEFAULT_YEAR, yearlyYear(now)) + 2);
+  const years = [];
+  for (let year = DEFAULT_YEAR; year <= last; year += 1) years.push(year);
+  return years.sort((a, b) => b - a);
 }
 
 export function mergeYearChoices(savedYears = [], now = new Date()) {
   const years = new Set(yearChoices(now));
   for (const value of savedYears) {
     const year = Number(value);
-    if (Number.isInteger(year) && year >= 2000 && year <= 2100) years.add(year);
+    if (Number.isInteger(year) && year >= DEFAULT_YEAR && year <= 2100) years.add(year);
   }
   return [...years].sort((a, b) => b - a);
 }
@@ -618,4 +619,16 @@ export function scorecardGroups(rows) {
 export function visibleScorecardGoals(goals, hiddenIds) {
   const hidden = hiddenIds instanceof Set ? hiddenIds : new Set(hiddenIds || []);
   return (goals || []).filter(goal => !goal.archived_at && !hidden.has(goal.id));
+}
+
+
+export function goalMetaLine(goal, progress, streak = 0) {
+  if (goal.cadence === 'milestone') {
+    return goalTargetLabel(goal) + ' · ' + progress.done + '/' + progress.target + (progress.met ? ' · Met' : '');
+  }
+  const parts = [goalTargetLabel(goal), String(progress.pace || '').toLowerCase()];
+  if (goal.cadence === 'daily') parts.push('today ' + progress.current.done + '/' + progress.current.target);
+  else if (goal.cadence !== 'yearly') parts.push(progress.current.label + ' ' + progress.current.done + '/' + progress.current.target);
+  if (goal.cadence === 'daily' && streak) parts.push('streak ' + streak);
+  return parts.filter(Boolean).join(' · ');
 }

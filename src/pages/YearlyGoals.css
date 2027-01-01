@@ -43,7 +43,7 @@
 }
 .yg-card-copy { min-width: 0; }
 .yg-card h3 { margin: 0; font-size: 1.05rem; }
-.yg-target { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.yg-target { margin: 4px 0 0; color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .yg-meta {
   display: flex;
   flex-wrap: wrap;

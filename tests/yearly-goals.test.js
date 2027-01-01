@@ -4,7 +4,7 @@ import { returnRoute } from '../src/lib/returnRoute.js';
 import { sections } from '../src/lib/apps.js';
 import {
   CADENCES, DEFAULT_YEAR, currentStreak, dailyDayStats, expectedByDate, goalProgress, goalTargetLabel,
-  isoWeekStart, mergeYearChoices, overallScore, paceStatus, paceTolerance, periodHits, periodsInYear,
+  goalMetaLine, isoWeekStart, mergeYearChoices, overallScore, paceStatus, paceTolerance, periodHits, periodsInYear,
   progressFromDone, resolvePendingLog, scorecardCategory, scorecardGroups, shouldClearFailedLoads,
   topWidgetGoals, visibleScorecardGoals, widgetYear, yearChoices,
   yearLogBounds, yearlyLoggingOpen, yearlyTarget, yearlyToday, yearSummary, validateGoalInput,
@@ -107,9 +107,7 @@ test('2027 Goals is a signed-in My apps route and keeps Counters tap safety', ()
 test('year log bounds, year choices, pending resolve and failed-load recovery stay behavioral', () => {
   assert.deepEqual(yearLogBounds(2027), { start: '2027-01-01', end: '2027-12-31' });
   const choices = yearChoices(new Date('2026-12-31T20:00:00Z'));
-  assert.ok(choices.includes(2027));
-  assert.ok(choices.includes(2026));
-  assert.equal(choices[0] > choices[choices.length - 1], true);
+  assert.deepEqual(choices, [2029, 2028, 2027]);
   const pending = [
     { id: 'keep', goal_id: 'g1', pending: false },
     { id: 'p1', goal_id: 'g1', pending: true },
@@ -123,9 +121,10 @@ test('year log bounds, year choices, pending resolve and failed-load recovery st
   assert.equal(progress.done, 1);
   assert.equal(progress.target, 5);
   assert.ok(['Ahead', 'On pace', 'Behind'].includes(progress.pace));
-  const merged = mergeYearChoices([2021, 2027], new Date('2026-12-31T20:00:00Z'));
-  assert.ok(merged.includes(2021));
-  assert.equal(merged[0] > merged[merged.length - 1], true);
+  const merged = mergeYearChoices([2021, 2026, 2031], new Date('2026-12-31T20:00:00Z'));
+  assert.ok(!merged.includes(2021) && !merged.includes(2026));
+  assert.ok(merged.includes(2031));
+  assert.equal(merged[merged.length - 1], 2027);
 });
 
 test('daily cadence uses the real day count, including leap years', () => {
@@ -237,4 +236,10 @@ test('scorecard categories use goal meaning, not generic emoji, and hidden goals
   const groups = scorecardGroups(summary.rows);
   assert.equal(groups[0].category.id, 'trail');
   assert.equal(groups[0].score, 0);
+});
+
+
+test('goal meta is one concise line', () => {
+  const goal = { id: 'q1', title: 'Weekend hikes', area: 'Family', cadence: 'quarterly', period_target: 3, year: 2027 };
+  assert.equal(goalMetaLine(goal, goalProgress(goal, [], '2026-12-31')), '3 per quarter · 12 this year · on pace · Q1 0/3');
 });
