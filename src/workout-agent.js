@@ -216,15 +216,96 @@ async function start() {
   }
   let busy=false;
   window.scoreView={};
-  window.logAction = async (kind,value,division,text,roundsChoice)=>{
+  // A read or failed interpretation can expose the provider's actual fields.
+  // Build with DOM APIs only. The next submit re-reads the form on the server.
+  function offerScoreFields(card,data,date){
+    if(!data.revision)return;
+    const box=document.createElement('div');
+    box.dataset.scoreFields='';
+    const node=(tag,label,parent)=>{
+      const element=document.createElement(tag);
+      if(label)element.textContent=label;
+      parent.append(element);
+      return element;
+    };
+    data.results.forEach((part,index)=>{
+      if(part.scores.length||!part.fields?.length||!part.divisions?.length||part.sets>20)return;
+      const panel=node('details','',box);
+      const title=part.title||'Workout';
+      node('summary','Enter fields for '+title,panel);
+      const label=node('label','Division ',panel);
+      const division=node('select','',label);
+      const selected=document.getElementById('log-division').value;
+      node('option','Choose',division).value='';
+      for(const option of part.divisions){
+        const item=node('option',option,division);
+        if(option.toLowerCase()===selected)item.selected=true;
+      }
+      const group=node('div','',panel);
+      function addSet(){
+        const set=node('fieldset','',group);
+        node('legend','Set '+group.children.length,set);
+        for(const key of part.fields){
+          const unit=key==='weight'?(part.unit==='IMPERIAL'?' (lb)':' (kg)'):'';
+          const label=node('label',key[0].toUpperCase()+key.slice(1)+unit,set);
+          const field=node('input','',label);
+          field.name=key;
+          field.type='number';
+          field.inputMode=key==='weight'?'decimal':'numeric';
+          field.step=key==='weight'?'any':'1';
+          field.min=key==='weight'?'0.01':key==='reps'&&!part.fields.includes('rounds')?'1':'0';
+          field.max=key==='seconds'?'59':key==='weight'?'2000':'9999';
+          field.required=true;
+          if(key==='reps'&&part.fields.includes('rounds'))field.value='0';
+        }
+      }
+      addSet();
+      if(part.sets!==1){
+        const add=node('button','Add set',panel);
+        const remove=node('button','Remove last set',panel);
+        add.type=remove.type='button';
+        const update=()=>{
+          add.disabled=group.children.length>=(part.sets||20);
+          remove.disabled=group.children.length===1;
+        };
+        add.onclick=()=>{addSet();update()};
+        remove.onclick=()=>{group.lastElementChild.remove();update()};
+        update();
+      }
+      const note=node('textarea','',node('label','Notes for this result',panel));
+      note.rows=2;
+      note.maxLength=1200;
+      note.value=document.getElementById('log-text').value;
+      const save=node('button','Log '+title,panel);
+      save.type='button';
+      save.className='state-action';
+      save.onclick=()=>{
+        if(document.getElementById('score-date').value!==date)return box.remove();
+        division.required=true;
+        if(!division.reportValidity())return;
+        for(const field of group.querySelectorAll('input'))if(!field.reportValidity())return;
+        const sets=Array.from(group.children,set=>Object.fromEntries(Array.from(set.querySelectorAll('input'),f=>[f.name,f.valueAsNumber])));
+        window.logAction('manual',date,division.value,note.value,undefined,{index,revision:data.revision,division:division.value,sets});
+      };
+    });
+    if(box.children.length){
+      card.append(box);
+      document.getElementById('score-date').addEventListener('input',()=>box.remove(),{once:true});
+    }
+  }
+  window.logAction = async (kind,value,division,text,roundsChoice,answer)=>{
+    const manual=kind==='manual';
     if(busy||!studio)return;
     const el=id=>document.getElementById(id);
     const date=el('score-date')?.value||value;
-    const input=[el('strength-result')?.value.trim() && 'Strength: '+el('strength-result').value.trim(),
-      el('metcon-result')?.value.trim() && 'Metcon '+el('score-type').value+': '+el('metcon-result').value.trim(),text?.trim()].filter(Boolean).join('\n');
+    const finish=el('score-finish')?.value.trim();
+    const input=manual?text.trim():[el('strength-result')?.value.trim() && 'Strength: '+el('strength-result').value.trim(),
+      el('metcon-result')?.value.trim() && 'Metcon '+el('score-type').value+': '+el('metcon-result').value.trim(),text?.trim(),finish&&'Finish time: '+finish].filter(Boolean).join('\n');
     const read=kind==='read';
     const card=el('score-feedback')?.closest('.log-card');
     card?.querySelector('[data-score-review]')?.remove();
+    const oldFields=card?.querySelector('[data-score-fields]');
+    if(!manual)oldFields?.remove();
     const draft=()=>Array.from(card?.querySelectorAll('input,textarea,select')||[],field=>field.value).join('\0');
     const submitted=draft();
     const display=(message,error=false)=>{
@@ -232,11 +313,12 @@ async function start() {
       const box=el('score-feedback');
       if(box){box.textContent=message;box.setAttribute('role',error?'alert':'status');box.style.color=error?'#b42318':''}
     };
-    if(!read&&(!input||!division))return display('Choose a division and enter your result.',true);
+    if(!read&&input.length>1200)return display('Shorten your entry to 1,200 characters. Nothing sent.',true);
+    if(!read&&!manual&&(!input||!division))return display('Choose a division and enter your result.',true);
     busy=true;
     display(read?'Reading PushPress…':'Logging and checking PushPress…');
     try{
-      const {data,error}=await supabase.functions.invoke('olt-score',{body:{op:read?'read':'log',date,division,input:read?'':input,roundsChoice,requestId:crypto.randomUUID()},signal:AbortSignal.timeout(65000)});
+      const {data,error}=await supabase.functions.invoke('olt-score',{body:{op:read?'read':manual?'manual':'log',date,division,input:read?'':input,roundsChoice,answer,requestId:crypto.randomUUID()},signal:AbortSignal.timeout(65000)});
       if(error||!data)throw Error();
       if(data.results) await loadLogs();
       const lines=[data.error||(read?'PushPress · '+date:'Verified in PushPress · '+date)];
@@ -254,7 +336,7 @@ async function start() {
         }
       }
       if(lines.length===1&&!data.error)lines.push('No scores recorded.');
-      if(read||data.error&&!data.review){
+      if(read||data.error&&!data.review&&!data.question){
         const open=(data.results||[]).filter(p=>!p.scores.length&&p.fields?.length!==0);
         if(open.length)lines.push('Available in PushPress',...open.map(p=>{
           const count=p.sets>1?p.sets+' sets · ':'';
@@ -263,8 +345,36 @@ async function start() {
           return (p.title||'Workout')+' · '+count+names+unit;
         }));
       }
-      display(lines.join('\n'),Boolean(data.error&&!data.review));
-      if(data.review&&card?.isConnected&&draft()===submitted){
+      display(lines.join('\n'),Boolean(data.error&&!data.review&&!data.question));
+      if(!card?.isConnected||draft()!==submitted)return;
+      if(manual){
+        if(!data.error||!data.revision||data.revision!==answer.revision)oldFields?.remove();
+        if(!data.error)el('score-finish')?.parentElement?.remove();
+        el('score-feedback')?.scrollIntoView({block:'nearest'});
+        return;
+      }
+      if(data.question?.kind==='time'){
+        let field=el('score-finish');
+        if(!field){
+          const label=document.createElement('label');
+          label.textContent=data.question.label+' (mm:ss)';
+          field=document.createElement('input');
+          field.id='score-finish';
+          field.type='text';
+          field.placeholder='Example 14:35';
+          field.maxLength=32;
+          field.autocomplete='off';
+          field.setAttribute('aria-describedby','score-feedback');
+          label.append(' ',field);
+          card.querySelector('.log-row').before(label);
+          // Never carry an answer to a different day or a revised score.
+          for(const id of ['score-date','score-type','metcon-result']){
+            el(id)?.addEventListener('input',()=>label.remove(),{once:true});
+          }
+        }
+        field.focus();
+      }else if(!read&&!data.error)el('score-finish')?.parentElement?.remove();
+      if(data.review){
         const review=document.createElement('div');
         review.dataset.scoreReview='';
         for(const choice of data.review.choices){
@@ -283,7 +393,7 @@ async function start() {
         }
         card.addEventListener('input',()=>review.remove(),{once:true});
         card.append(review);
-      }
+      }else if(data.results&&(read||data.error))offerScoreFields(card,data,date);
     }catch{display('PushPress could not be confirmed. Check scores before submitting again.',true)}
     finally{busy=false}
   };

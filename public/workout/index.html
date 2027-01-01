@@ -136,7 +136,15 @@
   .day-result h2 { margin:0; color:inherit; font-size:1rem; }
   .day-result p { margin:.35rem 0 0; white-space:pre-wrap; line-height:1.5; }
   .day-result small { display:block; margin-top:.4rem; }
-  .log-card textarea { width:100%; font:inherit; border:1px solid #cbd5cf; border-radius:.625rem; padding:.6rem; box-sizing:border-box; }
+  [data-score-fields] details { border-top:1px solid #cbd5cf; padding:.55rem 0; overflow-wrap:anywhere; }
+  [data-score-fields] summary { cursor:pointer; line-height:1.45; padding:.7rem 0; font-weight:700; color:#164e3d; }
+  [data-score-fields] fieldset { border:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(7rem,100%),1fr)); gap:.6rem; padding:.4rem 0; margin:.5rem 0; min-width:0; }
+  [data-score-fields] label { display:block; margin:.4rem 0; min-width:0; }
+  [data-score-fields] input, [data-score-fields] select, [data-score-fields] button { box-sizing:border-box; font:inherit; min-height:44px; max-width:100%; }
+  [data-score-fields] input { border:1px solid #94aaa2; border-radius:.625rem; padding:.5rem; width:100%; }
+  [data-score-fields] button { margin:.25rem .25rem .25rem 0; white-space:normal; }
+  .log-card #score-finish { display:block; width:100%; min-height:44px; margin-top:.35rem; }
+  .log-card textarea, .log-card #score-finish { width:100%; font:inherit; border:1px solid #cbd5cf; border-radius:.625rem; padding:.6rem; box-sizing:border-box; }
   .log-row { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin:.6rem 0; }
   .log-row select { font:inherit; font-weight:700; min-height:44px; border:1px solid #cbd5cf; border-radius:.625rem; padding:.5rem; background:#fff; }
   @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } .tab, .state-action, .skip-action, .undo-skip, .olt-back { transform:none !important; } }
@@ -398,7 +406,7 @@ function workoutHelp(key) {
 function workoutHelpText(key) {
   return {
     schedule: ["Schedule updates", "Muse checks for a schedule twice a day with the workout update."],
-    log: ["How to log a result", "Type or use your keyboard mic. Enter each lift as reps × pounds. For rounds and extra reps, use 5 + 12 or 5 rounds and 12 reps. Use the weight in one hand for carries. A matching carry uses the programmed sets. PushPress saves each entry in notes. Check scores shows the gym’s fields and your results."],
+    log: ["How to log a result", "Type or use your keyboard mic. Enter each lift as reps × pounds. Whole rounds mean zero extra reps. For a timed workout, include your finish time. Use the weight in one hand for carries. A matching carry uses the programmed sets. PushPress saves each entry in notes. Check scores lets you enter the gym’s fields directly without OpenAI."],
     skip: ["Skipping a day", "Skip this day if you will not attend. Muse checks for skipped reservations before logging results and won’t auto-log a skipped day."]
   }[key];
 }
@@ -411,7 +419,7 @@ function logFormHtml(dateStr, heading) {
     <select id="score-type" aria-label="Metcon score type"><option value="Auto">Auto · match PushPress</option><option>Time</option><option>Rounds + reps</option><option>Reps</option><option>Load</option></select>
     <textarea id="metcon-result" rows="1" aria-label="Metcon score" placeholder="Metcon · 9:20 or 5 + 12"></textarea>
     <textarea id="log-text" rows="3" aria-label="Dictation or notes" placeholder="Or dictate your result and any changes"></textarea>
-    <p class="reserve-note">Log checks the PushPress form, matches scores with OpenAI when needed, then saves and verifies each result.</p>
+    <p class="reserve-note">Log sends your entry and the workout fields to OpenAI, then saves and checks your scores in PushPress.</p>
     <div class="log-row"><button type="button" class="state-action" data-log-submit="${esc(dateStr)}">Log</button>
     <button type="button" class="state-action" data-score-read>Check scores</button></div>
     <p id="score-feedback" style="white-space:pre-wrap;overflow-wrap:anywhere" role="status">${esc(window.scoreView?.message||"")}</p></section>`;
