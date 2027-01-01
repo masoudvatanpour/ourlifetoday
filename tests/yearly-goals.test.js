@@ -5,8 +5,8 @@ import { returnRoute } from '../src/lib/returnRoute.js';
 import { sections } from '../src/lib/apps.js';
 import {
   CADENCES, DEFAULT_YEAR, currentStreak, dailyDayStats, expectedByDate, goalProgress, goalTargetLabel,
-  goalMetaLine, isoWeekStart, mergeYearChoices, overallScore, paceStatus, paceTolerance, periodHits, periodsInYear,
-  progressFromDone, resolvePendingLog, scorecardCategory, scorecardGroups, shouldClearFailedLoads,
+  isoWeekStart, mergeYearChoices, overallScore, paceStatus, paceTolerance, periodHits, periodsInYear,
+  progressFromDone, resolvePendingLog, scorecardCategory, groupGoalsByArea, shouldClearFailedLoads,
   topWidgetGoals, visibleScorecardGoals, widgetYear, yearChoices,
   yearLogBounds, yearlyLoggingOpen, yearlyTarget, yearlyToday, yearSummary, validateGoalInput,
 } from '../src/lib/yearlyGoals.js';
@@ -103,10 +103,8 @@ test('2027 Goals is a public listing with a signed-in own-account route', () => 
   assert.equal(returnRoute('/2027-goals/'), '/2027-goals');
   assert.ok(sections.find(section => section.title === 'Public').apps.some(app => app.href === '/2027-goals'));
   assert.ok(!sections.find(section => section.title === 'My apps').apps.some(app => app.href === '/2027-goals'));
-  const catalog = readFileSync(new URL('../src/lib/directoryCatalog.js', import.meta.url), 'utf8');
   const directory = readFileSync(new URL('../src/pages/AllApps.jsx', import.meta.url), 'utf8');
-  assert.match(catalog, /publicApps = sections\[0\]\.apps\.filter\(app => app\.href === '\/2027-goals'\)/);
-  assert.match(directory, /title: 'Public', apps: publicApps/);
+  assert.doesNotMatch(directory, /['"]Public['"]|publicApps/);
   assert.match(directory, /app\.href === '\/2027-goals'/);
   const page = readFileSync(new URL('../src/pages/YearlyGoals.jsx', import.meta.url), 'utf8');
   // Category art appears once per goal row, never in the category header.
@@ -243,13 +241,18 @@ test('scorecard categories use goal meaning, not generic emoji, and hidden goals
   const summary = yearSummary(visible, {}, '2027-01-01', 2027);
   assert.equal(summary.rows.length, 1);
   assert.equal(summary.areas.length, 1);
-  const groups = scorecardGroups(summary.rows);
-  assert.equal(groups[0].category.id, 'trail');
-  assert.equal(groups[0].score, 0);
+  const groups = groupGoalsByArea(visible);
+  assert.deepEqual(groups.map(group => group.area), ['Family']);
+  assert.deepEqual(groups[0].goals, [goals[0]]);
+  assert.equal(summary.score.score, 0);
 });
 
-
-test('goal meta is one concise line', () => {
-  const goal = { id: 'q1', title: 'Weekend hikes', area: 'Family', cadence: 'quarterly', period_target: 3, year: 2027 };
-  assert.equal(goalMetaLine(goal, goalProgress(goal, [], '2026-12-31')), '3 per quarter · 12 this year · on pace · Q1 0/3');
+test('goal removal is an explicit edit-only confirmation and the scorecard has no row actions', () => {
+  const page = readFileSync(new URL('../src/pages/YearlyGoals.jsx', import.meta.url), 'utf8');
+  const editor = readFileSync(new URL('../src/pages/YearlyGoalEditor.jsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(page, /<X\b|yg-hide|Delete goal/);
+  assert.match(editor, /goal && <>[\s\S]*confirmDelete\(true\)[\s\S]*Delete goal/);
+  assert.match(editor, /confirming \?[\s\S]*Keep goal[\s\S]*onDelete\(goal\)[\s\S]*Delete permanently/);
+  assert.match(page, /\.delete\(\)\.eq\('id', goal.id\)\.select\('id'\)\.single\(\)/);
+  assert.match(page, /scorecard \? visibleScorecardGoals\(active, hiddenIds\) : active/);
 });
