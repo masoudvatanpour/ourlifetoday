@@ -56,20 +56,20 @@ export function widgetCard(kind,r,status=200){
       id:item.id,title:item.title,icon:item.icon,year:item.year,cadence:item.cadence,period_target:item.period_target,
       archived_at:null,done:num(item.done),completed_at:item.completed_at||null,
     }));
-    const top=topWidgetGoals(goals,{},todayKey,4);
+    const ranked=goals.map(goal=>({goal,progress:progressFromDone(goal,goal.done,todayKey)}));
+    const top=topWidgetGoals(goals,{},todayKey,12);
     const rows=top.map(({goal,progress})=>{
       const target=progress.target||yearlyTarget(goal);
-      if(goal.cadence==='milestone'){
-        const done=num(goal.done);
-        return {label:clean(goal.title,60),value:progress.met&&goal.completed_at?'Done':done+'/'+target};
-      }
-      const done=num(goal.done);
+      const done=Math.min(num(goal.done),target);
+      if(progress.met)return {label:clean(goal.title,60),value:goal.completed_at&&num(goal.done)<target?'Done':'Met'};
+      if(goal.cadence==='milestone')return {label:clean(goal.title,60),value:done+'/'+target};
       const pace=progress.pace||progressFromDone(goal,done,todayKey).pace;
       return {label:clean(goal.title,60),value:done+'/'+target+' · '+pace};
     });
-    const behind=top.filter(item=>item.progress.pace==='Behind').length;
-    return {...meta,state:'ok',headline:rows.length?(behind?behind+' behind pace':(r.year||'')+' on track'):'No yearly goals',
-      detail:rows.length?'Top goals with progress and pace':'Add a goal in Yearly Goals',rows,total:num(r.count)};
+    const met=ranked.filter(item=>item.progress.met).length;
+    const total=num(r.count)||ranked.length;
+    return {...meta,state:'ok',headline:rows.length?met+' of '+total+' met':'No yearly goals',
+      detail:rows.length?'':'Add a goal in Yearly Goals',rows,total};
   }
   return {...meta,state:'ok',headline:num(r.attention)+' need attention',detail:num(r.ready)+' ready · '+num(r.overdue)+' overdue · '+num(r.soon)+' due soon'};
 }

@@ -127,7 +127,7 @@ function GoalRow({ goal, logs, today, closedLabel, hidden, disabled, blocked, on
       <ProgressBar title={goal.title} percent={percent} />
       <div className="yg-meta">
         {marked ? <span>Marked complete</span>
-          : <span>{progress.done} / {progress.target} {milestone ? 'by year end' : 'this year'}</span>}
+          : <span>{Math.min(progress.done, progress.target)} / {progress.target} {milestone ? 'by year end' : 'this year'}</span>}
         {period && <span>{current
           ? current.done + ' / ' + current.target + (goal.cadence === 'daily' ? ' today' : ' this ' + period)
           : goal.period_target + ' per ' + period}</span>}
@@ -136,16 +136,17 @@ function GoalRow({ goal, logs, today, closedLabel, hidden, disabled, blocked, on
         {hidden && <span className="yg-hidden"><EyeOff size={14} aria-hidden /> Off scorecard</span>}
       </div>
     </div>
-    {!closedLabel &&
-      <div className="yg-log">
-        <button type="button" className="yg-plus" aria-label={'Log ' + goal.title} disabled={disabled || blocked} onClick={() => onTap(goal)}>+1</button>
-        {milestone && (!progress.met || goal.completed_at) &&
-          <button type="button" className="yg-mark" disabled={disabled || blocked} onClick={() => onComplete(goal, !goal.completed_at)}
-            aria-label={(goal.completed_at ? 'Undo completion of ' : 'Mark done: ') + goal.title}>
-            {goal.completed_at ? <RotateCcw size={17} aria-hidden /> : <Check size={19} aria-hidden />}
-            {goal.completed_at ? 'Undo' : 'Done'}
-          </button>}
-      </div>}
+    <div className="yg-log">
+      <button type="button" className="yg-plus" aria-label={closedLabel || 'Log ' + goal.title} title={closedLabel || undefined}
+        disabled={disabled || blocked || Boolean(closedLabel)} onClick={() => onTap(goal)}>+1</button>
+      {milestone && (!progress.met || goal.completed_at) &&
+        <button type="button" className="yg-mark" disabled={disabled || blocked || Boolean(closedLabel)} onClick={() => onComplete(goal, !goal.completed_at)}
+          title={closedLabel || undefined}
+          aria-label={closedLabel || (goal.completed_at ? 'Undo completion of ' : 'Mark done: ') + goal.title}>
+          {goal.completed_at ? <RotateCcw size={17} aria-hidden /> : <Check size={19} aria-hidden />}
+          {goal.completed_at ? 'Undo' : 'Done'}
+        </button>}
+    </div>
   </li>;
 }
 
@@ -279,8 +280,8 @@ export default function YearlyGoals() {
   const card = useMemo(() => scorecard && goals ? goalScorecard(goals, hiddenIds, logsByGoal, today, year) : null,
     [scorecard, goals, hiddenIds, logsByGoal, today, year]);
   const score = card?.score ?? overallScore(active, logsByGoal, today);
-  const closedLabel = !yearlyLoggingOpen(year, today) ? 'Logging opens January 1, ' + year + '.'
-    : today > year + '-12-31' ? 'Logging closed December 31, ' + year + '.' : '';
+  const closedLabel = !yearlyLoggingOpen(year, today) ? 'Opens Jan 1'
+    : today > year + '-12-31' ? 'Closed Dec 31' : '';
 
   function setVisibility(id, hidden) {
     const next = new Set(hiddenIds);
@@ -440,7 +441,6 @@ export default function YearlyGoals() {
       {goals && <>
         {score.total > 0 ? <>
           <Overview year={year} score={score} card={card} onAdd={add} onShare={shareScorecard} disabled={inFlight} />
-          {closedLabel && !scorecard && <p className="yg-closed">{closedLabel}</p>}
           {card ? <ScorecardList rows={card.rows} /> : groupGoalsByArea(active).map(group => <section key={group.area} className="yg-group" aria-label={group.area + ' goals'}>
             <h2>{group.area}</h2>
             <ul className="panel yg-list">

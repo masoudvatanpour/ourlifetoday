@@ -2,7 +2,8 @@
 const BASE="https://kids.ourlifetoday.com",KEY="our-life-today-widget-token-v1";
 const CACHE=KEY+"-snapshot",TTL=30*60000,MAX_STALE=24*60*60000;
 const kinds=["counters","workout","reminders","library","yearly_goals"];
-let family=config.runsInWidget?(config.widgetFamily||"medium"):"large";
+const rawFamily=config.runsInWidget?String(config.widgetFamily||"medium").trim():"large";
+let family=["large","extraLarge","extraLargePortrait"].includes(rawFamily)?"large":rawFamily;
 let view=String(args.widgetParameter||(family==="large"?"dashboard":"workout")).trim().toLowerCase();
 const color=x=>new Color(x),white=color("#F5F7F2"),muted=color("#B5C8C0");
 const valid=t=>/^olt_widget_[a-f0-9]{64}$/.test(t||"");
@@ -34,11 +35,16 @@ function renderCard(parent,card,{compact=false,maxRows=3,detailLines=2,large=fal
   if(card.detail){s.addSpacer(2);label(s,card.detail,compact?11:12,"regular",muted,detailLines);}
   if(!compact&&card.extra&&large){s.addSpacer(3);label(s,card.extra,11,"semibold",accent,2);}
   if(Array.isArray(card.rows)){
+    const goals=card.route==="/2027-goals";
     const rows=card.rows.slice(0,maxRows);
     for(const item of rows){
-      const row=s.addStack();row.centerAlignContent();
-      label(row,item.label,compact?11:13,"regular",white,1);row.addSpacer(4);
-      label(row,item.value,compact?15:19,"bold",accent,1);
+      const row=s.addStack();row.centerAlignContent();row.layoutHorizontally();
+      const name=label(row,item.label,compact?11:13,"regular",white,1);name.minimumScaleFactor=goals?.7:.78;
+      row.addSpacer(goals?6:4);
+      if(goals){
+        const slot=row.addStack();slot.layoutHorizontally();slot.size=new Size(compact?92:118,compact?14:16);
+        slot.addSpacer();label(slot,item.value,compact?11:13,"semibold",accent,1);
+      }else label(row,item.value,compact?15:19,"bold",accent,1);
       s.addSpacer(2);
     }
     const more=Math.max(0,(Number(card.total)||0)-rows.length);
@@ -66,8 +72,19 @@ function tile(parent,width,height,route,tint="#29463D"){
 }
 function overviewTile(parent,card,width,height){
   const s=tile(parent,width,height,card.route);
-  const maxRows=Math.min(5,Math.max(2,Math.floor((height-58)/18)));
+  const goals=card.route==="/2027-goals";
+  const maxRows=goals?Math.min(8,Math.max(1,Math.floor((height-46)/16))):Math.min(5,Math.max(2,Math.floor((height-58)/18)));
   renderCard(s,card,{compact:true,maxRows,detailLines:height>180?4:2});s.addSpacer();return s;
+}
+function singleCardRows(card){
+  if(family==="small")return 2;
+  if(family==="medium")return 4;
+  let longSide=844;
+  try{const screen=Device.screenSize();const side=Math.max(screen.width,screen.height);if(Number.isFinite(side)&&side>0)longSide=side;}catch{}
+  const tall=rawFamily==="extraLargePortrait"||rawFamily==="extraLarge";
+  const height=tall?Math.max(420,Math.min(540,Math.floor(longSide*.62))):Math.max(300,Math.min(360,Math.floor(longSide*.4)));
+  const reserved=(card.detail?92:74)+28;
+  return Math.max(3,Math.floor((height-reserved)/18));
 }
 function tallWorkoutTile(parent,card,width,height){
   const s=tile(parent,width,height,card.route,"#315246");
@@ -131,9 +148,16 @@ function largeGrid(parent,cards){
     else{overviewTile(row,cards[i],half,rowHeight);row.addSpacer(tileGap);overviewTile(row,cards[i+1],width-tileGap-half,rowHeight);}
   }
 }
+function cardsForView(data){
+  const keys=selectedKinds();
+  if(data.cards.length===keys.length)return data.cards;
+  const byRoute={"/counters":"counters","/workout/":"workout","/parent/reminders":"reminders","/library":"library","/2027-goals":"yearly_goals"};
+  const picked=keys.map(key=>data.cards.find(card=>byRoute[card.route]===key)).filter(Boolean);
+  return picked.length?picked:data.cards;
+}
 function render(data){
   if(data?.version!==1||!Array.isArray(data.cards)||!data.cards.length||data.cards.length>5)throw Error("Unsupported layout");
-  const w=base(),cards=data.cards,multi=cards.length>1;
+  const w=base(),cards=cardsForView(data),multi=cards.length>1;
   w.url=path(multi?"/studio/widgets":cards[0].route);
   if(multi&&family==="large"){
     const h=w.addStack();h.centerAlignContent();
@@ -146,8 +170,8 @@ function render(data){
     for(let i=0;i<visible.length;i++){if(i)row.addSpacer(12);renderCard(row,visible[i],{compact:true,maxRows:2,detailLines:2});}
     if(cards.length>2){w.addSpacer(4);label(w,"Use large size to see all apps",9,"regular",muted);}
   }else{
-    renderCard(w,cards[0],{large:family==="large",maxRows:family==="large"?8:family==="medium"?4:2,detailLines:family==="large"?5:3});
-    if(multi){w.addSpacer(4);label(w,"Use large size for all apps",9,"regular",muted);}
+    renderCard(w,cards[0],{large:family==="large",maxRows:singleCardRows(cards[0]),detailLines:family==="large"?5:3});
+    if(multi&&family==="small"){w.addSpacer(4);label(w,"Use large size for all apps",9,"regular",muted);}
   }
   footer(w,data.checkedAt,data.stale);return w;
 }

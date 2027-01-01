@@ -1,8 +1,16 @@
 # Our Life Today public app review
 
+### Yearly Goals logging controls · 1 January 2027
+
+Affected surface: signed-in Yearly Goals at `/2027-goals`. The visible “Logging opens January 1” line is gone. Before the year opens, +1 and Done stay disabled and use the accessible name Opens Jan 1. No new data, vendor or permission. Reassessed checks 1–20: (1–9, 15–20) unchanged. (10–14) Verify · disabled controls keep an accessible name; device checks remain open. No personal data was used.
+
 ### Yearly Goals illustrated images · 1 January 2027
 
 Affected surface: signed-in Yearly Goals at `/2027-goals`. All Apps, sign-in, Privacy & help and the widget keep the previous findings. Goal cards, the scorecard and Add/Edit now use the existing illustrated category scenes. Stored emoji are mapped to those scenes and are not shown. New and edited goals store the scene key in the existing icon column. No new recipient, permission, vendor or migration. Reassessed checks 1–20: (1–9, 15–20) no new collection or sharing. (10–14) Verify · image choices are radio buttons with visible labels and 44px targets; device and screen-reader checks remain open. No personal data was used.
+
+### Yearly Goals iPhone widget layout · 1 January 2027
+
+Affected surfaces: signed-in Yearly Goals at `/2027-goals`, the optional read-only iPhone widget, and Studio widget setup. All Apps, Google sign-in, Privacy & help and unrelated apps keep their previous findings. Signed-out `/2027-goals` still goes to login. Reassessed checks 1–20: (1–9, 15–20) no new collection, vendors, tracking, purchases, audience or widget scopes; the widget still shows titles, progress and pace only after the existing opt-in. (10–14) Verify · widget rows keep a single-line name and a Met/Done or capped count; VoiceOver and a physical iPhone remain open. The goal card and scorecard no longer show a count above the target. No personal data was used.
 
 ### Yearly Goals names and areas · 1 January 2027
 
