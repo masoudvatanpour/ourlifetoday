@@ -24,3 +24,12 @@ test("cookbook notes migration is owner-RLS only", () => {
   assert.match(sql, /revoke all .* from public, anon, authenticated/);
   assert.match(sql, /auth\.uid\(\)\) = owner_id/);
 });
+
+test("brisket leads with the 250°F cook and a continuous wrapped rest", () => {
+  const [cook, rest, variations] = chapters.find((c) => c.id === "brisket").sections;
+  assert.match(cook.heading, /Primary method.*250°F/);
+  assert.match(cook.items.join(" "), /fat side down.*160°F.*wrap.*fat side up.*250°F.*195°F.*flat/);
+  assert.match(rest.heading, /wrapped.*1–2 hours total/);
+  assert.match(rest.items.join(" "), /20–30 minutes.*160°F.*170°F.*140°F.*Unwrap only/);
+  assert.match(variations.items.join(" "), /350°F/);
+});

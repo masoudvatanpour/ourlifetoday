@@ -1303,3 +1303,30 @@ The affected surface is the private Workout log and its authenticated score func
 | 18 Rights | N/A. No new assets or third-party libraries. |
 | 19 Jurisdiction | Verify health-data obligations before broadening access. |
 | 20 Other | Observed. Synthetic signed-out denial, changed-form rejection, no overwrite, no unverified success. Verify live provider behavior separately. |
+
+### 1 January 2027 · Meal Planner cookbook update
+
+Only the generic brisket chapter changes in the static Meal Planner bundle. The directory, sign-in flow and Studio gate on `/studio/meal-planner` are unchanged. Private notes stay separate.
+
+| Check | Meal Planner |
+|---|---|
+| 1 Privacy | Observed. No new personal data in the chapter. |
+| 2 Terms | N/A. No new account or submission terms. |
+| 3 Storage | Observed. No new storage or cookie use. |
+| 4 Consent | N/A. No new optional services. |
+| 5 Refunds | N/A. No purchases. |
+| 6 Forms | N/A. No inputs. |
+| 7 Minimization | Observed. Only generic cooking steps and estimates. |
+| 8 Tracking | Observed. No additional events. |
+| 9 Embeds | Observed. Existing source text unchanged. |
+| 10 Accessibility | Observed. Separate cooking and resting headings with list items. Verify mobile reflow and screen readers. |
+| 11 Alt text | Observed. Existing chapter image and alt unchanged. |
+| 12 Contrast | Observed. No style changes. |
+| 13 Keyboard | N/A. No new interactions. |
+| 14 Labels | Observed. Existing Cookbook button unchanged. |
+| 15 Reviews | N/A. No testimonials. |
+| 16 Claims | Observed. Times are estimates. The 140°F hot hold minimum follows [USDA guidance](https://ask.fsis.usda.gov/article/At-what-temperature-should-I-hold-hot-foods). |
+| 17 Business | N/A. No changes to operator or contact information. |
+| 18 Rights | Observed. Original instructions, existing image and attribution. |
+| 19 Local law | N/A. No audience or market change. |
+| 20 Other | Observed. No changes to routing, account access, data reads or writes. Verify the deployed chapter in a signed-in session. |
