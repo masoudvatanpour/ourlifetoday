@@ -54,12 +54,16 @@ export function widgetCard(kind,r,status=200){
     const todayKey=typeof r.date==='string'?r.date:new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date());
     const goals=(Array.isArray(r.items)?r.items:[]).map(item=>({
       id:item.id,title:item.title,icon:item.icon,year:item.year,cadence:item.cadence,period_target:item.period_target,
-      archived_at:null,done:num(item.done),
+      archived_at:null,done:num(item.done),completed_at:item.completed_at||null,
     }));
     const top=topWidgetGoals(goals,{},todayKey,4);
     const rows=top.map(({goal,progress})=>{
-      const done=num(goal.done);
       const target=progress.target||yearlyTarget(goal);
+      if(goal.cadence==='milestone'){
+        const done=num(goal.done);
+        return {label:clean(goal.title,60),value:progress.met&&goal.completed_at?'Done':done+'/'+target};
+      }
+      const done=num(goal.done);
       const pace=progress.pace||progressFromDone(goal,done,todayKey).pace;
       return {label:clean(goal.title,60),value:done+'/'+target+' · '+pace};
     });

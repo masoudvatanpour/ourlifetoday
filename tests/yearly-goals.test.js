@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { returnRoute } from '../src/lib/returnRoute.js';
 import { sections } from '../src/lib/apps.js';
 import {
-  DEFAULT_YEAR, expectedByDate, goalProgress, isoWeekStart, overallScore, paceStatus, paceTolerance,
-  periodHits, periodsInYear, progressFromDone, resolvePendingLog, shouldClearFailedLoads, topWidgetGoals,
-  widgetYear, yearChoices, yearLogBounds, yearlyTarget, yearlyToday, yearSummary,
+  CADENCES, DEFAULT_YEAR, currentStreak, dailyDayStats, expectedByDate, goalProgress, goalTargetLabel,
+  isoWeekStart, mergeYearChoices, overallScore, paceStatus, paceTolerance, periodHits, periodsInYear,
+  progressFromDone, resolvePendingLog, shouldClearFailedLoads, topWidgetGoals, widgetYear, yearChoices,
+  yearLogBounds, yearlyLoggingOpen, yearlyTarget, yearlyToday, yearSummary, validateGoalInput,
 } from '../src/lib/yearlyGoals.js';
 
 test('Pacific dates stay on the prior calendar day at 11:30 PM PT on New Year Eve', () => {
@@ -36,9 +37,15 @@ test('pace uses expected count by today and a documented tolerance', () => {
   assert.equal(paceTolerance(24), 24 * 0.1);
   const mid = expectedByDate(yearly, '2027-07-02');
   assert.ok(mid > 4 && mid < 6);
-  assert.equal(paceStatus(mid, mid, 10), 'On pace');
-  assert.equal(paceStatus(mid + 1.1, mid, 10), 'Ahead');
-  assert.equal(paceStatus(mid - 1.1, mid, 10), 'Behind');
+  assert.equal(paceStatus(mid, mid), 'On pace');
+  assert.equal(paceStatus(mid + 1.1, mid), 'Ahead');
+  assert.equal(paceStatus(mid - 1.1, mid), 'Behind');
+  const daily = { id: 'd0', cadence: 'daily', period_target: 1, year: 2027 };
+  const twoWeeks = expectedByDate(daily, '2027-01-14');
+  assert.ok(twoWeeks >= 13 && twoWeeks <= 15);
+  assert.equal(goalProgress(daily, [], '2027-01-14').pace, 'Behind');
+  assert.equal(goalProgress(daily, [], '2027-01-01').pace, 'On pace');
+  assert.equal(goalProgress(daily, [{ logged_on: '2027-01-01' }], '2027-01-02').pace, 'On pace');
   assert.equal(expectedByDate(yearly, '2026-12-31'), 0);
   assert.equal(expectedByDate(yearly, '2027-12-31'), 10);
   const monthly = { cadence: 'monthly', period_target: 2, year: 2027 };
@@ -115,4 +122,97 @@ test('year log bounds, year choices, pending resolve and failed-load recovery st
   assert.equal(progress.done, 1);
   assert.equal(progress.target, 5);
   assert.ok(['Ahead', 'On pace', 'Behind'].includes(progress.pace));
+  const merged = mergeYearChoices([2021, 2027], new Date('2026-12-31T20:00:00Z'));
+  assert.ok(merged.includes(2021));
+  assert.equal(merged[0] > merged[merged.length - 1], true);
+});
+
+test('daily cadence uses the real day count, including leap years', () => {
+  assert.equal(CADENCES[0], 'milestone');
+  assert.deepEqual(CADENCES.slice(1), ['daily', 'weekly', 'monthly', 'quarterly', 'yearly']);
+  assert.equal(periodsInYear('daily', 2027), 365);
+  assert.equal(periodsInYear('daily', 2028), 366);
+  assert.equal(yearlyTarget({ cadence: 'daily', period_target: 1, year: 2027 }), 365);
+  assert.equal(yearlyTarget({ cadence: 'daily', period_target: 1, year: 2028 }), 366);
+  assert.equal(goalTargetLabel({ cadence: 'daily', period_target: 1, year: 2027 }), '1 per day · 365 this year');
+  const daily = { cadence: 'daily', period_target: 1, year: 2027 };
+  assert.equal(expectedByDate(daily, '2027-01-01'), 1);
+  assert.equal(expectedByDate(daily, '2027-06-15'), 166);
+  const logs = [{ logged_on: '2027-01-01' }, { logged_on: '2027-01-02' }];
+  const hits = periodHits(daily, logs, '2027-01-03');
+  assert.equal(hits.hits, 2);
+  assert.equal(hits.started, 3);
+  assert.equal(hits.unit, 'days');
+  const stats = dailyDayStats(daily, logs, '2027-01-03');
+  assert.equal(stats.hits, 2);
+  assert.equal(stats.missed, 0);
+  const missed = dailyDayStats(daily, [{ logged_on: '2027-01-02' }], '2027-01-03');
+  assert.equal(missed.missed, 1);
+  const progress = goalProgress({ ...daily, id: 'd1' }, logs, '2027-01-03');
+  assert.equal(progress.current.label, 'Today');
+  assert.equal(progress.pace, 'On pace');
+});
+
+test('daily streaks stay consecutive across month, year and Pacific DST dates', () => {
+  const daily = { cadence: 'daily', period_target: 1, year: 2027 };
+  const month = [{ logged_on: '2027-01-31' }, { logged_on: '2027-02-01' }, { logged_on: '2027-02-02' }];
+  assert.equal(currentStreak(daily, month, '2027-02-02'), 3);
+  const dst = [{ logged_on: '2027-03-13' }, { logged_on: '2027-03-14' }, { logged_on: '2027-03-15' }];
+  assert.equal(currentStreak(daily, dst, '2027-03-15'), 3);
+  const fall = [{ logged_on: '2027-11-06' }, { logged_on: '2027-11-07' }, { logged_on: '2027-11-08' }];
+  assert.equal(currentStreak(daily, fall, '2027-11-08'), 3);
+  const yearEdge = { cadence: 'daily', period_target: 1, year: 2027 };
+  assert.equal(currentStreak(yearEdge, [{ logged_on: '2027-12-30' }, { logged_on: '2027-12-31' }], '2027-12-31'), 2);
+  assert.equal(currentStreak(daily, [{ logged_on: '2027-01-01' }, { logged_on: '2027-01-02' }], '2027-01-03'), 2);
+  const summary = yearSummary([{ ...daily, id: 'd1', title: 'Read', area: 'Personal', archived_at: null }], { d1: month }, '2027-02-02', 2027);
+  assert.equal(summary.rows[0].days.hits, 3);
+  assert.equal(summary.bestStreak.length, 3);
+});
+
+test('milestone goals count taps, meet by count or I did it, and skip pace', () => {
+  const goal = { id: 'm1', title: 'Pull-ups', area: 'Health', cadence: 'milestone', period_target: 20, year: 2027, archived_at: null, completed_at: null };
+  const logs = Array.from({ length: 12 }, (_, i) => ({ logged_on: '2027-03-01', created_at: '2027-03-01T18:00:00Z', id: 'l' + i }));
+  const progress = goalProgress(goal, logs, '2027-06-01');
+  assert.equal(progress.done, 12);
+  assert.equal(progress.target, 20);
+  assert.equal(progress.pace, null);
+  assert.equal(progress.met, false);
+  assert.equal(progress.ratio, 12 / 20);
+  const counted = goalProgress(goal, [...logs, ...Array.from({ length: 8 }, (_, i) => ({ logged_on: '2027-04-01', id: 'm' + i }))], '2027-06-01');
+  assert.equal(counted.met, true);
+  assert.equal(counted.done, 20);
+  const marked = goalProgress({ ...goal, completed_at: '2027-06-01T18:00:00Z' }, logs, '2027-06-01');
+  assert.equal(marked.met, true);
+  assert.equal(marked.ratio, 1);
+  assert.equal(marked.done, 12);
+  const undone = goalProgress({ ...goal, completed_at: null }, logs, '2027-06-01');
+  assert.equal(undone.met, false);
+  assert.equal(overallScore([goal], { m1: logs }, '2027-06-01').met, 0);
+  assert.equal(overallScore([{ ...goal, completed_at: '2027-06-01T18:00:00Z' }], { m1: logs }, '2027-06-01').met, 1);
+  const summary = yearSummary([goal], { m1: logs }, '2027-06-01', 2027);
+  assert.equal(summary.missed.length, 1);
+  assert.equal(summary.missed[0].progress.done, 12);
+  const markedSummary = yearSummary([{ ...goal, completed_at: '2027-06-01T18:00:00Z' }], { m1: logs }, '2027-06-01', 2027);
+  assert.equal(markedSummary.met.length, 1);
+  const widget = progressFromDone(goal, 12, '2027-06-01');
+  assert.equal(widget.pace, null);
+  assert.equal(widget.done + '/' + widget.target, '12/20');
+  assert.equal(progressFromDone({ ...goal, completed_at: '2027-06-01T18:00:00Z' }, 12, '2027-06-01').met, true);
+  assert.equal(goalTargetLabel(goal), '20 by year end');
+  assert.equal(yearlyLoggingOpen(2027, '2026-12-31'), false);
+  assert.equal(yearlyLoggingOpen(2027, '2027-01-01'), true);
+});
+
+test('daily and milestone goals validate, and logging stays closed before the goal year', () => {
+  assert.equal(validateGoalInput({ title: 'Read', area: 'Personal', year: 2027, cadence: 'daily', period_target: 1 }), '');
+  assert.equal(validateGoalInput({ title: 'Pull-ups', area: 'Health', year: 2027, cadence: 'milestone', period_target: 20 }), '');
+  assert.equal(validateGoalInput({ title: 'Nope', area: 'Health', year: 2027, cadence: 'hourly', period_target: 1 }), 'Choose a cadence.');
+  assert.equal(yearlyLoggingOpen(2027, yearlyToday(new Date('2027-01-01T07:30:00Z'))), false);
+  assert.equal(yearlyLoggingOpen(2027, yearlyToday(new Date('2027-01-01T08:00:00Z'))), true);
+  const open = goalProgress({ id: 'm1', cadence: 'milestone', period_target: 20, year: 2027, completed_at: null }, [], '2027-06-01');
+  assert.equal(open.pace, null);
+  assert.equal(open.met, false);
+  const done = goalProgress({ id: 'm1', cadence: 'milestone', period_target: 20, year: 2027, completed_at: '2027-06-01T18:00:00Z' }, [], '2027-06-01');
+  assert.equal(done.met, true);
+  assert.equal(done.ratio, 1);
 });

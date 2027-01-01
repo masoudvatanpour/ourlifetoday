@@ -1,7 +1,7 @@
 import { today } from './dateUtils.js';
 
 export const DEFAULT_YEAR = 2027;
-export const CADENCES = ['yearly', 'quarterly', 'monthly', 'weekly'];
+export const CADENCES = ['milestone', 'daily', 'weekly', 'monthly', 'quarterly', 'yearly'];
 export const PRESET_AREAS = ['Family', 'Health', 'Work', 'Personal'];
 export const GOAL_ICONS = ['🎯', '🏔️', '💪', '📚', '🏃', '🧘', '👨‍👩‍👧‍👦', '✈️', '🎨', '💼', '🌱', '❤️', '🏠', '🎵', '🧠', '⭐'];
 export const MAX_PERIOD_TARGET = 1000;
@@ -9,8 +9,8 @@ export const MAX_NOTE = 200;
 export const MAX_TITLE = 120;
 export const MAX_AREA = 40;
 export const MAX_ICON = 16;
-// Pace is On pace when done is within max(1, 10% of the yearly target) of the
-// count expected by today. Ahead / Behind sit outside that band.
+// Pace is On pace when done is within max(1, 10% of the count expected by today)
+// of that expected count. Ahead / Behind sit outside that band.
 export const PACE_TOLERANCE_RATIO = 0.1;
 
 export function yearlyToday(now = new Date()) {
@@ -53,9 +53,10 @@ export function clampDateToYear(date, year, todayKey = yearlyToday()) {
 }
 
 export function periodsInYear(cadence, year) {
-  if (cadence === 'yearly') return 1;
+  if (cadence === 'yearly' || cadence === 'milestone') return 1;
   if (cadence === 'quarterly') return 4;
   if (cadence === 'monthly') return 12;
+  if (cadence === 'daily') return daysInYear(year);
   if (cadence === 'weekly') {
     const { start, end } = yearBounds(year);
     let count = 0;
@@ -70,16 +71,17 @@ export function yearlyTarget(goal) {
 }
 
 export function periodKey(cadence, date) {
-  if (cadence === 'yearly') return date.slice(0, 4);
+  if (cadence === 'yearly' || cadence === 'milestone') return date.slice(0, 4);
   if (cadence === 'quarterly') return date.slice(0, 4) + '-Q' + Math.ceil(Number(date.slice(5, 7)) / 3);
   if (cadence === 'monthly') return date.slice(0, 7);
   if (cadence === 'weekly') return isoWeekStart(date);
+  if (cadence === 'daily') return date;
   throw new Error('Unknown cadence');
 }
 
 export function listPeriods(cadence, year) {
   const { start, end } = yearBounds(year);
-  if (cadence === 'yearly') return [{ key: String(year), start, end, label: String(year) }];
+  if (cadence === 'yearly' || cadence === 'milestone') return [{ key: String(year), start, end, label: String(year) }];
   if (cadence === 'quarterly') {
     return [1, 2, 3, 4].map(q => {
       const month = (q - 1) * 3 + 1;
@@ -96,6 +98,13 @@ export function listPeriods(cadence, year) {
       const mEnd = i === 11 ? end : addDaysKey(year + '-' + String(i + 2).padStart(2, '0') + '-01', -1);
       return { key: year + '-' + month, start: mStart, end: mEnd, label: mStart };
     });
+  }
+  if (cadence === 'daily') {
+    const periods = [];
+    for (let cursor = start; cursor <= end; cursor = addDaysKey(cursor, 1)) {
+      periods.push({ key: cursor, start: cursor, end: cursor, label: cursor });
+    }
+    return periods;
   }
   const periods = [];
   for (let cursor = isoWeekStart(start); cursor <= end; cursor = addDaysKey(cursor, 7)) {
@@ -114,6 +123,7 @@ export function listPeriods(cadence, year) {
 
 export function periodLabel(cadence, period) {
   if (cadence === 'yearly') return 'This year';
+  if (cadence === 'daily') return 'Today';
   if (cadence === 'quarterly') return period.label;
   if (cadence === 'monthly') {
     return new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' })
@@ -165,6 +175,9 @@ export function expectedByDate(goal, todayKey) {
   if (goal.cadence === 'yearly') {
     return target * (dayOfYear(todayKey) / daysInYear(goal.year));
   }
+  if (goal.cadence === 'daily') {
+    return goal.period_target * dayOfYear(todayKey);
+  }
   const periods = listPeriods(goal.cadence, goal.year);
   let expected = 0;
   for (const period of periods) {
@@ -181,12 +194,12 @@ export function expectedByDate(goal, todayKey) {
   return expected;
 }
 
-export function paceTolerance(yearly) {
-  return Math.max(1, yearly * PACE_TOLERANCE_RATIO);
+export function paceTolerance(expected) {
+  return Math.max(1, expected * PACE_TOLERANCE_RATIO);
 }
 
-export function paceStatus(done, expected, yearly) {
-  const tolerance = paceTolerance(yearly);
+export function paceStatus(done, expected) {
+  const tolerance = paceTolerance(expected);
   if (done > expected + tolerance) return 'Ahead';
   if (done < expected - tolerance) return 'Behind';
   return 'On pace';
@@ -202,16 +215,39 @@ export function periodHits(goal, logs, todayKey) {
     started: started.length,
     total: periods.length,
     unit: goal.cadence === 'yearly' ? 'year' : goal.cadence === 'quarterly' ? 'quarters'
-      : goal.cadence === 'monthly' ? 'months' : 'weeks',
+      : goal.cadence === 'monthly' ? 'months' : goal.cadence === 'weekly' ? 'weeks' : 'days',
   };
+}
+
+export function yearlyLoggingOpen(year, todayKey = yearlyToday()) {
+  return todayKey >= year + '-01-01';
 }
 
 export function goalProgress(goal, logs, todayKey = yearlyToday()) {
   const yearLogs = logsInYear(logs, goal.year);
+  const sorted = yearLogs.slice().sort((a, b) => b.logged_on.localeCompare(a.logged_on) || String(b.created_at || '').localeCompare(String(a.created_at || '')));
+  if (goal.cadence === 'milestone') {
+    const done = yearLogs.length;
+    const target = goal.period_target;
+    const completed = Boolean(goal.completed_at);
+    const met = completed || done >= target;
+    return {
+      done,
+      target,
+      expected: null,
+      pace: null,
+      current: null,
+      hits: null,
+      completed,
+      ratio: met ? 1 : (target ? Math.min(1, done / target) : 0),
+      met,
+      logs: sorted,
+    };
+  }
   const done = yearLogs.length;
   const target = yearlyTarget(goal);
   const expected = expectedByDate(goal, todayKey);
-  const pace = paceStatus(done, expected, target);
+  const pace = paceStatus(done, expected);
   const current = periodProgress(goal, yearLogs, todayKey);
   const hits = periodHits(goal, yearLogs, todayKey);
   return {
@@ -223,7 +259,7 @@ export function goalProgress(goal, logs, todayKey = yearlyToday()) {
     hits,
     ratio: target ? Math.min(1, done / target) : 0,
     met: done >= target,
-    logs: yearLogs.slice().sort((a, b) => b.logged_on.localeCompare(a.logged_on) || String(b.created_at || '').localeCompare(String(a.created_at || ''))),
+    logs: sorted,
   };
 }
 
@@ -305,13 +341,15 @@ export function yearSummary(goals, logsByGoal, todayKey = yearlyToday(), year = 
   const rows = active.map(goal => {
     const logs = logsByGoal[goal.id] || [];
     const progress = goalProgress(goal, logs, todayKey);
-    const hits = periodHits(goal, logs, year + '-12-31');
+    const hits = goal.cadence === 'milestone' ? null : periodHits(goal, logs, year + '-12-31');
     return {
       goal,
       progress,
       hits,
-      missedPeriods: hits.total - hits.hits,
-      streak: longestStreak(goal, logs),
+      missedPeriods: hits ? hits.total - hits.hits : 0,
+      streak: goal.cadence === 'milestone' ? { length: 0, end: null } : longestStreak(goal, logs),
+      currentStreak: goal.cadence === 'milestone' ? 0 : currentStreak(goal, logs, todayKey),
+      days: goal.cadence === 'daily' ? dailyDayStats(goal, logs, todayKey) : null,
       bestMonths: bestMonths(logs, year).slice(0, 3),
     };
   });
@@ -363,6 +401,63 @@ export function yearChoices(now = new Date()) {
   return [...years].filter(year => year >= 2000 && year <= 2100).sort((a, b) => b - a);
 }
 
+export function mergeYearChoices(savedYears = [], now = new Date()) {
+  const years = new Set(yearChoices(now));
+  for (const value of savedYears) {
+    const year = Number(value);
+    if (Number.isInteger(year) && year >= 2000 && year <= 2100) years.add(year);
+  }
+  return [...years].sort((a, b) => b - a);
+}
+
+export function goalTargetLabel(goal) {
+  const total = yearlyTarget(goal);
+  if (goal.cadence === 'milestone') return goal.period_target + ' by year end';
+  if (goal.cadence === 'yearly') return total + ' this year';
+  if (goal.cadence === 'daily') return goal.period_target + ' per day · ' + total + ' this year';
+  if (goal.cadence === 'weekly') return goal.period_target + ' per week · ' + total + ' this year';
+  if (goal.cadence === 'monthly') return goal.period_target + ' per month · ' + total + ' this year';
+  return goal.period_target + ' per quarter · ' + total + ' this year';
+}
+
+export function currentStreak(goal, logs, todayKey = yearlyToday()) {
+  const { start, end } = yearBounds(goal.year);
+  if (todayKey < start) return 0;
+  const counts = countByPeriod(goal, logs);
+  const hit = date => (counts.get(periodKey(goal.cadence, date)) || 0) >= goal.period_target;
+  let cursor = todayKey > end ? end : todayKey;
+  if (goal.cadence === 'daily' && cursor === todayKey && todayKey <= end && !hit(cursor)) {
+    cursor = addDaysKey(cursor, -1);
+  } else if (goal.cadence !== 'daily') {
+    const periods = listPeriods(goal.cadence, goal.year);
+    const current = currentPeriod(goal, todayKey);
+    let index = periods.findIndex(period => period.key === current.key);
+    if (index < 0) return 0;
+    if ((counts.get(current.key) || 0) < goal.period_target) index -= 1;
+    let length = 0;
+    for (let i = index; i >= 0; i -= 1) {
+      if ((counts.get(periods[i].key) || 0) >= goal.period_target) length += 1;
+      else break;
+    }
+    return length;
+  }
+  let length = 0;
+  while (cursor >= start && hit(cursor)) {
+    length += 1;
+    cursor = addDaysKey(cursor, -1);
+  }
+  return length;
+}
+
+export function dailyDayStats(goal, logs, todayKey = yearlyToday()) {
+  const periods = listPeriods('daily', goal.year);
+  const counts = countByPeriod(goal, logs);
+  const started = periods.filter(period => period.start <= todayKey);
+  const hits = started.filter(period => (counts.get(period.key) || 0) >= goal.period_target).length;
+  const missed = started.filter(period => period.start < todayKey && (counts.get(period.key) || 0) < goal.period_target).length;
+  return { hits, started: started.length, missed, total: periods.length };
+}
+
 export function resolvePendingLog(logs, goalId, confirmed) {
   const index = logs.findIndex(row => row.pending && row.goal_id === goalId);
   if (index < 0) return [...logs, confirmed];
@@ -376,13 +471,28 @@ export function shouldClearFailedLoads(inFlight) {
 }
 
 export function progressFromDone(goal, done, todayKey = yearlyToday()) {
+  if (goal.cadence === 'milestone') {
+    const target = goal.period_target;
+    const count = Number(done) || 0;
+    const completed = Boolean(goal.completed_at);
+    const met = completed || count >= target;
+    return {
+      done: count,
+      target,
+      expected: null,
+      pace: null,
+      completed,
+      ratio: met ? 1 : (target ? Math.min(1, count / target) : 0),
+      met,
+    };
+  }
   const target = yearlyTarget(goal);
   const expected = expectedByDate(goal, todayKey);
   return {
     done,
     target,
     expected,
-    pace: paceStatus(done, expected, target),
+    pace: paceStatus(done, expected),
     ratio: target ? Math.min(1, done / target) : 0,
   };
 }
@@ -400,7 +510,8 @@ export function topWidgetGoals(goals, logsByGoal, todayKey = yearlyToday(), limi
     })
     .sort((a, b) => {
       const rank = { Behind: 0, 'On pace': 1, Ahead: 2 };
-      return rank[a.progress.pace] - rank[b.progress.pace] || a.progress.ratio - b.progress.ratio
+      const paceRank = item => item.progress.pace == null ? 1 : rank[item.progress.pace];
+      return paceRank(a) - paceRank(b) || a.progress.ratio - b.progress.ratio
         || a.goal.title.localeCompare(b.goal.title);
     })
     .slice(0, limit);

@@ -43,6 +43,8 @@ test('yearly goals stay owner-scoped, log atomically, and reject another account
     create function public.managed_connections(operation text, member uuid, options jsonb) returns jsonb language sql as $$select '[]'::jsonb$$;
   `);
   await db.exec(readFileSync('supabase/migrations/20261231204500_yearly_goals.sql', 'utf8'));
+  await db.exec(readFileSync('supabase/migrations/20261231233000_yearly_goals_daily_and_milestone.sql', 'utf8'));
+  await db.exec(readFileSync('supabase/migrations/20261231233000_yearly_goals_daily_and_milestone.sql', 'utf8'));
   const query = async (sql, params = []) => (await db.query(sql, params)).rows;
   const session = id => db.exec(`reset role; set role authenticated; set test.uid='${id}';`);
   await db.exec('set role anon');
@@ -65,4 +67,43 @@ test('yearly goals stay owner-scoped, log atomically, and reject another account
   const logId = (await query('select id from public.yearly_goal_logs'))[0].id;
   assert.equal((await query('select public.undo_yearly_goal_log($1) as id', [logId]))[0].id, logId);
   assert.equal((await query('select count(*)::int as n from public.yearly_goal_logs'))[0].n, 0);
+
+  const [{ id: dailyId }] = await query(`insert into public.yearly_goals(title,area,year,cadence,period_target)
+    values ('Read','Personal',2026,'daily',1) returning id`);
+  assert.ok(dailyId);
+  const [{ id: mileId }] = await query(`insert into public.yearly_goals(title,area,year,cadence,period_target)
+    values ('Pull-ups','Health',2026,'milestone',20) returning id`);
+  const mileLog = await query(`select public.log_yearly_goal($1,'2026-12-31',null) as row`, [mileId]);
+  assert.ok(mileLog[0].row.id);
+  await assert.rejects(query(`select public.set_yearly_goal_completed($1, true)`, [dailyId]), /Only milestone goals/);
+  const marked = await query(`select public.set_yearly_goal_completed($1, true) as row`, [mileId]);
+  assert.equal(marked[0].row.id, mileId);
+  assert.ok(marked[0].row.completed_at);
+  const undone = await query(`select public.set_yearly_goal_completed($1, false) as row`, [mileId]);
+  assert.equal(undone[0].row.completed_at, null);
+
+  await query(`update public.yearly_goals set completed_at=now() where id=$1`, [dailyId]);
+  assert.equal((await query('select completed_at from public.yearly_goals where id=$1', [dailyId]))[0].completed_at, null);
+  const [{ id: weeklyId }] = await query(`insert into public.yearly_goals(title,area,year,cadence,period_target)
+    values ('Runs','Health',2026,'weekly',2) returning id`);
+  await query(`update public.yearly_goals set completed_at=now() where id=$1`, [weeklyId]);
+  assert.equal((await query('select completed_at from public.yearly_goals where id=$1', [weeklyId]))[0].completed_at, null);
+
+  await query(`select public.set_yearly_goal_completed($1, true)`, [mileId]);
+  await query(`update public.yearly_goals set completed_at=now() where id=$1`, [mileId]);
+  assert.ok((await query('select completed_at from public.yearly_goals where id=$1', [mileId]))[0].completed_at);
+  await query(`update public.yearly_goals set cadence='daily', completed_at=null, period_target=1 where id=$1`, [mileId]);
+  const edited = (await query('select cadence, completed_at from public.yearly_goals where id=$1', [mileId]))[0];
+  assert.equal(edited.cadence, 'daily');
+  assert.equal(edited.completed_at, null);
+  const [{ id: switchId }] = await query(`insert into public.yearly_goals(title,area,year,cadence,period_target)
+    values ('Swim','Health',2026,'milestone',4) returning id`);
+  await query(`select public.set_yearly_goal_completed($1, true)`, [switchId]);
+  await query(`update public.yearly_goals set cadence='weekly' where id=$1`, [switchId]);
+  assert.equal((await query('select completed_at from public.yearly_goals where id=$1', [switchId]))[0].completed_at, null);
+
+  await session(bob);
+  await assert.rejects(query(`select public.set_yearly_goal_completed($1, true)`, [mileId]), /Goal unavailable|row-level security|violates/);
+  await assert.rejects(query(`select public.log_yearly_goal($1,'2026-12-31',null)`, [mileId]), /Goal unavailable|row-level security|violates/);
+  assert.deepEqual(await query(`update public.yearly_goals set completed_at=now() where id=$1 returning id`, [dailyId]), []);
 });
