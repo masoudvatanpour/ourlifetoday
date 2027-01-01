@@ -111,8 +111,8 @@
   padding: 16px 20px;
   align-items: center;
 }
+.yg-row .yg-category-art, .yg-row .yg-icon { grid-area: art; }
 .yg-category-art, .yg-icon {
-  grid-area: art;
   width: 100%;
   aspect-ratio: 1;
   display: grid;
@@ -168,10 +168,17 @@
   background: #edf0ee;
   color: #43574d;
 }
-.yg-area[data-area="Family"] { color: #7c431b; background: #fff0d9; }
-.yg-area[data-area="Health"] { color: #145841; background: #def2e8; }
-.yg-area[data-area="Personal"] { color: #5b4186; background: #f0eafe; }
+.yg-area[data-area="Family"], .yg-area[data-area="Family & Relationships"] { color: #7c431b; background: #fff0d9; }
+.yg-area[data-area="Health"], .yg-area[data-area="Health & Fitness"] { color: #145841; background: #def2e8; }
+.yg-area[data-area="Personal"], .yg-area[data-area="Personal Growth"] { color: #5b4186; background: #f0eafe; }
 .yg-area[data-area="Work"] { color: #214f7c; background: #e2eefb; }
+.yg-form fieldset.yg-art-picker { margin: 0; padding: 0; border: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; }
+.yg-art-picker legend { padding: 0; margin-bottom: 8px; font-size: .875rem; font-weight: 700; }
+.yg-form .yg-art-picker label { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 4px; min-width: 44px; min-height: 44px; padding: 6px 4px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; font-size: .7rem; font-weight: 700; text-align: center; }
+.yg-art-picker label.is-selected { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); background: #f3faf6; }
+.yg-art-picker label:focus-within { outline: 2px solid var(--green); outline-offset: 2px; }
+.yg-art-picker input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.yg-art-picker .yg-category-art { width: 44px; height: 44px; }
 .yg-scorecard .yg-details {
   display: flex;
   align-items: center;
@@ -221,7 +228,7 @@
 .yg-form header span, .yg-preview { color: var(--muted); font-size: .875rem; }
 .yg-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 12px; }
 .yg-form label { display: grid; gap: 5px; font-size: .875rem; font-weight: 700; }
-.yg-form input:not([type=checkbox]), .yg-form select { width: 100%; padding: 8px 10px; font-size: 1rem; font-weight: 500; }
+.yg-form input:not([type=checkbox]):not([type=radio]), .yg-form select { width: 100%; padding: 8px 10px; font-size: 1rem; font-weight: 500; }
 .yg-form .yg-check { display: flex; align-items: center; gap: 10px; cursor: pointer; min-height: 44px; }
 .yg-form .yg-check input { width: 20px; height: 20px; min-height: 20px; accent-color: var(--green); }
 .yg-dialog .yg-actions > button { flex: 1 1 auto; }

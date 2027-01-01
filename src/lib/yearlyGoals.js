@@ -13,7 +13,11 @@ export function normalizeArea(area) {
   const value = String(area || '').trim();
   return LEGACY_AREAS[value] || value;
 }
-export const GOAL_ICONS = ['🎯', '🏔️', '💪', '📚', '🏃', '🧘', '👨‍👩‍👧‍👦', '✈️', '🎨', '💼', '🌱', '❤️', '🏠', '🎵', '🧠', '⭐'];
+const LEGACY_ICON_ART = {
+  '🏔': 'trail', '💪': 'strength', '📚': 'learning', '🏃': 'vitality',
+  '🧘': 'mind', '👨‍👩‍👧‍👦': 'family', '✈': 'travel', '🎨': 'music', '💼': 'work',
+  '🌱': 'personal', '❤': 'family', '🏠': 'home', '🎵': 'music', '🧠': 'mind', '⭐': 'personal',
+};
 export const MAX_PERIOD_TARGET = 1000;
 export const MAX_NOTE = 200;
 export const MAX_TITLE = 120;
@@ -571,7 +575,7 @@ export function validateGoalInput(input) {
   const period_target = Number(input.period_target);
   if (!title || title.length > MAX_TITLE) return 'Enter a goal title.';
   if (!area || area.length > MAX_AREA) return 'Enter an area.';
-  if (icon && icon.length > MAX_ICON) return 'Choose a shorter icon.';
+  if (icon && !SCORECARD_CATEGORIES.some(category => category.id === icon)) return 'Choose an image.';
   if (!Number.isInteger(year) || year < 2000 || year > 2100) return 'Enter a valid year.';
   if (!CADENCES.includes(cadence)) return 'Choose a cadence.';
   if (!Number.isInteger(period_target) || period_target < 1 || period_target > MAX_PERIOD_TARGET) {
@@ -607,6 +611,19 @@ export function scorecardCategory(goal) {
   return SCORECARD_CATEGORIES.find(category => category.id === 'personal');
 }
 
+function bareIcon(value) {
+  return String(value || '').replace(/\uFE0F/g, '').trim();
+}
+
+// Stored keys win. Legacy emoji map to the closest scene. Anything else uses
+// the same title and area scene the scorecard already chose.
+export function goalArtId(goal) {
+  const icon = bareIcon(goal?.icon);
+  if (SCORECARD_CATEGORIES.some(category => category.id === icon)) return icon;
+  if (icon && icon !== '🎯' && LEGACY_ICON_ART[icon]) return LEGACY_ICON_ART[icon];
+  return scorecardCategory(goal).id;
+}
+
 export function visibleScorecardGoals(goals, hiddenIds) {
   const hidden = hiddenIds instanceof Set ? hiddenIds : new Set(hiddenIds || []);
   return (goals || []).filter(goal => !goal.archived_at && !hidden.has(goal.id));
@@ -623,6 +640,7 @@ export function goalScorecard(goals, hiddenIds, logsByGoal, todayKey, year) {
     return {
       title: goal.title,
       area: normalizeArea(goal.area),
+      art: goalArtId(goal),
       percent: Math.round(progress.ratio * 100),
       count: marked ? 'Marked complete' : progress.done + ' / ' + progress.target,
       status: marked ? '' : progress.met ? 'Met' : (inYear && progress.pace) || '',

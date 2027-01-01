@@ -4,7 +4,7 @@ import AppHeader from '../components/AppHeader';
 import { supabase } from '../lib/supabase';
 import {
   DEFAULT_YEAR, currentStreak, goalProgress, groupGoalsByArea, mergeYearChoices,
-  normalizeArea, overallScore, resolvePendingLog, scorecardCategory, shouldClearFailedLoads,
+  goalArtId, normalizeArea, overallScore, resolvePendingLog, shouldClearFailedLoads,
   goalScorecard, yearLogBounds, yearlyLoggingOpen, yearlyToday,
 } from '../lib/yearlyGoals';
 import CategoryArt from './YearlyGoalArt';
@@ -68,7 +68,7 @@ function ProgressBar({ title, percent }) {
 function ScorecardList({ rows }) {
   return <ul className="panel yg-list yg-score-list" aria-label="Scorecard goals">
     {rows.map((row, index) => <li className="yg-row" key={index}>
-      <CategoryArt id={scorecardCategory(row).id} />
+      <CategoryArt id={row.art} />
       <div className="yg-title">
         <h2>{row.title}</h2>
         <span className="yg-area" data-area={row.area}>{row.area}</span>
@@ -117,9 +117,7 @@ function GoalRow({ goal, logs, today, closedLabel, hidden, disabled, blocked, on
   const status = progress.met ? 'Met' : !closedLabel && progress.pace;
   const period = { daily: 'day', weekly: 'week', monthly: 'month', quarterly: 'quarter' }[goal.cadence];
   return <li className="yg-row">
-    {goal.icon && goal.icon !== '🎯'
-      ? <span aria-hidden="true" className="yg-icon">{goal.icon}</span>
-      : <CategoryArt id={scorecardCategory(goal).id} />}
+    <CategoryArt id={goalArtId(goal)} />
     <div className="yg-title">
       <h3>{goal.title}</h3>
       <button type="button" className="yg-edit" aria-label={'Edit ' + goal.title} disabled={disabled}

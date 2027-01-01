@@ -1,5 +1,9 @@
 # Our Life Today public app review
 
+### Yearly Goals illustrated images · 1 January 2027
+
+Affected surface: signed-in Yearly Goals at `/2027-goals`. All Apps, sign-in, Privacy & help and the widget keep the previous findings. Goal cards, the scorecard and Add/Edit now use the existing illustrated category scenes. Stored emoji are mapped to those scenes and are not shown. New and edited goals store the scene key in the existing icon column. No new recipient, permission, vendor or migration. Reassessed checks 1–20: (1–9, 15–20) no new collection or sharing. (10–14) Verify · image choices are radio buttons with visible labels and 44px targets; device and screen-reader checks remain open. No personal data was used.
+
 ### Yearly Goals names and areas · 1 January 2027
 
 Affected surfaces: All Apps, Google sign-in, Privacy & help, signed-in Yearly Goals at `/2027-goals`, and the optional read-only widget label. The route, tables and widget scope stay `yearly_goals`. Built-in areas now read Family & Relationships, Health & Fitness, Work and Personal Growth. Legacy Family, Health and Personal labels group under those headings and are rewritten only when a goal is saved. Reassessed checks 1–20: (1) Observed · the notice uses the Yearly Goals name and the same stored fields. (2–9, 15–20) no new collection, vendors, tracking, purchases or audience change. (10–14) Verify · labels changed; device and screen-reader checks remain open. No personal data was used.
