@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Archive, Ellipsis, Pencil, Plus, Share2, Target } from 'lucide-react';
+import { Archive, Ellipsis, Pencil, Plus, Printer, RotateCcw, Share2, Target, X } from 'lucide-react';
 import AppHeader from '../components/AppHeader';
 import { supabase } from '../lib/supabase';
 import {
   CADENCES, DEFAULT_YEAR, GOAL_ICONS, MAX_PERIOD_TARGET, MAX_TITLE, PRESET_AREAS,
   currentStreak, goalProgress, goalTargetLabel, groupGoalsByArea, mergeYearChoices,
-  overallScore, resolvePendingLog, shouldClearFailedLoads, validateGoalInput, yearLogBounds,
+  overallScore, resolvePendingLog, scorecardGroups, shouldClearFailedLoads, validateGoalInput,
+  visibleScorecardGoals, yearLogBounds,
   yearlyLoggingOpen, yearlyToday, yearSummary,
 } from '../lib/yearlyGoals';
 import './YearlyGoals.css';
@@ -32,6 +33,39 @@ function Ring({ done, target, label, size = 72, complete = false }) {
     </svg>
     <span className="sr-only">{label}</span>
   </div>;
+}
+
+
+const HIDDEN_KEY = 'olt:yearly-goals:scorecard-hidden:v1';
+function localHidden() {
+  try { return new Set(JSON.parse(window.localStorage.getItem(HIDDEN_KEY) || '[]')); }
+  catch { return new Set(); }
+}
+function saveLocalHidden(ids) {
+  try { window.localStorage.setItem(HIDDEN_KEY, JSON.stringify([...ids])); } catch { /* device storage is a fallback */ }
+}
+
+// Original layered SVG scenes — small illustrated category tiles, no emoji.
+function CategoryArt({ id, label }) {
+  const scenes = {
+    trail: <><circle cx="72" cy="20" r="10" fill="#ffd166"/><path d="M0 78 L34 28 L52 58 L66 36 L96 78 Z" fill="#1d6a4f"/><path d="M34 28 L42 42 L34 48 L27 40 Z" fill="#fff7df"/><path d="M18 78 C34 66 44 72 58 60" stroke="#f4c95d" strokeWidth="5" fill="none" strokeLinecap="round"/></>,
+    court: <><circle cx="68" cy="30" r="17" fill="#fff7df"/><path d="M52 22 C64 30 74 30 84 22 M58 16 C62 28 62 38 56 45 M78 16 C74 28 74 38 80 45" stroke="#e76f51" strokeWidth="3" fill="none"/><path d="M6 52 H90 M12 52 V78 M84 52 V78 M12 64 H84 M28 52 V64 M48 52 V64 M68 52 V64" stroke="#164e3d" strokeWidth="3"/></>,
+    strength: <><rect x="8" y="38" width="80" height="7" rx="3" fill="#263238"/><rect x="16" y="22" width="10" height="40" rx="4" fill="#e76f51"/><rect x="29" y="28" width="8" height="28" rx="4" fill="#f4a261"/><rect x="70" y="22" width="10" height="40" rx="4" fill="#e76f51"/><rect x="59" y="28" width="8" height="28" rx="4" fill="#f4a261"/><path d="M20 76 H76" stroke="#164e3d" strokeWidth="5" strokeLinecap="round"/></>,
+    hydration: <><path d="M48 8 C48 8 24 38 24 54 a24 22 0 0 0 48 0 C72 38 48 8 48 8Z" fill="#38b6c9"/><path d="M34 56 C42 50 50 62 62 54" stroke="#e0fbff" strokeWidth="5" fill="none" strokeLinecap="round"/><circle cx="70" cy="24" r="5" fill="#9be7f2"/><circle cx="24" cy="34" r="4" fill="#9be7f2"/></>,
+    music: <><circle cx="38" cy="46" r="27" fill="#263238"/><circle cx="38" cy="46" r="10" fill="#e76f51"/><circle cx="38" cy="46" r="3" fill="#fff7df"/><path d="M68 18 V52 M68 18 C76 12 84 14 88 20 M68 34 C76 28 84 30 88 36" stroke="#164e3d" strokeWidth="5" fill="none" strokeLinecap="round"/><circle cx="62" cy="54" r="7" fill="#f4c95d"/><circle cx="82" cy="38" r="6" fill="#f4c95d"/></>,
+    family: <><path d="M14 44 L48 16 L82 44 V76 H14Z" fill="#f4c95d"/><path d="M8 46 L48 12 L88 46" stroke="#164e3d" strokeWidth="7" fill="none" strokeLinecap="round"/><rect x="40" y="52" width="16" height="24" rx="7" fill="#164e3d"/><circle cx="28" cy="50" r="6" fill="#fff7df"/><circle cx="68" cy="50" r="6" fill="#fff7df"/></>,
+    learning: <><path d="M18 20 C30 14 42 16 48 24 V72 C42 64 30 62 18 68Z" fill="#fff7df"/><path d="M78 20 C66 14 54 16 48 24 V72 C54 64 66 62 78 68Z" fill="#dce8fd"/><path d="M48 24 V72" stroke="#164e3d" strokeWidth="4"/><path d="M26 34 H40 M26 46 H40 M56 34 H70 M56 46 H70" stroke="#e76f51" strokeWidth="4" strokeLinecap="round"/></>,
+    money: <><circle cx="38" cy="44" r="25" fill="#f4c95d"/><path d="M38 28 V60 M48 36 C44 31 32 32 32 40 C32 48 46 45 46 52 C46 59 34 59 30 54" stroke="#8a5a12" strokeWidth="5" fill="none" strokeLinecap="round"/><path d="M58 66 L72 52 L80 58 L90 42" stroke="#1d6a4f" strokeWidth="6" fill="none" strokeLinecap="round"/><path d="M80 42 H90 V52" stroke="#1d6a4f" strokeWidth="6" fill="none" strokeLinecap="round"/></>,
+    home: <><path d="M16 42 L48 14 L80 42 V76 H16Z" fill="#fff7df"/><path d="M10 44 L48 10 L86 44" stroke="#e76f51" strokeWidth="8" fill="none" strokeLinecap="round"/><rect x="28" y="48" width="14" height="14" fill="#9be7f2"/><rect x="56" y="48" width="14" height="28" fill="#164e3d"/><path d="M20 76 C30 68 38 76 48 70 C58 64 68 72 78 76" stroke="#1d6a4f" strokeWidth="5" fill="none"/></>,
+    travel: <><circle cx="48" cy="42" r="29" fill="#9be7f2"/><path d="M24 34 C36 24 50 34 62 26 C72 34 66 48 54 46 C44 56 28 50 24 34Z" fill="#1d6a4f"/><path d="M12 72 C34 58 62 82 86 62" stroke="#e76f51" strokeWidth="5" fill="none" strokeDasharray="2 8" strokeLinecap="round"/><path d="M78 16 L90 24 L78 30 L74 22Z" fill="#fff7df"/></>,
+    mind: <><circle cx="48" cy="38" r="18" fill="#ffd166"/><path d="M20 68 C32 52 42 62 48 50 C54 62 64 52 76 68 C64 78 32 78 20 68Z" fill="#7fb069"/><path d="M48 20 V10 M28 26 L20 18 M68 26 L76 18" stroke="#e76f51" strokeWidth="5" strokeLinecap="round"/></>,
+    work: <><rect x="16" y="30" width="64" height="42" rx="9" fill="#164e3d"/><path d="M34 30 V22 a14 10 0 0 1 28 0 V30" stroke="#263238" strokeWidth="7" fill="none"/><rect x="16" y="46" width="64" height="7" fill="#f4c95d"/><rect x="42" y="43" width="12" height="13" rx="3" fill="#fff7df"/></>,
+    vitality: <><path d="M12 48 H32 L40 28 L52 66 L60 48 H84" stroke="#e76f51" strokeWidth="7" fill="none" strokeLinecap="round" strokeLinejoin="round"/><circle cx="76" cy="24" r="10" fill="#ffd166"/></>,
+    personal: <><path d="M48 10 L58 36 L86 38 L64 55 L72 82 L48 66 L24 82 L32 55 L10 38 L38 36Z" fill="#f4c95d"/><circle cx="48" cy="46" r="9" fill="#e76f51"/></>,
+  };
+  return <span className={'yg-category-art yg-art-' + id} role="img" aria-label={label + ' illustration'}>
+    <svg viewBox="0 0 96 84" aria-hidden="true" focusable="false">{scenes[id] || scenes.personal}</svg>
+  </span>;
 }
 
 function GoalForm({ form, setForm, editing, inFlight, onSubmit, onCancel, panelRef }) {
@@ -90,6 +124,7 @@ export default function YearlyGoals() {
   const [historyId, setHistoryId] = useState(null);
   const [menuId, setMenuId] = useState(null);
   const [scorecard, setScorecard] = useState(false);
+  const [hiddenIds, setHiddenIds] = useState(() => localHidden());
   const [showArchived, setShowArchived] = useState(false);
   const [busy, setBusy] = useState(false);
   const queues = useRef(new Map());
@@ -158,6 +193,19 @@ export default function YearlyGoals() {
       ]);
       if (signal?.aborted) return;
       if (goalRows.error || logRows.error || yearRows.error) throw new Error('load');
+      const hiddenRows = await supabase.from('yearly_goals').select('id,scorecard_hidden')
+        .eq('year', year).abortSignal(signal);
+      if (signal?.aborted) return;
+      if (!hiddenRows.error) {
+        const merged = localHidden();
+        for (const row of hiddenRows.data || []) {
+          if (row.scorecard_hidden) merged.add(row.id); else merged.delete(row.id);
+        }
+        // Local choices made before the migration win once, then sync below on toggle.
+        for (const id of localHidden()) merged.add(id);
+        setHiddenIds(merged);
+        saveLocalHidden(merged);
+      }
       setGoals(goalRows.data);
       setLogs(logRows.data);
       setSavedYears([...new Set((yearRows.data || []).map(row => row.year))]);
@@ -209,7 +257,10 @@ export default function YearlyGoals() {
   const archived = (goals || []).filter(goal => goal.archived_at);
   const score = overallScore(active, logsByGoal, today);
   const groups = groupGoalsByArea(active);
-  const summary = yearSummary(goals || [], logsByGoal, today, year);
+  const visibleGoals = visibleScorecardGoals(goals || [], hiddenIds);
+  const summary = yearSummary(visibleGoals, logsByGoal, today, year);
+  const scoreGroups = scorecardGroups(summary.rows);
+  const hiddenGoals = active.filter(goal => hiddenIds.has(goal.id));
 
   function markPending(id, on) {
     setPending(old => {
@@ -383,12 +434,40 @@ export default function YearlyGoals() {
     }
   }
 
+  async function setScorecardHidden(goal, hidden) {
+    const next = new Set(hiddenIds);
+    if (hidden) next.add(goal.id); else next.delete(goal.id);
+    setHiddenIds(next);
+    saveLocalHidden(next);
+    flash(hidden ? 'Hidden from scorecard. Goal kept.' : 'Back on scorecard.');
+    const { error: saveError } = await supabase.from('yearly_goals')
+      .update({ scorecard_hidden: hidden, updated_at: new Date().toISOString() }).eq('id', goal.id);
+    if (saveError) {
+      // Before the scorecard_hidden migration lands, the device copy above
+      // still persists the choice and print/share stay clean.
+      return;
+    }
+  }
+
+  async function shareScorecard() {
+    const lines = summary.rows.map(row =>
+      row.goal.title + ': ' + row.progress.done + '/' + row.progress.target +
+      ' (' + Math.round(row.progress.ratio * 100) + '%)');
+    const text = year + ' scorecard · ' + summary.score.score + ' score · ' +
+      summary.met.length + ' of ' + summary.rows.length + ' met\n' + lines.join('\n');
+    try {
+      if (navigator.share) await navigator.share({ title: year + ' scorecard', text });
+      else if (navigator.clipboard) { await navigator.clipboard.writeText(text); flash('Scorecard copied.'); }
+      else window.print();
+    } catch { /* user closed the share sheet */ }
+  }
+
   const loggingOpen = yearlyLoggingOpen(year, today);
   const closedLabel = 'Opens Jan 1';
 
   return <>
     <AppHeader title="2027 Goals" />
-    <main className="content yg-page">
+    <main className={"content yg-page" + (scorecard ? " yg-scorecard-open" : "")}>
       <header className="page-head">
         <h1>2027 Goals</h1>
       </header>
@@ -416,39 +495,68 @@ export default function YearlyGoals() {
 
       {showForm && <section className="panel yg-panel"><GoalForm form={form} setForm={setForm} editing={null} inFlight={inFlight} onSubmit={save} onCancel={() => setShowForm(false)} /></section>}
 
-      {scorecard && <section className="panel yg-scorecard" aria-label="Year scorecard">
-        <div className="yg-scorecard-head">
-          <h2>{year} scorecard</h2>
-          <button type="button" className="olt-quiet" onClick={() => setScorecard(false)}>Close</button>
+      {scorecard && <section className="yg-scorecard" aria-label="Year scorecard">
+        <div className="yg-score-hero">
+          <div>
+            <p className="yg-eyebrow">Our Life Today</p>
+            <h2>{year} scorecard</h2>
+            <p>{summary.met.length} of {summary.rows.length} goals met</p>
+          </div>
+          <div className="yg-score-badge" aria-label={'Score ' + summary.score.score + ' of 100'}>
+            <strong>{summary.score.score}</strong><span>score</span>
+          </div>
+          <button type="button" className="yg-close yg-no-print" aria-label="Close scorecard" onClick={() => setScorecard(false)}><X size={20} aria-hidden /></button>
         </div>
-        <div className="yg-kpis">
-          <div><strong>{summary.score.score}</strong><p>Score</p></div>
-          <div><strong>{summary.met.length}</strong><p>Goals met</p></div>
-          <div><strong>{summary.bestStreak.length || 0}</strong><p>Best streak{summary.bestStreak.title ? ' · ' + summary.bestStreak.title : ''}</p></div>
-          <div><strong>{summary.bestMonths[0]?.count || 0}</strong><p>Best month{summary.bestMonths[0] ? ' · ' + summary.bestMonths[0].month : ''}</p></div>
+        <div className="yg-score-track" aria-hidden="true"><span style={{ width: summary.score.score + '%' }} /></div>
+        <div className="yg-score-chips">
+          <span>Best streak <strong>{summary.bestStreak.length || 0}</strong></span>
+          <span>Best month <strong>{summary.bestMonths[0]?.count || 0}</strong></span>
+          <span>Categories <strong>{scoreGroups.length}</strong></span>
         </div>
-        <h3>Met</h3>
-        {summary.met.length ? <ul>{summary.met.map(row => <li key={row.goal.id}>
-          {row.goal.icon} {row.goal.title}: {row.progress.done + '/' + row.progress.target}
-          {row.goal.cadence === 'milestone' ? (row.progress.met ? ' · Met' : ' · Open')
-            : row.goal.cadence === 'daily'
-            ? ' · ' + row.days.hits + ' days hit · ' + row.days.missed + ' missed · best streak ' + row.streak.length
-              + (row.bestMonths[0] ? ' · best month ' + row.bestMonths[0].month : '')
-            : ' · ' + row.hits.hits + ' of ' + row.hits.total + ' ' + row.hits.unit + ' hit'}
-        </li>)}</ul> : <p className="yg-muted">None yet.</p>}
-        <h3>Open</h3>
-        {summary.missed.length ? <ul>{summary.missed.map(row => <li key={row.goal.id}>
-          {row.goal.icon} {row.goal.title}: {row.progress.done + '/' + row.progress.target}
-          {row.goal.cadence === 'milestone' ? (row.progress.met ? ' · Met' : ' · Open')
-            : row.goal.cadence === 'daily'
-            ? ' · ' + row.days.hits + ' days hit · ' + row.days.missed + ' missed · best streak ' + row.streak.length
-              + (row.bestMonths[0] ? ' · best month ' + row.bestMonths[0].month : '')
-            : ' · ' + row.hits.hits + ' of ' + row.hits.total + ' ' + row.hits.unit + ' hit'}
-        </li>)}</ul> : <p className="yg-muted">Every active goal is met.</p>}
-        <h3>Areas</h3>
-        <ul>{summary.areas.map(area => <li key={area.area}>{area.area}: {area.done}/{area.target} · {area.met}/{area.goals} goals · score {area.score}</li>)}</ul>
-        <div className="yg-actions">
-          <button type="button" className="primary" onClick={() => window.print()}><Share2 size={18} aria-hidden /> Print</button>
+        {scoreGroups.length ? scoreGroups.map(group => <section className="yg-score-group" key={group.category.id} aria-label={group.category.label}>
+          <header>
+            <CategoryArt id={group.category.id} label={group.category.label} />
+            <div><h3>{group.category.label}</h3><p>{group.met} of {group.rows.length} met</p></div>
+            <strong>{group.score}%</strong>
+          </header>
+          <ul>
+            {group.rows.map(row => {
+              const pct = Math.round(row.progress.ratio * 100);
+              const status = row.progress.met ? 'Met' : (row.progress.pace || cadenceLabels[row.goal.cadence]);
+              return <li key={row.goal.id}>
+                <CategoryArt id={group.category.id} label={group.category.label} />
+                <div className="yg-score-goal">
+                  <div className="yg-score-goal-head">
+                    <strong>{row.goal.title}</strong>
+                    <span>{row.progress.done}/{row.progress.target}</span>
+                  </div>
+                  <div className="yg-progress" role="progressbar" aria-label={row.goal.title + ' progress'}
+                    aria-valuemin="0" aria-valuemax="100" aria-valuenow={pct}>
+                    <span style={{ width: pct + '%' }} />
+                  </div>
+                  <p>{pct}% · {status}</p>
+                </div>
+                <button type="button" className="yg-hide yg-no-print"
+                  aria-label={'Hide ' + row.goal.title + ' from scorecard'}
+                  title="Hide from scorecard"
+                  onClick={() => setScorecardHidden(row.goal, true)}>
+                  <X size={16} aria-hidden />
+                </button>
+              </li>;
+            })}
+          </ul>
+        </section>) : <p className="yg-score-empty">Nothing on this scorecard yet.</p>}
+        {hiddenGoals.length > 0 && <div className="yg-hidden-tray yg-no-print">
+          <strong>Hidden from scorecard</strong>
+          {hiddenGoals.map(goal => <button type="button" key={goal.id} className="olt-quiet"
+            aria-label={'Restore ' + goal.title + ' to scorecard'}
+            onClick={() => setScorecardHidden(goal, false)}>
+            <RotateCcw size={15} aria-hidden /> {goal.title}
+          </button>)}
+        </div>}
+        <div className="yg-score-actions yg-no-print">
+          <button type="button" className="primary" onClick={shareScorecard}><Share2 size={18} aria-hidden /> Share</button>
+          <button type="button" className="olt-quiet" onClick={() => window.print()}><Printer size={18} aria-hidden /> Print</button>
         </div>
       </section>}
 

@@ -5,7 +5,8 @@ import { sections } from '../src/lib/apps.js';
 import {
   CADENCES, DEFAULT_YEAR, currentStreak, dailyDayStats, expectedByDate, goalProgress, goalTargetLabel,
   isoWeekStart, mergeYearChoices, overallScore, paceStatus, paceTolerance, periodHits, periodsInYear,
-  progressFromDone, resolvePendingLog, shouldClearFailedLoads, topWidgetGoals, widgetYear, yearChoices,
+  progressFromDone, resolvePendingLog, scorecardCategory, scorecardGroups, shouldClearFailedLoads,
+  topWidgetGoals, visibleScorecardGoals, widgetYear, yearChoices,
   yearLogBounds, yearlyLoggingOpen, yearlyTarget, yearlyToday, yearSummary, validateGoalInput,
 } from '../src/lib/yearlyGoals.js';
 
@@ -215,4 +216,25 @@ test('daily and milestone goals validate, and logging stays closed before the go
   const done = goalProgress({ id: 'm1', cadence: 'milestone', period_target: 20, year: 2027, completed_at: '2027-06-01T18:00:00Z' }, [], '2027-06-01');
   assert.equal(done.met, true);
   assert.equal(done.ratio, 1);
+});
+
+
+test('scorecard categories use goal meaning, not generic emoji, and hidden goals leave totals', () => {
+  assert.equal(scorecardCategory({ title: 'Weekend hikes', area: 'Family' }).label, 'Trail & peaks');
+  assert.equal(scorecardCategory({ title: 'Volleyball night points', area: 'Family' }).label, 'Court & play');
+  assert.equal(scorecardCategory({ title: 'Heavier deadlifts and squats', area: 'Health' }).label, 'Strength');
+  assert.equal(scorecardCategory({ title: 'Daily water', area: 'Health' }).label, 'Hydration');
+  assert.equal(scorecardCategory({ title: 'Share songs', area: 'Personal' }).label, 'Music & making');
+  const goals = [
+    { id: 'visible', title: 'Weekend hikes', area: 'Family', cadence: 'quarterly', period_target: 3, year: 2027, archived_at: null },
+    { id: 'hidden', title: 'Private quest', area: 'Personal', cadence: 'yearly', period_target: 1, year: 2027, archived_at: null },
+  ];
+  const visible = visibleScorecardGoals(goals, new Set(['hidden']));
+  assert.deepEqual(visible.map(goal => goal.id), ['visible']);
+  const summary = yearSummary(visible, {}, '2027-01-01', 2027);
+  assert.equal(summary.rows.length, 1);
+  assert.equal(summary.areas.length, 1);
+  const groups = scorecardGroups(summary.rows);
+  assert.equal(groups[0].category.id, 'trail');
+  assert.equal(groups[0].score, 0);
 });

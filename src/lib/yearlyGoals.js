@@ -9,6 +9,22 @@ export const MAX_NOTE = 200;
 export const MAX_TITLE = 120;
 export const MAX_AREA = 40;
 export const MAX_ICON = 16;
+export const SCORECARD_CATEGORIES = [
+  { id: 'trail', label: 'Trail & peaks', area: 'Outdoors' },
+  { id: 'court', label: 'Court & play', area: 'Play' },
+  { id: 'strength', label: 'Strength', area: 'Health' },
+  { id: 'hydration', label: 'Hydration', area: 'Health' },
+  { id: 'music', label: 'Music & making', area: 'Personal' },
+  { id: 'family', label: 'Family time', area: 'Family' },
+  { id: 'learning', label: 'Learning', area: 'Personal' },
+  { id: 'money', label: 'Money', area: 'Work' },
+  { id: 'home', label: 'Home', area: 'Family' },
+  { id: 'travel', label: 'Travel', area: 'Personal' },
+  { id: 'mind', label: 'Mind & rest', area: 'Health' },
+  { id: 'work', label: 'Work & craft', area: 'Work' },
+  { id: 'vitality', label: 'Vitality', area: 'Health' },
+  { id: 'personal', label: 'Personal quest', area: 'Personal' },
+];
 // Pace is On pace when done is within max(1, 10% of the count expected by today)
 // of that expected count. Ahead / Behind sit outside that band.
 export const PACE_TOLERANCE_RATIO = 0.1;
@@ -551,4 +567,55 @@ export function validateGoalInput(input) {
     return 'Enter a per-period target of at least 1.';
   }
   return '';
+}
+
+
+const CATEGORY_RULES = [
+  ['hydration', /\b(water|hydrate|hydration|drink)\b/],
+  ['music', /\b(song|songs|music|sing|guitar|piano|album|melody)\b/],
+  ['court', /\b(volleyball|basketball|tennis|soccer|football|pickleball|badminton|sport|points? in one night)\b/],
+  ['strength', /\b(deadlifts?|squats?|press|barbell|crossfit|pull[- ]?ups?|push[- ]?ups?|lifts?|lifting|strength|muscle|bench|clean and jerks?)\b/],
+  ['trail', /\b(hike|hikes|hiking|trail|mountain|peak|summit|camp|camping|outdoors?)\b/],
+  ['learning', /\b(read|reading|book|books|course|learn|language|study|class|certification)\b/],
+  ['money', /\b(save|saving|invest|money|budget|debt|income|revenue)\b/],
+  ['travel', /\b(travel|trip|flight|visit|country|countries|vacation)\b/],
+  ['mind', /\b(meditat|sleep|mindful|journal|rest|yoga|stretch)\b/],
+  ['home', /\b(home|house|garden|kitchen|renovat|organize|declutter)\b/],
+  ['family', /\b(family|kids?|children|wife|husband|partner|date night)\b/],
+  ['work', /\b(work|career|project|ship|launch|business|client|promotion)\b/],
+];
+
+export function scorecardCategory(goal) {
+  const text = ((goal?.title || '') + ' ' + (goal?.area || '')).toLowerCase();
+  const rule = CATEGORY_RULES.find(([, pattern]) => pattern.test(text));
+  if (rule) return SCORECARD_CATEGORIES.find(category => category.id === rule[0]);
+  const area = String(goal?.area || '').toLowerCase();
+  if (area === 'family') return SCORECARD_CATEGORIES.find(category => category.id === 'family');
+  if (area === 'health') return SCORECARD_CATEGORIES.find(category => category.id === 'vitality');
+  if (area === 'work') return SCORECARD_CATEGORIES.find(category => category.id === 'work');
+  return SCORECARD_CATEGORIES.find(category => category.id === 'personal');
+}
+
+export function scorecardGroups(rows) {
+  const order = new Map(SCORECARD_CATEGORIES.map((category, index) => [category.id, index]));
+  const groups = new Map();
+  for (const row of rows || []) {
+    const category = scorecardCategory(row.goal);
+    if (!groups.has(category.id)) groups.set(category.id, { category, rows: [] });
+    groups.get(category.id).rows.push(row);
+  }
+  return [...groups.values()]
+    .map(group => ({
+      ...group,
+      score: group.rows.length
+        ? Math.round(group.rows.reduce((sum, row) => sum + row.progress.ratio, 0) / group.rows.length * 100)
+        : 0,
+      met: group.rows.filter(row => row.progress.met).length,
+    }))
+    .sort((a, b) => order.get(a.category.id) - order.get(b.category.id));
+}
+
+export function visibleScorecardGoals(goals, hiddenIds) {
+  const hidden = hiddenIds instanceof Set ? hiddenIds : new Set(hiddenIds || []);
+  return (goals || []).filter(goal => !goal.archived_at && !hidden.has(goal.id));
 }

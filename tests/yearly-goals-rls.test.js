@@ -45,6 +45,8 @@ test('yearly goals stay owner-scoped, log atomically, and reject another account
   await db.exec(readFileSync('supabase/migrations/20261231204500_yearly_goals.sql', 'utf8'));
   await db.exec(readFileSync('supabase/migrations/20261231233000_yearly_goals_daily_and_milestone.sql', 'utf8'));
   await db.exec(readFileSync('supabase/migrations/20261231233000_yearly_goals_daily_and_milestone.sql', 'utf8'));
+  await db.exec(readFileSync('supabase/migrations/20261231235900_yearly_goals_scorecard_hidden.sql', 'utf8'));
+  await db.exec(readFileSync('supabase/migrations/20261231235900_yearly_goals_scorecard_hidden.sql', 'utf8'));
   const query = async (sql, params = []) => (await db.query(sql, params)).rows;
   const session = id => db.exec(`reset role; set role authenticated; set test.uid='${id}';`);
   await db.exec('set role anon');
@@ -60,8 +62,11 @@ test('yearly goals stay owner-scoped, log atomically, and reject another account
   await assert.rejects(query(`select public.log_yearly_goal($1,'2025-12-31',null)`, [id]), /goal year/);
   await query(`update public.yearly_goals set archived_at=now(), title='Hike together' where id=$1`, [id]);
   assert.equal((await query('select count(*)::int as n from public.yearly_goal_logs'))[0].n, 1);
+  await query(`update public.yearly_goals set scorecard_hidden=true where id=$1`, [id]);
+  assert.equal((await query('select scorecard_hidden from public.yearly_goals where id=$1', [id]))[0].scorecard_hidden, true);
   await session(bob);
   assert.deepEqual(await query('select id from public.yearly_goals'), []);
+  assert.deepEqual(await query(`update public.yearly_goals set scorecard_hidden=false where id=$1 returning id`, [id]), []);
   await assert.rejects(query(`select public.log_yearly_goal($1,'2026-12-31',null)`, [id]), /Goal unavailable|row-level security|violates/);
   await session(alice);
   const logId = (await query('select id from public.yearly_goal_logs'))[0].id;
