@@ -11,6 +11,7 @@ import {
   slots,
   weekOf,
 } from "../lib/meals";
+import Cookbook from "./Cookbook";
 import "./meals.css";
 
 export default function MealPlanner({ uid }) {
@@ -135,13 +136,13 @@ export function Kitchen({ data, save, message }) {
   return (
     <>
       <nav aria-label="Meal planner">
-        {["Week", "Recipes", "Shopping"].map((t) => (
+        {["Week", "Recipes", "Cookbook", "Shopping"].map((t) => (
           <button key={t} aria-pressed={tab === t} onClick={() => open(t)}>
             {t}
           </button>
         ))}
       </nav>
-      {tab !== "Recipes" && (
+      {tab !== "Recipes" && tab !== "Cookbook" && (
         <div className="flex items-center justify-between gap-2 my-3">
           <button aria-label="Previous week" onClick={() => move(offset - 1)}>
             ←
@@ -347,6 +348,7 @@ export function Kitchen({ data, save, message }) {
             </div>
           </>
         ))}
+      {tab === "Cookbook" && <Cookbook />}
       {tab === "Shopping" && (
         <section>
           <button

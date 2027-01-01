@@ -1264,3 +1264,7 @@ Reviewed the owner-only Log form on `/workout/`. No change to directory, sign-in
 | 18 Rights | Observed no new assets. Program excerpts stay in the authorized view. |
 | 19 Local law | Verify applicable privacy obligations before wider access. |
 | 20 Other | Observed owner gate, duplicate check and fresh validation. Verify live scoring options with the owner. |
+
+### 1 January 2027 — Cookbook tab in Meal Planner
+
+Affected: Meal Planner (`/studio/meal-planner`, existing Studio/catalog gate unchanged) plus three generic generated food images embedded in the Meal Planner bundle. Reassessed checks 1–20: (1–9) no new collection, storage, trackers, embeds or recipients; chapter text is generic, saved-post recipes paraphrased with attribution and outbound links only (no automatic third-party requests); personal notes read from new owner-RLS `cookbook_notes` table, never in repo/bundle, and the tab degrades to an empty-notes message before the migration is applied. (10–14) semantic article/heading/list structure, alt text on hero images, existing Meal Planner contrast/focus styles, native tab buttons. (15–17) no reviews, claims, purchases or business details added. (18) hero images are AI-generated for this app; recipe text paraphrased with source attribution. (19–20) no audience broadening; signed-out users still hit the existing Meal Planner gate. Verify signed-in notes read after migration; physical iOS/screen reader unverified.
