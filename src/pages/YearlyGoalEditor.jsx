@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Archive, History, Trash2 } from 'lucide-react';
 import {
   CADENCES, GOAL_ICONS, MAX_AREA, MAX_PERIOD_TARGET, MAX_TITLE, PRESET_AREAS,
-  goalTargetLabel, validateGoalInput,
+  goalTargetLabel, normalizeArea, validateGoalInput,
 } from '../lib/yearlyGoals';
 
 const cadenceLabels = {
@@ -12,11 +12,12 @@ const cadenceLabels = {
 const dateFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
 function initialForm(goal, year) {
-  if (!goal) return { title: '', icon: '', area: 'Family', customArea: '', year, cadence: 'yearly', period_target: 1 };
-  const custom = !PRESET_AREAS.includes(goal.area);
+  if (!goal) return { title: '', icon: '', area: 'Family & Relationships', customArea: '', year, cadence: 'yearly', period_target: 1 };
+  const area = normalizeArea(goal.area);
+  const custom = !PRESET_AREAS.includes(area);
   return {
-    title: goal.title, icon: goal.icon || '', area: custom ? 'Custom' : goal.area,
-    customArea: custom ? goal.area : '', year, cadence: goal.cadence, period_target: goal.period_target,
+    title: goal.title, icon: goal.icon || '', area: custom ? 'Custom' : area,
+    customArea: custom ? area : '', year, cadence: goal.cadence, period_target: goal.period_target,
   };
 }
 
@@ -44,7 +45,7 @@ export default function YearlyGoalEditor({ goal, year, hidden, logs, busy, error
     event.preventDefault();
     const payload = {
       title: form.title.trim(), icon: form.icon.trim() || null, year,
-      area: (form.area === 'Custom' ? form.customArea : form.area).trim(),
+      area: normalizeArea(form.area === 'Custom' ? form.customArea : form.area),
       cadence: form.cadence, period_target: Number(form.period_target),
     };
     const issue = validateGoalInput(payload);

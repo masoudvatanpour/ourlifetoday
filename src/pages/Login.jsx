@@ -42,7 +42,7 @@ export default function Login() {
             destination.startsWith('/studio/') ? 'Sign in to continue' :
             destination === '/benefits' ? 'Sign in to continue' :
             destination === '/counters' ? 'Sign in to Counters' :
-            destination === '/2027-goals' ? 'Sign in to 2027 Goals' :
+            destination === '/2027-goals' ? 'Sign in to Yearly Goals' :
             destination === '/library' ? 'Sign in to Library Tracker' :
             destination === '/workout/' ? 'Sign in to Workouts' :
             destination === '/apps/' ? 'Welcome back' : 'Sign in to Family Goals'}</h1>

@@ -72,7 +72,7 @@ function label(text, font, size, width, color) {
 
 export async function scorecardPdf({ year, rows, score }) {
   const doc = await PDFDocument.create();
-  doc.setTitle(year + ' Goals');
+  doc.setTitle('Yearly Goals');
   const regular = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
   let page, top;

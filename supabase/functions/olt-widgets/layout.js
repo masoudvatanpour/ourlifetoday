@@ -5,7 +5,7 @@ export const widgets={
   workout:{title:'Today’s workout',icon:'figure.strengthtraining.traditional',color:'#CDEE9B',route:'/workout/'},
   reminders:{title:'Reminders',icon:'checklist',color:'#F8D78C',route:'/parent/reminders'},
   library:{title:'Library',icon:'books.vertical.fill',color:'#B8D8FF',route:'/library'},
-  yearly_goals:{title:'2027 Goals',icon:'flag.fill',color:'#F8D78C',route:'/2027-goals'},
+  yearly_goals:{title:'Yearly Goals',icon:'flag.fill',color:'#F8D78C',route:'/2027-goals'},
 };
 export function parseView(view){
   if(view===undefined||view==='dashboard')return ['counters','workout','reminders'];
@@ -69,7 +69,7 @@ export function widgetCard(kind,r,status=200){
     });
     const behind=top.filter(item=>item.progress.pace==='Behind').length;
     return {...meta,state:'ok',headline:rows.length?(behind?behind+' behind pace':(r.year||'')+' on track'):'No yearly goals',
-      detail:rows.length?'Top goals with progress and pace':'Add a goal in 2027 Goals',rows,total:num(r.count)};
+      detail:rows.length?'Top goals with progress and pace':'Add a goal in Yearly Goals',rows,total:num(r.count)};
   }
   return {...meta,state:'ok',headline:num(r.attention)+' need attention',detail:num(r.ready)+' ready · '+num(r.overdue)+' overdue · '+num(r.soon)+' due soon'};
 }

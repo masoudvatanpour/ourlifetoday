@@ -4,7 +4,7 @@ import AppHeader from '../components/AppHeader';
 import { supabase } from '../lib/supabase';
 import {
   DEFAULT_YEAR, currentStreak, goalProgress, groupGoalsByArea, mergeYearChoices,
-  overallScore, resolvePendingLog, scorecardCategory, shouldClearFailedLoads,
+  normalizeArea, overallScore, resolvePendingLog, scorecardCategory, shouldClearFailedLoads,
   goalScorecard, yearLogBounds, yearlyLoggingOpen, yearlyToday,
 } from '../lib/yearlyGoals';
 import CategoryArt from './YearlyGoalArt';
@@ -166,6 +166,11 @@ export default function YearlyGoals() {
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [failedIds, setFailedIds] = useState(new Set());
+  useEffect(() => {
+    const previous = document.title;
+    document.title = 'Yearly Goals';
+    return () => { document.title = previous; };
+  }, []);
   const lock = useRef(false);
   const loadAbort = useRef(null);
   const toastTimer = useRef(null);
@@ -345,7 +350,7 @@ export default function YearlyGoals() {
     const goal = editor.goal;
     return write(async () => {
       if (goal) {
-        const update = { ...payload, updated_at: new Date().toISOString() };
+        const update = { ...payload, area: normalizeArea(payload.area), updated_at: new Date().toISOString() };
         if (payload.cadence !== 'milestone') update.completed_at = null;
         const changed = hidden !== hiddenIds.has(goal.id);
         if (changed && !localOnly) update.scorecard_hidden = hidden;
@@ -356,7 +361,7 @@ export default function YearlyGoals() {
         if (changed) setVisibility(goal.id, hidden);
         flash(changed && localOnly ? 'Scorecard choice saved on this device only.' : 'Goal updated.');
       } else {
-        const { data, error } = await supabase.from('yearly_goals').insert(payload).select(goalFields).single();
+        const { data, error } = await supabase.from('yearly_goals').insert({ ...payload, area: normalizeArea(payload.area) }).select(goalFields).single();
         if (error || !data?.id) throw new Error('insert');
         setGoals(old => [...old, data]);
         setSavedYears(old => old.includes(data.year) ? old : [...old, data.year]);
@@ -417,7 +422,7 @@ export default function YearlyGoals() {
 
   const add = event => openEditor(null, event.currentTarget);
   return <>
-    <AppHeader title={year + ' Goals'} />
+    <AppHeader title="Yearly Goals" />
     <main className={'content yg-page' + (scorecard ? ' yg-scorecard' : '')}>
       <header className="yg-toolbar yg-no-print">
         <div role="group" aria-label="Goal view" className="yg-views">

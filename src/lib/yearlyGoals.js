@@ -2,7 +2,17 @@ import { today } from './dateUtils.js';
 
 export const DEFAULT_YEAR = 2027;
 export const CADENCES = ['milestone', 'daily', 'weekly', 'monthly', 'quarterly', 'yearly'];
-export const PRESET_AREAS = ['Family', 'Health', 'Work', 'Personal'];
+export const PRESET_AREAS = ['Family & Relationships', 'Health & Fitness', 'Work', 'Personal Growth'];
+const LEGACY_AREAS = {
+  Family: 'Family & Relationships',
+  Health: 'Health & Fitness',
+  Personal: 'Personal Growth',
+};
+
+export function normalizeArea(area) {
+  const value = String(area || '').trim();
+  return LEGACY_AREAS[value] || value;
+}
 export const GOAL_ICONS = ['🎯', '🏔️', '💪', '📚', '🏃', '🧘', '👨‍👩‍👧‍👦', '✈️', '🎨', '💼', '🌱', '❤️', '🏠', '🎵', '🧠', '⭐'];
 export const MAX_PERIOD_TARGET = 1000;
 export const MAX_NOTE = 200;
@@ -283,7 +293,7 @@ export function groupGoalsByArea(goals) {
   const groups = [];
   const index = new Map();
   for (const goal of goals) {
-    const area = goal.area;
+    const area = normalizeArea(goal.area);
     if (!index.has(area)) {
       index.set(area, groups.length);
       groups.push({ area, goals: [] });
@@ -373,7 +383,7 @@ export function yearSummary(goals, logsByGoal, todayKey = yearlyToday(), year = 
   const missed = rows.filter(row => !row.progress.met);
   const allLogs = active.flatMap(goal => logsByGoal[goal.id] || []);
   const areas = groupGoalsByArea(active).map(group => {
-    const areaRows = rows.filter(row => row.goal.area === group.area);
+    const areaRows = rows.filter(row => normalizeArea(row.goal.area) === group.area);
     const done = areaRows.reduce((sum, row) => sum + row.progress.done, 0);
     const target = areaRows.reduce((sum, row) => sum + row.progress.target, 0);
     return {
@@ -590,9 +600,9 @@ export function scorecardCategory(goal) {
   const text = ((goal?.title || '') + ' ' + (goal?.area || '')).toLowerCase();
   const rule = CATEGORY_RULES.find(([, pattern]) => pattern.test(text));
   if (rule) return SCORECARD_CATEGORIES.find(category => category.id === rule[0]);
-  const area = String(goal?.area || '').toLowerCase();
-  if (area === 'family') return SCORECARD_CATEGORIES.find(category => category.id === 'family');
-  if (area === 'health') return SCORECARD_CATEGORIES.find(category => category.id === 'vitality');
+  const area = normalizeArea(goal?.area).toLowerCase();
+  if (area === 'family & relationships') return SCORECARD_CATEGORIES.find(category => category.id === 'family');
+  if (area === 'health & fitness') return SCORECARD_CATEGORIES.find(category => category.id === 'vitality');
   if (area === 'work') return SCORECARD_CATEGORIES.find(category => category.id === 'work');
   return SCORECARD_CATEGORIES.find(category => category.id === 'personal');
 }
@@ -612,7 +622,7 @@ export function goalScorecard(goals, hiddenIds, logsByGoal, todayKey, year) {
     const marked = progress.completed && progress.done < progress.target;
     return {
       title: goal.title,
-      area: goal.area,
+      area: normalizeArea(goal.area),
       percent: Math.round(progress.ratio * 100),
       count: marked ? 'Marked complete' : progress.done + ' / ' + progress.target,
       status: marked ? '' : progress.met ? 'Met' : (inYear && progress.pace) || '',
