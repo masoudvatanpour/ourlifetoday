@@ -101,6 +101,12 @@ test('yearly goals widget formats daily totals and milestone count or Done',()=>
     id:'m1',title:'Pull-ups',icon:'💪',year:2027,cadence:'milestone',period_target:20,done:12,completed_at:'2027-06-01T18:00:00Z',
   }]});
   assert.equal(done.rows[0].value,'Done');
+  const counted=widgetCard('yearly_goals',{kind:'yearly_goals',date:'2027-06-01',year:2027,count:1,items:[{
+    id:'m1',title:'Date nights',icon:'❤️',year:2027,cadence:'milestone',period_target:1,done:3,
+  }]});
+  assert.equal(counted.rows[0].value,'Met');
+  assert.equal(counted.headline,'1 of 1 met');
+  assert.equal(counted.detail,'');
 });
 test('counters snapshot supports read only and normalizes bounded rows',async()=>{
   const data={kind:'counters',count:12,items:Array.from({length:12},(_,i)=>({label:'a'.repeat(200),person:'test',total:i,private:'not included'}))};
@@ -209,6 +215,109 @@ test('large dashboard uses a double-height workout tile, native shortcut links a
   assert.ok(medium.some(node=>node.text==='Use large size to see all apps'));
   api.family('small');api.view('workout');
   assert.equal(api.render({...data,cards:[cards[1]]}).url,base+'/workout/');
+});
+
+function widgetApi(family,parameter){
+  const source=readFileSync(new URL('../src/widgets/our-life-today.js.txt',import.meta.url),'utf8').split('await run();')[0];
+  class Stack{
+    constructor(){this.children=[];}
+    addStack(){const stack=new Stack();this.children.push(stack);return stack;}
+    addText(text){const item={text,minimumScaleFactor:1,lineLimit:1};this.children.push(item);return item;}
+    addImage(){const item={};this.children.push(item);return item;}
+    addSpacer(){} setPadding(){} centerAlignContent(){} topAlignContent(){} layoutVertically(){} layoutHorizontally(){}
+  }
+  class Size{constructor(width,height){this.width=width;this.height=height;}}
+  class DateFormatter{string(){return '9:25 PM';}}
+  const Font={systemFont:n=>n,boldSystemFont:n=>n,semiboldSystemFont:n=>n};
+  return new Function('config','args','Color','ListWidget','LinearGradient','Size','Font','SFSymbol','DateFormatter','Device',
+    source+'\nreturn {render,selectedKinds,view:()=>view,family:()=>family};')(
+    {runsInWidget:true,widgetFamily:family},{widgetParameter:parameter},class{},Stack,class{},Size,Font,{named:()=>({image:{}})},DateFormatter,
+    {screenSize:()=>({width:390,height:844})});
+}
+function widgetTexts(widget){
+  const flatten=node=>[node,...(node.children||[]).flatMap(flatten)];
+  return flatten(widget).map(node=>node.text).filter(Boolean);
+}
+function yearlyItems(count=12){
+  return Array.from({length:count},(_,i)=>({
+    id:'g'+i,title:'Goal '+String(i).padStart(2,'0'),icon:'🎯',year:2027,cadence:i===0?'milestone':'yearly',
+    period_target:i===0?1:4,done:i===0?3:1,
+  }));
+}
+
+test('single-kind yearly_goals renders the goals card at small, medium and large',()=>{
+  const card=widgetCard('yearly_goals',{kind:'yearly_goals',date:'2027-01-01',year:2027,count:12,items:yearlyItems()});
+  const data={version:1,cards:[card],checkedAt:'2027-01-01T05:25:00Z'};
+  for(const family of ['small','medium','large','extraLargePortrait']){
+    const api=widgetApi(family,'yearly_goals');
+    assert.deepEqual(api.selectedKinds(),['yearly_goals']);
+    const texts=widgetTexts(api.render(data));
+    assert.ok(texts.some(text=>/GOALS/.test(text)),family+' shows the goals card');
+    assert.ok(!texts.includes('COUNTERS'),family+' does not fall back to counters');
+    assert.ok(!texts.includes('No counters today'));
+    assert.ok(!texts.some(text=>/Use large size/.test(text)),family+' hides the large-size hint');
+    assert.ok(texts.includes(card.headline));
+  }
+});
+
+test('yearly goals rows fit the widget height and mark leftover goals',()=>{
+  const card=widgetCard('yearly_goals',{kind:'yearly_goals',date:'2027-01-01',year:2027,count:12,items:yearlyItems()});
+  assert.equal(card.rows.length,12);
+  const data={version:1,cards:[card],checkedAt:'2027-01-01T05:25:00Z'};
+  const shown=family=>{
+    const texts=widgetTexts(widgetApi(family,'yearly_goals').render(data));
+    return {rows:texts.filter(text=>/^Goal /.test(text)).length,more:texts.find(text=>/\+\d+ more/.test(text))||''};
+  };
+  const small=shown('small'),medium=shown('medium'),large=shown('large');
+  assert.equal(small.rows,2);assert.equal(small.more,'+10 more');
+  assert.equal(medium.rows,4);assert.equal(medium.more,'+8 more');
+  assert.ok(large.rows>medium.rows);
+  assert.ok(large.rows<=12);
+  if(large.rows<12)assert.equal(large.more,'+'+(12-large.rows)+' more');
+  else assert.equal(large.more,'');
+});
+
+test('large multi-card goals tile drops the subtitle and uses a met headline',()=>{
+  const goals=widgetCard('yearly_goals',{kind:'yearly_goals',date:'2027-01-01',year:2027,count:12,items:yearlyItems()});
+  const cards=[
+    widgetCard('counters',{count:0,items:[]}),
+    widgetCard('workout',{state:'empty'}),
+    widgetCard('reminders',{today:0,overdue:0,active:0}),
+    widgetCard('library',{attention:0,ready:0,overdue:0,soon:0}),
+    goals,
+  ];
+  const api=widgetApi('large','counters,workout,reminders,library,yearly_goals');
+  const texts=widgetTexts(api.render({version:1,cards,checkedAt:'2027-01-01T05:25:00Z'}));
+  assert.ok(texts.includes('1 of 12 met'));
+  assert.ok(!texts.includes('Top goals with progress and pace'));
+  assert.ok(!texts.includes('2027 on track'));
+  assert.ok(!texts.some(text=>/Use large size/.test(text)));
+  const rows=texts.filter(text=>/^Goal /.test(text));
+  assert.ok(rows.length>=1);
+  assert.ok(rows.length<12);
+  assert.ok(texts.includes('+'+(12-rows.length)+' more'));
+});
+
+test('large dashboard family aliases keep a single goals card instead of counters',()=>{
+  const goals=widgetCard('yearly_goals',{kind:'yearly_goals',date:'2027-01-01',year:2027,count:12,items:yearlyItems()});
+  const mixed=[
+    widgetCard('counters',{count:0,items:[]}),
+    widgetCard('workout',{state:'empty'}),
+    widgetCard('reminders',{today:0,overdue:0,active:0}),
+    widgetCard('library',{attention:0,ready:0,overdue:0,soon:0}),
+    goals,
+  ];
+  const api=widgetApi('extraLargePortrait','yearly_goals');
+  const texts=widgetTexts(api.render({version:1,cards:mixed,checkedAt:'2027-01-01T05:25:00Z'}));
+  assert.ok(texts.some(text=>/GOALS/.test(text)));
+  assert.ok(!texts.includes('COUNTERS'));
+  assert.ok(!texts.some(text=>/Use large size/.test(text)));
+  const dashboard=widgetTexts(widgetApi('extraLargePortrait','dashboard').render({
+    version:1,checkedAt:'2027-01-01T05:25:00Z',
+    cards:[mixed[0],mixed[1],mixed[2]],
+  }));
+  assert.ok(dashboard.includes('OUR LIFE TODAY'));
+  assert.ok(!dashboard.some(text=>/Use large size/.test(text)));
 });
 
 test('widget workout title rolls to Tomorrow/Monday from day_label or future date',()=>{

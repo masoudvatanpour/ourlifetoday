@@ -19,7 +19,7 @@ Read the repository's [AGENTS.md](../../../AGENTS.md) and use the existing [publ
 
 - Group My goals by saved area. Keep Scorecard as a single read-only list in that order, with each saved area tagged beside its title. Use the same display-only `goalScorecard` snapshot for the screen, Share and Save PDF. Generate the PDF on the device in `src/lib/yearlyGoalsPdf.js` and revoke the download URL on changes or unmount. The editor’s Include on scorecard checkbox controls `scorecard_hidden`. Preserve device fallback for a missing column. Exclude hidden and archived goals from scorecard totals and exports. Keep notes and individual log records out of both exports. Hiding does not affect logs, private progress or widget data.
 
-- The iPhone widget is read-only. The existing widget API accepts GET only and has no safe interactive write path, so there is no Home Screen +1. Goal titles, progress and pace may appear on a paired widget after explicit scope opt-in. Notes stay in the app.
+- The iPhone widget is read-only. The existing widget API accepts GET only and has no safe interactive write path, so there is no Home Screen +1. Goal titles, progress and pace may appear on a paired widget after explicit scope opt-in. Notes stay in the app. Show `Met` or `Done` whenever a goal is met, including a By year end goal whose count is already at or above the target. Do not display a count above the target on the widget, goal card or scorecard.
 
 - Run `node --test tests/yearly-goals.test.js tests/yearly-goals-rls.test.js tests/iphone-widgets.test.js`. Test Pacific midnight, DST, week/quarter edges, pace tolerance, period hits, archive-with-logs, cross-account denial and widget bounding.
 

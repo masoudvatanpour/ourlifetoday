@@ -267,6 +267,15 @@ test('the scorecard and its exports use only visible goals for the selected year
   assert.equal(card.score.total, 3);
   assert.equal(card.score.met, 1);
   assert.equal(goalScorecard(goals, ['a', 'b', 'c', 'd'], logs, '2027-01-02', 2027).score.total, 0);
+  const overflow = goalScorecard(
+    [{ id: 'm3', title: 'Date nights', area: 'Family', year: 2027, cadence: 'milestone', period_target: 1, archived_at: null }],
+    [],
+    { m3: [{ logged_on: '2027-01-01' }, { logged_on: '2027-01-02' }, { logged_on: '2027-01-03' }] },
+    '2027-01-03',
+    2027,
+  );
+  assert.equal(overflow.rows[0].count, '1 / 1');
+  assert.equal(overflow.rows[0].status, 'Met');
 });
 
 test('Save PDF produces a real single page for eight goals and paginates longer lists', async () => {

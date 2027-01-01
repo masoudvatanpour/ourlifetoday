@@ -129,7 +129,7 @@ function GoalRow({ goal, logs, today, closedLabel, hidden, disabled, blocked, on
       <ProgressBar title={goal.title} percent={percent} />
       <div className="yg-meta">
         {marked ? <span>Marked complete</span>
-          : <span>{progress.done} / {progress.target} {milestone ? 'by year end' : 'this year'}</span>}
+          : <span>{Math.min(progress.done, progress.target)} / {progress.target} {milestone ? 'by year end' : 'this year'}</span>}
         {period && <span>{current
           ? current.done + ' / ' + current.target + (goal.cadence === 'daily' ? ' today' : ' this ' + period)
           : goal.period_target + ' per ' + period}</span>}

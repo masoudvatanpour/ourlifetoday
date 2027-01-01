@@ -1,5 +1,9 @@
 # Our Life Today public app review
 
+### Yearly Goals iPhone widget layout · 1 January 2027
+
+Affected surfaces: signed-in 2027 Goals at `/2027-goals`, the optional read-only iPhone widget, and Studio widget setup. All Apps, Google sign-in, Privacy & help and unrelated apps keep their previous findings. Signed-out `/2027-goals` still goes to login. Reassessed checks 1–20: (1–9, 15–20) no new collection, vendors, tracking, purchases, audience or widget scopes; the widget still shows titles, progress and pace only after the existing opt-in. (10–14) Verify · widget rows keep a single-line name and a Met/Done or capped count; VoiceOver and a physical iPhone remain open. The goal card and scorecard no longer show a count above the target. No personal data was used.
+
 ### 2027 Goals scorecard and PDF · 31 December 2026
 
 Rechecked all 20 items below for 2027 Goals and separately for Privacy & help. The public notice describes visible goals, area names and saved copies. Its other findings stand. The directory, deep link, sign-in requirement, account access and widget scopes are unchanged. The public build contains the generator and dependency notices only. No new data recipient, permission, cookie, tracker, network service, payment or public goal data.

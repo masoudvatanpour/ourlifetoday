@@ -610,11 +610,12 @@ export function goalScorecard(goals, hiddenIds, logsByGoal, todayKey, year) {
   const rows = groupGoalsByArea(visible).flatMap(group => group.goals.map(goal => {
     const progress = goalProgress(goal, logsByGoal[goal.id] || [], todayKey);
     const marked = progress.completed && progress.done < progress.target;
+    const shown = Math.min(progress.done, progress.target);
     return {
       title: goal.title,
       area: goal.area,
       percent: Math.round(progress.ratio * 100),
-      count: marked ? 'Marked complete' : progress.done + ' / ' + progress.target,
+      count: marked ? 'Marked complete' : shown + ' / ' + progress.target,
       status: marked ? '' : progress.met ? 'Met' : (inYear && progress.pace) || '',
     };
   }));
