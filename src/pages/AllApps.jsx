@@ -23,6 +23,12 @@ import { startBoundedPoll, pollPolicies } from '../lib/boundedPolling';
 const icons = { Wallet, Hash, Piano, Mic, PanelsTopLeft, Gamepad2, Dices, BookOpen, Dumbbell, ShieldCheck, CalendarDays, Target,
   ChefHat, Building2, Bell, ShoppingCart, Car, Sparkles, Wrench };
 
+// Keep packaged cards distinct without changing their saved catalog or relying on grid order.
+const packageColors = {
+  ShieldCheck: '#9dcaff', ShoppingCart: '#c5e98a', Car: '#ffaba5',
+  Sparkles: '#80e0ce', Wrench: '#ffbd85',
+};
+
 export default function AllApps() {
   const { supabaseUser, loading, sessionError, retrySession, authConfigured } = useAuth();
   return <Directory key={supabaseUser?.id ?? 'guest'} user={supabaseUser}
@@ -96,18 +102,20 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
       const catalog = await openStudioFile('catalog',signal);
       if (!catalog) return [];
       return [
-        ...(catalog.owner ? [{ title:'Mira', href:'/studio/mira', icon:'Sparkles', color:'#bdebe2', detail:'Talk about your apps', privateOnly:true }, { title: 'Benefits Hub', href: '/benefits', icon: 'Wallet', color: '#d7e9df', detail: 'Contributions, coverage and deadlines', privateOnly: true }] : []),
-        { title:'Family Storybooks', href:'/studio/family-books', icon:'BookOpen', color:'#f6d8e8', detail:'Your private illustrated family books and classic stories' },
-        { title:'Finglish', href:'/studio/finglish', icon:'Mic', color:'#d4f1dd', detail:'Speak Farsi, copy English-letter Persian' },
-        { title:'Piano Coach', href:'/studio/piano', icon:'Piano', color:'#e2dafa', detail:'Practice a melody with live note feedback' },
-        { title:'Shopping list', href:'/studio/list', icon:'ShoppingCart', color:'#d4f1dd', detail:'Start from a photo, voice dictation or text' },
+        ...(catalog.owner ? [{ title:'Mira', href:'/studio/mira', icon:'Sparkles', color:'#c9b5fa', detail:'Talk about your apps', privateOnly:true }, { title: 'Benefits Hub', href: '/benefits', icon: 'Wallet', color: '#ffdc73', detail: 'Contributions, coverage and deadlines', privateOnly: true }] : []),
+        { title:'Family Storybooks', href:'/studio/family-books', icon:'BookOpen', color:'#ffb6d8', detail:'Your private illustrated family books and classic stories' },
+        { title:'Finglish', href:'/studio/finglish', icon:'Mic', color:'#ffb6d8', detail:'Speak Farsi, copy English-letter Persian' },
+        { title:'Piano Coach', href:'/studio/piano', icon:'Piano', color:'#9dcaff', detail:'Practice a melody with live note feedback' },
+        { title:'Shopping list', href:'/studio/list', icon:'ShoppingCart', color:'#ffb6d8', detail:'Start from a photo, voice dictation or text' },
         { title:'iPhone Widgets', href:'/studio/widgets', icon:'PanelsTopLeft', color:'#dfd2ff', detail:'Set up Home Screen widgets for personal apps' },
         ...(catalog.owner ? [{ title:'Usage Reports', href:'/admin/usage', icon:'BarChart3', privateOnly:true },
           { title:'External Accounts', href:'/admin/external-accounts', icon:'Cable', privateOnly:true },
           { title:'Message Bus', href:'/admin/message-bus', icon:'Activity', privateOnly:true }] : []),
         { title:'Connection Center', href:'/admin/connections', icon:'ShieldCheck', color:'#d6ed9c', detail:'Pair, inspect and revoke agents, MCP clients and widgets' },
         ...[plannerCard(catalog), mealCard(catalog)].filter(Boolean),
-        ...JSON.parse(catalog.content).filter(item => !familyItem(item) && !mealItem(item) && item.href !== '/benefits' && item.href !== '/studio/mira'),
+        ...JSON.parse(catalog.content)
+          .filter(item => !familyItem(item) && !mealItem(item) && item.href !== '/benefits' && item.href !== '/studio/mira')
+          .map(item => ({ ...item, color: packageColors[item.icon] ?? item.color })),
       ];
     }
     async function loadWorkout(signal) {
@@ -260,7 +268,7 @@ function AppCard({ app, locked, attention }) {
   const Icon = icons[app.icon];
   return (
     <a href={app.href} id={app.id} className="app-card panel">
-      <span className="app-icon" style={{ background: app.color }}><Icon aria-hidden /></span>
+      <span className="app-icon" style={{ '--app-accent': app.color }}><Icon aria-hidden /></span>
       {!attention?.count && <ArrowUpRight className="app-arrow" size={18} aria-hidden />}
       <strong>{app.title}</strong>
       <p>{app.detail}</p>

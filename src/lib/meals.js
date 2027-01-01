@@ -12,7 +12,7 @@ export function mealCard(catalog) {
     title: item?.title || "Meal Planner",
     href: mealPath,
     icon: "ChefHat",
-    color: "#ffe2ba",
+    color: "#ffdc73",
     detail: "Recipes, weekly meals and groceries",
     privateOnly: true,
   };

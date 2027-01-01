@@ -316,6 +316,11 @@ body:has(dialog[open]) { overflow: hidden; }
 /* Reduced motion lives in src/styles/primitives.css so every app control shares it. */
 
 .directory .app-grid { grid-template-columns: repeat(auto-fill,minmax(min(100%,230px),1fr)); }
+.directory .app-icon {
+  background-color: var(--app-accent);
+  color: var(--ink);
+  color: oklch(from var(--app-accent) 36% 0.11 h);
+}
 .directory .app-card { min-height:13rem; overflow-wrap:anywhere; }
 .directory .app-badge {
   position:absolute; inset-block-start:12px; inset-inline-end:12px;

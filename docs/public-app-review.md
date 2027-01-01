@@ -1,5 +1,9 @@
 # Our Life Today public app review
 
+### All Apps icon colors · 1 January 2027
+
+Reviewed checks 1–20 for All Apps, including the guest, member and authorized Studio views. The change is confined to directory icons. Each linked app retains its previous findings for all 20 checks. No changes to routes, access, requests, storage, tracking, vendors, assets, permissions or claims. For 10–14 the same native links and text labels remain, decorative icons stay hidden from assistive technology and grouping is independent of color. The eight accents have calculated icon contrast above 6:1 in sRGB with a dark ink fallback. Verify physical displays and forced colors separately.
+
 ### Yearly Goals in Family Apps · 1 January 2027
 
 Rechecked the 20 items in the All Apps and Yearly Goals columns separately. All Apps lists the public card once under Family Apps for guests and members. Kids Apps still includes Arcade and Dice. Yearly Goals retains the Sign in label for guests and the session check at `/2027-goals`. No goal data appears in the directory. Checks 1–9 and 15–20 retain the existing findings for both surfaces. For 10–14 the native link, title, decorative icon and styling are unchanged. Directory tests cover guest and member grouping. Physical device and screen reader checks remain open.
