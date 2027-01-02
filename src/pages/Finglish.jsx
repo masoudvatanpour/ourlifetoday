@@ -1,3 +1,4 @@
+import { romanize } from '../lib/guestFinglish';
 import InfoPopup from '../components/InfoPopup';
 import { useEffect, useRef, useState } from 'react';
 import { BookOpen, Check, Copy, Mic, Square, Trash2, X } from 'lucide-react';
@@ -230,22 +231,50 @@ function Composer({owner}) {
   </main>;
 }
 
-export default function Finglish() {
-  const {supabaseUser}=useAuth();
-  const [access,setAccess]=useState(null);
-  const [revision,setRevision]=useState(0);
+function GuestText() {
+  const [input,setInput]=useState('');
+  const [output,setOutput]=useState('');
+  const [notice,setNotice]=useState('');
+  async function copy() {
+    try { await navigator.clipboard.writeText(output); setNotice('Copied'); }
+    catch { setNotice('Select the result and use Copy on your device.'); }
+  }
+  return <main className="content finglish">
+    <h1>Finglish</h1>
+    <section className="panel fg-panel">
+      <p>Text stays on this device. Short vowels may be missing. Edit the result before copying.</p>
+      <label htmlFor="guest-source">Persian text</label>
+      <textarea id="guest-source" dir="auto" lang="fa" rows={3} maxLength={1500} value={input}
+        onChange={e=>{setInput(e.target.value);setOutput(romanize(e.target.value));setNotice('');}} />
+      <label htmlFor="guest-result">English letters</label>
+      <textarea id="guest-result" rows={3} value={output} onChange={e=>{setOutput(e.target.value);setNotice('');}} />
+      <button className="olt-quiet" disabled={!output} onClick={copy}>Copy</button>
+      <button className="olt-quiet" onClick={()=>{setInput('');setOutput('');setNotice('');}}>Clear</button>
+      <span role="status">{notice}</span>
+      <small>Voice and saved spellings require Studio access.</small>
+    </section>
+  </main>;
+}
+
+function AccountComposer({owner}) {
+  const [allowed,setAllowed]=useState(null);
   useEffect(()=>{
     const controller=new AbortController();
     supabase.from('studio_access').select('user_id').abortSignal(controller.signal).maybeSingle()
       .then(({data,error})=>{
-        if (!controller.signal.aborted) setAccess(error?'error':data?.user_id===supabaseUser.id?'allowed':'denied');
-      }).catch(()=>{if(!controller.signal.aborted)setAccess('error');});
+        if (!controller.signal.aborted) setAllowed(!error && data?.user_id===owner);
+      }).catch(()=>{if(!controller.signal.aborted)setAllowed(false);});
     return ()=>controller.abort();
-  },[supabaseUser.id,revision]);
+  },[owner]);
+  if (allowed===null) return <main role="status">Opening…</main>;
+  return allowed ? <Composer owner={owner}/> : <GuestText/>;
+}
+
+export default function Finglish() {
+  const {supabaseUser,loading}=useAuth();
   return <>
     <AppHeader title="Finglish" />
-    {access==='allowed' ? <Composer key={supabaseUser.id} owner={supabaseUser.id}/> : <main className="content" role="status">
-      {access===null?'Opening…':access==='error'?<><p>Couldn’t check access.</p><button className="olt-quiet" onClick={()=>{setAccess(null);setRevision(r=>r+1);}}>Try again</button></>:'This app is unavailable for this account.'}
-    </main>}
+    {loading ? <main role="status">Opening…</main> : supabaseUser ?
+      <AccountComposer key={supabaseUser.id} owner={supabaseUser.id}/> : <GuestText/>}
   </>;
 }

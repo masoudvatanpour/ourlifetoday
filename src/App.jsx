@@ -152,8 +152,6 @@ function SessionContent({ page }) {
   if (page === 'yearly-goals') return <DeferredPage key={supabaseUser.id + page}><YearlyGoals key={supabaseUser.id} /></DeferredPage>;
   if (page === 'library') return <DeferredPage key={supabaseUser.id + page}><LibraryTracker key={supabaseUser.id} /></DeferredPage>;
   if (page === 'family-books') return <DeferredPage key={supabaseUser.id + page}><FamilyBooks key={supabaseUser.id} /></DeferredPage>;
-  if (page === 'finglish') return <DeferredPage key={supabaseUser.id + page}><Finglish key={supabaseUser.id} /></DeferredPage>;
-  if (page === 'piano') return <DeferredPage key={supabaseUser.id + page}><Piano key={supabaseUser.id} /></DeferredPage>;
   if (page === 'widgets') return <DeferredPage key={supabaseUser.id + page}><Widgets key={supabaseUser.id} /></DeferredPage>;
   if (page === 'usage') return <DeferredPage key={supabaseUser.id + page}><OwnerOnly userId={supabaseUser.id}><UsageReports /></OwnerOnly></DeferredPage>;
   if (page === 'message-bus') return <DeferredPage key={supabaseUser.id + page}><OwnerOnly userId={supabaseUser.id}><MessageBus /></OwnerOnly></DeferredPage>;
@@ -230,8 +228,8 @@ export default function App() {
         <Route path="/library" element={<Session page="library" />} />
         <Route path="/family-books" element={<Navigate to="/studio/family-books" replace />} />
         <Route path="/studio/family-books" element={<Session page="family-books" />} />
-        <Route path="/studio/finglish" element={<Session page="finglish" />} />
-        <Route path="/studio/piano" element={<Session page="piano" />} />
+        <Route path="/studio/finglish" element={<AuthProvider><DeferredPage><Finglish /></DeferredPage></AuthProvider>} />
+        <Route path="/studio/piano" element={<AuthProvider><DeferredPage><Piano /></DeferredPage></AuthProvider>} />
         <Route path="/studio/mira" element={<Session page="mira" />} />
         <Route path="/studio/list" element={<Session page="shopping" />} />
         <Route path="/studio/widgets" element={<Session page="widgets" />} />

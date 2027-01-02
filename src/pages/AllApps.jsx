@@ -104,8 +104,6 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
       return [
         ...(catalog.owner ? [{ title:'Mira', href:'/studio/mira', icon:'Sparkles', color:'#c9b5fa', detail:'Talk about your apps', privateOnly:true }, { title: 'Benefits Hub', href: '/benefits', icon: 'Wallet', color: '#ffdc73', detail: 'Contributions, coverage and deadlines', privateOnly: true }] : []),
         { title:'Family Storybooks', href:'/studio/family-books', icon:'BookOpen', color:'#ffb6d8', detail:'Your private illustrated family books and classic stories' },
-        { title:'Finglish', href:'/studio/finglish', icon:'Mic', color:'#ffb6d8', detail:'Speak Farsi, copy English-letter Persian' },
-        { title:'Piano Coach', href:'/studio/piano', icon:'Piano', color:'#9dcaff', detail:'Practice a melody with live note feedback' },
         { title:'Shopping list', href:'/studio/list', icon:'ShoppingCart', color:'#ffb6d8', detail:'Start from a photo, voice dictation or text' },
         { title:'iPhone Widgets', href:'/studio/widgets', icon:'PanelsTopLeft', color:'#dfd2ff', detail:'Set up Home Screen widgets for personal apps' },
         ...(catalog.owner ? [{ title:'Usage Reports', href:'/admin/usage', icon:'BarChart3', privateOnly:true },
@@ -231,7 +229,7 @@ function Directory({ user, sessionLoading, sessionError, retrySession, authConfi
             <section key={title} aria-label={groupLabels[title] || title}>
               {current !== title && <h2>{groupLabels[title] || title}</h2>}
               <div className="app-grid">
-                {apps.map(app => <AppCard key={app.href} app={app} attention={user ? countStatus(app.href==='/library' ? resources.library : app.href==='/benefits' ? resources.benefits : null,online) : null} locked={!user && (title === 'My apps' || app.href === '/goals' || app.href === '/2027-goals')} />)}
+                {apps.map(app => <AppCard key={app.href} app={app} attention={user ? countStatus(app.href==='/library' ? resources.library : app.href==='/benefits' ? resources.benefits : null,online) : null} locked={!user && !app.guest && (title === 'My apps' || app.href === '/goals' || app.href === '/2027-goals')} />)}
               </div>
             </section>
           ))}
