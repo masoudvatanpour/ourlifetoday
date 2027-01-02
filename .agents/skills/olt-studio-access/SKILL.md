@@ -40,3 +40,5 @@ Keep /studio/family-os in Family Apps. Map legacy catalog entries with plannerCa
 ### Meal Planner
 
 Use mealCard on both the directory and /studio/meal-planner. Only owners and catalog recipients may enter. Keep local plans scoped to the account. Never ship household data in starter recipes. Validate and confirm JSON restores, including legacy mp_* arrays. Run tests/meals.test.js and check storage errors and switching users.
+
+Cookbook notes are limited to one row per owner and published chapter. Extend the database chapter constraint before adding a new chapter ID. Run the cookbook tests and check hosted readiness with scripts/check-rollout.sql. An unavailable notes query must not appear empty.

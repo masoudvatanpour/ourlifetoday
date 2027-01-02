@@ -1,3 +1,5 @@
+import { readPages } from '../../lib/readPages.js';
+import { localHidden } from '../../lib/yearlyGoalData.js';
 import { addDays, getLastNDates, today } from '../../lib/dateUtils.js';
 import { goalScorecard } from '../../lib/yearlyGoals.js';
 import { summarizeProgress } from '../../lib/progress.js';
@@ -12,20 +14,6 @@ async function result(query, signal) {
   const { data, error } = await query.abortSignal(signal);
   if (error) throw error;
   return data;
-}
-async function pages(make, signal) {
-  const rows = [];
-  for (let start = 0; start < 20000; start += 500) {
-    const part = await result(
-      make()
-        .order('id')
-        .range(start, start + 499),
-      signal,
-    );
-    rows.push(...part);
-    if (part.length < 500) return rows;
-  }
-  throw Error('Too many rows');
 }
 export async function readCard(id, { db, day, uid, signal, city, catalog, studio }) {
   const read = (q) => result(q, signal);
@@ -68,7 +56,7 @@ export async function readCard(id, { db, day, uid, signal, city, catalog, studio
           .limit(50),
       );
     case 'library': {
-      const items = await pages(() => from('library_tracker_items', 'id,title,status,deadline'), signal);
+      const items = await readPages(() => from('library_tracker_items', 'id,title,status,deadline'), signal);
       return sortLibrary(items).sort(
         (a, b) => Number(needsAttention(b, day)) - Number(needsAttention(a, day)),
       );
@@ -85,12 +73,12 @@ export async function readCard(id, { db, day, uid, signal, city, catalog, studio
       const ids = kids.map((k) => k.id),
         dates = getLastNDates(7, day);
       const [goals, logs] = await Promise.all([
-        pages(
+        readPages(
           () =>
             from('goals', 'id,kid_id,days_of_week,one_off_date').in('kid_id', ids).eq('active', true),
           signal,
         ),
-        pages(
+        readPages(
           () =>
             from('goal_logs', 'id,kid_id,goal_id,date,status')
               .in('kid_id', ids)
@@ -112,16 +100,17 @@ export async function readCard(id, { db, day, uid, signal, city, catalog, studio
     }
     case 'goals': {
       const year = +day.slice(0, 4);
-      const goals = await pages(
+      const hidden = localHidden();
+      const goals = (await readPages(
         () =>
           from('yearly_goals', 'id,title,area,year,cadence,period_target,completed_at,icon')
             .eq('year', year)
             .is('archived_at', null)
             .eq('scorecard_hidden', false),
         signal,
-      );
+      )).filter(goal => !hidden.has(goal.id));
       const logs = goals.length
-        ? await pages(
+        ? await readPages(
             () =>
               from('yearly_goal_logs', 'id,goal_id,logged_on')
                 .in(
@@ -135,7 +124,7 @@ export async function readCard(id, { db, day, uid, signal, city, catalog, studio
         : [];
       return goalScorecard(
         goals,
-        new Set(),
+        hidden,
         logs.reduce((groups, l) => {
           (groups[l.goal_id] ??= []).push(l);
           return groups;

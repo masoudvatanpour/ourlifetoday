@@ -33,3 +33,34 @@ test("brisket leads with the 250°F cook and a continuous wrapped rest", () => {
   assert.match(rest.items.join(" "), /20–30 minutes.*160°F.*170°F.*140°F.*Unwrap only/);
   assert.match(variations.items.join(" "), /350°F/);
 });
+
+test("only published chapters accept private notes, one per user and chapter", async t => {
+  const { PGlite } = await import("@electric-sql/pglite");
+  const db = new PGlite();
+  t.after(() => db.close());
+  await db.exec(`
+    create role authenticated;
+    create role anon;
+    create schema auth;
+    create table auth.users(id uuid primary key);
+    insert into auth.users values (gen_random_uuid()), (gen_random_uuid());
+    create function auth.uid() returns uuid language sql as
+      $$select current_setting('test.uid')::uuid$$;
+    grant usage on schema auth to authenticated;
+  `);
+  for (const name of ["20270101180000_cookbook_notes", "20270102004500_cookbook_chapter_ids"]) {
+    await db.exec(readFileSync("supabase/migrations/" + name + ".sql", "utf8"));
+  }
+  const { rows: [alice, bob] } = await db.query("select id from auth.users");
+  const login = user => db.exec(`set role authenticated; set test.uid='${user.id}'`);
+  const add = id => db.query("insert into cookbook_notes(chapter_id,body) values ($1,'fixture')", [id]);
+  await login(alice);
+  for (const chapter of chapters) await add(chapter.id);
+  await assert.rejects(add(chapters[0].id), /unique/);
+  await assert.rejects(add("other"), /known_chapter/);
+  await login(bob);
+  assert.deepEqual((await db.query("select body from cookbook_notes")).rows, []);
+  await add(chapters[0].id);
+  await db.exec("reset role; set role anon");
+  await assert.rejects(db.query("select body from cookbook_notes"), /permission denied/);
+});

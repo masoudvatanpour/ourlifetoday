@@ -154,3 +154,47 @@ test('Forecast permits only selected city names, uses fixed NWS origin and retur
   assert.equal(res.payload.hours[0].temp, 50);
   assert.equal(res.payload.hours[0].extra, undefined);
 });
+
+test('only known dashboard views survive sign-in, including shared display', () => {
+  for (const view of ['display', 'family', 'home']) {
+    const path = '/home#' + view;
+    assert.equal(returnRoute(path), path);
+    assert.equal(returnRoute('/home/#' + view), path);
+  }
+  for (const path of ['/home#display?next=/apps/', '/home#other', '/home#display/extra'])
+    assert.equal(returnRoute(path), '/apps/');
+});
+
+test('forecast coalesces concurrent misses and backs off after an upstream failure', async t => {
+  let now = 10_000, calls = 0;
+  t.mock.method(Date, 'now', () => now);
+  t.mock.method(globalThis, 'fetch', async () => {
+    calls++;
+    if (calls > 2) throw Error('offline');
+    return Response.json({ properties: calls === 1
+      ? { gridId: 'SEW', gridX: 1, gridY: 2 }
+      : { periods: [{ startTime: '2027-01-01T00:00:00Z', temperature: 50, temperatureUnit: 'F' }] } });
+  });
+  async function request(extra = {}) {
+    const headers = {};
+    const res = {
+      status(n) { this.code = n; return this; },
+      setHeader(k, v) { headers[k] = v; },
+      json() { return { code: this.code, headers }; },
+    };
+    return handler({ method: 'GET', query: { city: 'Bothell', ...extra } }, res);
+  }
+  assert.equal((await request({ noise: '1' })).code, 400);
+  const burst = await Promise.all(Array.from({ length: 10 }, () => request()));
+  assert.ok(burst.every(r => r.code === 200));
+  now += 60_000;
+  assert.match((await request()).headers['Cache-Control'], /s-maxage=1740/);
+  assert.equal(calls, 2);
+  now += 1800_000;
+  assert.equal((await request()).code, 503);
+  assert.deepEqual(await request(), { code: 429, headers: { 'Retry-After': '60' } });
+  assert.equal(calls, 3);
+  now += 60_000;
+  assert.equal((await request()).code, 503);
+  assert.equal(calls, 4);
+});

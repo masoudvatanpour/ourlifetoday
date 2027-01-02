@@ -3,6 +3,7 @@ import { cities } from '../src/pages/home/model.js';
 async function nws(path, signal) {
   const res = await fetch('https://api.weather.gov/' + path, {
     signal,
+    redirect: 'error',
     headers: {
       'User-Agent': 'OurLifeToday/1.0 (https://ourlifetoday.com)',
       Accept: 'application/geo+json',
@@ -35,15 +36,33 @@ export async function forecast(city, signal) {
   if (!hours.length) throw Error('No hourly forecast');
   return { hours, updated: report.updateTime };
 }
+// One slot per allowlisted city per warm instance. Coalesce concurrent misses
+// and limit upstream retries even when a CDN miss occurs during an outage.
+const cache = new Map();
+const freshness = 1800;
 export default async function handler(req, res) {
-  const city = req.query.city;
-  if (req.method !== 'GET' || typeof city !== 'string' || !Object.hasOwn(cities, city))
+  const city = req.query?.city;
+  if (req.method !== 'GET' || typeof city !== 'string' || !Object.hasOwn(cities, city)
+      || Object.keys(req.query).length !== 1)
     return res.status(400).json({ error: 'Choose a listed city' });
+  const now = Date.now();
+  let entry = cache.get(city);
+  if (entry?.retryAt > now) {
+    res.setHeader('Retry-After', String(Math.ceil((entry.retryAt - now) / 1000)));
+    return res.status(429).json({ error: 'Forecast temporarily paused' });
+  }
+  if (!entry || !(entry.expires > now)) {
+    entry = { expires: now + freshness * 1000, result: forecast(city, AbortSignal.timeout(9500)) };
+    cache.set(city, entry);
+  }
   try {
-    const result = await forecast(city, AbortSignal.timeout(9500));
-    res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=1800, stale-while-revalidate=300');
+    const result = await entry.result;
+    const ttl = Math.max(0, Math.floor((entry.expires - Date.now()) / 1000));
+    res.setHeader('Cache-Control', `public, max-age=${Math.min(300, ttl)}, s-maxage=${ttl}, stale-while-revalidate=300`);
     return res.status(200).json(result);
   } catch {
+    cache.set(city, { retryAt: Date.now() + 60_000 });
+    res.setHeader('Retry-After', '60');
     return res.status(503).json({ error: 'Forecast unavailable' });
   }
 }
