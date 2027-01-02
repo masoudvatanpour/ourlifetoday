@@ -1,5 +1,15 @@
 # Our Life Today public app review
 
+### Dashboard, sign-in, Yearly Goals and Cookbook · 1 January 2027
+
+Rechecked all 20 items for each surface against its existing review. The directory, Arcade, static links, hosting rewrites and workout and widget APIs are unchanged. Guest deep links still require sign-in. No new vendor, identifier, permission, asset or transaction.
+
+- **Google sign-in** — Checks 3, 6, 7 and 20 retain only the known dashboard views in the existing tab return key. The login heading and provider notice remain. Checks 1–2, 4–5 and 8–19 retain the sign-in findings. Verify a real Google round trip with browser storage restrictions.
+- **Home Dashboard** — Checks 3, 7, 14, 16 and 20 cover the exact shared-display return, account-specific card selection, older device exclusions and explicit exit to the signed-in account. Synthetic Chromium sign-in at 390 and 1200 CSS pixels opened display without personal reads. Checks 1–2, 4–6, 8–13, 15 and 17–19 retain the Home findings. Verify physical wake lock and assistive technology.
+- **Forecast** — Checks 3, 7–9, 16 and 20 cover only preset cities, fixed upstream paths, no redirects, concurrent request sharing and a per-instance cooldown. No IP or account key is stored. The cache does not enforce a deployment-wide budget. Verify provider availability, host retention and real traffic. Checks 1–2, 4–6, 10–15 and 17–19 retain the forecast findings.
+- **Yearly Goals** — Checks 3, 6–7, 10, 13–14, 16 and 20 cover stable year paging, explicit read failures, preserving history on one-time Undo and device exclusions in the dashboard. Tests cover late-page errors, missing columns and denied reads. Screen, Share and PDF still use the same visible snapshot. Checks 1–2, 4–5, 8–9, 11–12, 15 and 17–19 retain the yearly findings. Verify cross-device visibility after saving a legacy exclusion.
+- **Meal Planner and Cookbook** — Checks 1–4 and 6–9 retain sign-in and existing owner-only note purposes. Queries are limited to the published chapters. Checks 10–14 and 16 distinguish failed reads from empty notes in text, with a status region. Checks 5, 15 and 17–19 retain the existing findings. Check 20 adds a database chapter constraint without deleting older notes. Local database tests cover guest denial, separate owners and invalid chapters. Verify hosted grants and device rendering.
+
 ### All Apps icon colors · 1 January 2027
 
 Reviewed checks 1–20 for All Apps, including the guest, member and authorized Studio views. The change is confined to directory icons. Each linked app retains its previous findings for all 20 checks. No changes to routes, access, requests, storage, tracking, vendors, assets, permissions or claims. For 10–14 the same native links and text labels remain, decorative icons stay hidden from assistive technology and grouping is independent of color. The eight accents have calculated icon contrast above 6:1 in sRGB with a dark ink fallback. Verify physical displays and forced colors separately.

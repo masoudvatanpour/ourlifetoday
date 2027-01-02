@@ -3,27 +3,14 @@ import { Check, Circle, EyeOff, Pencil, Plus, Download, RotateCcw, Share2, Targe
 import AppHeader from '../components/AppHeader';
 import { supabase } from '../lib/supabase';
 import {
-  DEFAULT_YEAR, currentStreak, goalProgress, groupGoalsByArea, mergeYearChoices,
+  widgetYear, currentStreak, goalProgress, groupGoalsByArea, mergeYearChoices,
   goalArtId, normalizeArea, overallScore, resolvePendingLog, shouldClearFailedLoads,
-  goalScorecard, oneTimeGoal, oneTimeMilestone, yearLogBounds, yearlyLoggingOpen, yearlyToday,
+  goalScorecard, oneTimeGoal, oneTimeMilestone, yearlyLoggingOpen, yearlyToday,
 } from '../lib/yearlyGoals';
 import CategoryArt from './YearlyGoalArt';
 import YearlyGoalEditor from './YearlyGoalEditor';
 import './YearlyGoals.css';
-
-const goalFields = 'id,title,icon,area,year,cadence,period_target,archived_at,completed_at,created_at,updated_at';
-const logFields = 'id,goal_id,logged_on,note,created_at';
-const HIDDEN_KEY = 'olt:yearly-goals:scorecard-hidden:v1';
-
-function localHidden() {
-  try { return new Set(JSON.parse(window.localStorage.getItem(HIDDEN_KEY) || '[]')); }
-  catch { return new Set(); }
-}
-
-function saveLocalHidden(ids) {
-  try { window.localStorage.setItem(HIDDEN_KEY, JSON.stringify([...ids])); }
-  catch { /* The current session still honors the choice. */ }
-}
+import { goalFields, localHidden, readGoalYear, saveLocalHidden } from '../lib/yearlyGoalData';
 
 // Prepare a real download link so a tap stays a native browser action, even
 // on phones. Invalidate it immediately if the selected year or goals change.
@@ -172,7 +159,7 @@ function GoalRow({ goal, logs, today, closedLabel, hidden, disabled, blocked, on
 
 export default function YearlyGoals() {
   const [today, setToday] = useState(yearlyToday);
-  const [year, setYear] = useState(DEFAULT_YEAR);
+  const [year, setYear] = useState(widgetYear);
   const [savedYears, setSavedYears] = useState([]);
   const [goals, setGoals] = useState(null);
   const [logs, setLogs] = useState([]);
@@ -243,31 +230,13 @@ export default function YearlyGoals() {
     setLoading(true);
     setError('');
     try {
-      const bounds = yearLogBounds(year);
-      const [goalRows, logRows, yearRows, hiddenRows] = await Promise.all([
-        supabase.from('yearly_goals').select(goalFields).eq('year', year).order('area').order('title').abortSignal(signal),
-        supabase.from('yearly_goal_logs').select(logFields).gte('logged_on', bounds.start).lte('logged_on', bounds.end)
-          .order('logged_on', { ascending: false }).order('created_at', { ascending: false }).abortSignal(signal),
-        supabase.from('yearly_goals').select('year').abortSignal(signal),
-        supabase.from('yearly_goals').select('id,scorecard_hidden').eq('year', year).abortSignal(signal),
-      ]);
+      const snapshot = await readGoalYear(supabase, year, signal);
       if (signal.aborted) return;
-      if (goalRows.error || logRows.error || yearRows.error) throw new Error('load');
-      // Only a missing column permits the old device fallback. A failed visibility
-      // read must never turn private rows into a shareable scorecard.
-      const fallback = ['42703', 'PGRST204'].includes(hiddenRows.error?.code);
-      if (hiddenRows.error && !fallback) throw hiddenRows.error;
-      const hidden = localHidden();
-      const choices = new Map((hiddenRows.data || []).map(row => [row.id, row.scorecard_hidden]));
-      for (const goal of goalRows.data) {
-        if (!fallback && typeof choices.get(goal.id) !== 'boolean') throw new Error('visibility');
-        if (choices.get(goal.id)) hidden.add(goal.id);
-      }
-      setLocalOnly(fallback);
-      setHiddenIds(hidden);
-      setGoals(goalRows.data);
-      setLogs(logRows.data);
-      setSavedYears([...new Set(yearRows.data.map(row => row.year))]);
+      setLocalOnly(snapshot.localOnly);
+      setHiddenIds(snapshot.hidden);
+      setGoals(snapshot.goals);
+      setLogs(snapshot.logs);
+      setSavedYears(snapshot.years);
       if (shouldClearFailedLoads(lock.current)) setFailedIds(new Set());
     } catch {
       if (!signal.aborted) {
@@ -359,39 +328,42 @@ export default function YearlyGoals() {
     }, 'Could not confirm that entry. Check saved goals before logging again.');
   }
 
+  async function updateCompletion(goal, completed) {
+    const { data, error } = await supabase.rpc('set_yearly_goal_completed', { p_goal_id: goal.id, p_completed: completed });
+    if (error || data?.id !== goal.id) throw new Error('unconfirmed');
+    setGoals(old => old.map(item => item.id === goal.id ? { ...item, completed_at: data.completed_at } : item));
+  }
+
+  async function removeLog(log) {
+    const { data, error } = await supabase.rpc('undo_yearly_goal_log', { p_log_id: log.id });
+    if (error || data !== log.id) throw new Error('unconfirmed');
+    setLogs(old => old.filter(row => row.id !== log.id));
+  }
+
   function setCompleted(goal, completed) {
     if (closedLabel || goal.cadence !== 'milestone') return;
     return write(async () => {
-      const { data, error } = await supabase.rpc('set_yearly_goal_completed', { p_goal_id: goal.id, p_completed: completed });
-      if (error || data?.id !== goal.id) throw new Error('unconfirmed');
-      setGoals(old => old.map(item => item.id === goal.id ? { ...item, completed_at: data.completed_at } : item));
+      await updateCompletion(goal, completed);
       flash(completed ? 'Marked done.' : 'Marked open.');
     }, 'Could not confirm that change. Check saved goals before trying again.');
   }
 
   function undoOnce(goal, logs) {
     if (closedLabel || !oneTimeMilestone(goal)) return;
+    // A recurring goal converted to a one-time milestone may still have history.
+    if (logs.length > 1 || logs.some(log => log.note)) {
+      setError('This goal has saved history. Use Edit → History to review and remove entries individually.');
+      return;
+    }
     return write(async () => {
-      if (goal.completed_at) {
-        const { data, error } = await supabase.rpc('set_yearly_goal_completed', { p_goal_id: goal.id, p_completed: false });
-        if (error || data?.id !== goal.id) throw new Error('unconfirmed');
-        setGoals(old => old.map(item => item.id === goal.id ? { ...item, completed_at: data.completed_at } : item));
-      }
-      for (const log of logs.filter(row => !row.pending)) {
-        const { data, error } = await supabase.rpc('undo_yearly_goal_log', { p_log_id: log.id });
-        if (error || data !== log.id) throw new Error('unconfirmed');
-        setLogs(old => old.filter(row => row.id !== log.id));
-      }
+      if (goal.completed_at) await updateCompletion(goal, false);
+      if (logs[0] && !logs[0].pending) await removeLog(logs[0]);
       flash('Marked open.');
     }, 'Could not confirm that change. Check saved goals before trying again.');
   }
 
   function undo(log) {
-    return write(async () => {
-      const { data, error } = await supabase.rpc('undo_yearly_goal_log', { p_log_id: log.id });
-      if (error || data !== log.id) throw new Error('unconfirmed');
-      setLogs(old => old.filter(row => row.id !== log.id));
-    }, 'Could not confirm removal. Close the editor and check your saved goals.');
+    return write(() => removeLog(log), 'Could not confirm removal. Close the editor and check your saved goals.');
   }
 
   function save(payload, hidden) {
@@ -400,7 +372,7 @@ export default function YearlyGoals() {
       if (goal) {
         const update = { ...payload, area: normalizeArea(payload.area), updated_at: new Date().toISOString() };
         if (payload.cadence !== 'milestone') update.completed_at = null;
-        const changed = hidden !== hiddenIds.has(goal.id);
+        const changed = hidden !== hiddenIds.has(goal.id) || (!localOnly && hidden && localHidden().has(goal.id));
         if (changed && !localOnly) update.scorecard_hidden = hidden;
         const { data, error } = await supabase.from('yearly_goals')
           .update(update).eq('id', goal.id).select(goalFields).single();

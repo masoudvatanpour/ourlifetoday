@@ -16,6 +16,7 @@ import {
   Users,
   House,
 } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import AppHeader from '../components/AppHeader';
 import { today } from '../lib/dateUtils';
 import { cities, layout, move, names, preferenceKey, toggle } from './home/model';
@@ -179,14 +180,10 @@ export default function HomeDashboard({ uid }) {
   const [prefs, setPrefs] = useState(() => preferences(uid));
   const [err, setErr] = useState(false);
   const [now, setNow] = useState(() => new Date());
-  const [view, setView] = useState(() =>
-    location.hash === '#display' || location.hash === '#home'
-      ? 'home'
-      : location.hash === '#family'
-        ? 'family'
-        : 'day',
-  );
-  const [display, setDisplay] = useState(() => location.hash === '#display');
+  const { hash } = useLocation();
+  const navigate = useNavigate();
+  const display = hash === '#display';
+  const view = display || hash === '#home' ? 'home' : hash === '#family' ? 'family' : 'day';
   const [editing, setEditing] = useState(false);
   const root = useRef(null);
   const day = today(now);
@@ -202,13 +199,7 @@ export default function HomeDashboard({ uid }) {
   }
   function show(v, wall = false) {
     setEditing(false);
-    setView(v);
-    setDisplay(wall);
-    history.replaceState(
-      history.state,
-      '',
-      location.pathname + (wall ? '#display' : v === 'day' ? '' : '#' + v),
-    );
+    navigate({ hash: wall ? '#display' : v === 'day' ? '' : '#' + v }, { replace: true });
   }
   function leave() {
     if (document.fullscreenElement === root.current) document.exitFullscreen?.().catch(() => {});
@@ -235,6 +226,7 @@ export default function HomeDashboard({ uid }) {
   }, [display]);
   useEffect(() => {
     if (!display) return;
+    setEditing(false);
     let lock,
       active = true;
     async function keepAwake() {

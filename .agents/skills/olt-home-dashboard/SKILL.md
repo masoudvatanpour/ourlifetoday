@@ -12,3 +12,5 @@ Use the existing account session and row policies. Check Studio membership befor
 Store only per-user layout, city preset and weekly pickup weekdays in local preferences. Do not ask for precise location. The forecast endpoint accepts known cities only, calls fixed NWS paths with a timeout, and caches only public weather. Use synthetic fixtures for network tests. Use bounded polling for refresh and never automatically replay a mutation. Preserve keyboard and touch alternatives to dragging.
 
 Run node --test tests/home-dashboard.test.js tests/route-loading.test.js and npm run verify. Check signed-out return, empty and unavailable states, account switches, edits and narrow layouts. Check requests in /home#display and sign-out before release.
+
+Preserve the exact display, home and family fragments through sign-in. Verify the display return without personal requests. The forecast cache and outage cooldown are scoped to one warm instance. Check platform traffic separately.

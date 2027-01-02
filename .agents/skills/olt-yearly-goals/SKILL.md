@@ -26,3 +26,5 @@ Read the repository's [AGENTS.md](../../../AGENTS.md) and use the existing [publ
 ## Finish
 
 Run `npm run verify` on Node 24, update the public review record if evidence or behavior changes, and report verified tests and unresolved deployment or account checks. Work with synthetic data and never publish real personal records, credentials or private assets. Follow the repository's PR/preview workflow; migration/function deployment is separate from a web build.
+
+Read the year through yearlyGoalData.js with stable paged queries. Preserve legacy local exclusions on the dashboard too. When one-time Undo encounters multiple entries or notes, direct the user to Edit and History for individual review. Run tests/yearly-goal-data.test.js alongside the goal tests.

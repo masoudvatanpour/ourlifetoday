@@ -2,27 +2,29 @@ import { useEffect, useState } from "react";
 import { chapters } from "../lib/cookbook";
 import { supabase } from "../lib/supabase";
 
-// Cookbook chapters are generic content. Personal notes are read from
-// cookbook_notes (owner-RLS); if the migration has not been applied yet the
-// chapters still render and the notes area explains itself.
+const chapterIds = chapters.map(({ id }) => id);
+
 export default function Cookbook() {
   const [notes, setNotes] = useState(null);
   useEffect(() => {
-    let live = true;
-    (async () => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    async function load() {
       try {
         const { data, error } = await supabase
           .from("cookbook_notes")
           .select("chapter_id,body")
-          .order("created_at");
-        if (live) setNotes(error ? {} : Object.fromEntries(data.map((n) => [n.chapter_id, n.body])));
+          .in("chapter_id", chapterIds)
+          .limit(chapterIds.length)
+          .abortSignal(signal);
+        if (error) throw error;
+        if (!signal.aborted) setNotes(new Map(data.map((row) => [row.chapter_id, row.body])));
       } catch {
-        if (live) setNotes({});
+        if (!signal.aborted) setNotes(undefined);
       }
-    })();
-    return () => {
-      live = false;
-    };
+    }
+    load();
+    return () => controller.abort();
   }, []);
   return (
     <div className="cookbook">
@@ -46,8 +48,10 @@ export default function Cookbook() {
             <h3>Your notes</h3>
             {notes === null ? (
               <p>Loading your notes…</p>
-            ) : notes[chapter.id] ? (
-              <p className="whitespace-pre-wrap">{notes[chapter.id]}</p>
+            ) : !notes ? (
+              <p role="status">Couldn’t load your notes. Try reopening Cookbook.</p>
+            ) : notes.has(chapter.id) ? (
+              <p className="whitespace-pre-wrap">{notes.get(chapter.id)}</p>
             ) : (
               <p>No personal notes saved for this chapter yet.</p>
             )}
