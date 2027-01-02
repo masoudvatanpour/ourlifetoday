@@ -1330,3 +1330,7 @@ Only the generic brisket chapter changes in the static Meal Planner bundle. The 
 | 18 Rights | Observed. Original instructions, existing image and attribution. |
 | 19 Local law | N/A. No audience or market change. |
 | 20 Other | Observed. No changes to routing, account access, data reads or writes. Verify the deployed chapter in a signed-in session. |
+
+### Build tool compatibility · 1 January 2027
+
+Rechecked the 20 items against the existing entries for each directory app, guest sign-in, Arcade and static games, private routes, retired links and shared site files. Only the development tools and lockfile change. For 1–9 and 15–20 the same routes, data, permissions, suppliers at runtime and source assets remain. For 10–14 no form, control or stylesheet source changes. The build emits different asset names and preload links. Checked rewrite targets and asset presence, exclusion of the private feed, public search output, and clean Chromium loads of the directory, Arcade, retired Storybooks link and signed-out dashboard, yearly and meal routes. Verify physical Safari, authenticated account flows and game interaction before promotion.
