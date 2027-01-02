@@ -1330,3 +1330,32 @@ Only the generic brisket chapter changes in the static Meal Planner bundle. The 
 | 18 Rights | Observed. Original instructions, existing image and attribution. |
 | 19 Local law | N/A. No audience or market change. |
 | 20 Other | Observed. No changes to routing, account access, data reads or writes. Verify the deployed chapter in a signed-in session. |
+
+## January 1, 2027 — guest access draft
+
+Piano Coach serves family practice including children at /studio/piano. Finglish serves Persian writers at /studio/finglish. Both are discoverable through All Apps. Existing account and hosting services remain. Counters still requires a session.
+
+| Check | Piano Coach | Finglish |
+|---|---|---|
+|1 Privacy|Verify public microphone notice|Verify local text vs Studio provider notice|
+|2 Terms|Verify guest coverage|Verify guest coverage|
+|3 Storage|Observed no practice persistence|Observed no guest dictionary or draft storage|
+|4 Consent|Verify shared shell cookies|Verify shared shell cookies|
+|5 Refunds|N/A free|N/A free|
+|6 Permission|Observed explicit input controls, verify denial|Observed guest has no recording controls|
+|7 Minimization|Observed local pitch processing|Observed local text only|
+|8 Tracking|Verify deployed requests|Verify deployed requests|
+|9 Embeds|Observed no new embed|Observed no new embed|
+|10 Accessibility|Verify screen reader scoring|Verify RTL input and live status|
+|11 Alternatives|Verify icon controls|Observed text labels|
+|12 Contrast|Verify practice keys|Verify fields|
+|13 Keyboard|Verify focus and MIDI disconnect|Verify edit and copy fallback|
+|14 Labels|Verify microphone state|Observed Copy and Clear|
+|15 Reviews|N/A none|N/A none|
+|16 Claims|Verify device support|Observed vowel limitation disclosed|
+|17 Operator|Verify shared contact|Verify shared contact|
+|18 Rights|Verify public lesson rights|Observed no external assets added|
+|19 Location|Verify child audience obligations|Verify shared policy by region|
+|20 Other|Verify track release on navigation|Verify account switching and service denials|
+
+Focused tests passed in partial checkout. Full build, browser checks and device review pending.

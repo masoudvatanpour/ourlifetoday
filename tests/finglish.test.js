@@ -80,11 +80,11 @@ test('text and voice conversion return output only after one shared quota reserv
   assert.equal((await bad.handler(request())).status,502);
   assert.match(instructions,/not an English translation/);
 });
-test('studio route is protected, allowlisted and not on public catalog; recording needs user action',()=>{
+test('guest route is allowlisted; recording needs user action',()=>{
   const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
   assert.equal(returnRoute('/studio/finglish/'),'/studio/finglish');
   assert.equal(returnRoute('https://evil.example/studio/finglish'),'/apps/');
-  assert.doesNotMatch(read('src/lib/apps.js'),/finglish/i);
+  assert.ok(read('src/App.jsx').includes('<DeferredPage><Finglish />'));
   assert.match(read('src/App.jsx'),/studio\\\/\(piano\|widgets\|finglish\)/);
   const page=read('src/pages/Finglish.jsx');
   assert.match(page,/onClick=\{startRecording\}/);
@@ -92,4 +92,18 @@ test('studio route is protected, allowlisted and not on public catalog; recordin
   assert.match(page,/getTracks\(\)\.forEach\(track=>track.stop\(\)\)/);
   assert.match(page,/navigator\.clipboard\.writeText\(output\)/);
   assert.doesNotMatch(read('supabase/functions/olt-finglish/index.ts'),/\.insert\(|storage\.from/);
+});
+
+import { romanize } from '../src/lib/guestFinglish.js';
+import { prioritizePersonalApps } from '../src/lib/directoryCatalog.js';
+test('local Persian text and public directory',()=>{
+  assert.equal(romanize('سلام، خوبی؟ Hi'), 'salam, khubi? Hi');
+  assert.equal(romanize('چشم'), 'chshm');
+  for (const signedIn of [true,false]) {
+    const paths=['/studio/piano','/studio/finglish'];
+    const groups=prioritizePersonalApps({signedIn,studio:paths.map(href=>({href}))});
+    const apps=Object.values(groups).flat();
+    for (const path of paths) assert.equal(apps.filter(a=>a.href===path && a.guest).length,1);
+    assert.ok(!apps.find(a=>a.href==='/counters').guest);
+  }
 });

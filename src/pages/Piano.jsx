@@ -1,7 +1,6 @@
 import InfoPopup from '../components/InfoPopup';
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, Headphones, KeyboardMusic, Mic, RotateCcw, Square } from 'lucide-react';
-import { supabase } from '../lib/supabase';
 import AppHeader from '../components/AppHeader';
 import { lessons, label, play, start, summary } from '../lib/piano';
 import { createPianoAudio } from '../lib/pianoAudio';
@@ -191,15 +190,5 @@ function Practice() {
 }
 
 export default function Piano() {
-  const [access,setAccess]=useState(null);
-  useEffect(()=>{
-    const controller = new AbortController();
-    supabase.from('studio_access').select('user_id').abortSignal(controller.signal).maybeSingle()
-      .then(({ data,error })=>{ if (!controller.signal.aborted) setAccess(!error && !!data); });
-    return ()=>controller.abort();
-  },[]);
-  return <>
-    <AppHeader title={access ? 'Piano Coach' : 'Our Life Today'} />
-    {access ? <Practice /> : <main className="content" role="status">{access===null?'Opening…':'This app is unavailable for this account.'}</main>}
-  </>;
+  return <><AppHeader title="Piano Coach" /><Practice /></>;
 }
